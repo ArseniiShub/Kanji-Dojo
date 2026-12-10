@@ -47,6 +47,7 @@ class AndroidBackupArchiveHandler(
         }
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
     override suspend fun readBackupZip(
         file: PlatformFile,
         action: suspend (BackupArchiveData) -> Unit

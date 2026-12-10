@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.sync
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,7 @@ class SyncScreenViewModel(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun screenStateFlow(): Flow<ScreenState> {
         return syncManager.state.flatMapLatest {
             when (it) {

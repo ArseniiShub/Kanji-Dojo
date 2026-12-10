@@ -25,7 +25,8 @@ fun InfoScreen(
             val nextScreenData = it.toInfoScreenData()
             if (screenData != nextScreenData)
                 mainNavigationState.navigate(MainDestination.Info(nextScreenData))
-        }
+        },
+        onDeckEntryMakeDue = { viewModel.makeDeckEntryDue(it) }
     )
 
 }

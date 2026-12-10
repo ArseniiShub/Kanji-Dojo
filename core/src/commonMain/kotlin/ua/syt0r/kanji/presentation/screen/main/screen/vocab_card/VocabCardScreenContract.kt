@@ -90,6 +90,9 @@ sealed interface VocabCardScreenMode {
     data class Edit(val index: Int) : VocabCardScreenMode
 
     @Serializable
+    data class EditCard(val deckId: Long, val cardId: Long) : VocabCardScreenMode
+
+    @Serializable
     object New : VocabCardScreenMode
 
 }
@@ -131,6 +134,13 @@ sealed interface VocabCardEditResult {
         override val cardData: VocabCardData,
         override val dictionaryMeaning: String?,
         val index: Int
+    ) : VocabCardEditResult
+
+    data class CardEdit(
+        override val cardData: VocabCardData,
+        override val dictionaryMeaning: String?,
+        val deckId: Long,
+        val cardId: Long
     ) : VocabCardEditResult
 
 }

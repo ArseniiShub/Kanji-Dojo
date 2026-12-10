@@ -28,7 +28,15 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 ) where PracticeType : ua.syt0r.kanji.core.srs.PracticeType,
         Deck : SrsDeckData<PracticeType, ItemType> {
 
+    @Volatile
     private var cache: SrsDecksData<Deck, PracticeType>? = null
+
+    // Generation counter, incremented on every invalidation. A computation that sees a
+    // different generation when it finishes was invalidated mid-flight, so it must not
+    // publish its (now stale) result back into the cache — doing so would shadow the
+    // pending invalidation and keep serving outdated decks/cards until the next write.
+    @Volatile
+    private var cacheGeneration = 0
 
     private lateinit var cachedResetTime: LocalTime
 
@@ -46,6 +54,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             appPreferences.dailyResetTime.onModified
         )
             .onEach {
+                cacheGeneration++
                 cache = null
                 _dataChangeFlow.emit(Unit)
             }
@@ -77,6 +86,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     }
 
     protected suspend fun getDecksInternal(): SrsDecksData<Deck, PracticeType> {
+        val generationAtStart = cacheGeneration
         cache?.let { return it }
         cachedResetTime = appPreferences.dailyResetTime.get()
 
@@ -137,7 +147,12 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             dailyLimitConfiguration = dailyLimitConfiguration,
             dailyProgress = dailyProgress,
             uniqueCardsCount = decks.flatMap { it.items }.distinct().size
-        ).also { cache = it }
+        ).also {
+            // Only publish if the data was not invalidated while it was being computed.
+            if (generationAtStart == cacheGeneration) {
+                cache = it
+            }
+        }
     }
 
     protected fun Instant.toSrsDate(): LocalDate {
@@ -149,7 +164,18 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         }
     }
 
-    protected fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {
+    /**
+     * Derives the status the same way the dashboards do (including the daily
+     * reset time), for callers that need the state of a single card.
+     */
+    suspend fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus {
+        if (!::cachedResetTime.isInitialized) {
+            cachedResetTime = appPreferences.dailyResetTime.get()
+        }
+        return computeSrsStatus(srsCard)
+    }
+
+    protected fun computeSrsStatus(srsCard: SrsCard?): SrsItemStatus {
         val expectedReviewTime = srsCard?.run { lastReview?.plus(interval) }
         val expectedReviewDate = expectedReviewTime?.toSrsDate()
         val currentDate = timeUtils.now().toSrsDate()

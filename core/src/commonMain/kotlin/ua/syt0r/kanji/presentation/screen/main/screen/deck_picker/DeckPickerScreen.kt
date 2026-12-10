@@ -3,7 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_picker
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.platform.LocalUriHandler
+
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -21,8 +21,6 @@ fun DeckPickerScreen(
     LaunchedEffect(Unit) {
         viewModel.loadData(configuration)
     }
-
-    val uriHandler = LocalUriHandler.current
 
     DeckPickerScreenUI(
         state = viewModel.state.collectAsState(),
@@ -52,8 +50,7 @@ fun DeckPickerScreen(
                 )
             )
             mainNavigationState.navigate(destination)
-        },
-        onLinkClick = { url -> uriHandler.openUri(url) }
+        }
     )
 
 }

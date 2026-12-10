@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.use_case
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -84,15 +85,18 @@ class DefaultLoadDeckEditVocabDataUseCase(
 
             is DeckEditScreenConfiguration.VocabDeck.Edit -> {
                 val deckCardIdList = practiceRepository.getCardIdList(configuration.vocabDeckId)
-                val deckEditCards = deckCardIdList.mapIndexed { i, cardId ->
-                    val card = vocabCardResolver.cardsCache.await().getValue(cardId)
-                    VocabDeckEditListItem(
-                        index = i,
-                        cardData = card.data,
-                        savedVocabCard = card,
-                        initialAction = defaultListItemAction
-                    ).apply { handleMeaningLoading(this, viewModelScope) }
-                }
+                val deckEditCards = deckCardIdList
+                    // Skip cards that are missing from the (potentially stale) cache —
+                    // getCard falls back to a fresh database read.
+                    .mapNotNull { cardId -> vocabCardResolver.getCard(cardId) }
+                    .mapIndexed { i, card ->
+                        VocabDeckEditListItem(
+                            index = i,
+                            cardData = card.data,
+                            savedVocabCard = card,
+                            initialAction = defaultListItemAction
+                        ).apply { handleMeaningLoading(this, viewModelScope) }
+                    }
 
                 DeckEditVocabData(
                     title = configuration.title,
@@ -103,6 +107,7 @@ class DefaultLoadDeckEditVocabDataUseCase(
 
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun handleMeaningLoading(
         item: VocabDeckEditListItem,
         scope: CoroutineScope

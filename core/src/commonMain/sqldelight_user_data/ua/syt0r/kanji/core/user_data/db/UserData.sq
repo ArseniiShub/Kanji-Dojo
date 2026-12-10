@@ -1,4 +1,4 @@
-PRAGMA user_version = 12;
+PRAGMA user_version = 14;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS vocab_deck (
     position INTEGER NOT NULL DEFAULT 0 -- bigger values are at the top of the list
 );
 
+-- Entries are displayed newest-first (ORDER BY id DESC); autoincrement ids put newly added
+-- words at the top of the deck, so no stored order is needed
 CREATE TABLE IF NOT EXISTS vocab_deck_entry (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     deck_id INTEGER NOT NULL,
@@ -83,8 +85,14 @@ SELECT :title, IFNULL(MAX(position) + 1, 0) FROM vocab_deck;
 updateVocabDeckTitle:
 UPDATE vocab_deck SET title = ? WHERE id = ?;
 
-deleteVocabDeck:
-DELETE FROM vocab_deck WHERE id = :deckId;
+-- Deletes the deck together with its entries (mirrors deleteLetterDeck;
+-- the declared ON DELETE CASCADE is inert because the driver runs without FK enforcement).
+-- Must use the brace form: with a `name:` prefix SQLDelight 2.0.2 only executes the first
+-- statement and folds the rest into the schema initialize block.
+deleteVocabDeck {
+    DELETE FROM vocab_deck WHERE id = :deckId;
+    DELETE FROM vocab_deck_entry WHERE deck_id = :deckId;
+}
 
 updateVocabDeckPosition:
 UPDATE vocab_deck SET position=? WHERE id=?;
@@ -99,6 +107,30 @@ UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=? WHERE id=
 deleteVocabDeckEntry:
 DELETE FROM vocab_deck_entry WHERE id = ?;
 
+-- A card's identity is its displayed form (kanji + reading). The dictionary word_id is used
+-- only as a tiebreaker when at least one side is kana-less, so 登る never matches 昇る/上る
+-- (same word, different kanji), while ('海老','エビ') still matches the kana-only ('','エビ').
+-- The tiebreaker is inert for manually added words (:wordId IS NULL): SQLDelight rewrites
+-- equality against a nullable parameter into a runtime IS/= switch, so without the guard
+-- word_id = NULL would match every manual entry instead of none.
+deleteVocabDeckEntryByWord:
+DELETE FROM vocab_deck_entry
+WHERE deck_id = :deckId
+  AND ((IFNULL(kanji_reading, '') = :kanji AND kana_reading = :kana)
+       OR (:wordId IS NOT NULL
+           AND word_id = :wordId
+           AND (IFNULL(kanji_reading, '') = '' OR :kanji = '')));
+
+-- Same matching as deleteVocabDeckEntryByWord (see that query's comment): returns the
+-- entry ids about to be deleted so their SRS state can be cleaned up with them
+getVocabDeckEntryIdsByWord:
+SELECT id FROM vocab_deck_entry
+WHERE deck_id = :deckId
+  AND ((IFNULL(kanji_reading, '') = :kanji AND kana_reading = :kana)
+       OR (:wordId IS NOT NULL
+           AND word_id = :wordId
+           AND (IFNULL(kanji_reading, '') = '' OR :kanji = '')));
+
 migrateVocabDeckEntries:
 UPDATE OR REPLACE vocab_deck_entry
 SET deck_id = :deckId
@@ -108,15 +140,36 @@ getVocabDecks:
 SELECT * FROM vocab_deck;
 
 getVocabDeckEntryIds:
-SELECT id FROM vocab_deck_entry WHERE deck_id = :deckId;
+SELECT id FROM vocab_deck_entry WHERE deck_id = :deckId ORDER BY id DESC;
 
 getVocabDeckEntries:
 SELECT * FROM vocab_deck_entry;
 
+-- Same matching as deleteVocabDeckEntryByWord: exact displayed form, with the dictionary
+-- word_id as a tiebreaker only when at least one side is kana-less and :wordId is not null
+-- (see that query's comment)
 getVocabDecksWithEntryLike:
 SELECT DISTINCT deck_id
 FROM vocab_deck_entry
-WHERE kanji_reading = ? AND kana_reading = ?;
+WHERE (IFNULL(kanji_reading, '') = :kanji AND kana_reading = :kana)
+   OR (:wordId IS NOT NULL
+       AND word_id = :wordId
+       AND (IFNULL(kanji_reading, '') = '' OR :kanji = ''));
+
+-- Same matching as getVocabDecksWithEntryLike, but returns the deck title and the
+-- matching entry itself (a deck can hold the same word twice, e.g. as a kanji form
+-- and a kana-only form, so one row per entry). Used by the word info screen to show
+-- the word's per-deck SRS state.
+getVocabDecksContainingEntry:
+SELECT vde.id AS entry_id, vde.deck_id, vd.title AS deck_title,
+       vde.kanji_reading AS entry_kanji, vde.kana_reading AS entry_kana
+FROM vocab_deck_entry vde
+INNER JOIN vocab_deck vd ON vd.id = vde.deck_id
+WHERE (IFNULL(vde.kanji_reading, '') = :kanji AND vde.kana_reading = :kana)
+   OR (:wordId IS NOT NULL
+       AND vde.word_id = :wordId
+       AND (IFNULL(vde.kanji_reading, '') = '' OR :kanji = ''))
+ORDER BY vd.position DESC, vde.id DESC;
 
 
 ------- FSRS -------
@@ -140,6 +193,14 @@ VALUES ?;
 
 getFsrsCards:
 SELECT * FROM fsrs_card;
+
+-- SRS state is keyed by the vocab entry id, so it is dead data once the entry is
+-- deleted (entry ids are never reused). review_history is intentionally kept: the
+-- reviews still count toward the user's stats (totals, streaks, duration).
+-- Callers must only pass vocab entry ids, never letter characters: letter SRS state
+-- is shared across all letter decks containing the character.
+deleteFsrsCards:
+DELETE FROM fsrs_card WHERE key IN :keys;
 
 ------- REVIEW HISTORY -------
 

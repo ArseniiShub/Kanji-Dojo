@@ -45,12 +45,25 @@ class CachedUserDataState<T>(
     private val provider: suspend () -> T,
     private val debugTitle: String,
     private val isLazy: Boolean = true,
-    coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
 ) {
 
     private val _data = MutableStateFlow(coroutineScope.createDeferred())
     val data: StateFlow<Deferred<T>> = _data
     suspend fun await() = data.first().await()
+
+    /**
+     * Synchronously replaces the cached value with a fresh (not yet loaded) one.
+     *
+     * Resets delivered through [resetFlow] are processed asynchronously by a
+     * collector on a separate dispatch, so a caller that writes to the
+     * underlying data source in this process and immediately reads the cache
+     * back would still observe the stale value. Such callers must invalidate
+     * the cache this way before re-reading.
+     */
+    fun invalidate() {
+        _data.value = coroutineScope.createDeferred()
+    }
 
     init {
         coroutineScope.launch {

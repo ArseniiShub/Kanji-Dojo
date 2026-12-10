@@ -44,7 +44,6 @@ object JapaneseStrings : Strings {
     override val tutorialDialog: TutorialDialogStrings = JapaneseTutorialDialogStrings
     override val stats: StatsStrings = JapaneseStatsStrings
     override val search: SearchStrings = JapaneseSearchStrings
-    override val alternativeDialog: AlternativeDialogStrings = JapaneseAlternativeDialogStrings
 
     override val settings: SettingsStrings = JapaneseSettingsStrings
     override val reminderDialog: ReminderDialogStrings = JapaneseReminderDialogStrings
@@ -59,14 +58,13 @@ object JapaneseStrings : Strings {
 
     override val deckPicker: DeckPickerStrings = JapaneseDeckPickerStrings
     override val deckEdit: DeckEditStrings = JapaneseDeckEditStrings
+    override val vocabDashboard: VocabDashboardStrings = JapaneseVocabDashboardStrings
     override val deckDetails: DeckDetailsStrings = JapaneseDeckDetailsStrings
     override val commonPractice: CommonPracticeStrings = JapaneseCommonPracticeStrings
     override val letterPractice: LetterPracticeStrings = JapaneseLetterPracticeStrings
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
 
-    override val urlPickerMessage: String = "開く"
-    override val urlPickerErrorMessage: String = "ブラウザーが見つかりません"
 
     override val reminderNotification: ReminderNotificationStrings =
         JapaneseReminderNotificationStrings
@@ -74,7 +72,6 @@ object JapaneseStrings : Strings {
 }
 
 object JapaneseHomeStrings : HomeStrings {
-    override val screenTitle: String = JapaneseStrings.appName
     override val generalDashboardTabLabel: String = "ホーム"
     override val lettersDashboardTabLabel: String = "文字"
     override val vocabDashboardTabLabel: String = "単語"
@@ -145,7 +142,6 @@ object JapaneseDailyLimitStrings : DailyLimitStrings {
     override val combinedLimitSwitchDescription: String = "すべての練習タイプで共通の上限を設定"
     override val newLabel: String = "新しい"
     override val dueLabel: String = "期限"
-    override val noteMessage: String = "注意: 書く練習と読み練習は、制限に別々に加増されます"
     override val button: String = "保存"
     override val changesSavedMessage: String = "完了"
 }
@@ -230,17 +226,7 @@ object JapaneseSearchStrings : SearchStrings {
     override val radicalSheetRadicalsSectionTitle: String = "部首"
 }
 
-object JapaneseAlternativeDialogStrings : AlternativeDialogStrings {
-    override val title: String = "別の単語"
-    override val readingsTitle: String = "読み方"
-    override val meaningsTitle: String = "意味"
-    override val reportButton: String = "報告"
-    override val closeButton: String = "閉じる"
-}
-
 object JapaneseSettingsStrings : SettingsStrings {
-    override val analyticsTitle: String = "分析レポート"
-    override val analyticsMessage: String = "アプリを向上させるために匿名データの送信を許可する"
     override val themeTitle: String = "テーマ"
     override val themeSystem: String = "システムに従う"
     override val themeLight: String = "ライト"
@@ -264,7 +250,6 @@ object JapaneseReminderDialogStrings : ReminderDialogStrings {
     override val noPermissionLabel: String = "通知の権限がありません"
     override val noPermissionButton: String = "許可"
     override val enabledLabel: String = "通知"
-    override val timeLabel: String = "時間"
     override val cancelButton: String = "キャンセル"
     override val applyButton: String = "適用"
 }
@@ -403,12 +388,26 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
 
 }
 
+object JapaneseVocabDashboardStrings : VocabDashboardStrings {
+    override val searchNoResults: String = "該当する単語はありません"
+    override val searchClearButton: String = "検索をクリア"
+    override val searchEditButton: String = "単語を編集"
+    override val searchRemoveButton: String = "デッキから削除"
+    override val searchRemoveTitle: String = "単語を削除"
+    override val searchRemoveMessage: (word: String) -> String = {
+        "「$it」をこのデッキから削除しますか？"
+    }
+    override val searchRemoveConfirm: String = "削除"
+    override val searchRemoveCancel: String = "キャンセル"
+}
+
 object JapaneseDeckEditStrings : DeckEditStrings {
     override val createTitle: String = "デッキの作成"
     override val ediTitle: String = "デッキの編集"
     override val searchHint: String = "文字を入力"
+    override val vocabSearchHint: String = "漢字、カナ、意味で検索"
+    override val vocabSearchEmptyMessage: String = "検索に一致するカードがありません"
     override val editingModeSearchTitle: String = "検索"
-    override val editingModeDetailsTitle: String = "詳細"
     override val editingModeRemovalTitle: String = "削除"
     override val vocabDetailsEmptyMessage: (inlineIconId: String) -> AnnotatedString = {
         buildAnnotatedString {
@@ -421,13 +420,11 @@ object JapaneseDeckEditStrings : DeckEditStrings {
     override val saveTitle: String = "変更の保存"
     override val saveInputHint: String = "名前"
     override val saveButtonDefault: String = "保存"
-    override val saveButtonCompleted: String = "完了"
     override val deleteTitle: String = "削除の確認"
     override val deleteMessage: (practiceTitle: String) -> String = {
         "デッキ「$it」を削除してもよろしいですか？"
     }
     override val deleteButtonDefault: String = "削除"
-    override val deleteButtonCompleted: String = "完了"
     override val unknownTitle: String = "不明な文字"
     override val unknownMessage: (characters: List<String>) -> String = {
         "${it.joinToString()} のデータが見つかりませんでした"
@@ -474,7 +471,6 @@ object JapaneseDeckDetailsStrings : DeckDetailsStrings {
         JapanesePracticePreviewLayoutDialogStrings
 
     override val multiselectTitle: (selectedCount: Int) -> String = { "$it 個選択中" }
-    override val multiselectDataNotLoaded: String = "しばらくお待ちください…"
     override val multiselectNoSelected: String = "少なくとも1つ選んでください"
 
     override val filterAllLabel: String = "すべて"
@@ -581,7 +577,6 @@ object JapaneseLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "代替字画認識"
     override val altStrokeEvaluatorMessage: String =
         "オリジナルの字画認識の代わりに代替のアルゴリズムを使う"
-    override val noKanjiTranslationsLabel: String = "[翻訳なし]"
 
     override val variantsTitle: String = "異体字"
     override val variantsHint: String = "クリックして表示"
@@ -600,7 +595,6 @@ object JapaneseVocabPracticeStrings : VocabPracticeStrings {
     override val writingKanaReadingConfigurationTitle: String = "かなの読み方の表示"
     override val writingKanaReadingConfigurationMessage: String =
         "答えを入力する前でもかなの読み方を表示します"
-    override val detailsButton: String = "詳細"
 }
 
 object JapaneseInfoScreenStrings : InfoScreenStrings {
@@ -609,10 +603,7 @@ object JapaneseInfoScreenStrings : InfoScreenStrings {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${it}画") }
         }
     }
-    override val clipboardCopyMessage: String = "コピーしました"
-    override val radicalsSectionTitle: (count: Int) -> String = { "部首 ($it)" }
-    override val noRadicalsMessage: String = "部首なし"
-    override val wordsSectionTitle: (count: Int) -> String = { "単語 ($it)" }
+    override val addLettersToDeckButton: String = "デッキに追加"
     override val romajiMessage: (romaji: List<String>) -> String = {
         "ローマ字: ${it.joinToString { "「$it」" }}"
     }
@@ -673,7 +664,6 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
     override val guideMessage =
         "データを自動的にクラウドにアップロードし、バックアップとして保存し、すべてのデバイス間で同期を保つ"
     override val guideStepAccountTitle = "アカウントを作成してログインする"
-    override val guideStepAccountMessage: String = "アカウント画面に移動する"
     override val guideStepSubscriptionTitle =
         "サブスクリプションを購入する（プレビュー期間中は無料）"
     override val guideStepSubscriptionMessage: String =
@@ -722,8 +712,6 @@ object JapaneseSyncDialogStrings : SyncDialogStrings {
     override val errorNoSubscriptionTitle = "サブスクリプションの期限切れ"
     override val errorNoSubscriptionMessage =
         "サブスクリプションの期限が切れました。同期は無効になります。アカウント画面でサブスクリプションの状態を更新してください"
-    override val errorNotAuthenticatedTitle = "セッションの有効期限が切れました"
-    override val errorNotAuthenticatedMessage = "アカウントに再ログインしてください"
     override val errorUnexpectedErrorTitle = "予期しないエラー"
     override val errorUnexpectedErrorMessage = "不明な問題が発生しました"
     override val errorUnsupportedDataTitle = "サーバー上のデータはサポートされていません"

@@ -44,6 +44,7 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
         }
     }
 
+    @OptIn(ExperimentalSerializationApi::class)
     override suspend fun readBackupZip(
         file: PlatformFile,
         action: suspend (BackupArchiveData) -> Unit

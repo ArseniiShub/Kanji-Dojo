@@ -1,16 +1,19 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -18,13 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.Dimens
-import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -37,51 +41,84 @@ fun VocabPracticeFlashcardUI(
     answers: PracticeAnswers,
     onRevealAnswerClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
-    onInfoClick: () -> Unit
+    onInfoClick: () -> Unit,
+    onEditClick: () -> Unit
 ) {
 
     AutopaddedScrollableColumn(
         modifier = Modifier.fillMaxSize(),
         bottomOverlayContent = {
-            FlashcardPracticeAnswerButtonsRow(
-                answers = answers,
-                showAnswer = reviewState.showAnswer,
-                onRevealAnswerClick = onRevealAnswerClick,
-                onAnswerClick = onNextClick
-            )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Edit / open details sit right above the SRS answer buttons,
+                // hidden until the answer is revealed (as they were in the
+                // top bar)
+                if (reviewState.showAnswer.value) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 20.dp, bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)
+                    ) {
+                        IconButton(onClick = onEditClick) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                        IconButton(onClick = onInfoClick) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowOutward,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            )
+                        }
+                    }
+                }
+                FlashcardPracticeAnswerButtonsRow(
+                    answers = answers,
+                    showAnswer = reviewState.showAnswer,
+                    onRevealAnswerClick = onRevealAnswerClick,
+                    onAnswerClick = onNextClick
+                )
+            }
         }
     ) {
 
         val meaningUI = @Composable {
-            CenteredBoxWithSide(
-                modifier = Modifier.widthIn(max = 400.dp),
-                placeSideContentAtStart = false,
-                centerContent = {
-                    Text(
-                        text = reviewState.meaning,
-                        style = MaterialTheme.typography.displaySmall,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                sideContent = {
-                    IconButton(
-                        enabled = reviewState.showAnswer.value,
-                        onClick = onInfoClick
-                    ) {
-                        Icon(Icons.Default.ArrowOutward, null)
-                    }
-                }
+            Text(
+                text = reviewState.meaning,
+                style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
-        val wordUI = @Composable { furigana: FuriganaString ->
-            FuriganaText(
-                furiganaString = furigana,
-                textStyle = MaterialTheme.typography.displayLarge,
-                annotationTextStyle = MaterialTheme.typography.bodyLarge
-            )
+        val wordUI = @Composable { furigana: FuriganaString, revealed: Boolean ->
+            val (word, reading) = furigana.splitWordAndReading()
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                FuriganaText(
+                    furiganaString = word,
+                    textStyle = MaterialTheme.typography.displayLarge,
+                    // Tighter line height to reduce the space above and
+                    // below the furigana
+                    annotationTextStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 18.sp),
+                    // The furigana space is always laid out (transparent
+                    // before the reveal) so the word stays in place when
+                    // the annotations appear
+                    annotationColor = if (revealed) null else Color.Transparent
+                )
+                if (revealed && reading != null) {
+                    Text(
+                        text = reading,
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                }
+            }
         }
 
         val sentenceUI = @Composable { showTranslation: Boolean ->
@@ -126,14 +163,13 @@ fun VocabPracticeFlashcardUI(
 
                 if (reviewState.showAnswer.value) {
                     Spacer(Modifier.height(8.dp))
-                    wordUI(reviewState.reading)
+                    wordUI(reviewState.reading, true)
                     sentenceUI(true)
                 }
 
             } else {
 
-                val text = reviewState.run { if (showAnswer.value) reading else noFuriganaReading }
-                wordUI(text)
+                wordUI(reviewState.reading, reviewState.showAnswer.value)
 
                 if (reviewState.showAnswer.value) {
                     Spacer(Modifier.height(Dimens.SpacingMid))
@@ -148,4 +184,20 @@ fun VocabPracticeFlashcardUI(
 
     }
 
+}
+
+/**
+ * Splits the reading into the word itself and the trailing kana reading
+ * appended in brackets by [ua.syt0r.kanji.core.app_data.data.formattedKanaReading]
+ * (e.g. `気にする【きにする】` -> word `気にする`, reading `きにする`),
+ * so the reading can be rendered smaller, on a line below the word.
+ * The brackets are a disambiguation for the inline form and are dropped
+ * once the reading gets a dedicated line.
+ */
+private fun FuriganaString.splitWordAndReading(): Pair<FuriganaString, String?> {
+    val compounds = this.compounds
+    val reading = compounds.lastOrNull()?.takeIf {
+        it.text.length >= 2 && it.text.startsWith("【") && it.text.endsWith("】")
+    } ?: return this to null
+    return FuriganaString(compounds.dropLast(1)) to reading.text.removeSurrounding("【", "】")
 }

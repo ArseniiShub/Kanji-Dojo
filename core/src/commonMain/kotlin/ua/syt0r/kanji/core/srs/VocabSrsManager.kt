@@ -13,6 +13,7 @@ interface VocabSrsManager {
     val dataChangeFlow: SharedFlow<Unit>
     suspend fun getDecks(): VocabSrsDecksData
     suspend fun getDeck(deckId: Long): VocabSrsDeck
+    suspend fun getSrsStatus(srsCard: SrsCard?): SrsItemStatus
 }
 
 typealias VocabSrsDecksData = SrsDecksData<VocabSrsDeck, VocabPracticeType>
@@ -52,7 +53,8 @@ class DefaultVocabSrsManager(
     }
 
     override suspend fun getDeck(deckId: Long): VocabSrsDeck {
-        return getDecksInternal().decks.first { it.id == deckId }
+        return getDecksInternal().decks.firstOrNull { it.id == deckId }
+            ?: error("Deck with id[$deckId] is not present in the user database")
     }
 
     override suspend fun getDeckDescriptors(): List<VocabSrsDeckDescriptor> {

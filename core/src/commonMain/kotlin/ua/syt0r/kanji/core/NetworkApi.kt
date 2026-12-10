@@ -37,9 +37,7 @@ interface NetworkApi {
     ): Result<SubscriptionResponse<Unit>>
 
     suspend fun postFeedback(data: FeedbackApiData): Result<Unit>
-    suspend fun postDonationPurchase(data: DonationPurchaseApiData): Result<Unit>
     suspend fun getDonations(): Result<List<ApiDonation>>
-    suspend fun postSubscription(purchaseJson: String): Result<Unit>
     suspend fun postTextAnalysisRequest(
         request: ApiTextAnalysisRequest
     ): Result<SubscriptionResponse<ApiTextAnalysisResponse>>
@@ -120,12 +118,6 @@ data class FeedbackApiData(
     val userData: JsonObject
 )
 
-data class DonationPurchaseApiData(
-    val email: String,
-    val message: String,
-    val purchasesJson: List<String>
-)
-
 @Serializable
 data class ApiDonation(
     val time: Long,
@@ -198,33 +190,9 @@ class DefaultNetworkApi(
         }
     }
 
-    override suspend fun postDonationPurchase(data: DonationPurchaseApiData) = safeRequestUnit {
-        val requestBody = JsonObject(
-            mapOf(
-                "email" to JsonPrimitive(data.email),
-                "message" to JsonPrimitive(data.message),
-                "paymentsJson" to JsonArray(
-                    content = data.purchasesJson.map { JsonPrimitive(it) }
-                )
-            )
-        )
-
-        networkClients.unauthenticatedClient.post(SPONSOR_URL) {
-            contentType(ContentType.Application.Json)
-            setBody(requestBody.toString())
-        }
-    }
-
     override suspend fun getDonations(): Result<List<ApiDonation>> {
         return safeRequest { networkClients.unauthenticatedClient.get(DONATIONS_URL) }
             .mapCatching { json.decodeFromString(it.bodyAsText()) }
-    }
-
-    override suspend fun postSubscription(purchaseJson: String): Result<Unit> = safeRequestUnit {
-        networkClients.authenticatedClient.post(SUBSCRIPTION_URL) {
-            contentType(ContentType.Application.Json)
-            setBody(purchaseJson)
-        }
     }
 
     override suspend fun postTextAnalysisRequest(
@@ -286,9 +254,7 @@ class DefaultNetworkApi(
         const val GET_SYNC_URL = "$BASE/sync/get"
         const val UPDATE_SYNC_URL = "$BASE/sync/update"
         const val FEEDBACK_URL = "$BASE/feedback"
-        const val SPONSOR_URL = "$BASE/sponsor"
         const val DONATIONS_URL = "$BASE/donations"
-        const val SUBSCRIPTION_URL = "$BASE/play-billing-subscription"
         const val TEXT_ANALYSIS_URL = "$BASE/text-analysis"
 
         const val SUBSCRIPTION_ALERT_HTTP_HEADER_NAME = "X-Subscription-Alert"

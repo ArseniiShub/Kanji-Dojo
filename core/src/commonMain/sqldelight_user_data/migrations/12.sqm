@@ -1,0 +1,5 @@
+PRAGMA user_version = 13;
+
+-- No-op: an earlier local build used this version to add a position column to
+-- vocab_deck_entry; 13.sqm drops that column again, so version 12 databases
+-- migrate straight through to the final schema.

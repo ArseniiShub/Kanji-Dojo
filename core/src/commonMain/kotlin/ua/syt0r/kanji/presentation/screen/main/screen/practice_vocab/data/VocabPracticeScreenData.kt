@@ -6,6 +6,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.srs.SrsCardKey
+import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterState
@@ -54,6 +55,8 @@ sealed interface VocabPracticeConfiguration {
 
 sealed interface VocabReviewState {
 
+    val deckId: Long
+    val savedCard: SavedVocabCard
     val meaning: String
     val vocabReference: InfoScreenData.Vocab
 

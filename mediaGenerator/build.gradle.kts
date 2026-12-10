@@ -1,5 +1,3 @@
-import org.jetbrains.compose.ExperimentalComposeLibrary
-
 plugins {
     kotlin("multiplatform")
     kotlin("plugin.compose")
@@ -17,16 +15,6 @@ kotlin {
             implementation(project(":core"))
             implementation(libs.coil.network.okhttp)
             implementation(libs.coil.compose)
-        }
-    }
-
-    sourceSets.commonTest {
-        dependencies {
-            implementation(kotlin("test"))
-            @OptIn(ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
-            @OptIn(ExperimentalComposeLibrary::class)
-            implementation(compose.uiTestJUnit4)
         }
     }
 

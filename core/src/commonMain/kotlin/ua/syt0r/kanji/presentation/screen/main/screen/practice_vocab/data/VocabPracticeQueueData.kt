@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.srs.SrsCard
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.stroke_evaluator.KanjiStrokeEvaluator
+import ua.syt0r.kanji.core.user_data.database.SavedVocabCard
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterConfiguration
@@ -97,7 +98,10 @@ data class CharacterWriterData(
 
 sealed interface VocabPracticeItemData {
 
-    fun toReviewState(coroutineScope: CoroutineScope): MutableVocabReviewState
+    fun toReviewState(
+        coroutineScope: CoroutineScope,
+        descriptor: VocabPracticeQueueItemDescriptor
+    ): MutableVocabReviewState
 
     data class Flashcard(
         val reading: FuriganaString,
@@ -105,18 +109,22 @@ sealed interface VocabPracticeItemData {
         val meaning: String,
         val exampleSentence: VocabExampleSentence?,
         val showMeaningInFront: Boolean,
-        val vocabReference: InfoScreenData.Vocab
+        val vocabReference: InfoScreenData.Vocab,
+        val savedCard: SavedVocabCard
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            descriptor: VocabPracticeQueueItemDescriptor
         ) = MutableVocabReviewState.Flashcard(
             reading,
             hiddenReading,
             meaning,
             exampleSentence,
             showMeaningInFront,
-            vocabReference
+            vocabReference,
+            descriptor.deckId,
+            savedCard
         )
 
     }
@@ -130,9 +138,11 @@ sealed interface VocabPracticeItemData {
         val correctAnswer: String,
         val showMeaning: Boolean,
         val vocabReference: InfoScreenData.Vocab,
+        val savedCard: SavedVocabCard
     ) : VocabPracticeItemData {
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            descriptor: VocabPracticeQueueItemDescriptor
         ) = MutableVocabReviewState.Reading(
             questionCharacter = question,
             revealedReading = revealedReading,
@@ -141,7 +151,9 @@ sealed interface VocabPracticeItemData {
             answers = answers.shuffled(),
             correctAnswer = correctAnswer,
             showMeaning = showMeaning,
-            vocabReference = vocabReference
+            vocabReference = vocabReference,
+            deckId = descriptor.deckId,
+            savedCard = savedCard
         )
     }
 
@@ -151,11 +163,13 @@ sealed interface VocabPracticeItemData {
         val writerData: List<Pair<String, CharacterWriterData?>>,
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
-        val showKanaReading: Boolean
+        val showKanaReading: Boolean,
+        val savedCard: SavedVocabCard
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
-            coroutineScope: CoroutineScope
+            coroutineScope: CoroutineScope,
+            descriptor: VocabPracticeQueueItemDescriptor
         ) = MutableVocabReviewState.Writing(
             meaning = meaning,
             summaryReading = summaryReading,
@@ -178,7 +192,9 @@ sealed interface VocabPracticeItemData {
             },
             vocabReference = vocabReference,
             kanaReading = kanaReading,
-            showKanaReading = showKanaReading
+            showKanaReading = showKanaReading,
+            deckId = descriptor.deckId,
+            savedCard = savedCard
         )
 
     }
@@ -198,6 +214,8 @@ sealed interface MutableVocabReviewState {
         override val exampleSentence: VocabExampleSentence?,
         override val showMeaningInFront: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
+        override val deckId: Long,
+        override val savedCard: SavedVocabCard
     ) : MutableVocabReviewState, VocabReviewState.Flashcard {
 
         override val showAnswer: MutableState<Boolean> = mutableStateOf(false)
@@ -216,6 +234,8 @@ sealed interface MutableVocabReviewState {
         override val correctAnswer: String,
         override val showMeaning: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
+        override val deckId: Long,
+        override val savedCard: SavedVocabCard
     ) : MutableVocabReviewState, VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
@@ -232,7 +252,9 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val vocabReference: InfoScreenData.Vocab,
         override val kanaReading: String,
-        override val showKanaReading: Boolean
+        override val showKanaReading: Boolean,
+        override val deckId: Long,
+        override val savedCard: SavedVocabCard
     ) : MutableVocabReviewState, VocabReviewState.Writing {
         override val asImmutable: VocabReviewState.Writing = this
         override val selected: MutableState<VocabCharacterWritingData> = mutableStateOf(

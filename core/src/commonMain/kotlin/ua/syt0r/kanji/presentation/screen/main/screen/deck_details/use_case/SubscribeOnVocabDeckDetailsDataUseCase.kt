@@ -60,7 +60,9 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
         val vocabCards = vocabPracticeRepository.getAllCards()
             .associateBy { it.cardId }
 
-        val deckCards = deckInfo.items.map { vocabCards.getValue(it) }
+        // deckInfo.items may come from a cache snapshot taken before a recent write, so a
+        // card could be missing from the fresh vocabCards read — skip it instead of crashing.
+        val deckCards = deckInfo.items.mapNotNull { vocabCards[it] }
         val wordsWithNoMeanings = deckCards.filter { it.data.meaning == null }
             .mapNotNull { it.data.dictionaryId }
             .toSet()

@@ -96,25 +96,43 @@ class DeckEditViewModel(
     override fun notifyVocabCardResult(
         editResult: VocabCardEditResult
     ) {
-        wasDeckEdited.value = true
+        val editingState = vocabDeckEditingStateOrNull
+            ?: return
         when (editResult) {
             is VocabCardEditResult.Existing -> {
-                vocabDeckEditingState.list.value[editResult.index].editResult.value = editResult
+                val list = editingState.list.value
+                if (editResult.index !in list.indices) return
+                list[editResult.index].editResult.value = editResult
+            }
+
+            is VocabCardEditResult.CardEdit -> {
+                // A quick-edit result from the practice screen: the practice
+                // screen consumes it on re-entry, a stale one here is dropped
+                // without marking the deck as edited
+                return
             }
 
             is VocabCardEditResult.New -> viewModelScope.launch {
-                val list = vocabDeckEditingState.list.value
+                val list = editingState.list.value
                 val newItem = VocabDeckEditListItem(
                     index = list.size,
                     cardData = editResult.cardData,
                     savedVocabCard = null,
                     initialAction = DeckEditItemAction.Add
                 ).also { loadDeckEditVocabDataUseCase.handleMeaningLoading(it, viewModelScope) }
-                vocabDeckEditingState.list.value = list.plus(newItem)
+                editingState.list.value = list.plus(newItem)
             }
         }
-
+        wasDeckEdited.value = true
     }
+
+    /**
+     * The vocab deck state is only initialized after the async load completes.
+     * A stale result consumed on a fresh open (or a letter deck) must be
+     * dropped instead of touching the uninitialized lateinit.
+     */
+    private val vocabDeckEditingStateOrNull: MutableVocabDeckEditingState?
+        get() = if (this::vocabDeckEditingState.isInitialized) this.vocabDeckEditingState else null
 
     override fun searchCharacters(input: String) = letterEditingState.runUnit {
         searching.value = true
@@ -158,7 +176,9 @@ class DeckEditViewModel(
     }
 
     override fun saveDeck() {
-        val loadedState = _state.value as ScreenState.Loaded
+        // A double tap on the save button is ignored: by the second call the
+        // state is no longer Loaded and the old unchecked cast would crash.
+        val loadedState = _state.value as? ScreenState.Loaded ?: return
         _state.value = ScreenState.SavingChanges
         viewModelScope.launch {
             saveDeckUseCase(configuration, deckTitle.value, loadedState.getCurrentList())
@@ -167,6 +187,7 @@ class DeckEditViewModel(
     }
 
     override fun deleteDeck() {
+        if (_state.value !is ScreenState.Loaded) return
         _state.value = ScreenState.Deleting
         viewModelScope.launch {
             deleteDeckUseCase(configuration)

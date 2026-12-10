@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.ClickableText
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.sp
 import ua.syt0r.kanji.core.app_data.WordClassification
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.presentation.common.clickable
-import ua.syt0r.kanji.presentation.common.detectUrlClick
+
 import ua.syt0r.kanji.presentation.common.jsonSaver
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.DeckPickerScreenContract.ScreenState
@@ -67,8 +67,7 @@ fun DeckPickerScreenUI(
     onUpButtonClick: () -> Unit,
     createEmpty: () -> Unit,
     onLetterDeckClick: (classification: CharacterClassification, title: String) -> Unit,
-    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit,
-    onLinkClick: (String) -> Unit
+    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit
 ) {
 
     Scaffold(
@@ -101,8 +100,7 @@ fun DeckPickerScreenUI(
                     screenState = screenState,
                     createEmpty = createEmpty,
                     onLetterDeckClick = onLetterDeckClick,
-                    onVocabDeckClick = onVocabDeckClick,
-                    onLinkClick = onLinkClick
+                    onVocabDeckClick = onVocabDeckClick
                 )
             }
 
@@ -128,8 +126,7 @@ private fun LoadedState(
     screenState: ScreenState.Loaded,
     createEmpty: () -> Unit,
     onLetterDeckClick: (classification: CharacterClassification, title: String) -> Unit,
-    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit,
-    onLinkClick: (String) -> Unit
+    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit
 ) {
 
     val categoryWithIndexMap = screenState.categories.mapIndexed { i, c -> i to c }
@@ -188,11 +185,8 @@ private fun LoadedState(
                     val description = resolveString(category.description)
                     ListItem(
                         headlineContent = {
-                            ClickableText(
+                            Text(
                                 text = description,
-                                onClick = { position ->
-                                    description.detectUrlClick(position, onLinkClick)
-                                },
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
                                     textAlign = TextAlign.Justify

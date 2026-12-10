@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ import ua.syt0r.kanji.snackbar_sub_expired_message
 import ua.syt0r.kanji.update_snackbar_action
 import ua.syt0r.kanji.update_snackbar_title
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MainScreenViewModel(
     private val viewModelScope: CoroutineScope,
     appPreferences: PreferencesContract.AppPreferences,

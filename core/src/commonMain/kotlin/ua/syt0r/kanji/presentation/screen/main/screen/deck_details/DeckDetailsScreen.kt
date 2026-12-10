@@ -49,7 +49,7 @@ fun DeckDetailsScreen(
         },
         navigateToCardDetails = {
             val screenData = it.data.card.data
-                .run { InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading) }
+                .run { InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading, meaning) }
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },
         startGroupReview = { group ->

@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -199,6 +200,7 @@ class DefaultRecordingState(
         grabber.release()
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun waitForCaptureCoordinates(): Rect =
         snapshotFlow { windowInfo.isWindowFocused }
             .filter { it }

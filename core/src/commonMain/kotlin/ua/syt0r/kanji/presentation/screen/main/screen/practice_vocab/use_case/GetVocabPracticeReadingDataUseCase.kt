@@ -77,7 +77,8 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             answers = answers,
             correctAnswer = correctAnswer,
             showMeaning = descriptor.showMeaning || forceShowMeaning,
-            vocabReference = card.toInfoScreenData()
+            vocabReference = card.toInfoScreenData(),
+            savedCard = card.card
         )
     }
 

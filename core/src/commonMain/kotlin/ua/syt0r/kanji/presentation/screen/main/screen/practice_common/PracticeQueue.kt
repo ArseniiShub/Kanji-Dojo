@@ -101,6 +101,10 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected abstract suspend fun getReviewState(item: QueueItem, answers: PracticeAnswers): State
     protected abstract fun getSummaryState(): State
 
+    protected fun setState(state: State) {
+        _state.value = state
+    }
+
     override suspend fun initialize(items: List<Descriptor>) {
         practiceStartInstant = timeUtils.now()
         queue = items.map { it.toQueueItem() }.toMutableList()

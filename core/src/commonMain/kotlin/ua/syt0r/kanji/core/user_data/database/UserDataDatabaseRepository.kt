@@ -34,7 +34,13 @@ interface VocabPracticeRepository : ObservableRepository {
     suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>)
     suspend fun deleteDeck(id: Long)
     suspend fun getDecks(): List<VocabDeck>
-    suspend fun getDecksContainingWord(kanji: String?, kana: String): List<Long>
+    suspend fun getDecksContainingWord(kanji: String?, kana: String, wordId: Long?): List<Long>
+
+    /**
+     * Same matching as [getDecksContainingWord], but returns the matching entries with
+     * their deck titles (one row per entry).
+     */
+    suspend fun getDecksContainingEntry(kanji: String?, kana: String, wordId: Long?): List<VocabDeckEntryInfo>
 
     suspend fun updateDeck(
         id: Long,
@@ -45,7 +51,9 @@ interface VocabPracticeRepository : ObservableRepository {
     )
 
     suspend fun addCard(deckId: Long, data: VocabCardData)
+    suspend fun updateCard(cardId: Long, data: VocabCardData)
     suspend fun deleteCard(id: Long)
+    suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, wordId: Long?)
     suspend fun getCardIdList(deckId: Long): List<Long>
     suspend fun getAllCards(): List<SavedVocabCard>
 }

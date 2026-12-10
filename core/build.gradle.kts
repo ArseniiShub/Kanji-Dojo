@@ -1,6 +1,7 @@
-@file:OptIn(ExperimentalBuildToolsApi::class)
+@file:OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
 
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 
 plugins {
     kotlin("multiplatform")
@@ -16,14 +17,13 @@ kotlin {
 
     jvm()
     androidTarget()
-    iosX64()
-    iosArm64()
-    iosSimulatorArm64()
 
     jvmToolchain(17)
     compilerOptions {
         languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
         apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
+        // PlatformFile is an intentional expect/actual class; opt out of the beta warning
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     sourceSets {
@@ -58,11 +58,6 @@ kotlin {
                 api(libs.compose.reorderable)
             }
         }
-        val commonTest by getting {
-            dependencies {
-                implementation(kotlin("test"))
-            }
-        }
         val androidMain by getting {
             dependencies {
                 implementation(libs.sqldelight.android.driver)
@@ -90,12 +85,6 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
                 implementation(libs.ktor.server.netty)
-            }
-        }
-        iosMain {
-            dependencies {
-                implementation(libs.sqldelight.native.sqlite.driver)
-                implementation(libs.ktor.client.darwin)
             }
         }
     }
@@ -173,15 +162,4 @@ buildConfig {
         )
     }
 
-    sourceSets.getByName("iosMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceWav.fileName
-        )
-    }
-
-}
-
-tasks.withType<Test> {
-    useJUnitPlatform()
 }

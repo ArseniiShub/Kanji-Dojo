@@ -2,9 +2,12 @@ package ua.syt0r.kanji.presentation.dialog
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -37,18 +41,27 @@ import org.koin.compose.koinInject
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
+import ua.syt0r.kanji.core.srs.SrsCardRepository
+import ua.syt0r.kanji.core.srs.SrsItemStatus
+import ua.syt0r.kanji.core.srs.VocabSrsManager
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import ua.syt0r.kanji.presentation.common.AppCheckBox
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
+import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.FilledTextField
 import ua.syt0r.kanji.save_word_dialog_button_add
 import ua.syt0r.kanji.save_word_dialog_button_cancel
+import ua.syt0r.kanji.save_word_dialog_button_remove
+import ua.syt0r.kanji.save_word_dialog_completed_removed_message
 import ua.syt0r.kanji.save_word_dialog_completed_state_message
-import ua.syt0r.kanji.save_word_dialog_contains_hint
 import ua.syt0r.kanji.save_word_dialog_create_deck_button
 import ua.syt0r.kanji.save_word_dialog_create_deck_title_hint
+import ua.syt0r.kanji.save_word_dialog_removing_state_message
+import ua.syt0r.kanji.save_word_dialog_save_with_kanji
 import ua.syt0r.kanji.save_word_dialog_saving_state_message
 import ua.syt0r.kanji.save_word_dialog_title
 
@@ -56,7 +69,10 @@ import ua.syt0r.kanji.save_word_dialog_title
 private fun JapaneseWord.toCardData() = VocabCardData(
     kanjiReading = reading.kanjiReading,
     kanaReading = reading.kanaReading,
-    meaning = combinedGlossary(),
+    // No stored meaning: the card keeps its dictionary id and the meaning is
+    // resolved from the dictionary at display time — the same mode the edit
+    // screen's "use dictionary meaning" option produces
+    meaning = null,
     dictionaryId = id
 )
 
@@ -83,7 +99,10 @@ fun SaveWordDialog(
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,
         title = {
-            val label = cardData.run { formattedVocabStringReading(kanaReading, kanjiReading) }
+            // The title follows the "save with kanji" toggle, so the user sees the
+            // exact form the card will be saved in
+            val effective = dialogState.effectiveCardData
+            val label = effective.run { formattedVocabStringReading(kanaReading, kanjiReading) }
             Text(
                 text = stringResource(Res.string.save_word_dialog_title, label)
             )
@@ -105,26 +124,63 @@ fun SaveWordDialog(
             }
         },
         buttons = {
-            TextButton(onDismissRequest) {
-                Text(
-                    text = stringResource(Res.string.save_word_dialog_button_cancel)
-                )
-            }
-            val isAddButtonEnabled = remember {
-                derivedStateOf {
-                    dialogState.state.value.let {
-                        (it is AddingState.SelectingDeck && it.selectedDeck.value != null) ||
-                                (it is AddingState.CreateNewDeck && it.title.value.isNotEmpty())
+            // Single row: the "save with kanji" option (left, aligned with the deck
+            // names above) and the action buttons (right). It lives here instead of
+            // the deck list, so it does not take vertical space.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (dialogState.canToggleKanji) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .clickable(onClick = { dialogState.toggleKanji() })
+                            .padding(vertical = 8.dp)
+                    ) {
+                        AppCheckBox(checked = dialogState.saveWithKanji.value)
+                        Text(
+                            text = stringResource(Res.string.save_word_dialog_save_with_kanji),
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                } else {
+                    Spacer(Modifier.weight(1f))
+                }
+                TextButton(onDismissRequest) {
+                    Text(
+                        text = stringResource(Res.string.save_word_dialog_button_cancel)
+                    )
+                }
+                val isAddButtonEnabled = remember {
+                    derivedStateOf {
+                        dialogState.state.value.let {
+                            (it is AddingState.SelectingDeck && it.selectedDeck.value != null) ||
+                                    (it is AddingState.CreateNewDeck && it.title.value.isNotEmpty())
+                        }
                     }
                 }
-            }
-            TextButton(
-                onClick = { dialogState.save() },
-                enabled = isAddButtonEnabled.value
-            ) {
-                Text(
-                    text = stringResource(Res.string.save_word_dialog_button_add)
-                )
+                val isRemovingSelectedDeck = remember {
+                    derivedStateOf {
+                        val state = dialogState.state.value
+                        state is AddingState.SelectingDeck &&
+                                state.decks.firstOrNull { it.id == state.selectedDeck.value }?.srsStatus != null
+                    }
+                }
+                TextButton(
+                    onClick = { dialogState.save() },
+                    enabled = isAddButtonEnabled.value
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isRemovingSelectedDeck.value) Res.string.save_word_dialog_button_remove
+                            else Res.string.save_word_dialog_button_add
+                        )
+                    )
+                }
             }
         }
     )
@@ -155,10 +211,8 @@ private fun DialogContent(
                 state.decks.forEach { deck ->
                     AppListItem(
                         headlineContent = { Text(deck.title) },
-                        supportingContent = if (deck.alreadyContains) {
-                            { Text(stringResource(Res.string.save_word_dialog_contains_hint)) }
-                        } else {
-                            null
+                        leadingContent = deck.srsStatus?.let { status ->
+                            { SrsStatusDot(status) }
                         },
                         trailingContent = {
                             if (deck.id == state.selectedDeck.value)
@@ -189,21 +243,27 @@ private fun DialogContent(
             )
         }
 
-        AddingState.Saving -> {
+        is AddingState.Saving -> {
             Text(
-                text = stringResource(Res.string.save_word_dialog_saving_state_message),
+                text = stringResource(
+                    if (state.removing) Res.string.save_word_dialog_removing_state_message
+                    else Res.string.save_word_dialog_saving_state_message
+                ),
                 modifier = Modifier.fillMaxWidth().wrapContentWidth()
             )
         }
 
-        AddingState.Completed -> {
+        is AddingState.Completed -> {
             Row(
                 modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = stringResource(Res.string.save_word_dialog_completed_state_message)
+                    text = stringResource(
+                        if (state.removed) Res.string.save_word_dialog_completed_removed_message
+                        else Res.string.save_word_dialog_completed_state_message
+                    )
                 )
                 Icon(
                     imageVector = Icons.Default.Check,
@@ -235,24 +295,35 @@ private sealed interface AddingState {
         val title: MutableState<String>
     ) : AddingState
 
-    data object Saving : AddingState
-    data object Completed : AddingState
+    data class Saving(val removing: Boolean) : AddingState
+    data class Completed(val removed: Boolean) : AddingState
 }
 
 private data class AddingDeckInfo(
     val id: Long,
     val title: String,
-    val alreadyContains: Boolean
+    /**
+     * The word's SRS state in this deck for the practice type selected on the
+     * Vocab tab (the same state the dashboard shows), or null when the deck does
+     * not contain the word.
+     */
+    val srsStatus: SrsItemStatus?
 )
 
 @Composable
 private fun rememberDialogState(vocabCardData: VocabCardData): SaveWordDialogState {
     val repository = koinInject<VocabPracticeRepository>()
+    val srsCardRepository = koinInject<SrsCardRepository>()
+    val vocabSrsManager = koinInject<VocabSrsManager>()
+    val appPreferences = koinInject<PreferencesContract.AppPreferences>()
     val coroutineScope = rememberCoroutineScope()
     return remember {
         SaveWordDialogState(
             vocabCardData = vocabCardData,
             repository = repository,
+            srsCardRepository = srsCardRepository,
+            vocabSrsManager = vocabSrsManager,
+            appPreferences = appPreferences,
             coroutineScope = coroutineScope
         )
     }
@@ -261,27 +332,90 @@ private fun rememberDialogState(vocabCardData: VocabCardData): SaveWordDialogSta
 private class SaveWordDialogState(
     private val vocabCardData: VocabCardData,
     private val repository: VocabPracticeRepository,
+    private val srsCardRepository: SrsCardRepository,
+    private val vocabSrsManager: VocabSrsManager,
+    private val appPreferences: PreferencesContract.AppPreferences,
     private val coroutineScope: CoroutineScope,
 ) {
 
     private val _state = mutableStateOf<AddingState>(AddingState.Loading)
     val state: State<AddingState> = _state
 
+    /**
+     * Whether the card is saved with its kanji expression. Defaults to on when the
+     * word has a kanji form; when off, the card is saved with the kana reading only
+     * (kanji_reading = null), for words that are usually written in kana.
+     */
+    val saveWithKanji = mutableStateOf(vocabCardData.kanjiReading != null)
+
+    val canToggleKanji: Boolean = vocabCardData.kanjiReading != null
+
+    val effectiveCardData: VocabCardData
+        get() = if (saveWithKanji.value) vocabCardData
+        else vocabCardData.copy(kanjiReading = null)
+
     init {
         coroutineScope.launch {
-            val decksWithWord = repository
-                .getDecksContainingWord(vocabCardData.kanjiReading, vocabCardData.kanaReading)
-                .toSet()
+            // a deck "contains" the word when it has a card of the same displayed form, or the
+            // same dictionary word when one side is kana-less (see getVocabDecksWithEntryLike)
+            val decksContainingWord = decksContainingWord()
+            // Same deck order as the Vocab dashboard (position, or last review date
+            // depending on the sort preference) — getDecks() returns the decks sorted
+            val orderIndex = vocabSrsManager.getDecks().decks
+                .withIndex().associate { (index, deck) -> deck.id to index }
             _state.value = AddingState.SelectingDeck(
-                decks = repository.getDecks().map {
-                    AddingDeckInfo(
-                        id = it.id,
-                        title = it.title,
-                        alreadyContains = decksWithWord.contains(it.id)
-                    )
-                },
+                decks = repository.getDecks()
+                    .sortedBy { orderIndex[it.id] ?: Int.MAX_VALUE }
+                    .map {
+                        AddingDeckInfo(
+                            id = it.id,
+                            title = it.title,
+                            srsStatus = decksContainingWord[it.id]
+                        )
+                    },
                 selectedDeck = mutableStateOf(null)
             )
+        }
+    }
+
+    /**
+     * The decks that contain the word, mapped to its SRS state in each of them for
+     * the practice type selected on the Vocab tab — the same state the dashboard shows.
+     */
+    private suspend fun decksContainingWord(): Map<Long, SrsItemStatus> {
+        val practiceType = ScreenVocabPracticeType
+            .from(appPreferences.vocabDashboardPracticeType.get())
+            .dataType
+        return repository
+            .getDecksContainingEntry(
+                kanji = effectiveCardData.kanjiReading,
+                kana = effectiveCardData.kanaReading,
+                wordId = effectiveCardData.dictionaryId
+            )
+            .associate { entry ->
+                entry.deckId to vocabSrsManager.getSrsStatus(
+                    srsCardRepository.get(practiceType.toSrsKey(entry.entryId))
+                )
+            }
+    }
+
+    fun toggleKanji() {
+        if (!canToggleKanji) return
+        saveWithKanji.value = !saveWithKanji.value
+        // The displayed form changed, so the "already contains" states are re-evaluated
+        // for it. For dictionary words the result is the same either way (the word-id
+        // tiebreaker covers both forms); it only matters for manually added words
+        // without a dictionary id.
+        coroutineScope.launch {
+            val decksContainingWord = decksContainingWord()
+            val current = _state.value
+            if (current is AddingState.SelectingDeck) {
+                _state.value = current.copy(
+                    decks = current.decks.map {
+                        it.copy(srsStatus = decksContainingWord[it.id])
+                    }
+                )
+            }
         }
     }
 
@@ -294,25 +428,56 @@ private class SaveWordDialogState(
     fun save() {
         val currentState = _state.value
         coroutineScope.launch {
+            var removed = false
             when (currentState) {
                 is AddingState.CreateNewDeck -> {
-                    _state.value = AddingState.Saving
+                    _state.value = AddingState.Saving(removing = false)
                     repository.createDeck(
                         title = currentState.title.value,
-                        words = listOf(vocabCardData)
+                        words = listOf(effectiveCardData)
                     )
                 }
 
                 is AddingState.SelectingDeck -> {
                     val deckId = currentState.selectedDeck.value ?: return@launch
-                    _state.value = AddingState.Saving
-                    repository.addCard(deckId, vocabCardData)
+                    val selectedDeck = currentState.decks.firstOrNull { it.id == deckId } ?: return@launch
+                    // Selecting a deck that already contains the word removes it from that deck
+                    removed = selectedDeck.srsStatus != null
+                    _state.value = AddingState.Saving(removing = removed)
+                    if (removed) {
+                        repository.deleteCardFromDeck(
+                            deckId = deckId,
+                            kanji = effectiveCardData.kanjiReading,
+                            kana = effectiveCardData.kanaReading,
+                            wordId = effectiveCardData.dictionaryId
+                        )
+                    } else {
+                        repository.addCard(deckId, effectiveCardData)
+                    }
                 }
 
                 else -> return@launch
             }
-            _state.value = AddingState.Completed
+            _state.value = AddingState.Completed(removed = removed)
         }
     }
 
+}
+
+/**
+ * The small colored dot marking a deck that already contains the word, tinted by
+ * the word's SRS state there (blue = new, yellow = due, green = done).
+ */
+@Composable
+private fun SrsStatusDot(status: SrsItemStatus) {
+    val color: Color = when (status) {
+        SrsItemStatus.New -> MaterialTheme.extraColorScheme.new
+        SrsItemStatus.Review -> MaterialTheme.extraColorScheme.due
+        SrsItemStatus.Done -> MaterialTheme.extraColorScheme.success
+    }
+    Box(
+        modifier = Modifier
+            .size(10.dp)
+            .background(color, CircleShape)
+    )
 }

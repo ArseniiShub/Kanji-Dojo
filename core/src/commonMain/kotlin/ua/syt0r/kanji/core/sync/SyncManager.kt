@@ -4,6 +4,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
@@ -50,6 +51,7 @@ class DefaultSyncManager(
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun syncFeatureStateFlow(): Flow<SyncFeatureState> {
         return accountManager.state.transformLatest { accountState ->
             when (accountState) {

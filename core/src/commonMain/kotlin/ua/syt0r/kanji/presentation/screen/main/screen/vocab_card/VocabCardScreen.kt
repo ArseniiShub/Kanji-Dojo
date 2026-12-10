@@ -76,6 +76,12 @@ fun VocabCardScreen(
         VocabCardResultStorage.resetResult()
     }
 
+    // A fast double tap on the confirm button must not navigate twice: the
+    // second navigateBack() would pop the parent screen (deck edit) as well,
+    // leaving a stale result in VocabCardResultStorage that crashed the deck
+    // edit on its next open.
+    val hasLeft = remember { mutableStateOf(false) }
+
     val viewModel = getMultiplatformViewModel<VocabCardScreenContract.ViewModel>(
         screenMode,
         cardData
@@ -85,8 +91,11 @@ fun VocabCardScreen(
         screenState = screenState,
         navigateBack = { navigationState.navigateBack() },
         setResultAndLeave = { result ->
-            VocabCardResultStorage.setResult(result)
-            navigationState.navigateBack()
+            if (!hasLeft.value) {
+                hasLeft.value = true
+                VocabCardResultStorage.setResult(result)
+                navigationState.navigateBack()
+            }
         }
     )
 
@@ -248,6 +257,16 @@ private fun ScreenUI(
                             setResultAndLeave(result)
                         }
 
+                        is VocabCardScreenMode.EditCard -> {
+                            val result = VocabCardEditResult.CardEdit(
+                                cardData = cardState.cardData,
+                                dictionaryMeaning = cardState.dictionaryMeaning,
+                                deckId = mode.deckId,
+                                cardId = mode.cardId
+                            )
+                            setResultAndLeave(result)
+                        }
+
                         VocabCardScreenMode.New -> {
                             val result = VocabCardEditResult.New(
                                 cardData = cardState.cardData,
@@ -272,6 +291,10 @@ private fun ScreenUI(
 
                     is VocabCardScreenMode.Edit -> stringResource(
                         Res.string.vocab_card_action_edit
+                    )
+
+                    is VocabCardScreenMode.EditCard -> stringResource(
+                        Res.string.vocab_card_action_save
                     )
 
                     VocabCardScreenMode.New -> stringResource(

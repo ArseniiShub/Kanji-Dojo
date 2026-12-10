@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,17 +32,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import ua.syt0r.kanji.presentation.common.AppListItem
+import ua.syt0r.kanji.presentation.common.plainTextClipEntry
 import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.icon.Copy
 import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
@@ -105,7 +108,7 @@ fun LetterInfoKanaHeading(data: LetterInfoData.Kana) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun LetterInfoKanjiHeading(data: LetterInfoData.Kanji) {
+fun LetterInfoKanjiHeading(data: LetterInfoData.Kanji, onAddToDeckClick: () -> Unit) {
 
     AppListItem(
         headlineContent = {
@@ -139,7 +142,17 @@ fun LetterInfoKanjiHeading(data: LetterInfoData.Kanji) {
 
                     }
 
-                    CopyButton(data.character)
+                    Column {
+                        CopyButton(data.character)
+                        IconButton(
+                            onClick = onAddToDeckClick
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = resolveString { info.addLettersToDeckButton }
+                            )
+                        }
+                    }
 
                 }
 
@@ -205,7 +218,8 @@ private fun CopyButton(
     modifier: Modifier = Modifier
 ) {
 
-    val clipboardManager = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val coroutineScope = rememberCoroutineScope()
     var copying by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -219,7 +233,7 @@ private fun CopyButton(
 
     IconButton(
         onClick = {
-            clipboardManager.setText(AnnotatedString(copyData))
+            coroutineScope.launch { clipboard.setClipEntry(plainTextClipEntry(copyData)) }
             copying = true
         },
         modifier = modifier

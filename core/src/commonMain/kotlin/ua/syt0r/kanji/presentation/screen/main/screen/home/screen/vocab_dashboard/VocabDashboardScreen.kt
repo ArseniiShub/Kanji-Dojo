@@ -1,15 +1,22 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenData
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.SuggestedVocabCardData
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardEditResult
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardScreenMode
 
 @Composable
 fun VocabDashboardScreen(
@@ -17,10 +24,58 @@ fun VocabDashboardScreen(
     viewModel: VocabDashboardScreenContract.ViewModel = getMultiplatformViewModel()
 ) {
 
+    LaunchedEffect(Unit) {
+        // Consumed on every re-entry (a null no-op): the word screen stores its
+        // result in the static storage and the opener picks it up — the same
+        // pattern as the practice screen. A non-CardEdit result left in the
+        // static storage is a stale one from another screen and is discarded.
+        val result = VocabCardScreenContract.VocabCardResultStorage.consumeResult()
+        if (result is VocabCardEditResult.CardEdit) {
+            viewModel.onVocabCardEditResult(result)
+        }
+    }
+
     VocabDashboardScreenUI(
         screenState = viewModel.screenState.collectAsState(),
+        searchState = viewModel.searchState.collectAsState(),
         mergeDecks = { viewModel.mergeDecks(it) },
         sortDecks = { viewModel.sortDecks(it) },
+        onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
+        onSearchWordClick = { word ->
+            val screenData = InfoScreenData.Vocab(
+                id = word.dictionaryId,
+                kanjiReading = word.kanjiReading,
+                kanaReading = word.kanaReading,
+                meaning = word.meaning
+            )
+            mainNavigationState.navigate(MainDestination.Info(screenData))
+        },
+        onSearchDeckClick = { deckId ->
+            val configuration = DeckDetailsScreenConfiguration.VocabDeck(deckId)
+            mainNavigationState.navigate(MainDestination.DeckDetails(configuration))
+        },
+        onSearchWordEditClick = { deckId, word ->
+            val destination = MainDestination.VocabCard(
+                screenMode = VocabCardScreenMode.EditCard(
+                    deckId = deckId,
+                    cardId = word.cardId
+                ),
+                cardData = SuggestedVocabCardData(
+                    cardId = word.cardId,
+                    cardData = VocabCardData(
+                        kanjiReading = word.kanjiReading,
+                        kanaReading = word.kanaReading,
+                        meaning = word.meaning,
+                        dictionaryId = word.dictionaryId
+                    ),
+                    useDictionaryMeaningByDefault = true
+                )
+            )
+            mainNavigationState.navigate(destination)
+        },
+        onSearchWordRemoveClick = { deckId, word ->
+            viewModel.removeSearchWord(deckId, word)
+        },
         createDeck = {
             val destination = MainDestination.DeckPicker(DeckPickerScreenConfiguration.Vocab)
             mainNavigationState.navigate(destination)

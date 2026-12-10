@@ -308,6 +308,7 @@ fun LazyListScope.deckDashboardListModeButtons(
     listState: DeckDashboardListState,
     mergeDecks: (DecksMergeRequestData) -> Unit,
     sortDecks: (DecksSortRequestData) -> Unit,
+    mergeSortEnabled: Boolean = true,
 ) = item {
 
     Row(
@@ -337,7 +338,8 @@ fun LazyListScope.deckDashboardListModeButtons(
                                     title = mutableStateOf("")
                                 )
                             },
-                            alignment = Alignment.Start
+                            alignment = Alignment.Start,
+                            enabled = mergeSortEnabled
                         )
                         OptionButton(
                             title = strings.sortButton,
@@ -348,7 +350,8 @@ fun LazyListScope.deckDashboardListModeButtons(
                                     sortByReviewTime = mutableStateOf(listState.sortByReviewTime)
                                 )
                             },
-                            alignment = Alignment.End
+                            alignment = Alignment.End,
+                            enabled = mergeSortEnabled
                         )
                     }
 

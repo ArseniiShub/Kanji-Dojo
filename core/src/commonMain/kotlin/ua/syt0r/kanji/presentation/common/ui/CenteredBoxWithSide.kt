@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.common.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
@@ -12,6 +13,7 @@ import kotlin.math.max
 fun CenteredBoxWithSide(
     modifier: Modifier = Modifier,
     placeSideContentAtStart: Boolean = true,
+    sideContentVerticalAlignment: Alignment.Vertical = Alignment.Top,
     sideContent: @Composable () -> Unit,
     centerContent: @Composable () -> Unit
 ) {
@@ -39,9 +41,10 @@ fun CenteredBoxWithSide(
             )
         )
 
+        val height = max(sideContentPlaceable.height, centerContentPlaceable.height)
         layout(
             width = constraints.maxWidth,
-            height = max(sideContentPlaceable.height, centerContentPlaceable.height)
+            height = height
         ) {
 
             val centerContentX = constraints.maxWidth / 2 - centerContentPlaceable.width / 2
@@ -51,14 +54,24 @@ fun CenteredBoxWithSide(
                 else -> centerContentX + centerContentPlaceable.width
             }
 
+            // When centering is requested, both contents share the same
+            // center line: the shorter one is centered around the taller.
+            val sideContentY = if (sideContentVerticalAlignment == Alignment.CenterVertically)
+                (height - sideContentPlaceable.height) / 2
+            else 0
+
+            val centerY = if (sideContentVerticalAlignment == Alignment.CenterVertically)
+                (height - centerContentPlaceable.height) / 2
+            else 0
+
             sideContentPlaceable.place(
                 x = sideContentX,
-                y = 0
+                y = sideContentY
             )
 
             centerContentPlaceable.place(
                 x = centerContentX,
-                y = 0
+                y = centerY
             )
 
         }

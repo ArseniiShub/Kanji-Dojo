@@ -12,9 +12,10 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract.Sc
 
 class InfoScreenViewModel(
     private val viewModelScope: CoroutineScope,
-    screenData: InfoScreenData,
+    private val screenData: InfoScreenData,
     private val loadLetterStateUseCase: InfoScreenContract.LoadLetterStateUseCase,
     private val loadVocabStateUseCase: InfoScreenContract.LoadVocabStateUseCase,
+    private val makeDeckEntryDueUseCase: InfoScreenContract.MakeDeckEntryDueUseCase,
     private val analyticsManager: AnalyticsManager
 ) : InfoScreenContract.ViewModel {
 
@@ -22,6 +23,13 @@ class InfoScreenViewModel(
 
     init {
         viewModelScope.launch {
+            state.value = withContext(Dispatchers.IO) { screenData.toState() }
+        }
+    }
+
+    override fun makeDeckEntryDue(entryId: Long) {
+        viewModelScope.launch {
+            makeDeckEntryDueUseCase(entryId)
             state.value = withContext(Dispatchers.IO) { screenData.toState() }
         }
     }

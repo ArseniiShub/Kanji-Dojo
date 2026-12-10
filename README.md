@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="preview_assets//inkscape_icon.svg" height=120 style="border-radius: 20px;">
+  <img src="preview_assets/inkscape_icon.svg" height=120 style="border-radius: 20px;">
 
   # Kanji Dojo
   ![Version Badge](https://img.shields.io/badge/version-v2.2.1-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
@@ -11,9 +11,6 @@
 - [About this app](#about-this-app)
 - [Screenshots](#screenshots)
 - [Downloads and Installation](#downloads)
-  * [Android](#android)
-  * [Desktop (Windows, Linux, MacOS)](#desktop)
-- [Version Comparison](#version-comparison)
 - [Contributions](#contributions)
 - [Technical Details](#technical-details)
 - [Credits](#credits)
@@ -45,32 +42,9 @@ Repository with dictionary data and parsers here: [Kanji-Dojo-Data](https://gith
 
 ## Downloads
 ### Android
-[![Play Store](https://img.shields.io/badge/Google_Play-414141?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=ua.syt0r.kanji)
 [![F-Droid](https://img.shields.io/badge/F--Droid-1976D2?style=for-the-badge&logo=f-droid&logoColor=white)](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/)
 
 1. Available in [F-Droid](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/), the same version is published in [GitHub Releases](https://github.com/syt0r/Kanji-Dojo/releases/latest)
-2. [Google Play](https://play.google.com/store/apps/details?id=ua.syt0r.kanji)
-
-### iOS
-[![App Store](https://img.shields.io/badge/App_Store-blue?style=for-the-badge&logo=appstore&logoColor=blue&color=white)](https://apps.apple.com/ua/app/kanji-dojo/id6745169386)
-
-### Desktop
-
-#### Windows
-- Download `.msi` installer from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases)
-#### Mac
-1. Download `.dmg` installer from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases) for your platform
-   - `Kanji Dojo-arm-*.dmg` for Apple Silicon
-   - `Kanji Dojo-intel-*.dmg` for devices with older Intel CPU
-2. Install the app
-   - Go to `Privacy & Security` screen in system settings and click on `Open Anyway` button under security section for `Kanji Dojo.app`
-#### Linux
-- Download `.AppImage` executable from [Github Releases](https://github.com/syt0r/Kanji-Dojo/releases)
-
-## Version comparison
-| Google Play                                                                         | F-Droid | Desktop |
-|-------------------------------------------------------------------------------------|---------|---------|
-| Firebase Analytics </br>Play services for in app review </br> Billing for donations | -       | -       |
 
 ## Contributions
 - Pull-Requests are welcome!

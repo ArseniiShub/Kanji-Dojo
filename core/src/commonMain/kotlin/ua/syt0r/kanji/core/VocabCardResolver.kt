@@ -27,7 +27,7 @@ data class ResolvedVocabDictionaryData(
 )
 
 fun ResolvedVocabCard.toInfoScreenData() =
-    InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading)
+    InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading, meaning)
 
 class VocabCardResolver(
     private val vocabPracticeRepository: VocabPracticeRepository,
@@ -40,9 +40,25 @@ class VocabCardResolver(
         debugTitle = "vocab_cards"
     )
 
+    /**
+     * Synchronously drops the cached cards. The [changesFlow]-based reset of
+     * [cardsCache] is asynchronous, so after a card is written in this
+     * process (e.g. a quick edit during practice) the caller invalidates the
+     * cache this way before re-reading to avoid a stale read.
+     */
+    fun invalidateCache() {
+        cardsCache.invalidate()
+    }
+
+    suspend fun getCard(cardId: Long): SavedVocabCard? {
+        cardsCache.await()[cardId]?.let { return it }
+        // The cache may be stale (a reset event was lost) — fall back to a fresh read.
+        return vocabPracticeRepository.getAllCards().firstOrNull { it.cardId == cardId }
+    }
+
     suspend fun resolveUserCard(cardId: Long): ResolvedVocabCard {
-        val cards = cardsCache.await()
-        val vocabCard = cards.getValue(cardId)
+        val vocabCard = getCard(cardId)
+            ?: error("Vocab card with id[$cardId] is not present in the user database")
 
         val kanjiReading = vocabCard.data.kanjiReading
         val kanaReading = vocabCard.data.kanaReading

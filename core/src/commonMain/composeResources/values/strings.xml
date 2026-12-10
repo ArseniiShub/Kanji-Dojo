@@ -8,7 +8,7 @@
 
     <string name="srs_status_new">New</string>
     <string name="srs_status_due">Due</string>
-    <string name="srs_status_done">Done</string>
+
 
     <string name="dialog_apply">Apply</string>
     <string name="dialog_cancel">Cancel</string>
@@ -58,9 +58,7 @@
     <string name="text_analysis_action_highlight">Highlight Part of Speech</string>
     <string name="text_analysis_action_save_letters">Save Letters</string>
 
-    <string name="text_analysis_save_words_counter">Selected words: %1$s</string>
-    <string name="text_analysis_save_words_cancel">Cancel</string>
-    <string name="text_analysis_save_words_apply">Add To Deck</string>
+
 
     <string name="text_analysis_save_letters_counter">Selected letters: %1$s</string>
     <string name="text_analysis_save_letters_select_kanji">Select All Kanji</string>
@@ -95,10 +93,14 @@
     <string name="save_word_dialog_contains_hint">Already contains</string>
     <string name="save_word_dialog_create_deck_button">Create New Deck</string>
     <string name="save_word_dialog_create_deck_title_hint">Enter deck title here...</string>
+    <string name="save_word_dialog_save_with_kanji">Save with kanji</string>
     <string name="save_word_dialog_saving_state_message">Adding</string>
     <string name="save_word_dialog_completed_state_message">Added</string>
     <string name="save_word_dialog_button_cancel">Cancel</string>
     <string name="save_word_dialog_button_add">Add</string>
+    <string name="save_word_dialog_button_remove">Remove</string>
+    <string name="save_word_dialog_removing_state_message">Removing</string>
+    <string name="save_word_dialog_completed_removed_message">Removed</string>
 
     <string name="migration_dialog_title">Finalizing Update</string>
     <string name="migration_dialog_loading_data">Loading data...</string>
@@ -135,8 +137,6 @@
     <string name="account_visit_website">View on Web</string>
     <string name="account_delete">Delete Account</string>
 
-    <string name="account_subscription_duration_unknown">Unknown duration format: %1$s</string>
-
     <string name="snackbar_sub_expired_message">Your subscription has expired</string>
     <string name="snackbar_sub_expired_action">Account</string>
 
@@ -163,5 +163,6 @@
     <string name="info_no_data_vocab">No data found for vocab %1$s</string>
     <string name="info_no_data_copy">Copy</string>
     <string name="info_no_data_jisho">Search on Jisho</string>
+    <string name="info_manual_word_note">Manual</string>
 
 </resources>

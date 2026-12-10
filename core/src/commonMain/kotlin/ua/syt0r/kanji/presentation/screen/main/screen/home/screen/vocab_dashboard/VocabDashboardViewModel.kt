@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboa
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.RefreshableData
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
 import ua.syt0r.kanji.presentation.LifecycleState
@@ -24,24 +26,42 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_comm
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.VocabDeckDashboardPracticeTypeItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.ScreenState
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.VocabDashboardSearchState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.MergeVocabDecksUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.SearchDeckWordsUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.SubscribeOnDashboardVocabDecksUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.UpdateVocabDecksOrderUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.use_case.VocabDeckSearchWordData
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardEditResult
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(FlowPreview::class)
 class VocabDashboardViewModel(
     private val viewModelScope: CoroutineScope,
     subscribeOnDashboardVocabDecksUseCase: SubscribeOnDashboardVocabDecksUseCase,
     private val mergeVocabDecksUseCase: MergeVocabDecksUseCase,
     private val updateDecksOrderUseCase: UpdateVocabDecksOrderUseCase,
+    private val searchDeckWordsUseCase: SearchDeckWordsUseCase,
+    private val vocabPracticeRepository: VocabPracticeRepository,
     private val preferencesRepository: PreferencesContract.AppPreferences,
     private val analyticsManager: AnalyticsManager
 ) : VocabDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
 
     private val sortRequestsChannel = Channel<DecksSortRequestData>()
+    private val searchQueryFlow = MutableStateFlow("")
 
     private val _screenState = MutableStateFlow<ScreenState>(ScreenState.Loading)
     override val screenState: StateFlow<ScreenState> = _screenState
+
+    private val _searchState = MutableStateFlow(
+        VocabDashboardSearchState(
+            query = "",
+            groups = emptyList(),
+            isLoading = false
+        )
+    )
+    override val searchState: StateFlow<VocabDashboardSearchState> = _searchState
 
     override val lifecycleState: MutableStateFlow<LifecycleState> =
         MutableStateFlow(LifecycleState.Hidden)
@@ -105,6 +125,29 @@ class VocabDashboardViewModel(
             .debounce(1.seconds)
             .onEach { updateDecksOrderUseCase.update(it) }
             .launchIn(viewModelScope)
+
+        searchQueryFlow
+            .debounce(200.milliseconds)
+            .onEach { query ->
+                if (query.trim().isEmpty()) {
+                    _searchState.value = VocabDashboardSearchState(
+                        query = query,
+                        groups = emptyList(),
+                        isLoading = false
+                    )
+                } else {
+                    val groups = searchDeckWordsUseCase(query)
+                    // Ignore stale results if the query changed while searching
+                    if (searchQueryFlow.value == query) {
+                        _searchState.value = VocabDashboardSearchState(
+                            query = query,
+                            groups = groups,
+                            isLoading = false
+                        )
+                    }
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     override fun mergeDecks(data: DecksMergeRequestData) {
@@ -115,6 +158,55 @@ class VocabDashboardViewModel(
     override fun sortDecks(data: DecksSortRequestData) {
         _screenState.value = ScreenState.Loading
         viewModelScope.launch { sortRequestsChannel.send(data) }
+    }
+
+    override fun onSearchQueryChange(query: String) {
+        searchQueryFlow.value = query
+        // Reflect the query immediately so the field value stays in sync with input.
+        // Only the group lookup is debounced (see the searchQueryFlow pipeline above).
+        _searchState.value = _searchState.value.copy(
+            query = query,
+            isLoading = query.trim().isNotEmpty()
+        )
+    }
+
+    override fun removeSearchWord(deckId: Long, word: VocabDeckSearchWordData) {
+        viewModelScope.launch {
+            vocabPracticeRepository.deleteCardFromDeck(
+                deckId = deckId,
+                kanji = word.kanjiReading,
+                kana = word.kanaReading,
+                wordId = word.dictionaryId
+            )
+            refreshCurrentSearchResults()
+        }
+    }
+
+    override fun onVocabCardEditResult(result: VocabCardEditResult.CardEdit) {
+        viewModelScope.launch {
+            vocabPracticeRepository.updateCard(result.cardId, result.cardData)
+            refreshCurrentSearchResults()
+        }
+    }
+
+    /**
+     * Re-runs the current query after the deck data changed behind it, so the
+     * displayed results drop a removed word and reflect an edited one.
+     */
+    private fun refreshCurrentSearchResults() {
+        val query = searchQueryFlow.value
+        if (query.trim().isEmpty()) return
+        viewModelScope.launch {
+            val groups = searchDeckWordsUseCase(query)
+            // Ignore stale results if the query changed while searching
+            if (searchQueryFlow.value == query) {
+                _searchState.value = VocabDashboardSearchState(
+                    query = query,
+                    groups = groups,
+                    isLoading = false
+                )
+            }
+        }
     }
 
 }

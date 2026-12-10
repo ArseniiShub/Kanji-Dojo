@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_edit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.first
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -22,7 +23,16 @@ fun DeckEditScreen(
         viewModel.initialize(configuration)
 
         val result = VocabCardScreenContract.VocabCardResultStorage.consumeResult()
-        if (result != null) viewModel.notifyVocabCardResult(result)
+        if (result != null) {
+            // The result can outlive the deck edit screen: a double tap on the
+            // word screen's confirm button pops this screen before the result
+            // is consumed, leaving it pending in the static storage. The view
+            // model state is only initialized after the async load completes,
+            // so wait for it before applying the result (a direct call on a
+            // fresh open used to crash with an uninitialized lateinit).
+            viewModel.state.first { it is DeckEditScreenContract.ScreenState.Loaded }
+            viewModel.notifyVocabCardResult(result)
+        }
     }
 
     DeckEditScreenUI(
@@ -40,7 +50,8 @@ fun DeckEditScreen(
                     InfoScreenData.Vocab(
                         id = cardData.dictionaryId,
                         kanjiReading = cardData.kanjiReading,
-                        kanaReading = cardData.kanaReading
+                        kanaReading = cardData.kanaReading,
+                        meaning = cardData.meaning
                     )
                 }
             }

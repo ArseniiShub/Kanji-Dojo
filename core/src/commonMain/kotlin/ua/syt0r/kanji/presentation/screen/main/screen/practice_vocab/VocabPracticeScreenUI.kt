@@ -46,6 +46,7 @@ fun VocabPracticeScreenUI(
     onFlashcardAnswerRevealClick: () -> Unit,
     onReadingPickerAnswerSelected: (String) -> Unit,
     onNext: (PracticeAnswer) -> Unit,
+    onEditClick: (VocabReviewState) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
     onFeedback: (JapaneseWord) -> Unit,
@@ -109,6 +110,7 @@ fun VocabPracticeScreenUI(
                         onFlashcardAnswerRevealClick = onFlashcardAnswerRevealClick,
                         onAnswerSelected = onReadingPickerAnswerSelected,
                         onNextClick = onNext,
+                        onEditClick = onEditClick,
                         onInfoClick = onInfoClick,
                         onFeedbackClick = onFeedback
                     )
@@ -206,6 +208,7 @@ private fun ScreenReview(
     onFlashcardAnswerRevealClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
+    onEditClick: (VocabReviewState) -> Unit,
     onInfoClick: (VocabReviewState) -> Unit,
     onFeedbackClick: (JapaneseWord) -> Unit
 ) {
@@ -222,6 +225,7 @@ private fun ScreenReview(
                     onRevealAnswerClick = onFlashcardAnswerRevealClick,
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
+                    onEditClick = { onEditClick(currentState) }
                 )
             }
 

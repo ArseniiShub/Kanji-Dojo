@@ -1,6 +1,7 @@
 package  ua.syt0r.kanji.presentation.screen.main.screen.home
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +18,7 @@ import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesDefaultHomeTab
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     viewModelScope: CoroutineScope,
     private val appPreferences: PreferencesContract.AppPreferences,

@@ -23,6 +23,7 @@ import ua.syt0r.kanji.presentation.common.trackList
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalUI
+import ua.syt0r.kanji.presentation.dialog.SaveLettersDialog
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
@@ -44,6 +45,16 @@ fun LetterInfoUI(
         SaveWordDialog(
             word = it,
             onDismissRequest = { wordToAddToDeck = null }
+        )
+    }
+
+    val kanjiToAddToDeck = (letterData as? LetterInfoData.Kanji)?.character
+    var showKanjiAddToDeckDialog by rememberSaveable { mutableStateOf(false) }
+    if (showKanjiAddToDeckDialog && kanjiToAddToDeck != null) {
+        SaveLettersDialog(
+            letters = listOf(kanjiToAddToDeck),
+            onSaved = {},
+            onDismissRequest = { showKanjiAddToDeckDialog = false }
         )
     }
 
@@ -81,7 +92,8 @@ fun LetterInfoUI(
             letterHeading = {
                 item {
                     LetterInfoKanjiHeading(
-                        data = letterData
+                        data = letterData,
+                        onAddToDeckClick = { showKanjiAddToDeckDialog = true }
                     )
                 }
                 val radicalsData = letterData.radicalsSectionData

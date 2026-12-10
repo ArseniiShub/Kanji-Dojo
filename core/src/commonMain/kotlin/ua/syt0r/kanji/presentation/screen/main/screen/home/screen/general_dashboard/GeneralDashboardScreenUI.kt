@@ -380,10 +380,13 @@ private fun StudyTargets(
                             notifyNothingLeftToStudy()
                             return@StudyTargetItem
                         }
+                        // each study target's options are homogeneous by construction
+                        // (its progress builder maps only its own deck type), so the
+                        // checked filters below are identity transforms
                         when (val practiceType = it.studyTarget.practiceType) {
                             is LetterPracticeType -> {
                                 val configuration = LetterPracticeScreenConfiguration(
-                                    cards = cards as List<LetterPracticeScreenConfiguration.Card>,
+                                    cards = cards.filterIsInstance<LetterPracticeScreenConfiguration.Card>(),
                                     practiceType = ScreenLetterPracticeType.from(practiceType)
                                 )
                                 val destination = MainDestination.LetterPractice(configuration)
@@ -392,7 +395,7 @@ private fun StudyTargets(
 
                             is VocabPracticeType -> {
                                 val configuration = VocabPracticeScreenConfiguration(
-                                    cards = cards as List<VocabPracticeScreenConfiguration.Card>,
+                                    cards = cards.filterIsInstance<VocabPracticeScreenConfiguration.Card>(),
                                     practiceType = ScreenVocabPracticeType.from(practiceType)
                                 )
                                 val destination = MainDestination.VocabPractice(configuration)

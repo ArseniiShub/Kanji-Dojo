@@ -12,7 +12,7 @@ interface DeckDetailsCreateLetterGroupsUseCase {
 
     operator fun invoke(
         items: List<DeckDetailsItemData.LetterData>,
-        visibleItems: List<DeckDetailsItemData>,
+        visibleItems: List<DeckDetailsItemData.LetterData>,
         type: ScreenLetterPracticeType,
         probeKanaGroups: Boolean,
         previousSelectionStates: Map<DeckDetailsListItemKey, Boolean>?,
@@ -64,7 +64,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
 
     override fun invoke(
         items: List<DeckDetailsItemData.LetterData>,
-        visibleItems: List<DeckDetailsItemData>,
+        visibleItems: List<DeckDetailsItemData.LetterData>,
         type: ScreenLetterPracticeType,
         probeKanaGroups: Boolean,
         previousSelectionStates: Map<DeckDetailsListItemKey, Boolean>?,
@@ -73,7 +73,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
         val itemsMap = items.associateBy { it.character }
         val characters = itemsMap.keys
 
-        val (chunkedGroups: List<List<DeckDetailsItemData>>, kanaGroupsFound: Boolean) = when {
+        val (chunkedGroups: List<List<DeckDetailsItemData.LetterData>>, kanaGroupsFound: Boolean) = when {
             !probeKanaGroups -> visibleItems.chunked(CharactersInGroup) to false
 
             HiraganaBaseGroups.areMatchingSets(characters) -> {
@@ -98,7 +98,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
         val groups = chunkedGroups.mapIndexed { index, groupItems ->
             createGroup(
                 index = index,
-                groupItems = groupItems as List<DeckDetailsItemData.LetterData>,
+                groupItems = groupItems,
                 practiceType = type,
                 previousSelectionStates = previousSelectionStates,
             )
@@ -116,8 +116,8 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
     }
 
     private fun List<String>.associateGroupsWithItems(
-        itemsMap: Map<String, DeckDetailsItemData>,
-    ): List<List<DeckDetailsItemData>> = map { groupString ->
+        itemsMap: Map<String, DeckDetailsItemData.LetterData>,
+    ): List<List<DeckDetailsItemData.LetterData>> = map { groupString ->
         groupString.map { char -> itemsMap.getValue(char.toString()) }
     }
 

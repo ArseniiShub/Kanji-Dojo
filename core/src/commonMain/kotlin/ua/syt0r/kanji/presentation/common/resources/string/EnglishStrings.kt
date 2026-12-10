@@ -46,7 +46,6 @@ object EnglishStrings : Strings {
 
     override val stats: StatsStrings = EnglishStatsStrings
     override val search: SearchStrings = EnglishSearchStrings
-    override val alternativeDialog: AlternativeDialogStrings = EnglishAlternativeDialogStrings
 
     override val settings: SettingsStrings = EnglishSettingsStrings
     override val reminderDialog: ReminderDialogStrings = EnglishReminderDialogStrings
@@ -63,13 +62,12 @@ object EnglishStrings : Strings {
     override val deckPicker: DeckPickerStrings = EnglishDeckPickerStrings
     override val deckEdit: DeckEditStrings = EnglishDeckEditStrings
     override val deckDetails: DeckDetailsStrings = EnglishDeckDetailsStrings
+    override val vocabDashboard: VocabDashboardStrings = EnglishVocabDashboardStrings
     override val commonPractice: CommonPracticeStrings = EnglishCommonPracticeStrings
     override val letterPractice: LetterPracticeStrings = EnglishLetterPracticeStrings
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
 
-    override val urlPickerMessage: String = "Open With"
-    override val urlPickerErrorMessage: String = "Web browser not found"
 
     override val reminderNotification: ReminderNotificationStrings =
         EnglishReminderNotificationStrings
@@ -77,7 +75,6 @@ object EnglishStrings : Strings {
 }
 
 object EnglishHomeStrings : HomeStrings {
-    override val screenTitle: String = "Kanji Dojo"
     override val generalDashboardTabLabel: String = "Home"
     override val lettersDashboardTabLabel: String = "Letters"
     override val vocabDashboardTabLabel: String = "Vocab"
@@ -149,8 +146,6 @@ object EnglishDailyLimitStrings : DailyLimitStrings {
     override val combinedLimitSwitchDescription: String = "Share limit across all practice types"
     override val newLabel: String = "New"
     override val dueLabel: String = "Due"
-    override val noteMessage: String =
-        "Note: Writing and reading reviews are counted separately towards the limit"
     override val button: String = "Save"
     override val changesSavedMessage: String = "Done"
 }
@@ -238,17 +233,7 @@ object EnglishSearchStrings : SearchStrings {
     override val radicalSheetRadicalsSectionTitle: String = "Radicals"
 }
 
-object EnglishAlternativeDialogStrings : AlternativeDialogStrings {
-    override val title: String = "Alternative expressions"
-    override val readingsTitle: String = "Readings"
-    override val meaningsTitle: String = "Meanings"
-    override val reportButton: String = "Report"
-    override val closeButton: String = "Close"
-}
-
 object EnglishSettingsStrings : SettingsStrings {
-    override val analyticsTitle: String = "Analytics"
-    override val analyticsMessage: String = "Allow sending anonymous app usage data"
     override val themeTitle: String = "Theme"
     override val themeSystem: String = "System"
     override val themeLight: String = "Light"
@@ -272,7 +257,6 @@ object EnglishReminderDialogStrings : ReminderDialogStrings {
     override val noPermissionLabel: String = "Missing notification permission"
     override val noPermissionButton: String = "Grant"
     override val enabledLabel: String = "Enabled"
-    override val timeLabel: String = "Time"
     override val cancelButton: String = "Close"
     override val applyButton: String = "Apply"
 }
@@ -431,13 +415,27 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
 
 }
 
+object EnglishVocabDashboardStrings : VocabDashboardStrings {
+    override val searchNoResults: String = "No words found"
+    override val searchClearButton: String = "Clear search"
+    override val searchEditButton: String = "Edit word"
+    override val searchRemoveButton: String = "Remove from deck"
+    override val searchRemoveTitle: String = "Remove word"
+    override val searchRemoveMessage: (word: String) -> String = {
+        "Are you sure you want to remove \"$it\" from this deck?"
+    }
+    override val searchRemoveConfirm: String = "Remove"
+    override val searchRemoveCancel: String = "Cancel"
+}
+
 object EnglishDeckEditStrings : DeckEditStrings {
     override val createTitle: String = "Create Deck"
     override val ediTitle: String = "Edit Deck"
     override val searchHint: String = "Enter kana or kanji"
+    override val vocabSearchHint: String = "Search by kanji, kana or meaning"
+    override val vocabSearchEmptyMessage: String = "No cards match your search"
     override val editingModeSearchTitle: String = "Search"
     override val editingModeRemovalTitle: String = "Removal"
-    override val editingModeDetailsTitle: String = "Details"
     override val vocabDetailsEmptyMessage: (inlineIconId: String) -> AnnotatedString = {
         buildAnnotatedString {
             append("No cards. To add new cards save this deck and use ")
@@ -449,13 +447,11 @@ object EnglishDeckEditStrings : DeckEditStrings {
     override val saveTitle: String = "Save changes"
     override val saveInputHint: String = "Deck Title"
     override val saveButtonDefault: String = "Save"
-    override val saveButtonCompleted: String = "Done"
     override val deleteTitle: String = "Delete confirmation"
     override val deleteMessage: (deckTitle: String) -> String = {
         "Are you sure you want to delete \"$it\" deck?"
     }
     override val deleteButtonDefault: String = "Delete"
-    override val deleteButtonCompleted: String = "Done"
 
     override val unknownTitle: String = "Unknown letters"
     override val unknownMessage: (characters: List<String>) -> String = {
@@ -502,7 +498,6 @@ object EnglishDeckDetailsStrings : DeckDetailsStrings {
         EnglishPracticePreviewLayoutDialogStrings
 
     override val multiselectTitle: (selectedCount: Int) -> String = { "$it Selected" }
-    override val multiselectDataNotLoaded: String = "Loading, wait a moment…"
     override val multiselectNoSelected: String = "Select at least one group"
 
     override val filterAllLabel: String = "All"
@@ -599,7 +594,6 @@ object EnglishLetterPracticeStrings : LetterPracticeStrings {
         "Examples ($it)"
     }
     override val studyFinishedButton: String = "Review"
-    override val noKanjiTranslationsLabel: String = "[No translations]"
 
     override val altStrokeEvaluatorTitle: String = "Strict Stroke Evaluator"
     override val altStrokeEvaluatorMessage: String = "Alternative algorithm for stroke evaluation"
@@ -623,7 +617,6 @@ object EnglishVocabPracticeStrings : VocabPracticeStrings {
     override val writingKanaReadingConfigurationTitle: String = "Show Kana Readings"
     override val writingKanaReadingConfigurationMessage: String =
         "Show kana readings even before answer is entered"
-    override val detailsButton: String = "Details"
 }
 
 fun formattedSrsDuration(
@@ -664,10 +657,7 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
             else append(" strokes")
         }
     }
-    override val clipboardCopyMessage: String = "Copied"
-    override val radicalsSectionTitle: (count: Int) -> String = { "Radicals ($it)" }
-    override val noRadicalsMessage: String = "No radicals"
-    override val wordsSectionTitle: (count: Int) -> String = { "Expressions ($it)" }
+    override val addLettersToDeckButton: String = "Add to deck"
     override val romajiMessage: (romaji: List<String>) -> String = {
         "Romaji readings: ${it.joinToString()}"
     }
@@ -729,7 +719,6 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
     override val guideMessage =
         "Automatically upload your data to the cloud, keep it as a backup and stay in sync across all your devices"
     override val guideStepAccountTitle = "Create account and sign in"
-    override val guideStepAccountMessage: String = "Go to account"
     override val guideStepSubscriptionTitle =
         "Might require a paid subscription in future"
     override val guideStepSubscriptionMessage: String =
@@ -777,8 +766,6 @@ object EnglishSyncDialogStrings : SyncDialogStrings {
     override val errorNoSubscriptionTitle = "Subscription Expired"
     override val errorNoSubscriptionMessage =
         "Your subscription has expired, sync will be disabled, refresh your subscription status on the Account screen"
-    override val errorNotAuthenticatedTitle = "Session Expired"
-    override val errorNotAuthenticatedMessage = "Sign in to your account again to continue"
     override val errorUnexpectedErrorTitle = "Unexpected Error"
     override val errorUnexpectedErrorMessage = "Unknown issue"
     override val errorUnsupportedDataTitle = "Data on the server is unsupported"

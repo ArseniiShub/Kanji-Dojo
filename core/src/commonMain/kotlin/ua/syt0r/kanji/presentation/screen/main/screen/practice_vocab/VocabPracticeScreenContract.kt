@@ -9,6 +9,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabSummaryItem
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardEditResult
 import kotlin.time.Duration
 
 interface VocabPracticeScreenContract {
@@ -23,6 +24,7 @@ interface VocabPracticeScreenContract {
         fun submitReadingPickerAnswer(answer: String)
         fun next(answer: PracticeAnswer)
         fun finishPractice()
+        fun onVocabCardEditResult(result: VocabCardEditResult.CardEdit)
 
     }
 

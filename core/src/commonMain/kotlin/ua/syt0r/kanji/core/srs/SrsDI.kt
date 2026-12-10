@@ -8,7 +8,9 @@ import ua.syt0r.kanji.core.srs.fsrs.DefaultFsrsScheduler
 import ua.syt0r.kanji.core.srs.fsrs.Fsrs5
 import ua.syt0r.kanji.core.srs.fsrs.FsrsScheduler
 import ua.syt0r.kanji.core.srs.use_case.DefaultGetSrsStatusUseCase
+import ua.syt0r.kanji.core.srs.use_case.DefaultMakeSrsCardDueUseCase
 import ua.syt0r.kanji.core.srs.use_case.GetSrsStatusUseCase
+import ua.syt0r.kanji.core.srs.use_case.MakeSrsCardDueUseCase
 
 fun Module.applySrsDefinitions() {
 
@@ -32,6 +34,14 @@ fun Module.applySrsDefinitions() {
 
     factory<GetSrsStatusUseCase> {
         DefaultGetSrsStatusUseCase(timeUtils = get())
+    }
+
+    factory<MakeSrsCardDueUseCase> {
+        DefaultMakeSrsCardDueUseCase(
+            srsCardRepository = get(),
+            fsrsScheduler = get(),
+            timeUtils = get()
+        )
     }
 
     single<SrsCardRepository> {

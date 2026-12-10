@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import ua.syt0r.kanji.core.VocabCardResolver
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCardsSelectorState
@@ -21,12 +23,15 @@ import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabP
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeReviewState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.GetVocabPracticeQueueDataUseCase
+import ua.syt0r.kanji.presentation.screen.main.screen.vocab_card.VocabCardEditResult
 
 class VocabPracticeViewModel(
     private val viewModelScope: CoroutineScope,
     private val practicePreferences: PreferencesContract.PracticePreferences,
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
     private val practiceQueue: VocabPracticeQueue,
+    private val vocabPracticeRepository: VocabPracticeRepository,
+    private val vocabCardResolver: VocabCardResolver,
     private val analyticsManager: AnalyticsManager
 ) : VocabPracticeScreenContract.ViewModel {
 
@@ -118,6 +123,25 @@ class VocabPracticeViewModel(
 
     override fun finishPractice() {
         practiceQueue.immediateFinish()
+    }
+
+    override fun onVocabCardEditResult(result: VocabCardEditResult.CardEdit) {
+        // The review state can be uninitialized (the screen was opened, but the
+        // session never started) or already moved past the edited card — a stale
+        // result must not corrupt another card.
+        if (!this::_reviewState.isInitialized) return
+        val reviewState = _reviewState.value.state.asImmutable
+        if (reviewState.deckId != result.deckId || reviewState.savedCard.cardId != result.cardId)
+            return
+
+        viewModelScope.launch {
+            vocabPracticeRepository.updateCard(result.cardId, result.cardData)
+            // The flow-based reset of the card cache caused by the write above
+            // is processed asynchronously — drop the cache synchronously so
+            // the refresh re-resolves the card from the database.
+            vocabCardResolver.invalidateCache()
+            practiceQueue.refreshCurrentReviewState()
+        }
     }
 
     private fun applyToScreenState(queueState: VocabPracticeQueueState) {

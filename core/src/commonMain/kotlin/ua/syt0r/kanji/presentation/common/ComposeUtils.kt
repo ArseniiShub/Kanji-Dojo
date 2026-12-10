@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
 import kotlinx.serialization.json.Json
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
@@ -93,9 +93,29 @@ fun Modifier.clickable(action: (() -> Unit)?): Modifier {
         ?: this
 }
 
-val CommonDateFormat = LocalDate.Format { byUnicodePattern("uuuu/MM/dd") }
-val CommonDateTimeFormat = LocalDateTime.Format { byUnicodePattern("uuuu/MM/dd HH:mm") }
-val CommonTimeFormat = LocalTime.Format { byUnicodePattern("HH:mm") }
+val CommonDateFormat = LocalDate.Format {
+    year()
+    char('/')
+    monthNumber()
+    char('/')
+    dayOfMonth()
+}
+val CommonDateTimeFormat = LocalDateTime.Format {
+    year()
+    char('/')
+    monthNumber()
+    char('/')
+    dayOfMonth()
+    char(' ')
+    hour()
+    char(':')
+    minute()
+}
+val CommonTimeFormat = LocalTime.Format {
+    hour()
+    char(':')
+    minute()
+}
 
 fun TextStyle.copyCentered(): TextStyle = copy(
     lineHeightStyle = LineHeightStyle(
