@@ -1,7 +1,10 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -9,15 +12,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,22 +37,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
 import io.ktor.http.buildUrl
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.baseline_open_in_new_24
+import ua.syt0r.kanji.core.app_data.VocabSimilarWordNote
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
-import ua.syt0r.kanji.core.app_data.data.formattedKanaReading
+import ua.syt0r.kanji.core.app_data.data.formattedFurigana
+import ua.syt0r.kanji.core.japanese.isKanji
+import ua.syt0r.kanji.info_manual_word_note
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ExtraSpacer
+import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
 import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
+import ua.syt0r.kanji.core.srs.SrsItemStatus
 import ua.syt0r.kanji.presentation.common.collectAsState
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.theme.neutralTextButtonColors
 import ua.syt0r.kanji.presentation.common.trackList
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
@@ -64,11 +81,17 @@ fun VocabInfoUI(
     vocabData: VocabInfoData,
     listState: LazyListState,
     listSpacerState: ExtraListSpacerState,
-    onLetterClick: (String) -> Unit
+    onLetterClick: (String) -> Unit,
+    onWordClick: (JapaneseWord) -> Unit,
+    onDeckEntryMakeDue: (Long) -> Unit
 ) {
 
     val senseExpanded = rememberSaveable { mutableStateOf(true) }
     val lettersExpanded = rememberSaveable { mutableStateOf(true) }
+    val decksExpanded = rememberSaveable { mutableStateOf(true) }
+    // Collapsed by default — the only section that starts collapsed; the notes
+    // are reference material, not something to read on every word.
+    val similarWordsExpanded = rememberSaveable { mutableStateOf(false) }
     val sentencesExpanded = rememberSaveable { mutableStateOf(true) }
     val sentences = vocabData.sentences.collectAsState()
 
@@ -87,7 +110,7 @@ fun VocabInfoUI(
                     .trackList(listSpacerState)
             ) {
 
-                item { VocabReadingSection(vocabData.word) }
+                item { VocabReadingSection(vocabData.word, vocabData.manuallyAdded) }
 
                 expandableSenseSection(
                     senseList = vocabData.senseList,
@@ -98,6 +121,21 @@ fun VocabInfoUI(
                     reading = vocabData.word.reading,
                     onLetterClick = onLetterClick,
                     expanded = lettersExpanded
+                )
+
+                expandableDecksSection(
+                    decks = vocabData.decks,
+                    wordReading = vocabData.word.reading,
+                    expanded = decksExpanded,
+                    onMakeDue = onDeckEntryMakeDue
+                )
+
+                expandableSimilarWordsSection(
+                    similarWords = vocabData.similarWords,
+                    wordMeaning = vocabData.word.glossary.firstOrNull().orEmpty(),
+                    expanded = similarWordsExpanded,
+                    onWordClick = onWordClick,
+                    onFuriganaClick = onLetterClick
                 )
 
                 infoScreenExpandableSentenceSection(
@@ -124,7 +162,7 @@ fun VocabInfoUI(
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    item { VocabReadingSection(vocabData.word) }
+                    item { VocabReadingSection(vocabData.word, vocabData.manuallyAdded) }
 
                     expandableSenseSection(
                         senseList = vocabData.senseList,
@@ -135,6 +173,21 @@ fun VocabInfoUI(
                         reading = vocabData.word.reading,
                         onLetterClick = onLetterClick,
                         expanded = lettersExpanded
+                    )
+
+                    expandableDecksSection(
+                        decks = vocabData.decks,
+                        wordReading = vocabData.word.reading,
+                        expanded = decksExpanded,
+                        onMakeDue = onDeckEntryMakeDue
+                    )
+
+                    expandableSimilarWordsSection(
+                        similarWords = vocabData.similarWords,
+                        wordMeaning = vocabData.word.glossary.firstOrNull().orEmpty(),
+                        expanded = similarWordsExpanded,
+                        onWordClick = onWordClick,
+                        onFuriganaClick = onLetterClick
                     )
 
                     listSpacerState.ExtraSpacer(this)
@@ -165,7 +218,7 @@ fun VocabInfoUI(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun VocabReadingSection(word: JapaneseWord) {
+private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
 
     var showAddToDeckDialog by rememberSaveable { mutableStateOf(false) }
     if (showAddToDeckDialog) {
@@ -206,7 +259,8 @@ private fun VocabReadingSection(word: JapaneseWord) {
                         style = readingStyle
                     )
                     Text(
-                        text = formattedKanaReading(reading.kanaReading),
+                        text = reading.kanaReading,
+                        style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -245,6 +299,15 @@ private fun VocabReadingSection(word: JapaneseWord) {
             }
         }
 
+        if (manuallyAdded) {
+            Text(
+                text = stringResource(Res.string.info_manual_word_note),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+
     }
 }
 
@@ -257,7 +320,8 @@ private fun LazyListScope.expandableVocabLettersSection(
 ) {
 
     val text = reading.kanjiReading ?: reading.kanaReading
-    val letters = text.map { it.toString() }.distinct()
+    val letters = text.filter { it.isKanji() }.map { it.toString() }.distinct()
+    if (letters.isEmpty()) return
 
     infoScreenExpandableSection(
         headerText = "Letters",
@@ -284,6 +348,209 @@ private fun LazyListScope.expandableVocabLettersSection(
     )
 }
 
+private fun LazyListScope.expandableDecksSection(
+    decks: List<VocabInfoData.DeckState>,
+    wordReading: VocabReading,
+    expanded: MutableState<Boolean>,
+    onMakeDue: (Long) -> Unit
+) {
+    if (decks.isEmpty()) return
+
+    infoScreenExpandableSection(
+        headerText = "Decks",
+        headerCount = decks.size,
+        expanded = expanded,
+        expandedContent = {
+            itemsIndexed(decks) { _, deck ->
+                DeckStateRow(
+                    deck = deck,
+                    wordReading = wordReading,
+                    onMakeDue = onMakeDue
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun DeckStateRow(
+    deck: VocabInfoData.DeckState,
+    wordReading: VocabReading,
+    onMakeDue: (Long) -> Unit
+) {
+
+    val statusColor = when (deck.status) {
+        SrsItemStatus.New -> MaterialTheme.extraColorScheme.new
+        SrsItemStatus.Review -> MaterialTheme.extraColorScheme.due
+        SrsItemStatus.Done -> MaterialTheme.extraColorScheme.success
+    }
+
+    val entryForm = listOfNotNull(
+        deck.entryKanji?.takeIf { it.isNotBlank() },
+        deck.entryKana
+    ).joinToString(" ")
+    val wordForm = listOfNotNull(
+        wordReading.kanjiReading?.takeIf { it.isNotBlank() },
+        wordReading.kanaReading
+    ).joinToString(" ")
+
+    AppListItem(
+        // uniform height so rows with and without the make-due button match
+        modifier = Modifier.defaultMinSize(minHeight = 64.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        rowContent = {
+            Box(
+                modifier = Modifier
+                    .size(10.dp)
+                    .background(statusColor, CircleShape)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = deck.deckTitle,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (entryForm != wordForm) {
+                    Text(
+                        text = entryForm,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (deck.status != SrsItemStatus.Review) {
+                // smaller than the default icon button, so the row stays compact
+                IconButton(
+                    onClick = { onMakeDue(deck.entryId) },
+                    modifier = Modifier.size(Dimens.IconButton)
+                ) {
+                    Icon(Icons.Default.AccessTime, contentDescription = null)
+                }
+            }
+        }
+    )
+}
+
+private fun LazyListScope.expandableSimilarWordsSection(
+    similarWords: List<VocabSimilarWordNote>,
+    wordMeaning: String,
+    expanded: MutableState<Boolean>,
+    onWordClick: (JapaneseWord) -> Unit,
+    onFuriganaClick: (String) -> Unit
+) {
+    if (similarWords.isEmpty()) return
+
+    infoScreenExpandableSection(
+        headerText = "Similar words",
+        headerCount = similarWords.size,
+        expanded = expanded,
+        expandedContent = {
+            itemsIndexed(similarWords) { i, similar ->
+                SimilarWordListItem(
+                    index = i,
+                    similar = similar,
+                    wordMeaning = wordMeaning,
+                    onWordClick = onWordClick,
+                    onFuriganaClick = onFuriganaClick
+                )
+            }
+        }
+    )
+}
+
+@Composable
+private fun SimilarWordListItem(
+    index: Int,
+    similar: VocabSimilarWordNote,
+    wordMeaning: String,
+    onWordClick: (JapaneseWord) -> Unit,
+    onFuriganaClick: (String) -> Unit
+) {
+    val word = similar.word
+    // The curated sense's glosses when available; falls back to the similar
+    // word's (or the viewed word's) first gloss for rows without one. The
+    // headline is capped to a single line, so a long sense is ellipsized at
+    // the line width rather than wrapping.
+    val gloss = similar.senseGloss
+        ?: word?.glossary?.firstOrNull()
+        ?: wordMeaning
+    if (word != null) {
+        // Note about another word: furigana form + sense gloss for context, the
+        // row opens that word's info screen.
+        AppListItem(
+            leadingContent = { InfoScreenPaddedListIndex(index) },
+            headlineContent = {
+                SelectionContainer {
+                    FuriganaWordHeadline(
+                        reading = word.reading,
+                        glossary = gloss,
+                        onFuriganaClick = onFuriganaClick,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            },
+            supportingContent = { SimilarWordNoteText(similar) },
+            onClick = { onWordClick(word) }
+        )
+    } else {
+        // Note about an alternative spelling of the viewed word itself — nothing
+        // to navigate to. Rendered like the cross-word rows: the variant's
+        // furigana form + its own sense gloss on one line, the difference below.
+        val variantReading = similar.variantReading
+        AppListItem(
+            leadingContent = { InfoScreenPaddedListIndex(index) },
+            headlineContent = {
+                SelectionContainer {
+                    if (variantReading != null) {
+                        FuriganaWordHeadline(
+                            reading = variantReading,
+                            glossary = gloss,
+                            onFuriganaClick = onFuriganaClick,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        Text(
+                            text = listOfNotNull(
+                                similar.variantForm,
+                                gloss.takeIf { it.isNotBlank() }
+                            ).joinToString("・"),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            },
+            supportingContent = { SimilarWordNoteText(similar) }
+        )
+    }
+}
+
+@Composable
+private fun SimilarWordNoteText(similar: VocabSimilarWordNote) {
+    SelectionContainer {
+        // Top padding separates the difference description from the headline
+        // above it; the headline is a single line now, so without this the note
+        // sits tight against it.
+        Column(modifier = Modifier.padding(top = Dimens.SpacingMid)) {
+            Text(similar.note)
+            // Examples live in their own column of the curated data; render
+            // them as a separate, visually distinct line so the difference
+            // description stays clean and scannable.
+            similar.examples?.takeIf { it.isNotBlank() }?.let { examples ->
+                Text(
+                    text = examples,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+    }
+}
+
 private fun LazyListScope.expandableSenseSection(
     senseList: List<VocabInfoData.Sense>,
     expanded: MutableState<Boolean>
@@ -296,10 +563,17 @@ private fun LazyListScope.expandableSenseSection(
             itemsIndexed(senseList) { i, sense ->
 
                 val supportingContent: @Composable (() -> Unit)? = when {
-                    sense.pos != null -> {
+                    sense.pos != null || sense.isVulgar -> {
                         {
                             Column {
                                 sense.pos?.let { Text(it) }
+                                if (sense.isVulgar) {
+                                    Text(
+                                        text = "vulgar",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
                             }
                         }
                     }

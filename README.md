@@ -3,7 +3,7 @@
   <img src="preview_assets/inkscape_icon.svg" height=120 style="border-radius: 20px;">
 
   # Kanji Dojo
-  ![Version Badge](https://img.shields.io/badge/version-v2.2.1-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
+  ![Version Badge](https://img.shields.io/badge/version-v2.2.4-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
 
 </div>
 
@@ -16,7 +16,9 @@
 - [Credits](#credits)
 
 ## About this app
-Practice writing Japanese letters, learn their meanings and related words 
+Practice writing Japanese letters, learn their meanings and related words
+
+This is a personal fork of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo), kept F-Droid-only (the iOS, Google Play and desktop targets are removed). It adds vocab-deck editing with in-deck search, a Similar words section on the word info screen with hand-curated difference notes, and curated dictionary data: sense display order, register marks, kanji-spelling restrictions and example sentences.
 
 ### Features
 - Memorize how to write and read kana and kanji
@@ -28,7 +30,7 @@ Practice writing Japanese letters, learn their meanings and related words
 - Available modes to write words and pick correct letter readings
 - Works offline
 
-Repository with dictionary data and parsers here: [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data)
+Dictionary-data curation and the asset build pipeline live in this repo (`curation/`, `scripts/`, `data/`); the upstream data and parser repository is [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data).
 
 ## Screenshots
 <p float="left">
@@ -42,9 +44,9 @@ Repository with dictionary data and parsers here: [Kanji-Dojo-Data](https://gith
 
 ## Downloads
 ### Android
-[![F-Droid](https://img.shields.io/badge/F--Droid-1976D2?style=for-the-badge&logo=f-droid&logoColor=white)](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/)
+This fork doesn't publish prebuilt APKs — build the `fdroid` flavor from source (`./gradlew assembleFdroidRelease`).
 
-1. Available in [F-Droid](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/), the same version is published in [GitHub Releases](https://github.com/syt0r/Kanji-Dojo/releases/latest)
+The original app is available in [F-Droid](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/) and in the [upstream GitHub Releases](https://github.com/syt0r/Kanji-Dojo/releases/latest).
 
 ## Contributions
 - Pull-Requests are welcome!

@@ -9,7 +9,7 @@ data class AssetLocation(
 
 object AppAssets {
 
-    const val AppDataDatabaseVersion = 15
+    const val AppDataDatabaseVersion = 32
     const val AppDataAssetFileName = "kanji-dojo-data-base-v$AppDataDatabaseVersion.sql"
 
     val kanaVoiceOpus = Asset(
@@ -26,7 +26,7 @@ object AppAssets {
         expectedAssets = listOf(
             Asset(
                 fileName = AppDataAssetFileName,
-                url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/v15.0/kanji-dojo-data-base-v15.sql"
+                url = null
             ),
             Asset(
                 fileName = "text_analysis_preview.json",
@@ -40,10 +40,6 @@ object AppAssets {
     )
 
     val DesktopAssetsLocation = AssetLocation(
-        expectedAssets = listOf(kanaVoiceWav)
-    )
-
-    val IosAssetsLocation = AssetLocation(
         expectedAssets = listOf(kanaVoiceWav)
     )
 

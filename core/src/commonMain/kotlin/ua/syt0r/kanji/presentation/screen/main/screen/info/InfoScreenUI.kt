@@ -46,9 +46,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
@@ -69,6 +68,7 @@ import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
 import ua.syt0r.kanji.presentation.common.JapaneseWordUI
 import ua.syt0r.kanji.presentation.common.PaginateableState
 import ua.syt0r.kanji.presentation.common.copyCentered
+import ua.syt0r.kanji.presentation.common.plainTextClipEntry
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
@@ -85,7 +85,8 @@ fun InfoScreenUI(
     state: State<ScreenState>,
     onUpButtonClick: () -> Unit,
     onLetterClick: (String) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
+    onDeckEntryMakeDue: (Long) -> Unit
 ) {
 
     ScreenLayout(
@@ -114,7 +115,9 @@ fun InfoScreenUI(
                 vocabData = data,
                 listState = listState,
                 listSpacerState = listSpacerState,
-                onLetterClick = onLetterClick
+                onLetterClick = onLetterClick,
+                onWordClick = onWordClick,
+                onDeckEntryMakeDue = onDeckEntryMakeDue
             )
         },
         noData = {
@@ -147,9 +150,10 @@ fun InfoScreenUI(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
 
-                val clipboardManager = LocalClipboardManager.current
+                val clipboard = LocalClipboard.current
+                val coroutineScope = rememberCoroutineScope()
                 Button(
-                    onClick = { clipboardManager.setText(AnnotatedString(searchTerm)) },
+                    onClick = { coroutineScope.launch { clipboard.setClipEntry(plainTextClipEntry(searchTerm)) } },
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.neutralButtonColors()
                 ) {

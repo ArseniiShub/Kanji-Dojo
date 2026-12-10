@@ -13,6 +13,13 @@ interface InfoScreenContract {
         const val ListPageItemsCount: Int = 50
         const val ListPrefetchDistance: Int = 50
 
+        /**
+         * Maximum number of example sentences shown for a word: the best 30
+         * (curated, then lemma, then surface — deduplicated), not a target, so
+         * words with fewer examples keep showing all of them.
+         */
+        const val VocabExamplesLimit: Int = 30
+
         fun getJishoSearchUrl(searchTerm: String): String {
             val url = buildUrl {
                 protocol = URLProtocol.HTTPS
@@ -26,6 +33,7 @@ interface InfoScreenContract {
 
     interface ViewModel {
         val state: State<ScreenState>
+        fun makeDeckEntryDue(entryId: Long)
     }
 
     sealed interface ScreenState {
@@ -59,6 +67,10 @@ interface InfoScreenContract {
             data: InfoScreenData.Vocab,
             coroutineScope: CoroutineScope
         ): ScreenState
+    }
+
+    interface MakeDeckEntryDueUseCase {
+        suspend operator fun invoke(entryId: Long)
     }
 
 }

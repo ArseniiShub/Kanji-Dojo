@@ -24,6 +24,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.presentation.common.copyCentered
 import kotlin.math.max
@@ -35,17 +36,22 @@ fun FuriganaText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = LocalTextStyle.current.copyCentered(),
-    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered()
+    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered(),
+    annotationColor: Color? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
-    val coloredAnnotationStyle = annotationTextStyle.copy(color)
+    val coloredAnnotationStyle = annotationTextStyle.copy(annotationColor ?: color)
 
     BasicText(
         text = getFuriganaAnnotatedString(furiganaString),
         inlineContent = getInlineContent(furiganaString, coloredTextStyle, coloredAnnotationStyle),
         style = coloredTextStyle,
-        modifier = modifier
+        modifier = modifier,
+        maxLines = maxLines,
+        overflow = overflow
     )
 
 }
@@ -57,7 +63,9 @@ fun ClickableFuriganaText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
-    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall
+    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
@@ -81,6 +89,8 @@ fun ClickableFuriganaText(
         ),
         style = coloredTextStyle,
         modifier = modifier,
+        maxLines = maxLines,
+        overflow = overflow
     )
 
 }

@@ -3,10 +3,12 @@ package ua.syt0r.kanji.presentation.screen.main.screen.info
 import androidx.compose.ui.graphics.Path
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.Sentence
+import ua.syt0r.kanji.core.app_data.VocabSimilarWordNote
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.japanese.CharacterClassification
+import ua.syt0r.kanji.core.srs.SrsItemStatus
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.presentation.common.Paginateable
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiRadicalsSectionData
@@ -23,7 +25,8 @@ sealed interface InfoScreenData {
     data class Vocab(
         val id: Long?,
         val kanjiReading: String?,
-        val kanaReading: String?
+        val kanaReading: String?,
+        val meaning: String? = null
     ) : InfoScreenData
 
 }
@@ -72,13 +75,42 @@ data class VocabInfoData(
     val word: JapaneseWord,
     val senseList: List<Sense>,
     val detailedJapaneseWord: DetailedJapaneseWord,
-    val sentences: Paginateable<Sentence>
+    val sentences: Paginateable<Sentence>,
+    /**
+     * True when the word is absent from the bundled dictionary and the data
+     * shown is the user-provided one from the manually added card.
+     */
+    val manuallyAdded: Boolean = false,
+    /**
+     * The decks that contain the word, one row per matching deck entry, each
+     * with the word's SRS state in that deck for the selected practice type.
+     */
+    val decks: List<DeckState> = emptyList(),
+    /**
+     * Curated difference notes shown in the "Similar words" section (collapsed
+     * by default, right before Sentences). Empty for words without curated
+     * notes.
+     */
+    val similarWords: List<VocabSimilarWordNote> = emptyList()
 ) {
 
     data class Sense(
         val glossary: String,
         val otherReadings: List<DetailedVocabReading>,
-        val pos: String?
+        val pos: String?,
+        /**
+         * True when the sense carries the JMdict vulgar tag; the UI renders a
+         * register warning badge for it.
+         */
+        val isVulgar: Boolean = false
+    )
+
+    data class DeckState(
+        val entryId: Long,
+        val deckTitle: String,
+        val entryKanji: String?,
+        val entryKana: String,
+        val status: SrsItemStatus
     )
 
 }

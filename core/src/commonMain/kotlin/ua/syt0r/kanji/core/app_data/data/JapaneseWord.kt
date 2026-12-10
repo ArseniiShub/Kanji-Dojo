@@ -30,10 +30,22 @@ data class JapaneseWord(
 
 }
 
+/**
+ * JMdict miscellaneous tag marking a sense whose gloss is profane, crude, or
+ * scatological. The info screen renders it as a register badge; curated in
+ * curation/sense_register_marks.tsv (normalized from "vulgar").
+ */
+const val VulgarMiscellaneousTag = "vulg"
+
 data class DetailedVocabSense(
     val glossary: List<String>,
     val partOfSpeechList: List<String>,
-    val readings: List<DetailedVocabReading>
+    val readings: List<DetailedVocabReading>,
+    /**
+     * JMdict miscellaneous tags carried by the sense (e.g. "sl", "vulg");
+     * read for the vulgar register badge.
+     */
+    val miscellaneous: Set<String> = emptySet()
 )
 
 data class DetailedVocabReading(

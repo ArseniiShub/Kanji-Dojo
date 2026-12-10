@@ -97,5 +97,10 @@ lint/tmp/
 *.opus
 
 google-services.json
-app/linux/**
 .DS_Store
+__pycache__/
+
+# Local data workspace (build inputs — regenerable or personal, never commit)
+data/*
+!data/README.md
+

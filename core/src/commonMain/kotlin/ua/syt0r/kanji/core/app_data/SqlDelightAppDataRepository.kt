@@ -23,6 +23,13 @@ class SqlDelightAppDataRepository(
     private val deferredDatabase: Deferred<AppDataDatabase>
 ) : AppDataRepository {
 
+    /**
+     * Lazily populated by [getVocabGlosses]; the bundled dictionary never changes,
+     * so the map is safe to reuse. Concurrent first calls may both load it — the
+     * redundant work is harmless.
+     */
+    private var vocabGlossesCache: Map<Long, List<String>>? = null
+
     private suspend fun <T> lettersQuery(
         transactionScope: LettersQueries.() -> T
     ): T {
@@ -270,6 +277,62 @@ class SqlDelightAppDataRepository(
         }
     }
 
+    override suspend fun getVocabExampleSentences(
+        entryId: Long,
+        surface: String,
+        formPrefix: String,
+        limit: Int
+    ): List<Sentence> = vocabQuery {
+        val rows = runCatching {
+            val wordWide = getVocabExampleSentencesCombined(
+                entry = entryId,
+                text = surface,
+                formPrefix = formPrefix,
+                cap = limit.toLong()
+            ).executeAsList()
+
+            // Word-wide matching can come up empty for spellings the corpus
+            // never writes (okurigana variants like お握り for おにぎり, rare
+            // kanji like 屹度 for きっと); fall back to the entry-wide pool so
+            // such words keep examples instead of going blank.
+            if (wordWide.isNotEmpty()) {
+                wordWide.map {
+                    Sentence(
+                        value = it.sentence,
+                        translation = it.translation,
+                        furigana = it.furigana.parseAsFurigana()
+                    )
+                }
+            } else {
+                getVocabExampleSentencesEntryWide(
+                    entry = entryId,
+                    text = surface,
+                    cap = limit.toLong()
+                ).executeAsList().map {
+                    Sentence(
+                        value = it.sentence,
+                        translation = it.translation,
+                        furigana = it.furigana.parseAsFurigana()
+                    )
+                }
+            }
+        }.getOrElse {
+            Logger.e(it.message ?: it.stackTraceToString())
+            emptyList()
+        }
+
+        rows
+    }
+
+    override suspend fun getVocabEntryIdForReading(reading: String): Long? = vocabQuery {
+        runCatching {
+            getVocabEntryIdForReading(reading).executeAsOneOrNull()
+        }.getOrElse {
+            Logger.e(it.message ?: it.stackTraceToString())
+            null
+        }
+    }
+
     override suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup> = vocabQuery {
         idList.asSequence()
             .chunked(100)
@@ -289,6 +352,84 @@ class SqlDelightAppDataRepository(
                     }
                 )
             }
+    }
+
+    override suspend fun getVocabGlosses(): Map<Long, List<String>> {
+        vocabGlossesCache?.let { return it }
+        val glosses = vocabQuery {
+            getAllVocabGlosses().executeAsList()
+                .groupBy { it.entry_id }
+                .mapValues { (_, rows) -> rows.map { it.gloss_text } }
+        }
+        vocabGlossesCache = glosses
+        return glosses
+    }
+
+    override suspend fun getVocabSimilarWordNotes(
+        entryId: Long,
+        kanaReading: String
+    ): List<VocabSimilarWordNote> {
+        val rows = vocabQuery {
+            runCatching { getVocabSimilarWordNotes(entryId).executeAsList() }
+                .getOrElse {
+                    Logger.e(it.message ?: it.stackTraceToString())
+                    emptyList()
+                }
+        }
+        // Glosses of the sense each row illustrates, keyed by sense id. The
+        // row's headline shows these instead of the entry's first gloss, so
+        // e.g. 乗せる shows its ride sense rather than the entry's placing one.
+        val senseGlosses: Map<Long, String> = vocabQuery {
+            runCatching { getVocabSimilarWordNoteGlosses(entryId).executeAsList() }
+                .getOrElse {
+                    Logger.e(it.message ?: it.stackTraceToString())
+                    emptyList()
+                }
+                .filter { it.sense_id != null }
+                .groupBy { it.sense_id!! }
+                .mapValues { (_, glossRows) ->
+                    glossRows.joinToString(", ") { it.gloss_text }
+                }
+        }
+        return rows.mapNotNull { row ->
+            val variantForm = row.variant_form
+            // Cross-word notes resolve the similar entry to its primary reading;
+            // variant notes carry no word (they describe the viewed entry itself).
+            val word = if (variantForm == null) {
+                findWords(id = row.similar_entry_id, kanjiReading = null, kanaReading = null)
+                    .firstOrNull()
+            } else {
+                null
+            }
+            if (word == null && variantForm == null) {
+                Logger.d("Similar word entry[${row.similar_entry_id}] not found")
+                null
+            } else {
+                // Variant spellings of the viewed word show the viewed reading
+                // with furigana resolved for their own kanji form, like the
+                // word header; falls back to the kana-only display when the
+                // furigana table has no entry for the pair.
+                val variantReading = variantForm?.let { form ->
+                    vocabQuery {
+                        VocabReading(
+                            kanjiReading = form,
+                            kanaReading = kanaReading,
+                            furigana = searchFurigana(form, kanaReading)
+                                .executeAsOneOrNull()
+                                ?.parseAsFurigana()
+                        )
+                    }
+                }
+                VocabSimilarWordNote(
+                    word = word,
+                    variantForm = variantForm,
+                    note = row.note,
+                    examples = row.examples,
+                    variantReading = variantReading,
+                    senseGloss = row.sense_id?.let { senseGlosses[it] }
+                )
+            }
+        }
     }
 
     override suspend fun getDetailedWord(id: Long): DetailedJapaneseWord? = vocabQuery {
@@ -387,7 +528,8 @@ class SqlDelightAppDataRepository(
             DetailedVocabSense(
                 glossary = senseElement.glosses?.split(DELIMITER) ?: emptyList(),
                 partOfSpeechList = senseElement.explanations?.split(DELIMITER) ?: emptyList(),
-                readings = filteredReadings
+                readings = filteredReadings,
+                miscellaneous = senseElement.misc?.split(DELIMITER)?.toSet() ?: emptySet()
             )
         }
 

@@ -57,6 +57,11 @@ CREATE TABLE vocab_kana_priority (
 CREATE TABLE vocab_sense (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL,
+    -- Display position of the sense within its entry (1..N). Populated from the
+    -- curated sense ordering in curation/; words that were never curated keep
+    -- the JMdict baseline row order. Read by getVocabSensesWithDetails to sort
+    -- the info screen's sense list.
+    sense_order INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (entry_id) REFERENCES vocab_entry(id) ON DELETE CASCADE
 );
 
@@ -274,9 +279,14 @@ SELECT *
 FROM combined
 GROUP BY entry_id;
 
+-- Senses come back in curated display order (vocab_sense.sense_order, a 1..N
+-- per-entry position curated in curation/); the id tiebreaker keeps the order
+-- deterministic for entries that were never curated. The Miscellaneous CTE
+-- carries the JMdict register tags (sl/net-sl/vulg/...) the info screen renders
+-- as badges — previously stored in the asset but never read by the app.
 getVocabSensesWithDetails:
 WITH
-    Senses AS (SELECT id, entry_id FROM vocab_sense WHERE entry_id IN :words),
+    Senses AS (SELECT id, entry_id, sense_order FROM vocab_sense WHERE entry_id IN :words),
     SenseIds AS (SELECT id FROM Senses),
     KanjiRestrictions AS (SELECT sense_id, GROUP_CONCAT(reading, :delimiter) AS kanji_restrictions
                           FROM vocab_sense_kanji_restriction
@@ -304,20 +314,36 @@ WITH
     Informations AS (SELECT sense_id, GROUP_CONCAT(information, :delimiter) AS info
                      FROM vocab_sense_information
                      WHERE sense_id IN SenseIds
-                     GROUP BY sense_id)
+                     GROUP BY sense_id),
+    Miscellaneous AS (SELECT sense_id, GROUP_CONCAT(miscellaneous_info, :delimiter) AS misc
+                      FROM vocab_sense_miscellaneous
+                      WHERE sense_id IN SenseIds
+                      GROUP BY sense_id)
 SELECT Senses.entry_id,
        Senses.id,
        KanjiRestrictions.kanji_restrictions,
        KanaRestrictions.kana_restrictions,
        GroupedGlosses.glosses,
        GroupedPos.explanations,
-       Informations.info
+       Informations.info,
+       Miscellaneous.misc
 FROM Senses
          LEFT JOIN KanjiRestrictions ON Senses.id = KanjiRestrictions.sense_id
          LEFT JOIN KanaRestrictions ON Senses.id = KanaRestrictions.sense_id
          LEFT JOIN GroupedGlosses ON Senses.id = GroupedGlosses.sense_id
          LEFT JOIN GroupedPos ON Senses.id = GroupedPos.sense_id
-         LEFT JOIN Informations ON Senses.id = Informations.sense_id;
+         LEFT JOIN Informations ON Senses.id = Informations.sense_id
+         LEFT JOIN Miscellaneous ON Senses.id = Miscellaneous.sense_id
+ORDER BY Senses.entry_id, Senses.sense_order, Senses.id;
+
+-- All dictionary glosses, for matching vocab searches against deck words. Fetched
+-- as a single unfiltered query and cached by the repository: vocab_sense has no
+-- entry_id index, so per-word IN-list chunks would full-scan the table once per
+-- chunk (~500ms for a full deck), while one pass over the gloss table is ~50ms.
+getAllVocabGlosses:
+SELECT s.entry_id, g.gloss_text
+FROM vocab_sense s
+INNER JOIN vocab_sense_gloss g ON g.sense_id = s.id;
 
 getSentencesWithTextCount:
 SELECT COUNT(*)
@@ -330,3 +356,172 @@ FROM sentence
 WHERE sentence LIKE '%' || :text || '%'
 ORDER BY score
 LIMIT :offset, :limit;
+
+-- Example sentences for the word-info screen, capped and tiered: curated
+-- sense-example links first (word-accurate, hand-picked — never pull in
+-- unrelated words that merely share a kanji, e.g. every 人気 sentence for
+-- 人【ひと】), then lemma-indexed corpus sentences (食べる finds 食べた),
+-- then surface substring matching (the legacy heuristic — noisy for
+-- single-kanji words, blind to inflections, but the widest coverage).
+-- Each lower tier excludes sentences a higher tier already provides, so a
+-- sentence is returned exactly once (dedup by Tatoeba id); within a tier,
+-- sentences are ordered by score, the corpus quality rank every sentence
+-- list in the app uses. An empty :text disables the surface tier; an :entry
+-- matching no entry leaves only the surface tier contributing.
+--
+-- Word-wide matching: when the entry carries several kanji spellings (球 and
+-- 弾 under one reading), the curated and lemma tiers only serve sentences
+-- that spell the card's own form — :text is the card's surface, :formPrefix
+-- its leading ideograph run (empty when the surface starts with kana, which
+-- reduces lemma matching to exact-token comparison). Entries with a single
+-- kanji spelling are never filtered, preserving inflection coverage (食べる
+-- still finds 食べた). When this query returns nothing, the caller retries
+-- with getVocabExampleSentencesEntryWide so variant spellings the corpus
+-- never writes (お握り for おにぎり) keep examples.
+getVocabExampleSentencesCombined:
+WITH curated AS (
+    SELECT se.tatoeba_id
+    FROM vocab_sense_example se
+    WHERE se.sense_id IN (SELECT s.id
+                          FROM vocab_sense s
+                          WHERE s.entry_id = :entry)
+      AND (NOT EXISTS (SELECT 1
+                       FROM vocab_kanji_element
+                       WHERE entry_id = :entry
+                       GROUP BY entry_id
+                       HAVING COUNT(DISTINCT reading) > 1)
+           OR se.reading = :text
+           OR EXISTS (SELECT 1
+                      FROM sentence s
+                      WHERE s.tatoeba_id = se.tatoeba_id
+                        AND s.sentence LIKE '%' || :text || '%'))
+),
+lemma AS (
+    SELECT sw.tatoeba_id
+    FROM sentence_word sw
+    WHERE sw.entry_id = :entry
+      AND (NOT EXISTS (SELECT 1
+                       FROM vocab_kanji_element
+                       WHERE entry_id = :entry
+                       GROUP BY entry_id
+                       HAVING COUNT(DISTINCT reading) > 1)
+           OR sw.surface = :text
+           OR (:formPrefix <> '' AND sw.surface GLOB :formPrefix || '*'))
+)
+SELECT sentence, translation, furigana
+FROM (
+    SELECT s.tatoeba_id, 1 AS tier, s.score, s.sentence, s.translation, s.furigana
+    FROM sentence s
+    WHERE s.tatoeba_id IN (SELECT tatoeba_id FROM curated)
+    UNION ALL
+    SELECT s.tatoeba_id, 2, s.score, s.sentence, s.translation, s.furigana
+    FROM sentence s
+    WHERE s.tatoeba_id IN (SELECT tatoeba_id FROM lemma)
+      AND s.tatoeba_id NOT IN (SELECT tatoeba_id FROM curated)
+    UNION ALL
+    SELECT s.tatoeba_id, 3, s.score, s.sentence, s.translation, s.furigana
+    FROM sentence s
+    WHERE s.sentence LIKE '%' || :text || '%'
+      AND length(:text) > 0
+      AND s.tatoeba_id NOT IN (SELECT tatoeba_id FROM curated)
+      AND s.tatoeba_id NOT IN (SELECT tatoeba_id FROM lemma)
+)
+ORDER BY tier, score
+LIMIT :cap;
+
+-- Entry-wide example sentences: the pre-word-wide query, unchanged. Used
+-- only as a fallback when getVocabExampleSentencesCombined returns nothing
+-- for a word.
+getVocabExampleSentencesEntryWide:
+SELECT sentence, translation, furigana
+FROM (
+    SELECT tatoeba_id, 1 AS tier, score, sentence, translation, furigana
+    FROM sentence
+    WHERE tatoeba_id IN (SELECT tatoeba_id
+                         FROM vocab_sense_example
+                         WHERE sense_id IN (SELECT id
+                                            FROM vocab_sense
+                                            WHERE entry_id = :entry))
+    UNION ALL
+    SELECT tatoeba_id, 2, score, sentence, translation, furigana
+    FROM sentence
+    WHERE tatoeba_id IN (SELECT tatoeba_id
+                         FROM sentence_word
+                         WHERE entry_id = :entry)
+      AND tatoeba_id NOT IN (SELECT tatoeba_id
+                             FROM vocab_sense_example
+                             WHERE sense_id IN (SELECT id
+                                                FROM vocab_sense
+                                                WHERE entry_id = :entry))
+    UNION ALL
+    SELECT tatoeba_id, 3, score, sentence, translation, furigana
+    FROM sentence
+    WHERE sentence LIKE '%' || :text || '%'
+      AND length(:text) > 0
+      AND tatoeba_id NOT IN (SELECT tatoeba_id
+                             FROM vocab_sense_example
+                             WHERE sense_id IN (SELECT id
+                                                FROM vocab_sense
+                                                WHERE entry_id = :entry))
+      AND tatoeba_id NOT IN (SELECT tatoeba_id
+                             FROM sentence_word
+                             WHERE entry_id = :entry)
+)
+ORDER BY tier, score
+LIMIT :cap;
+
+-- Build-time lemma index: every word form of every sentence mapped to the
+-- dictionary entry it belongs to, either as itself (surface row) or as a
+-- conjugation of it (lemma row, e.g. 食べた -> 食べる). Populated when the
+-- database asset is built (user_version 16); the declaration here exists for
+-- query validation only — the shipped asset already contains the table.
+CREATE TABLE sentence_word (
+    tatoeba_id INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
+    surface TEXT NOT NULL,
+    PRIMARY KEY (tatoeba_id, entry_id, surface)
+);
+
+-- Resolves a free-form reading to a dictionary entry — used for manually added
+-- words, which carry no stored word_id. Smallest entry_id wins for readings
+-- shared by several entries, so the result is deterministic.
+getVocabEntryIdForReading:
+SELECT entry_id
+FROM (SELECT entry_id FROM vocab_kanji_element WHERE reading = :reading
+      UNION
+      SELECT entry_id FROM vocab_kana_element WHERE reading = :reading)
+ORDER BY entry_id
+LIMIT 1;
+
+-- Hand-written difference notes for the word info screen's "Similar words"
+-- section. A row either compares the viewed entry to another entry
+-- (similar_entry_id differs, variant_form NULL) or explains an alternative
+-- spelling of the viewed entry itself (variant_form set, similar_entry_id
+-- equals entry_id). Populated when the database asset is built (user_version
+-- 28); the declaration here exists for query validation only — the shipped
+-- asset already contains the table.
+CREATE TABLE vocab_similarity_note (
+    entry_id INTEGER NOT NULL,
+    similar_entry_id INTEGER NOT NULL,
+    variant_form TEXT,
+    display_order INTEGER NOT NULL,
+    note TEXT NOT NULL,
+    examples TEXT,
+    sense_id INTEGER,
+    PRIMARY KEY (entry_id, display_order)
+);
+
+getVocabSimilarWordNotes:
+SELECT *
+FROM vocab_similarity_note
+WHERE entry_id = :entryId
+ORDER BY display_order;
+
+-- Glosses of the sense each note row illustrates (sense_id), so the row's
+-- headline shows that sense instead of the entry's first gloss.
+getVocabSimilarWordNoteGlosses:
+SELECT DISTINCT n.sense_id AS sense_id, g.gloss_text AS gloss_text
+FROM vocab_similarity_note n
+INNER JOIN vocab_sense s ON s.id = n.sense_id
+INNER JOIN vocab_sense_gloss g ON g.sense_id = s.id
+WHERE n.entry_id = :entryId;
