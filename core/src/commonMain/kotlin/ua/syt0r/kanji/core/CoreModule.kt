@@ -3,8 +3,6 @@ package ua.syt0r.kanji.core
 import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
-import ua.syt0r.kanji.core.analytics.PrintAnalyticsManager
 import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
 import ua.syt0r.kanji.core.app_data.AppDataRepository
 import ua.syt0r.kanji.core.app_data.SqlDelightAppDataRepository
@@ -41,8 +39,6 @@ val coreModule = module {
     addSyncDefinitions()
     addAccountDefinitions()
     addUserDataDatabaseDefinitions()
-
-    single<AnalyticsManager> { PrintAnalyticsManager() }
 
     single<AppDataRepository> {
         val deferredDatabase = get<AppDataDatabaseProvider>().provideAsync()

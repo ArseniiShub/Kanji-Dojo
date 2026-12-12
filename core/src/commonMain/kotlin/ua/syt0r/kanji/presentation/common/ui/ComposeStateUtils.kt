@@ -10,7 +10,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.transform
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import ua.syt0r.kanji.core.logger.Logger
 import kotlin.math.max
 

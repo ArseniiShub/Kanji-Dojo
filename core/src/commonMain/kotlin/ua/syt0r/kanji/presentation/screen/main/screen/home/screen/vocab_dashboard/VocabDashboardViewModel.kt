@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
@@ -44,8 +43,7 @@ class VocabDashboardViewModel(
     private val updateDecksOrderUseCase: UpdateVocabDecksOrderUseCase,
     private val searchDeckWordsUseCase: SearchDeckWordsUseCase,
     private val vocabPracticeRepository: VocabPracticeRepository,
-    private val preferencesRepository: PreferencesContract.AppPreferences,
-    private val analyticsManager: AnalyticsManager
+    private val preferencesRepository: PreferencesContract.AppPreferences
 ) : VocabDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
 
     private val sortRequestsChannel = Channel<DecksSortRequestData>()

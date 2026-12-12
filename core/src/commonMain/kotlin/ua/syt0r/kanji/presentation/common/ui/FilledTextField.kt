@@ -10,27 +10,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collect
 
 @Composable
 fun FilledTextField(
@@ -42,9 +48,27 @@ fun FilledTextField(
     hintContent: (@Composable () -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    keyboardActions: KeyboardActionHandler? = null,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
+    // Keep the TextFieldState in sync with the controlled value/onValueChange in both directions.
+    val state = rememberTextFieldState(initialText = value)
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+
+    LaunchedEffect(currentValue) {
+        if (state.text.toString() != currentValue) {
+            state.setTextAndPlaceCursorAtEnd(currentValue)
+        }
+    }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }
+            .collect { text ->
+                if (text != currentValue) currentOnValueChange(text)
+            }
+    }
+
     FilledTextFieldDecorations(
         isEmpty = rememberUpdatedState(value.isEmpty()),
         modifier = modifier,
@@ -53,55 +77,18 @@ fun FilledTextField(
         hintContent = hintContent,
     ) { isInputFocused ->
         BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
+            state = state,
             keyboardOptions = keyboardOptions,
-            keyboardActions = keyboardActions,
+            onKeyboardAction = keyboardActions,
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { isInputFocused.value = it.isFocused },
-            maxLines = 1,
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(color),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color)
         )
     }
-}
-
-@Composable
-fun FilledTextField(
-    value: TextFieldValue,
-    onValueChange: (TextFieldValue) -> Unit,
-    modifier: Modifier = Modifier,
-    leadingContent: (@Composable () -> Unit)? = null,
-    trailingContent: (@Composable () -> Unit)? = null,
-    hintContent: (@Composable () -> Unit)? = null,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant
-) {
-
-    FilledTextFieldDecorations(
-        isEmpty = rememberUpdatedState(value.text.isEmpty()),
-        modifier = modifier,
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
-        hintContent = hintContent,
-    ) { isInputFocused ->
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { isInputFocused.value = it.isFocused },
-            maxLines = 1,
-            singleLine = true,
-            interactionSource = interactionSource,
-            cursorBrush = SolidColor(color),
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color)
-        )
-    }
-
 }
 
 @Composable

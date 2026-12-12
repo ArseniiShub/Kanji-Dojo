@@ -26,6 +26,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
@@ -41,7 +46,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -57,8 +61,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
@@ -95,16 +97,14 @@ fun SearchScreenUI(
     val coroutineScope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
 
-    val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue())
-    }
+    val inputState = rememberTextFieldState()
     val selectedRadicalsState = rememberSaveable() {
         mutableStateOf(emptySet<String>())
     }
 
     LaunchedEffect(Unit) {
-        snapshotFlow { inputState.value }
-            .onEach { onSubmitInput(it.text) }
+        snapshotFlow { inputState.text.toString() }
+            .onEach { onSubmitInput(it) }
             .launchIn(this)
         snapshotFlow { selectedRadicalsState.value }
             .onEach { onRadicalsSelected(it) }
@@ -119,12 +119,7 @@ fun SearchScreenUI(
                     state = radicalsState,
                     selectedRadicals = selectedRadicalsState,
                     onCharacterClick = {
-                        inputState.value = inputState.value.run {
-                            TextFieldValue(
-                                text = text + it,
-                                selection = TextRange(text.length + 1)
-                            )
-                        }
+                        inputState.setTextAndPlaceCursorAtEnd(inputState.text.toString() + it)
                     }
                 )
             }
@@ -185,17 +180,16 @@ fun SearchScreenUI(
 
 @Composable
 private fun InputSection(
-    inputState: MutableState<TextFieldValue>,
+    inputState: TextFieldState,
     onOpenRadicalSearch: () -> Unit,
     modifier: Modifier
 ) {
 
-    var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
     val isInputFocused = remember { mutableStateOf(false) }
 
     val isHintVisible = remember {
-        derivedStateOf { !isInputFocused.value && enteredText.text.isEmpty() }
+        derivedStateOf { !isInputFocused.value && inputState.text.isEmpty() }
     }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -214,13 +208,11 @@ private fun InputSection(
         }
         Box(modifier = Modifier.weight(1f)) {
             BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
+                state = inputState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { isInputFocused.value = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color)
@@ -239,7 +231,7 @@ private fun InputSection(
             }
         }
         IconButton(
-            onClick = { enteredText = TextFieldValue() }
+            onClick = { inputState.clearText() }
         ) {
             Icon(Icons.Default.Close, null)
         }

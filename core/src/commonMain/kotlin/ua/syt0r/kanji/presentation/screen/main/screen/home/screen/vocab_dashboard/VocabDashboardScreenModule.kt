@@ -21,8 +21,7 @@ val vocabDashboardScreenModule = module {
             updateDecksOrderUseCase = get(),
             searchDeckWordsUseCase = get(),
             vocabPracticeRepository = get(),
-            preferencesRepository = get(),
-            analyticsManager = get()
+            preferencesRepository = get()
         )
     }
 

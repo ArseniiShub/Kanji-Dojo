@@ -76,11 +76,11 @@ fun StatsMonthCalendar(
     var day = firstDay
     while (day <= lastDay) {
         if (day.month != yearMonth.month) {
-            gridItems.add(MonthCalendarItem.DayFromOtherMonth(dayNumber = day.dayOfMonth))
+            gridItems.add(MonthCalendarItem.DayFromOtherMonth(dayNumber = day.day))
         } else {
             gridItems.add(
                 MonthCalendarItem.DayFromCurrentMonth(
-                    dayNumber = day.dayOfMonth,
+                    dayNumber = day.day,
                     isPracticed = currentStats.dateToReviewsMap.containsKey(day),
                     isToday = day == today
                 )

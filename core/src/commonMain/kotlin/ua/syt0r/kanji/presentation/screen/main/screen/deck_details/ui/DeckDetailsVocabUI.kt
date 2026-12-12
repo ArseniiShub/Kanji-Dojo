@@ -165,7 +165,7 @@ private fun WordItem(
                 )
             }
         },
-        headlineContent = { Text(vocab.data.reading) },
+        content = { Text(vocab.data.reading) },
         supportingContent = { Text(vocab.data.meaning) },
         trailingContent = {
             if (selectionMode) {

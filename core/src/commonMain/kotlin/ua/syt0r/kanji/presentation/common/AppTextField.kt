@@ -7,14 +7,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldDecorator
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
+import kotlinx.coroutines.flow.collect
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 
 private val PlaceholderOffset = Dimens.SpacingTiny
@@ -41,14 +50,37 @@ fun AppTextField(
         color = if (readOnly) disabledColor else textColor
     )
 
-    BasicTextField(
-        value = value,
-        readOnly = readOnly,
-        onValueChange = onValueChange,
-        maxLines = maxLines,
-        decorationBox = { content ->
+    // Keep the TextFieldState in sync with the controlled value/onValueChange in both directions.
+    val state = rememberTextFieldState(initialText = value)
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
 
-            val showPlaceholder = value.isEmpty() && placeholderText != null
+    LaunchedEffect(currentValue) {
+        if (state.text.toString() != currentValue) {
+            state.setTextAndPlaceCursorAtEnd(currentValue)
+        }
+    }
+
+    LaunchedEffect(state) {
+        snapshotFlow { state.text.toString() }
+            .collect { text ->
+                if (text != currentValue) currentOnValueChange(text)
+            }
+    }
+
+    val lineLimits = if (maxLines == Int.MAX_VALUE) {
+        TextFieldLineLimits.Default
+    } else {
+        TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines.coerceAtLeast(1))
+    }
+
+    BasicTextField(
+        state = state,
+        readOnly = readOnly,
+        lineLimits = lineLimits,
+        decorator = TextFieldDecorator { content ->
+
+            val showPlaceholder = state.text.isEmpty() && placeholderText != null
 
             Row(
                 modifier = Modifier

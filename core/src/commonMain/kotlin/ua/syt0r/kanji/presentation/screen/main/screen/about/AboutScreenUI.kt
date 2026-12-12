@@ -20,17 +20,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.BuildConfig
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
-import ua.syt0r.kanji.presentation.dialog.VersionChangeDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,17 +77,6 @@ fun AboutScreenUI(
                 title = resolveString { about.githubTitle },
                 subtitle = resolveString { about.githubDescription },
                 onClick = { openLink(KanjiDojoGithubLink) }
-            )
-
-            var shouldShowVersionChangeDialog by remember { mutableStateOf(false) }
-            if (shouldShowVersionChangeDialog) {
-                VersionChangeDialog { shouldShowVersionChangeDialog = false }
-            }
-
-            AboutTextRow(
-                title = resolveString { about.versionChangesTitle },
-                subtitle = resolveString { about.versionChangesDescription },
-                onClick = { shouldShowVersionChangeDialog = true }
             )
 
             AboutTextRow(

@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.user_data.database.sqldelight
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import ua.syt0r.kanji.core.user_data.database.ObservableUserDataRepository
 import ua.syt0r.kanji.core.user_data.database.TextAnalysisData
 import ua.syt0r.kanji.core.user_data.database.TextAnalysisRepository
@@ -11,7 +11,7 @@ class SqlDelightTextAnalysisRepository(
 ) : ObservableUserDataRepository(manager),
     TextAnalysisRepository {
 
-    override suspend fun add(data: TextAnalysisData) = writeTransaction {
+    override suspend fun add(data: TextAnalysisData) = writeTransaction<Unit> {
         data.run {
             insertTextAnalysisData(
                 text = text,

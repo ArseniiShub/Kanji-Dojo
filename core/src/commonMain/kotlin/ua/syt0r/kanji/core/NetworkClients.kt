@@ -1,8 +1,10 @@
 package ua.syt0r.kanji.core
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.authProvider
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
@@ -60,13 +62,24 @@ class DefaultNetworkClients(
             .launchIn(coroutineScope)
     }
 
-    override val unauthenticatedClient: HttpClient = HttpClient(engineFactory)
+    override val unauthenticatedClient: HttpClient = HttpClient(engineFactory) {
+        applyCommonTimeouts()
+    }
     override val authenticatedClient: HttpClient = HttpClient(engineFactory) {
+        applyCommonTimeouts()
         install(Auth) {
             bearer {
                 loadTokens(::loadInitialTokens)
                 refreshTokens(::tokenRefreshHandler)
             }
+        }
+    }
+
+    // Connect/socket timeouts only; requestTimeout must stay unlimited because sync streams large payloads.
+    private fun HttpClientConfig<*>.applyCommonTimeouts() {
+        install(HttpTimeout) {
+            connectTimeoutMillis = 15_000
+            socketTimeoutMillis = 30_000
         }
     }
 
@@ -100,9 +113,8 @@ class DefaultNetworkClients(
                     put("grant_type", "refresh_token")
                     put("refresh_token", refreshToken)
                 }
-                val payloadJson = Json.encodeToString(payload)
-                Logger.d("payload[$payloadJson]")
-                setBody(payloadJson)
+                // Never log the payload: it contains the refresh token.
+                setBody(Json.encodeToString(payload))
             }
 
             Logger.d("response status[${response.status}]")

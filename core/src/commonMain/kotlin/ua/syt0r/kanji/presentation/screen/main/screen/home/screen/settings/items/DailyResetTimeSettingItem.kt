@@ -63,7 +63,7 @@ class DailyResetTimeSettingItem(
         val value = dailyResetTime.value
 
         ListItem(
-            headlineContent = {
+            content = {
                 Text(text = stringResource(Res.string.setting_daily_reset_time_item))
             },
             supportingContent = { Text(value.format(CommonTimeFormat)) },

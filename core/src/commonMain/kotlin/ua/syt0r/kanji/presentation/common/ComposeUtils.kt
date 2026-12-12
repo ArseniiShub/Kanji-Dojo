@@ -98,14 +98,14 @@ val CommonDateFormat = LocalDate.Format {
     char('/')
     monthNumber()
     char('/')
-    dayOfMonth()
+    day()
 }
 val CommonDateTimeFormat = LocalDateTime.Format {
     year()
     char('/')
     monthNumber()
     char('/')
-    dayOfMonth()
+    day()
     char(' ')
     hour()
     char(':')

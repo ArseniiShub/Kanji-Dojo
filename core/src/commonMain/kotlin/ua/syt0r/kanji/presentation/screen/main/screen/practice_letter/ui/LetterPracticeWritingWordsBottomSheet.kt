@@ -149,7 +149,7 @@ fun LetterPracticeWritingWordsBottomSheet(
         modifier = Modifier
             .fillMaxWidth()
             .height(animatedHeight.value)
-            .windowInsetsPadding(BottomSheetDefaults.windowInsets)
+            .windowInsetsPadding(BottomSheetDefaults.modalWindowInsets)
     ) {
 
         Row(

@@ -55,8 +55,7 @@ val vocabPracticeScreenModule = module {
             getReadingReviewStateUseCase = get(),
             getWritingReviewStateUseCase = get(),
             getSummaryItemUseCase = get(),
-            reviewHistoryRepository = get(),
-            analyticsManager = get()
+            reviewHistoryRepository = get()
         )
     }
 
@@ -67,8 +66,7 @@ val vocabPracticeScreenModule = module {
             getQueueDataUseCase = get(),
             practiceQueue = get { it },
             vocabPracticeRepository = get(),
-            vocabCardResolver = get(),
-            analyticsManager = get()
+            vocabCardResolver = get()
         )
     }
 }

@@ -53,7 +53,7 @@ class ThemeSettingItem(
         val currentTheme = DisplayableTheme.from(themeManager.currentTheme.value)
 
         ListItem(
-            headlineContent = { Text(resolveString { settings.themeTitle }) },
+            content = { Text(resolveString { settings.themeTitle }) },
             supportingContent = { Text(resolveString(currentTheme.titleResolver)) },
             modifier = Modifier.clip(MaterialTheme.shapes.medium)
                 .fillMaxWidth()

@@ -28,8 +28,7 @@ val deckDetailsScreenModule = module {
             subscribeOnVocabDataUseCase = get(),
             getConfigurationUseCase = get(),
             updateConfigurationUseCase = get(),
-            getVisibleDataUseCase = get(),
-            analyticsManager = get()
+            getVisibleDataUseCase = get()
         )
     }
 

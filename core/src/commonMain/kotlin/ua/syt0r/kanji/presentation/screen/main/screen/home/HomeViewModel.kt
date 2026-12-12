@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.sync.SyncFeatureState
 import ua.syt0r.kanji.core.sync.SyncManager
@@ -25,18 +25,28 @@ class HomeViewModel(
     private val syncManager: SyncManager
 ) : HomeScreenContract.ViewModel {
 
-    override val defaultTab: HomeScreenTab = runBlocking {
-        when (appPreferences.defaultHomeTab.get()) {
-            PreferencesDefaultHomeTab.GeneralDashboard -> HomeScreenTab.GeneralDashboard
-            PreferencesDefaultHomeTab.Letters -> HomeScreenTab.LettersDashboard
-            PreferencesDefaultHomeTab.Vocab -> HomeScreenTab.VocabDashboard
-        }
-    }
+    // Loaded asynchronously so the constructor never blocks on DataStore I/O;
+    // stays null until loaded (HomeScreen waits for it).
+    private val _defaultTab = MutableStateFlow<HomeScreenTab?>(null)
+    override val defaultTab: StateFlow<HomeScreenTab?> = _defaultTab
 
     private val _syncIconState = MutableStateFlow(SyncIconState())
     override val syncIconState: StateFlow<SyncIconState> = _syncIconState
 
     init {
+
+        viewModelScope.launch {
+            _defaultTab.value = try {
+                when (appPreferences.defaultHomeTab.get()) {
+                    PreferencesDefaultHomeTab.GeneralDashboard -> HomeScreenTab.GeneralDashboard
+                    PreferencesDefaultHomeTab.Letters -> HomeScreenTab.LettersDashboard
+                    PreferencesDefaultHomeTab.Vocab -> HomeScreenTab.VocabDashboard
+                }
+            } catch (e: Exception) {
+                Logger.d("Default home tab load failed [$e]")
+                HomeScreenTab.GeneralDashboard
+            }
+        }
 
         syncManager.state
             .flatMapLatest { it.toSyncIconStateFlow() }

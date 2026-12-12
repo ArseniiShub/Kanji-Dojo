@@ -10,8 +10,7 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
+import kotlin.time.Instant
 import ua.syt0r.kanji.core.debounceFirst
 import ua.syt0r.kanji.core.srs.SrsAnswers
 import ua.syt0r.kanji.core.srs.SrsCard
@@ -65,8 +64,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected val timeUtils: TimeUtils,
     protected val srsScheduler: SrsScheduler,
     protected val srsCardRepository: SrsCardRepository,
-    private val reviewHistoryRepository: ReviewHistoryRepository,
-    analyticsManager: AnalyticsManager
+    private val reviewHistoryRepository: ReviewHistoryRepository
 ) : PracticeQueue<State, Descriptor>
         where QueueItem : PracticeQueueItem<QueueItem>,
               SummaryItem : PracticeSummaryItem {
@@ -81,8 +79,6 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
     private val _state: MutableStateFlow<State> = MutableStateFlow(value = this.getLoadingState())
     override val state: StateFlow<State> = _state
-
-    private val reviewReporter = PracticeReviewReporter(analyticsManager)
 
     init {
         submittedAnswersChannel.consumeAsFlow()
@@ -160,7 +156,6 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
         srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
         saveReviewHistory(item, answer, instant, reviewDuration)
-        reviewReporter.reportReview(updatedItem, answer, reviewDuration)
     }
 
     private suspend fun updateState() {
@@ -246,23 +241,3 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
 
 }
 
-private class PracticeReviewReporter<T : PracticeQueueItem<*>>(
-    private val analyticsManager: AnalyticsManager
-) {
-
-    fun reportReview(
-        item: T,
-        answer: PracticeAnswer,
-        reviewDuration: Duration
-    ) {
-        analyticsManager.sendEvent("review") {
-            put("key", item.srsCardKey.itemKey)
-            put("practice_type", item.srsCardKey.practiceType)
-            put("duration", reviewDuration.inWholeMilliseconds)
-            put("mistakes", answer.mistakes)
-            put("repeats", item.srsCard.fsrsCard.repeats)
-            put("lapses", item.srsCard.fsrsCard.lapses)
-        }
-    }
-
-}

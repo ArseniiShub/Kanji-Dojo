@@ -7,7 +7,7 @@ plugins {
     kotlin("multiplatform")
     kotlin("plugin.compose")
     kotlin("plugin.serialization")
-    id("com.android.library")
+    id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.compose")
     alias(libs.plugins.build.config)
     id("app.cash.sqldelight")
@@ -16,27 +16,46 @@ plugins {
 kotlin {
 
     jvm()
-    androidTarget()
+
+    android {
+        namespace = "ua.syt0r.kanji.core"
+        // Compose 1.13 Android artifacts require the 37.1+ minor SDK release.
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 2
+            }
+        }
+        minSdk = 26
+
+        androidResources {
+            enable = true
+        }
+
+        optimization {
+            consumerKeepRules.apply {
+                publish = true
+                file("consumer-rules.pro")
+            }
+        }
+    }
 
     jvmToolchain(17)
     compilerOptions {
-        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_1)
         // PlatformFile is an intentional expect/actual class; opt out of the beta warning
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     sourceSets {
-        val commonMain by getting {
+        commonMain {
             dependencies {
-                api(compose.ui)
-                api(compose.foundation)
-                api(compose.material)
-                api(compose.material3)
+                api(libs.compose.ui)
+                api(libs.compose.foundation)
+                api(libs.compose.material)
+                api(libs.compose.material3)
                 api(libs.material3.window.size.clazz)
-                api(compose.runtime)
-                api(compose.materialIconsExtended)
-                api(compose.components.resources)
+                api(libs.compose.runtime)
+                api(libs.compose.material.icons.core)
+                api(libs.compose.components.resources)
 
                 api(libs.koin.core)
                 api(libs.koin.compose)
@@ -44,7 +63,6 @@ kotlin {
 
                 api(libs.kotlinx.datetime)
                 api(libs.kotlinx.serialization.json)
-                implementation(libs.kotlin.reflect)
 
                 implementation(libs.datastore.preferences.core)
                 implementation(libs.wanakana.core)
@@ -58,7 +76,7 @@ kotlin {
                 api(libs.compose.reorderable)
             }
         }
-        val androidMain by getting {
+        androidMain {
             dependencies {
                 implementation(libs.sqldelight.android.driver)
 
@@ -73,18 +91,19 @@ kotlin {
                 implementation(libs.navigation.compose)
                 api(libs.activity.compose)
                 api(libs.datastore.preferences)
-                api(compose.uiTooling)
+                api(libs.compose.ui.tooling)
 
                 api(libs.core.ktx)
                 api(libs.appcompat)
                 implementation(libs.media3.exoplayer)
             }
         }
-        val jvmMain by getting {
+        jvmMain {
             dependencies {
-                implementation(compose.desktop.currentOs)
+                implementation(libs.compose.ui)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.material)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
-                implementation(libs.ktor.server.netty)
             }
         }
     }
@@ -110,31 +129,6 @@ sqldelight {
             srcDirs("src/commonMain/sqldelight_user_data")
         }
     }
-}
-
-android {
-    namespace = "ua.syt0r.kanji.core"
-
-    compileSdk = 35
-    defaultConfig {
-        minSdk = 26
-    }
-
-    sourceSets["main"].apply {
-        manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    }
-
-    buildFeatures {
-        compose = true
-        buildConfig = true
-    }
-
-    buildTypes {
-        getByName("release") {
-            consumerProguardFile("consumer-rules.pro")
-        }
-    }
-
 }
 
 buildConfig {

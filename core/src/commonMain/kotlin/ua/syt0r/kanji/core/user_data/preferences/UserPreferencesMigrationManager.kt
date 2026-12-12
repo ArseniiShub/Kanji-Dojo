@@ -47,7 +47,7 @@ class DefaultUserPreferencesMigrationManager(
                 if (cleanUpFailure == null) {
                     cleanUpFailure = exception
                 } else {
-                    cleanUpFailure!!.addSuppressed(exception)
+                    cleanUpFailure.addSuppressed(exception)
                 }
             }
         }

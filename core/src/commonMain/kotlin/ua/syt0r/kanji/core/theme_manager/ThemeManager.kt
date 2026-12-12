@@ -11,7 +11,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesTheme
@@ -24,10 +23,14 @@ open class ThemeManager(
 
     protected val coroutineScope = CoroutineScope(dispatcher)
 
-    private val _currentTheme = mutableStateOf(value = runBlocking { appPreferences.theme.get() })
+    // Load the persisted theme asynchronously; the constructor must not block on DataStore I/O.
+    private val _currentTheme = mutableStateOf(value = PreferencesTheme.System)
     val currentTheme: State<PreferencesTheme> = _currentTheme
 
     init {
+        coroutineScope.launch {
+            _currentTheme.value = appPreferences.theme.get()
+        }
         appPreferences.theme
             .onModified
             .onEach { invalidate() }

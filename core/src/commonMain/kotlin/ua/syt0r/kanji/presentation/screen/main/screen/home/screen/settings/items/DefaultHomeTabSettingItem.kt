@@ -72,7 +72,7 @@ class DefaultHomeTabSettingItem(
             modifier = Modifier.clip(MaterialTheme.shapes.medium)
                 .fillMaxWidth()
                 .clickable { showPicker = true },
-            headlineContent = { Text(label) },
+            content = { Text(label) },
             supportingContent = { Text(resolveString(configuration.value.titleResolver)) }
         )
 

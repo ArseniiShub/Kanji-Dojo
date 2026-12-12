@@ -41,9 +41,6 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.ktor.http.URLProtocol
-import io.ktor.http.appendPathSegments
-import io.ktor.http.buildUrl
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
@@ -51,7 +48,6 @@ import ua.syt0r.kanji.baseline_open_in_new_24
 import ua.syt0r.kanji.core.app_data.VocabSimilarWordNote
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
-import ua.syt0r.kanji.core.app_data.data.formattedFurigana
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.info_manual_word_note
 import ua.syt0r.kanji.presentation.common.AppListItem

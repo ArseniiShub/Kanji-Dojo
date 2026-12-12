@@ -1,7 +1,7 @@
 package ua.syt0r.kanji.core.user_data.database
 
 import app.cash.sqldelight.db.SqlDriver
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import ua.syt0r.kanji.core.app_data.data.kanaToHiragana
 import ua.syt0r.kanji.core.file.PlatformFile

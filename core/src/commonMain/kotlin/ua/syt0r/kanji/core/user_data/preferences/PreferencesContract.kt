@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.user_data.preferences
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty

@@ -1,10 +1,8 @@
 plugins {
     id("com.android.application")
-    kotlin("android")
-    kotlin("kapt")
     kotlin("plugin.parcelize")
     kotlin("plugin.compose")
-    id("com.mikepenz.aboutlibraries.plugin")
+    id("com.mikepenz.aboutlibraries.plugin.android")
 }
 
 kotlin {
@@ -15,7 +13,9 @@ android {
 
     namespace = "ua.syt0r.kanji"
 
-    compileSdk = 36
+    compileSdk = 37
+    // Compose 1.13 Android artifacts require the 37.1+ minor SDK release.
+    compileSdkMinor = 2
     defaultConfig {
         applicationId = "ua.syt0r.kanji"
         minSdk = 26
@@ -87,6 +87,6 @@ dependencies {
 }
 
 aboutLibraries {
-    configPath = "core/credits"
-    excludeFields = arrayOf("generated")
+    collect.configPath.set(rootProject.layout.projectDirectory.dir("core/credits"))
+    export.excludeFields.set(setOf("generated"))
 }

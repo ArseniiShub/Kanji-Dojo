@@ -1,7 +1,7 @@
 package ua.syt0r.kanji.core.user_data.database
 
 import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.srs.SrsCardKey
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCard

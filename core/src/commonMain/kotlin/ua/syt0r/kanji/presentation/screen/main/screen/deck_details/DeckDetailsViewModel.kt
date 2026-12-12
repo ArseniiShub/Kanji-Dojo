@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import ua.syt0r.kanji.core.RefreshableData
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.presentation.LifecycleAwareViewModel
 import ua.syt0r.kanji.presentation.LifecycleState
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
@@ -35,7 +34,6 @@ class DeckDetailsViewModel(
     private val getConfigurationUseCase: DeckDetailsGetConfigurationUseCase,
     private val updateConfigurationUseCase: UpdateDeckDetailsConfigurationUseCase,
     private val getVisibleDataUseCase: GetDeckDetailsVisibleDataUseCase,
-    private val analyticsManager: AnalyticsManager,
 ) : DeckDetailsScreenContract.ViewModel, LifecycleAwareViewModel {
 
     private lateinit var configuration: DeckDetailsScreenConfiguration

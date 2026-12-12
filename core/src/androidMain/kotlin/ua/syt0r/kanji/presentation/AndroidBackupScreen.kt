@@ -11,9 +11,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import org.koin.core.module.Module
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.toLocalDateTime
@@ -33,8 +32,7 @@ fun Module.backupScreenComponents() {
     multiplatformViewModel {
         AndroidBackupScreenViewModel(
             viewModelScope = it.component1(),
-            backupManager = get(),
-            analyticsManager = get()
+            backupManager = get()
         )
     }
 
@@ -90,13 +88,8 @@ object AndroidBackupScreenContent : BackupScreenContract.Content {
 
 class AndroidBackupScreenViewModel(
     private val viewModelScope: CoroutineScope,
-    private val backupManager: BackupManager,
-    private val analyticsManager: AnalyticsManager
+    private val backupManager: BackupManager
 ) {
-
-    companion object {
-        private const val UNKNOWN_ERROR_MESSAGE = "Unknown error"
-    }
 
     private val screenStateFlow = MutableStateFlow<ScreenState>(ScreenState.Idle)
     val state: StateFlow<ScreenState> = screenStateFlow
@@ -108,12 +101,8 @@ class AndroidBackupScreenViewModel(
 
             screenStateFlow.value = runCatching {
                 backupManager.backupTo(file)
-                analyticsManager.sendEvent("backup_created")
                 ScreenState.ActionCompleted
             }.getOrElse {
-                analyticsManager.sendEvent("backup_create_failed") {
-                    put("message", it.message ?: UNKNOWN_ERROR_MESSAGE)
-                }
                 ScreenState.Error(it.message)
             }
         }
@@ -152,12 +141,8 @@ class AndroidBackupScreenViewModel(
         viewModelScope.launch {
             screenStateFlow.value = runCatching {
                 backupManager.restoreFrom(currentScreenState.file)
-                analyticsManager.sendEvent("restore_completed")
                 ScreenState.ActionCompleted
             }.getOrElse {
-                analyticsManager.sendEvent("restore_failed") {
-                    put("message", it.message ?: UNKNOWN_ERROR_MESSAGE)
-                }
                 ScreenState.Error(it.message)
             }
         }

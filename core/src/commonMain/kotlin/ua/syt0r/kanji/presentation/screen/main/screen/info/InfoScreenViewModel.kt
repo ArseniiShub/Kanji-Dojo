@@ -6,7 +6,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 
@@ -15,8 +14,7 @@ class InfoScreenViewModel(
     private val screenData: InfoScreenData,
     private val loadLetterStateUseCase: InfoScreenContract.LoadLetterStateUseCase,
     private val loadVocabStateUseCase: InfoScreenContract.LoadVocabStateUseCase,
-    private val makeDeckEntryDueUseCase: InfoScreenContract.MakeDeckEntryDueUseCase,
-    private val analyticsManager: AnalyticsManager
+    private val makeDeckEntryDueUseCase: InfoScreenContract.MakeDeckEntryDueUseCase
 ) : InfoScreenContract.ViewModel {
 
     override val state = mutableStateOf<ScreenState>(ScreenState.Loading)
@@ -38,7 +36,6 @@ class InfoScreenViewModel(
         return when (this) {
             is InfoScreenData.Letter -> {
                 if (letter.length == 1) {
-                    reportLetter(letter)
                     loadLetterStateUseCase(letter, viewModelScope)
                 } else {
                     loadVocabStateUseCase(asVocabData(), viewModelScope)
@@ -72,10 +69,6 @@ class InfoScreenViewModel(
             kanjiReading = kanjiReading,
             kanaReading = kanaReading
         )
-    }
-
-    private fun reportLetter(letter: String) {
-        analyticsManager.sendEvent("kanji_info_open") { put("character", letter) }
     }
 
 }

@@ -19,8 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -32,12 +35,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collect
 import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -336,7 +343,7 @@ private fun WordSearchItem(
     onRemoveClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = formattedVocabStringReading(
                     kanaReading = word.kanaReading,
@@ -416,6 +423,20 @@ private fun VocabDashboardSearchField(
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val interactionSource = remember { MutableInteractionSource() }
 
+    // Two-way sync between the TextFieldState and the external value.
+    val queryState = rememberTextFieldState(initialText = query)
+    val currentQuery by rememberUpdatedState(query)
+    val currentOnQueryChange by rememberUpdatedState(onQueryChange)
+    LaunchedEffect(currentQuery) {
+        if (queryState.text.toString() != currentQuery) {
+            queryState.setTextAndPlaceCursorAtEnd(currentQuery)
+        }
+    }
+    LaunchedEffect(queryState) {
+        snapshotFlow { queryState.text.toString() }
+            .collect { if (it != currentQuery) currentOnQueryChange(it) }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -440,18 +461,16 @@ private fun VocabDashboardSearchField(
             var isInputFocused by remember { mutableStateOf(false) }
 
             BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
+                state = queryState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { isInputFocused = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions { softwareKeyboardController?.hide() }
+                onKeyboardAction = KeyboardActionHandler { softwareKeyboardController?.hide() }
             )
 
             androidx.compose.animation.AnimatedVisibility(

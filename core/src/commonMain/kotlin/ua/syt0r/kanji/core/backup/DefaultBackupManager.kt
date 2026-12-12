@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract

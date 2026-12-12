@@ -27,24 +27,26 @@ class DeepLinkHandler(
     @Composable
     fun HandleDeepLinksLaunchedEffect(navigationState: MainNavigationState) {
         LaunchedEffect(Unit) {
-            deepLinksFlow.collectLatest {
+            deepLinksFlow.collectLatest { link ->
+                // Sign-in deep links carry tokens in the query string — never log them.
+                val linkForLogging = link.substringBefore('?')
                 val destination = when {
-                    it.startsWith(AccountScreenContract.DEEP_LINK_AUTH_REDIRECT_URL) -> {
-                        val data = AccountScreenContract.parseDeepLink(it)
+                    link.startsWith(AccountScreenContract.DEEP_LINK_AUTH_REDIRECT_URL) -> {
+                        val data = AccountScreenContract.parseDeepLink(link)
                         if (data != null) {
                             MainDestination.Account(data)
                         } else {
-                            Logger.d("Couldn't parse deep link $it")
+                            Logger.d("Couldn't parse deep link $linkForLogging")
                             null
                         }
                     }
 
                     else -> {
-                        Logger.d("Unsupported deeplink[$it]")
+                        Logger.d("Unsupported deeplink[$linkForLogging]")
                         null
                     }
                 }
-                Logger.d("Navigating from deep link to destination[$it]")
+                Logger.d("Navigating from deep link to destination[$linkForLogging]")
                 destination?.let { navigationState.navigateToTop(it) }
             }
         }

@@ -4,4 +4,6 @@ object AppVersion {
 
     const val versionName = "2.2.4"
 
+    const val desktopAppVersion = versionName
+
 }

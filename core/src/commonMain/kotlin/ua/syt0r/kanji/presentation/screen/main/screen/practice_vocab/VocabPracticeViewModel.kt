@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.VocabCardResolver
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -31,8 +30,7 @@ class VocabPracticeViewModel(
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
     private val practiceQueue: VocabPracticeQueue,
     private val vocabPracticeRepository: VocabPracticeRepository,
-    private val vocabCardResolver: VocabCardResolver,
-    private val analyticsManager: AnalyticsManager
+    private val vocabCardResolver: VocabCardResolver
 ) : VocabPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: VocabPracticeScreenConfiguration
@@ -97,10 +95,6 @@ class VocabPracticeViewModel(
             practiceQueue.state
                 .onEach { applyToScreenState(it) }
                 .launchIn(viewModelScope)
-
-            analyticsManager.sendEvent("vocab_practice_configuration") {
-                put("practice_type", configuration.practiceType.dataType.srsPracticeType.value)
-            }
         }
     }
 

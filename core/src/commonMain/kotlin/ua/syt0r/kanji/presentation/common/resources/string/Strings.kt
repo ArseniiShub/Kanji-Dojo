@@ -4,9 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.number
+import ua.syt0r.kanji.core.currentSystemLocale
 import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -20,7 +21,7 @@ fun <T> resolveString(resolveScope: StringResolveScope<T>): T {
 }
 
 fun getStrings(): Strings {
-    return when (Locale.current.language) {
+    return when (currentSystemLocale().language) {
         "ja" -> JapaneseStrings
         else -> EnglishStrings
     }
@@ -64,7 +65,6 @@ interface Strings {
     val about: AboutStrings
     val backup: BackupStrings
     val feedback: FeedbackStrings
-    val sponsor: SponsorStrings
     val account: AccountScreenStrings
     val sync: SyncScreenStrings
 
@@ -190,10 +190,6 @@ interface TutorialDialogStrings {
     val page4Top: String
     val page4Bottom: String
     val page5: String
-}
-
-interface SponsorStrings {
-    val message: String
 }
 
 interface FeedbackStrings {
@@ -331,9 +327,6 @@ interface AboutStrings {
     val version: (versionName: String) -> String
     val githubTitle: String
     val githubDescription: String
-    val versionChangesTitle: String
-    val versionChangesDescription: String
-    val versionChangesButton: String
     val creditsTitle: String
     val creditsDescription: String
 }
@@ -463,7 +456,7 @@ interface DeckDetailsStrings {
 
     val groupDetailsDateTimeFormatter: (LocalDateTime) -> String
         get() = {
-            it.run { "${dayOfMonth.withLeading0}/${monthNumber.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}" }
+            it.run { "${day.withLeading0}/${month.number.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}" }
         }
     val groupDetailsButton: String
 

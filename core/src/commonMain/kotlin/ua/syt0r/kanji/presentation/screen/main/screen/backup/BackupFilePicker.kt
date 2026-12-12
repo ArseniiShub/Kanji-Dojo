@@ -1,7 +1,8 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.backup
 
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.file.PlatformFile
 
@@ -14,6 +15,6 @@ sealed interface FilePickResult {
 const val BackupMimeType = "application/zip"
 fun getDefaultBackupFileName(): String {
     val currentTime = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-        .run { "$year-$monthNumber-$dayOfMonth-$hour-$minute" }
+        .run { "$year-${month.number}-$day-$hour-$minute" }
     return "kanji-dojo-backup-${currentTime}.zip"
 }

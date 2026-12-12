@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.toLowerCase
@@ -53,6 +52,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.core.currentSystemLocale
 import ua.syt0r.kanji.core.japanese.CharacterClassification
 import ua.syt0r.kanji.core.japanese.KanaReading
 import ua.syt0r.kanji.core.toRadians
@@ -447,7 +447,7 @@ fun LetterPracticeKanaInfo(
 
         Text(
             text = buildAnnotatedString {
-                append(kanaSystem.resolveString().toLowerCase(Locale.current))
+                append(kanaSystem.resolveString().toLowerCase(currentSystemLocale()))
                 append(" ")
                 append(reading.nihonShiki)
             },

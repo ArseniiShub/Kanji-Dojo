@@ -9,7 +9,7 @@ import ua.syt0r.kanji.core.user_data.database.VocabCardData
 import ua.syt0r.kanji.core.user_data.database.VocabDeckEntryInfo
 import ua.syt0r.kanji.core.user_data.database.VocabDeck
 import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
-import ua.syt0r.kanji.core.userdata.db.UserDataQueries
+import ua.syt0r.kanji.core.user_data.db.UserDataQueries
 
 class SqlDelightVocabPracticeRepository(
     observableRepository: ObservableUserDataRepository

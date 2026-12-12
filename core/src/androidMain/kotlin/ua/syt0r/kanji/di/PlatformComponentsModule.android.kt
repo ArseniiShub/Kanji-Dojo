@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.di
 
 import android.app.ActivityManager
+import android.content.pm.ApplicationInfo
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.getSystemService
 import androidx.datastore.core.DataStore
@@ -13,7 +14,6 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 import ua.syt0r.kanji.AndroidMainBuildConfig
 import ua.syt0r.kanji.core.AndroidThemeManager
-import ua.syt0r.kanji.core.BuildConfig
 import ua.syt0r.kanji.core.app_data.AppDataDatabaseProvider
 import ua.syt0r.kanji.core.app_data.AndroidAppDataDatabaseProvider
 import ua.syt0r.kanji.core.backup.AndroidBackupArchiveHandler
@@ -40,7 +40,12 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.setti
 
 actual val platformComponentsModule: Module = module {
 
-    factory { LoggerConfiguration(isEnabled = BuildConfig.DEBUG) }
+    factory {
+        // AGP 9 Android-KMP plugin has no generated BuildConfig; FLAG_DEBUGGABLE mirrors BuildConfig.DEBUG.
+        LoggerConfiguration(
+            isEnabled = (androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        )
+    }
 
     factory { ExoPlayer.Builder(androidContext()).build() }
 
@@ -120,16 +125,14 @@ actual val platformComponentsModule: Module = module {
             vocabSrsManager = get(),
             notificationManager = get(),
             appPreferences = get(),
-            scheduler = get(),
-            analyticsManager = get()
+            scheduler = get()
         )
     }
 
     factory {
         AndroidReminderSettingListItem(
             appPreferences = get(),
-            reminderScheduler = get(),
-            analyticsManager = get()
+            reminderScheduler = get()
         )
     }
 

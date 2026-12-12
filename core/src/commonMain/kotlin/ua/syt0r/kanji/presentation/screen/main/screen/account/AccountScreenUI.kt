@@ -337,7 +337,7 @@ private fun IssueListItem(
     }
 
     ListItem(
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = { Text(message) },
         leadingContent = { Icon(Icons.Default.Error, null) },
         trailingContent = trailingIcon?.let { { Icon(it, null) } },

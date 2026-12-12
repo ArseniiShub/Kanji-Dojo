@@ -143,7 +143,7 @@ private fun LoadedState(
 
         item {
             ListItem(
-                headlineContent = {
+                content = {
                     Text(
                         text = resolveString { deckPicker.customDeckButton },
                         style = listHeadingButtonTextStyle
@@ -184,7 +184,7 @@ private fun LoadedState(
                 ) {
                     val description = resolveString(category.description)
                     ListItem(
-                        headlineContent = {
+                        content = {
                             Text(
                                 text = description,
                                 style = MaterialTheme.typography.bodySmall.copy(
@@ -226,7 +226,7 @@ private fun CategoryHeader(
     modifier: Modifier
 ) {
     ListItem(
-        headlineContent = {
+        content = {
             Text(
                 text = resolveString(category.title),
                 style = listHeadingButtonTextStyle
@@ -271,7 +271,7 @@ private fun CategoryItem(
 
             }
         },
-        headlineContent = {
+        content = {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium

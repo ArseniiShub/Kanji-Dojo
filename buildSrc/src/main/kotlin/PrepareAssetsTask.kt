@@ -3,8 +3,9 @@ import org.gradle.api.Project
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
-import org.gradle.configurationcache.extensions.capitalized
 import java.io.File
+
+private fun String.capitalized(): String = replaceFirstChar { it.uppercase() }
 
 
 fun Project.registerPrepareAppAssetTasks() {

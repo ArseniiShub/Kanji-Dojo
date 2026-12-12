@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.format
 import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.format
@@ -151,7 +151,7 @@ fun SyncScreenUI(
             ScrollableScreenContainer {
                 ListItem(
                     leadingContent = { Icon(Icons.Default.Error, null) },
-                    headlineContent = { Text(strings.accountErrorMessage) },
+                    content = { Text(strings.accountErrorMessage) },
                     colors = ListItemDefaults.errorColors(),
                     modifier = Modifier.clip(MaterialTheme.shapes.medium)
                 )
@@ -241,7 +241,7 @@ private fun GuideListItem(
                     .wrapContentSize(unbounded = true)
             )
         },
-        headlineContent = { Text(headerText) },
+        content = { Text(headerText) },
         supportingContent = { Text(supportText) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
         modifier = Modifier
@@ -324,7 +324,7 @@ private fun SyncStatusListItem(syncState: SyncState) {
 
     ListItem(
         leadingContent = { Icon(Icons.Outlined.Cloud, null) },
-        headlineContent = { Text(strings.statusTitle) },
+        content = { Text(strings.statusTitle) },
         supportingContent = { Text(statusMessage) },
         trailingContent = statusIndicator
     )
@@ -375,7 +375,7 @@ private fun SyncErrorListItem(
 
     ListItem(
         leadingContent = { Icon(Icons.Default.Error, null) },
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = { Text(message) },
         trailingContent = trailingIcon?.let {
             { Icon(it, null) }
@@ -398,7 +398,7 @@ private fun LocalSyncDataListItem(
     ListItem(
         modifier = Modifier.clip(MaterialTheme.shapes.medium),
         leadingContent = { Icon(Icons.Default.SdStorage, null) },
-        headlineContent = { Text(strings.localDataTitle) },
+        content = { Text(strings.localDataTitle) },
         supportingContent = {
 
             Column {

@@ -21,6 +21,12 @@ import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.JvmUserDataDatabasePlatformHandler
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
+import ua.syt0r.kanji.presentation.backupScreenComponents
+import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.account.AccountScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.account.JvmAccountScreenContent
+import ua.syt0r.kanji.presentation.screen.main.screen.account.JvmAccountScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.account.JvmAccountScreenViewModel
 
 
 actual val platformComponentsModule: Module = module {
@@ -61,5 +67,14 @@ actual val platformComponentsModule: Module = module {
     }
 
     factory<BackupArchiveHandler> { JvmBackupArchiveHandler() }
+
+    backupScreenComponents()
+    single<AccountScreenContract.Content> { JvmAccountScreenContent }
+    multiplatformViewModel<JvmAccountScreenContract.ViewModel> {
+        JvmAccountScreenViewModel(
+            coroutineScope = it.component1(),
+            accountManager = get()
+        )
+    }
 
 }

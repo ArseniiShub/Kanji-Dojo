@@ -29,6 +29,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,6 +55,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +66,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.delay
 import ua.syt0r.kanji.presentation.common.getBottomLineShape
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
@@ -98,7 +103,7 @@ fun DailyLimitScreenUI(
         loadedStateContent = { screenState, containerColor ->
 
             ListItem(
-                headlineContent = {
+                content = {
                     Text(text = strings.enableSwitchTitle)
                 },
                 modifier = Modifier
@@ -361,7 +366,7 @@ private fun CategoryContainer(
         )
 
         ListItem(
-            headlineContent = {
+            content = {
                 Text(text = resolveString { dailyLimit.combinedLimitSwitchTitle })
             },
             modifier = Modifier
@@ -463,10 +468,21 @@ private fun LimitInputRow(
             else -> MaterialTheme.colorScheme.outline
         }
 
+        // Two-way sync between the TextFieldState and the external value.
+        val inputState = rememberTextFieldState(initialText = input.value)
+        LaunchedEffect(input.value) {
+            if (inputState.text.toString() != input.value) {
+                inputState.setTextAndPlaceCursorAtEnd(input.value)
+            }
+        }
+        LaunchedEffect(inputState) {
+            snapshotFlow { inputState.text.toString() }
+                .collect { if (it != input.value) input.value = it }
+        }
+
         BasicTextField(
-            value = input.value,
-            onValueChange = { input.value = it },
-            maxLines = 1,
+            state = inputState,
+            lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             textStyle = LocalTextStyle.current.copy(
                 textAlign = TextAlign.Center,

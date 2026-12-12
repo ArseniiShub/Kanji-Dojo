@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.srs.use_case
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ua.syt0r.kanji.core.srs.SrsItemStatus

@@ -11,17 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import org.koin.compose.koinInject
-import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.user_data.database.DatabaseMigrationState
-import ua.syt0r.kanji.presentation.dialog.VersionChangeDialog
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
 import ua.syt0r.kanji.presentation.screen.main.features.MigrationDialog
@@ -50,20 +42,11 @@ fun MainScreen(
 
     deepLinkHandler.HandleDeepLinksLaunchedEffect(navigationState)
 
-    HandleScreenReportsLaunchedEffect(
-        navigationState = navigationState
-    )
-
     val currentMigrationState = migrationState.value
     if (currentMigrationState is DatabaseMigrationState.Running) {
         MigrationDialog(
             currentState = currentMigrationState
         )
-        return
-    }
-
-    if (viewModel.showVersionChangeDialog.value) {
-        VersionChangeDialog { viewModel.showVersionChangeDialog.value = false }
         return
     }
 
@@ -83,18 +66,6 @@ fun MainScreen(
         }
     )
 
-}
-
-@Composable
-private fun HandleScreenReportsLaunchedEffect(navigationState: MainNavigationState) {
-    val analyticsManager = koinInject<AnalyticsManager>()
-    LaunchedEffect(Unit) {
-        snapshotFlow { navigationState.currentDestination.value }
-            .map { it?.analyticsName }
-            .filterNotNull()
-            .onEach { analyticsManager.setScreen(it) }
-            .launchIn(this)
-    }
 }
 
 @Composable

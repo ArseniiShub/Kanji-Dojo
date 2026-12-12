@@ -221,20 +221,23 @@ private fun StudyTargetsEditDialog(
             ) { index, item, _ ->
                 val studyTarget = item.studyTarget
                 key(studyTarget) {
-                    AppListItem(
-                        onClick = { toggleEnabledAtIndex(index) },
-                        leadingContent = {
-                            Icon(Icons.Outlined.DragIndicator, null, Modifier.draggableHandle())
-                        },
-                        overlineContent = { Text(stringResource(studyTarget.categoryTitle)) },
-                        headlineContent = { Text(stringResource(studyTarget.typeTitleRes)) },
-                        trailingContent = {
-                            Switch(
-                                checked = item.enabled,
-                                onCheckedChange = { toggleEnabledAtIndex(index) }
-                            )
-                        }
-                    )
+                    // reorderable 3.x: drag handles require the ReorderableItem scope
+                    ReorderableItem {
+                        AppListItem(
+                            onClick = { toggleEnabledAtIndex(index) },
+                            leadingContent = {
+                                Icon(Icons.Outlined.DragIndicator, null, Modifier.draggableHandle())
+                            },
+                            overlineContent = { Text(stringResource(studyTarget.categoryTitle)) },
+                            headlineContent = { Text(stringResource(studyTarget.typeTitleRes)) },
+                            trailingContent = {
+                                Switch(
+                                    checked = item.enabled,
+                                    onCheckedChange = { toggleEnabledAtIndex(index) }
+                                )
+                            }
+                        )
+                    }
                 }
             }
         },

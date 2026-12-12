@@ -119,7 +119,7 @@ fun SettingsSwitchRow(
 ) {
 
     ListItem(
-        headlineContent = { Text(text = title) },
+        content = { Text(text = title) },
         supportingContent = { Text(message) },
         trailingContent = {
             Switch(
@@ -181,7 +181,7 @@ fun SettingsTextButton(
     onClick: () -> Unit
 ) {
     ListItem(
-        headlineContent = { Text(title) },
+        content = { Text(title) },
         supportingContent = when {
             subtitle != null -> {
                 { Text(subtitle) }
@@ -213,7 +213,7 @@ fun <T> SettingsPreferencePickerDialog(
             options.forEach {
                 val isOptionSelected = selected == it
                 ListItem(
-                    headlineContent = {
+                    content = {
                         Text(resolveString(it.titleResolver))
                     },
                     trailingContent = {

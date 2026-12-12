@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.user_data.preferences
 
-import androidx.compose.ui.text.intl.Locale
+import ua.syt0r.kanji.core.currentSystemLocale
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
@@ -8,7 +8,7 @@ import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
 
 class PracticePreferences(
     suspendedPropertyCreatorScope: SuspendedPropertyCreatorScope,
-    private val isSystemLanguageJapanese: Boolean = Locale.current.language == "ja"
+    private val isSystemLanguageJapanese: Boolean = currentSystemLocale().language == "ja"
 ) : PreferencesContract.PracticePreferences,
     SuspendedPropertyCreatorScope by suspendedPropertyCreatorScope {
 

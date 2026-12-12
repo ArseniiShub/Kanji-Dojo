@@ -37,7 +37,6 @@ interface NetworkApi {
     ): Result<SubscriptionResponse<Unit>>
 
     suspend fun postFeedback(data: FeedbackApiData): Result<Unit>
-    suspend fun getDonations(): Result<List<ApiDonation>>
     suspend fun postTextAnalysisRequest(
         request: ApiTextAnalysisRequest
     ): Result<SubscriptionResponse<ApiTextAnalysisResponse>>
@@ -118,12 +117,6 @@ data class FeedbackApiData(
     val userData: JsonObject
 )
 
-@Serializable
-data class ApiDonation(
-    val time: Long,
-    val amountJpy: Float
-)
-
 class DefaultNetworkApi(
     private val networkClients: NetworkClients,
     private val json: Json
@@ -172,7 +165,7 @@ class DefaultNetworkApi(
                 setBody(MultiPartFormDataContent(partDataList))
             }
         },
-        responseMapper = { Unit }
+        responseMapper = { }
     )
 
     override suspend fun postFeedback(data: FeedbackApiData) = safeRequestUnit {
@@ -188,11 +181,6 @@ class DefaultNetworkApi(
             contentType(ContentType.Application.Json)
             setBody(requestBody.toString())
         }
-    }
-
-    override suspend fun getDonations(): Result<List<ApiDonation>> {
-        return safeRequest { networkClients.unauthenticatedClient.get(DONATIONS_URL) }
-            .mapCatching { json.decodeFromString(it.bodyAsText()) }
     }
 
     override suspend fun postTextAnalysisRequest(
@@ -254,7 +242,6 @@ class DefaultNetworkApi(
         const val GET_SYNC_URL = "$BASE/sync/get"
         const val UPDATE_SYNC_URL = "$BASE/sync/update"
         const val FEEDBACK_URL = "$BASE/feedback"
-        const val DONATIONS_URL = "$BASE/donations"
         const val TEXT_ANALYSIS_URL = "$BASE/text-analysis"
 
         const val SUBSCRIPTION_ALERT_HTTP_HEADER_NAME = "X-Subscription-Alert"

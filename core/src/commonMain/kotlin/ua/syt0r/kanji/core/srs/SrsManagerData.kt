@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.srs
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
 

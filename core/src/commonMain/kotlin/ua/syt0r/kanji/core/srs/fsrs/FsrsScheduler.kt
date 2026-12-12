@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.srs.fsrs
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Learning
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.New
 import ua.syt0r.kanji.core.srs.fsrs.FsrsCardStatus.Relearning

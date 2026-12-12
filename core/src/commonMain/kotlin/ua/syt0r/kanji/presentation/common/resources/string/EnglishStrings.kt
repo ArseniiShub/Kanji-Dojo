@@ -11,6 +11,7 @@ import androidx.compose.ui.text.withStyle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
+import kotlinx.datetime.number
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.withClickableUrl
@@ -52,7 +53,6 @@ object EnglishStrings : Strings {
     override val about: AboutStrings = EnglishAboutStrings
     override val backup: BackupStrings = EnglishBackupStrings
     override val feedback: FeedbackStrings = EnglishFeedbackStrings
-    override val sponsor: SponsorStrings = EnglishSponsorStrings
 
     override val account: AccountScreenStrings = EnglishAccountScreenStrings
     override val sync: SyncScreenStrings = EnglishSyncScreenStrings
@@ -209,7 +209,7 @@ object EnglishStatsStrings : StatsStrings {
     override val todayTitle: String = "Today"
     override val monthTitle: String = "This month"
     override val monthLabel: (day: LocalDate) -> String = {
-        it.run { "${months[monthNumber - 1]}, $year" }
+        it.run { "${months[month.number - 1]}, $year" }
     }
     override val yearTitle: String = "This year"
     override val yearDaysPracticedLabel = { practicedDays: Int, daysInYear: Int ->
@@ -264,9 +264,6 @@ object EnglishReminderDialogStrings : ReminderDialogStrings {
 object EnglishAboutStrings : AboutStrings {
     override val title: String = "About"
     override val version: (versionName: String) -> String = { "Version: $it" }
-    override val versionChangesTitle: String = "Version Changes"
-    override val versionChangesDescription: String = "App changes history"
-    override val versionChangesButton: String = "Close"
     override val githubTitle: String = "GitHub"
     override val githubDescription: String = "Source code, bug reports, discussions"
     override val creditsTitle: String = "Credits"
@@ -308,17 +305,6 @@ object EnglishFeedbackStrings : FeedbackStrings {
     override val button: String = "Send"
     override val successMessage: String = "Feedback sent"
     override val errorMessage: (String?) -> String = { "Error: $it" }
-}
-
-object EnglishSponsorStrings : SponsorStrings {
-    override val message: String = """
-        Development of Kanji Dojo started in 2021 by a single person and it remains free for all users who want to learn Japanese
-        
-        If you find the app useful please consider supporting this project financially, every contribution counts
-        
-        Financial support will allow me to focus more on development, bring extra features, add more voiced content and translations
-    """.trimIndent()
-
 }
 
 object EnglishDeckPickerStrings : DeckPickerStrings {

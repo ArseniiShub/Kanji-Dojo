@@ -1,6 +1,6 @@
 package ua.syt0r.kanji.core.user_data.database.sqldelight
 
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.logger.Logger
@@ -9,7 +9,7 @@ import ua.syt0r.kanji.core.user_data.database.ReviewHistoryRepository
 import ua.syt0r.kanji.core.user_data.database.ReviewHistoryStatItem
 import ua.syt0r.kanji.core.user_data.database.StreakData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
-import ua.syt0r.kanji.core.userdata.db.Review_history
+import ua.syt0r.kanji.core.user_data.db.Review_history
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -20,7 +20,7 @@ class SqlDelightReviewHistoryRepository(
 
     override suspend fun addReview(
         item: ReviewHistoryItem
-    ) = userDataDatabaseManager.writeTransaction {
+    ) = userDataDatabaseManager.writeTransaction<Unit> {
         item.run {
             upsertReview(
                 key = key,

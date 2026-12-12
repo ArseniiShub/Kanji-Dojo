@@ -36,7 +36,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -57,19 +56,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.PlatformFeature
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
-
-private val SponsorIcon: ImageVector = Icons.Outlined.Handshake
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,7 +74,6 @@ fun HomeScreenUI(
     syncIconState: State<SyncIconState>,
     onTabSelected: (HomeScreenTab) -> Unit,
     onSyncButtonClick: () -> Unit,
-    onSponsorButtonClick: () -> Unit,
     screenTabContent: @Composable () -> Unit
 ) {
 
@@ -118,13 +112,6 @@ fun HomeScreenUI(
                     )
                 }
 
-                Spacer(modifier = Modifier.weight(1f))
-
-                if (!PlatformFeature.supported) return@Column
-                IconButton(onClick = onSponsorButtonClick) {
-                    Icon(SponsorIcon, null)
-                }
-
             }
 
             Surface(Modifier.weight(1f)) { screenTabContent.invoke() }
@@ -151,10 +138,6 @@ fun HomeScreenUI(
                             state = syncIconState,
                             onClick = onSyncButtonClick
                         )
-                        if (!PlatformFeature.supported) return@CenterAlignedTopAppBar
-                        IconButton(onClick = onSponsorButtonClick) {
-                            Icon(SponsorIcon, null)
-                        }
                     }
                 )
             },

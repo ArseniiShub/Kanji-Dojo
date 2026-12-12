@@ -21,8 +21,11 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -165,13 +168,13 @@ private fun CharacterInputField(
     onInputSubmit: (String) -> Unit
 ) {
 
-    var enteredText by remember { mutableStateOf("") }
+    val enteredText = rememberTextFieldState()
     val interactionSource = remember { MutableInteractionSource() }
 
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
     val handleSubmit: () -> Unit = {
-        onInputSubmit(enteredText)
-        enteredText = ""
+        onInputSubmit(enteredText.text.toString())
+        enteredText.clearText()
         softwareKeyboardController?.hide()
     }
 
@@ -187,7 +190,7 @@ private fun CharacterInputField(
     ) {
 
         IconButton(
-            onClick = { enteredText = "" }
+            onClick = { enteredText.clearText() }
         ) {
             Icon(Icons.Default.Close, null)
         }
@@ -197,22 +200,20 @@ private fun CharacterInputField(
             var isInputFocused by remember { mutableStateOf(false) }
 
             BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
+                state = enteredText,
                 modifier = Modifier
                     .fillMaxWidth()
                     .onFocusChanged { isInputFocused = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions { handleSubmit() }
+                onKeyboardAction = KeyboardActionHandler { handleSubmit() }
             )
 
             androidx.compose.animation.AnimatedVisibility(
-                visible = !isInputFocused && enteredText.isEmpty(),
+                visible = !isInputFocused && enteredText.text.isEmpty(),
                 enter = fadeIn(),
                 exit = fadeOut()
             ) {

@@ -11,6 +11,7 @@ import androidx.compose.ui.text.withStyle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
+import kotlinx.datetime.number
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.withClickableUrl
@@ -50,7 +51,6 @@ object JapaneseStrings : Strings {
     override val about: AboutStrings = JapaneseAboutStrings
     override val backup: BackupStrings = JapaneseBackupStrings
     override val feedback: FeedbackStrings = JapaneseFeedbackStrings
-    override val sponsor: SponsorStrings = JapaneseSponsorStrings
     override val account: AccountScreenStrings = JapaneseAccountScreenStrings
     override val sync: SyncScreenStrings = JapaneseSyncScreenStrings
     override val syncDialog: SyncDialogStrings = JapaneseSyncDialogStrings
@@ -202,7 +202,7 @@ object JapaneseStatsStrings : StatsStrings {
     override val todayTitle: String = "今日"
     override val monthTitle: String = "今月"
     override val monthLabel: (day: LocalDate) -> String =
-        { "${it.year}年${it.monthNumber}月" }
+        { "${it.year}年${it.month.number}月" }
     override val yearTitle: String = "今年"
     override val yearDaysPracticedLabel = { practicedDays: Int, daysInYear: Int ->
         "練習日数: $practicedDays/$daysInYear"
@@ -258,9 +258,6 @@ object JapaneseAboutStrings : AboutStrings {
     override val title: String = "このアプリについて"
     override val version: (versionName: String) -> String = { "バージョン: $it" }
     override val githubTitle: String = "プロジェクトのGitHubページ"
-    override val versionChangesTitle: String = "変更履歴"
-    override val versionChangesDescription: String = "アプリの変更履歴"
-    override val versionChangesButton: String = "閉じる"
     override val githubDescription: String = "ソースコード、バグ報告、議論"
     override val creditsTitle: String = "クレジット"
     override val creditsDescription: String = "使用されるライブラリとデータソース"
@@ -291,8 +288,6 @@ object JapaneseFeedbackStrings : FeedbackStrings by EnglishFeedbackStrings {
     override val successMessage: String = "フィードバックを送信しました"
     override val errorMessage: (String?) -> String = { "エラー: $it" }
 }
-
-object JapaneseSponsorStrings : SponsorStrings by EnglishSponsorStrings
 
 object JapaneseDeckPickerStrings : DeckPickerStrings {
 

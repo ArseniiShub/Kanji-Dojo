@@ -42,6 +42,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -54,6 +55,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -322,14 +324,24 @@ fun PracticeConfigurationItemsSelector(
             inactiveTickColor = MaterialTheme.colorScheme.primary
         )
 
-        Slider(
+        val sliderState = rememberSliderState(
             value = state.selectedCountFloatState.value,
+            trackRange = state.range,
+        )
+
+        // SliderState owns the value now; mirror external changes (e.g. from the text field).
+        LaunchedEffect(state.selectedCountFloatState.value) {
+            sliderState.value = state.selectedCountFloatState.value
+        }
+
+        Slider(
+            state = sliderState,
             onValueChange = {
                 state.selectedCountFloatState.value = it
                 state.selectedCountTextState.value = it.roundToInt().toString()
             },
-            valueRange = state.range,
             modifier = Modifier.weight(1f),
+            colors = colors,
             track = {
                 SliderDefaults.Track(
                     sliderState = it,

@@ -41,7 +41,7 @@ fun AppListItem(
 ) {
 
     ListItem(
-        headlineContent = headlineContent,
+        content = headlineContent,
         modifier = modifier
             .background(MaterialTheme.colorScheme.surface)
             .padding(paddingValues)

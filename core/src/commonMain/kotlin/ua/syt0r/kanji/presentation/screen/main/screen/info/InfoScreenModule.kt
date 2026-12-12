@@ -11,8 +11,7 @@ val infoScreenModule = module {
     factory<InfoScreenContract.LoadLetterStateUseCase> {
         InfoLoadLetterStateUseCase(
             appDataRepository = get(),
-            characterClassifier = get(),
-            analyticsManager = get()
+            characterClassifier = get()
         )
     }
 
@@ -39,8 +38,7 @@ val infoScreenModule = module {
             screenData = it.component2(),
             loadLetterStateUseCase = get(),
             loadVocabStateUseCase = get(),
-            makeDeckEntryDueUseCase = get(),
-            analyticsManager = get()
+            makeDeckEntryDueUseCase = get()
         )
     }
 
