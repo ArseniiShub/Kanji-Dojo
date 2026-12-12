@@ -6,7 +6,8 @@ Commands:
   add-words SRC_ASSET ENTRIES.json DST.sql VERSION
       Merges hand-crafted dictionary entries into a new asset version.
       ENTRIES.json is a list of {id, k_ele:[{keb}], r_ele:[{reb, nokanji?}],
-      pos:[...], gloss:[...], furigana:[[keb, reb, [{t,a?}...]]]}. Entry ids
+      pos:[...], misc:[...], gloss:[...], furigana:[[keb, reb, [{t,a?}...]]]}.
+      misc carries JMdict miscellaneous tags (e.g. on-mim). Entry ids
       must live in the reserved range 9000000-9999999 and must not exist yet.
       Replicates Kanji-Dojo-Data's CompositeJMdictParser row construction
       (whole keb -> one kanji element, whole reb -> one kana element, English
@@ -20,12 +21,20 @@ Commands:
       Fail-closed: any unresolvable entry aborts the whole run. Dry-run by
       default; --apply writes.
 
+  remap-word-ids USER_DB DICT_DB [--spec SPEC] [--apply]
+      Re-resolves deck entries whose stored word_id no longer exists in the
+      dictionary — e.g. after split_entries.py removes a merged entry, so the
+      cards keep pointing at the right word. With --spec (a split spec), a card
+      whose old word_id was a split entry lands on its own new word; without it
+      (or for other stale cards) the reading-pair resolution picks the smallest
+      entry. Fail-closed: any unresolvable entry aborts the whole run. Dry-run
+      by default; --apply writes.
+
 Workflow for a manual deck word that is not in JMdict:
   1. add-words ASSET entries.json ASSET_vN+1.sql N+1
   2. backfill-word-ids USER_DB ASSET_vN+1.sql --apply
   3. asset_check.py verify ASSET_vN+1.sql, then ship (bump
      AppDataDatabaseVersion, place the asset, build).
-"""
 
 Word IS in JMdict but missing from the dictionary: parse it out of a JMdict
 dump into the add-words entries.json format by hand (the bulk JMdict parser
@@ -153,7 +162,7 @@ def cmd_add_words(args):
     rows = {t: [] for t in [
         'vocab_entry', 'vocab_kanji_element', 'vocab_kana_element',
         'vocab_sense', 'vocab_sense_part_of_speech', 'vocab_sense_gloss',
-        'vocab_furigana',
+        'vocab_sense_miscellaneous', 'vocab_furigana',
     ]}
     for e in entries:
         eid = e['id']
@@ -166,12 +175,15 @@ def cmd_add_words(args):
             rows['vocab_kana_element'].append(
                 (elem_id, eid, re_['reb'], int(re_.get('nokanji', 0)), None))
         sense_id += 1
-        rows['vocab_sense'].append((sense_id, eid))
+        # single-sense entries: rank 1, matching the shipped hand-crafted entries
+        rows['vocab_sense'].append((sense_id, eid, 1))
         for pos in e.get('pos', []):
             rows['vocab_sense_part_of_speech'].append((sense_id, pos))
         for gloss in e['gloss']:
             # NULL language + empty-string type, matching every shipped gloss row
             rows['vocab_sense_gloss'].append((sense_id, gloss, None, ''))
+        for misc in e.get('misc', []):
+            rows['vocab_sense_miscellaneous'].append((sense_id, misc))
         for keb, reb, items in e.get('furigana', []):
             rows['vocab_furigana'].append((
                 keb, reb, json.dumps(items, ensure_ascii=False, separators=(',', ':'))))
@@ -190,9 +202,10 @@ def cmd_add_words(args):
                 'vocab_entry': '(id)',
                 'vocab_kanji_element': '(element_id, entry_id, reading, priority)',
                 'vocab_kana_element': '(element_id, entry_id, reading, no_kanji, priority)',
-                'vocab_sense': '(id, entry_id)',
+                'vocab_sense': '(id, entry_id, sense_order)',
                 'vocab_sense_part_of_speech': '(sense_id, part_of_speech)',
                 'vocab_sense_gloss': '(sense_id, gloss_text, language, type)',
+                'vocab_sense_miscellaneous': '(sense_id, miscellaneous_info)',
                 'vocab_furigana': '(text, reading, furigana)',
             }[table]
             ph = ','.join('?' * len(values[0]))
@@ -213,9 +226,7 @@ def cmd_add_words(args):
         dst.close()
         raise SystemExit(f'ROW MISMATCH (insert dropped rows): {mismatches}')
 
-    # self-check: the app's reading-pair resolution must pick the new entries
-    # (smallest entry_id wins — a reading claimed by an older entry would make
-    # the new one unreachable, which is a build error)
+    # self-check: reading-pair resolution must reach the new entries — an older claim on the reading would orphan them
     dic_cur = dst.cursor()
     failed = []
     for e in entries:
@@ -315,6 +326,91 @@ def cmd_backfill(args):
     print(f'OK: {args.user_db}')
 
 
+def cmd_remap(args):
+    user = sqlite3.connect(args.user_db)
+    dic = sqlite3.connect(args.dict_db)
+    dic_cur = dic.cursor()
+
+    # optional split spec: remap a merged entry's card to its own new part, not the smallest reading match (often a different word)
+    split_parts = {}
+    if args.spec:
+        for s in json.load(open(args.spec, encoding='utf-8')):
+            split_parts[s['entry_id']] = [p['new_id'] for p in s['parts']]
+
+    entry_ids = {row[0] for row in dic.execute('SELECT id FROM vocab_entry')}
+    stale = [row for row in user.execute(
+        'SELECT id, kanji_reading, kana_reading, word_id FROM vocab_deck_entry '
+        'WHERE word_id IS NOT NULL ORDER BY id') if row[3] not in entry_ids]
+    print(f'stale word_ids (pointing outside the dictionary): {len(stale)}')
+    if not stale:
+        print('nothing to do')
+        user.close()
+        dic.close()
+        return
+
+    resolved, unresolvable, ambiguous = {}, [], []
+    for entry_id, kanji, kana, old in stale:
+        matches = resolve_entry(dic_cur, kanji, kana)
+        if old in split_parts:
+            part_ids = set(split_parts[old])
+            in_split = [m for m in matches if m in part_ids]
+            if in_split:
+                resolved[entry_id] = (old, min(in_split))
+                continue
+        if not matches:
+            unresolvable.append((entry_id, kanji, kana, old))
+        else:
+            resolved[entry_id] = (old, matches[0])
+            if len(matches) > 1:
+                ambiguous.append((entry_id, kanji, kana, matches))
+
+    if unresolvable:
+        print('\nUNRESOLVABLE — aborting, nothing written:')
+        for entry_id, kanji, kana, old in unresolvable:
+            print(f'  deck entry {entry_id}: {kanji} / {kana} (was {old})')
+        print('the readings no longer resolve to any entry — check the '
+              'dictionary, then re-run')
+        user.close()
+        dic.close()
+        sys.exit(1)
+
+    for entry_id, kanji, kana, matches in ambiguous:
+        print(f'note: deck entry {entry_id} ({kanji} / {kana}) matches '
+              f'{len(matches)} entries {matches} — picked smallest')
+
+    if not args.apply:
+        print('\nDRY RUN (use --apply to write):')
+        for entry_id, kanji, kana, old in stale:
+            new = resolved[entry_id][1]
+            print(f'  {entry_id:>5}  {(kanji or "-"):<12} {kana:<16} '
+                  f'{old} -> {new}')
+        user.close()
+        dic.close()
+        return
+
+    user.execute('BEGIN')
+    for entry_id, (old, new) in resolved.items():
+        user.execute(
+            'UPDATE vocab_deck_entry SET word_id = ? '
+            'WHERE id = ? AND word_id = ?', (new, entry_id, old))
+    user.execute('COMMIT')
+
+    dangling = [row for row in user.execute(
+        'SELECT id, kanji_reading, kana_reading, word_id FROM vocab_deck_entry '
+        'WHERE word_id IS NOT NULL') if row[3] not in entry_ids]
+    print(f'\nremapped: {len(resolved)} entries')
+    for entry_id, (old, new) in resolved.items():
+        print(f'  {entry_id:>5}  {old} -> {new}')
+    print(f'dangling word_ids remaining: {len(dangling)}')
+    if dangling:
+        user.close()
+        dic.close()
+        raise SystemExit('VERIFICATION FAILED')
+    user.close()
+    dic.close()
+    print(f'OK: {args.user_db}')
+
+
 # --------------------------------------------------------------------------
 
 
@@ -334,8 +430,16 @@ def main():
     p.add_argument('dict_db')
     p.add_argument('--apply', action='store_true')
 
+    p = sub.add_parser('remap-word-ids', help='re-resolve stale deck word_ids (dry-run by default)')
+    p.add_argument('user_db')
+    p.add_argument('dict_db')
+    p.add_argument('--spec', help='split spec (old entry -> new words); a card from '
+                   'a split entry lands on its own word, not the smallest reading match')
+    p.add_argument('--apply', action='store_true')
+
     args = ap.parse_args()
-    {'add-words': cmd_add_words, 'backfill-word-ids': cmd_backfill}[args.cmd](args)
+    {'add-words': cmd_add_words, 'backfill-word-ids': cmd_backfill,
+     'remap-word-ids': cmd_remap}[args.cmd](args)
 
 
 if __name__ == '__main__':

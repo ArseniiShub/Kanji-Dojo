@@ -1,32 +1,22 @@
-1352570	1352570	登る	4	An effortful climb toward a high point.\nNever used for the sun or temperature.	山に登る, 塔に登る	22534	
-1352570	1352570	昇る	5	Natural upward motion, or a solemn ascent to heaven.\nNot used for climbing a mountain.	太陽が昇る, 天に昇る	22535	
-1352570	1352570	上る	6	The broadest of the three spellings — climbing, rising, and going up all fit it.	丘を上る, 値上る, 階段を上る	22534	
-1600270	1600270	乗せる	1	To give a ride, to pick up, or to carry people — the riding spelling.\n載せる is for placing objects on a surface, loading cargo, or publishing.	客を乗せる, 子どもを乗せる	42259	
-1600270	1600270	載せる	2	To place on a surface, to load, or to publish — the placing spelling.\n乗せる is for giving rides and picking up people.	新聞に載せる, 机に本を載せる	42258	
-1257110	1257110	硬い	4	硬い is the material-hardness spelling — the narrowest of the three spellings.\n固い extends to firmness and resolve; 堅い is about style, not hardness.	硬い石, 硬い金属	15286	
-1257110	1257110	固い	5	固い is firm or solid — ground, resolve, a tight mouth.\nBroader than 硬い, which stays with physical hardness.	固い地面, 口が固い	15288	
-1257110	1257110	堅い	6	堅い is formal or bookish — the style spelling.\nIt describes stiff, conservative writing and manner, never physical hardness.	堅い文章, 堅い人	15291	
 1343460	1467720		1	The heat of objects — soup, hands, a temper — and of burning feelings or keen interest.\n熱い covers objects and feelings; 暑い covers weather and seasons.	熱いスープ, 熱い握手	31247	atsui
-1343460	1275320		2	Physical thickness — a book, a board — and depth of degree, like gratitude or an illness.\n厚い measures thickness and depth; 暑い measures the heat of weather.	厚い本, 厚い友情	16591	atsui
+1343460	9019842		2	Physical thickness — a book, a board — and depth of degree, like gratitude or an illness.\n厚い measures thickness and depth; 暑い measures the heat of weather.	厚い本, 厚い友情	79452	atsui
 1467720	1343460		1	The heat of weather and seasons — a hot day, a sultry summer — not of objects.\n暑い covers weather and seasons; 熱い covers objects and feelings.	暑い夏, 暑い日	21739	atsui
-1467720	1275320		2	Physical thickness — a book, a board — and depth of degree, like gratitude or an illness.\n厚い measures thickness and depth; 熱い measures the heat of objects.	厚い本, 厚い毛布	16591	atsui
-1275320	1343460		1	The heat of weather and seasons — a hot day, a sultry summer — not of objects.\n暑い covers weather and seasons; 厚い measures thickness and depth.	暑い国, 暑い夏	21739	atsui
-1275320	1467720		2	The heat of objects — soup, hands, a temper — and of burning feelings or keen interest.\n熱い covers objects and feelings; 厚い measures thickness and depth.	熱いお茶, 熱い議論	31247	atsui
+1467720	9019842		2	Physical thickness — a book, a board — and depth of degree, like gratitude or an illness.\n厚い measures thickness and depth; 熱い measures the heat of objects.	厚い本, 厚い毛布	79452	atsui
+9019842	1343460		1	The heat of weather and seasons — a hot day, a sultry summer — not of objects.\n暑い covers weather and seasons; 厚い measures thickness and depth.	暑い国, 暑い夏	21739	atsui
+9019842	1467720		2	The heat of objects — soup, hands, a temper — and of burning feelings or keen interest.\n熱い covers objects and feelings; 厚い measures thickness and depth.	熱いお茶, 熱い議論	31247	atsui
 1210360	1556730		1	The coldness of things you touch — water, hands, a surface — and of a person or manner.\n冷たい covers objects you touch; 寒い covers weather and air.	冷たい水, 冷たい手	37727	cold-adjectives
-1210360	1583660		2	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n肌寒い is a slight chill; 寒い is real cold.	肌寒い朝, 肌寒い夜	40340	cold-adjectives
-1210360	1554370		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n涼しい is pleasantly cool; 寒い is uncomfortably cold.	涼しい風, 涼しい夕方	37538	cold-adjectives
+1210360	9001290		2	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n肌寒い is a slight chill; 寒い is real cold.	肌寒い朝, 肌寒い夜	57367	cold-adjectives
+1210360	9023385		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n涼しい is pleasantly cool; 寒い is uncomfortably cold.	涼しい風, 涼しい夕方	89834	cold-adjectives
 1556730	1210360		1	The coldness of weather, air, or a place — a cold day, a cold room.\n寒い covers weather and air; 冷たい covers objects you touch.	寒い日, 寒い部屋	11728	cold-adjectives
-1556730	1583660		2	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n肌寒い is a light weather chill; 冷たい is the coldness of objects you touch.	肌寒い朝, 肌寒い夜	40340	cold-adjectives
-1556730	1554370		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n涼しい is a pleasant weather coolness; 冷たい is the coldness of objects.	涼しい風, 涼しい夕方	37538	cold-adjectives
+1556730	9001290		2	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n肌寒い is a light weather chill; 冷たい is the coldness of objects you touch.	肌寒い朝, 肌寒い夜	57367	cold-adjectives
+1556730	9023385		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n涼しい is a pleasant weather coolness; 冷たい is the coldness of objects.	涼しい風, 涼しい夕方	89834	cold-adjectives
 1556750	1556630		1	Growing cold from room temperature or body warmth — a room, hands, food left out.\n冷える starts from neutral and grows cold; 冷める starts from hot and cools down.	冷えた手, 冷えた部屋	37721	cooling-vi
 1556630	1556750		1	Cooling down from a hot state — tea, a fever, enthusiasm losing heat.\n冷める starts from hot and cools down; 冷える starts from neutral and grows cold.	お茶が冷める, 熱が冷める	37731	cooling-vi
-1556740	1556770		1	Actively cooling something from room temperature — chilling a drink, icing a swelling, calming a heated head.\n冷ます lets something hot cool down; 冷やす actively chills something not hot.	飲み物を冷やす, 頭を冷やす	37737	cooling-vt
-1556770	1556740		1	Cooling something that was hot down to room temperature — letting tea or food cool.\n冷ます cools something that was hot; 冷やす actively chills something from room temperature.	お茶を冷ます, 料理を冷ます	37729	cooling-vt
-1583660	1210360		1	The coldness of weather, air, or a place — a cold day, a cold room.\n肌寒い is a slight chill; 寒い is real cold.	寒い日, 寒い部屋	11728	cold-adjectives
-1583660	1556730		2	The coldness of things you touch — water, hands, a surface — and of a person or manner.\n肌寒い is a light weather chill; 冷たい is the coldness of objects you touch.	冷たい水, 冷たい手	37727	cold-adjectives
-1583660	1554370		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n肌寒い is an unpleasantly light chill; 涼しい is a pleasant coolness.	涼しい風, 涼しい夕方	37538	cold-adjectives
-1554370	1210360		1	The coldness of weather, air, or a place — a cold day, a cold room.\n涼しい is a pleasant coolness; 寒い is an uncomfortable cold.	寒い日, 寒い部屋	11728	cold-adjectives
-1554370	1556730		2	The coldness of things you touch — water, hands, a surface — and of a person or manner.\n涼しい is a pleasant weather coolness; 冷たい is the coldness of objects.	冷たい水, 冷たい手	37727	cold-adjectives
-1554370	1583660		3	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n涼しい is a pleasant coolness; 肌寒い is an unpleasantly light chill.	肌寒い朝, 肌寒い夜	40340	cold-adjectives
-1427900	1427900	張る	1	To stretch material taut, put up, or tighten — the stretching spelling.\n貼る is for affixing a separate piece, such as a poster, a stamp, or a link.	テントを張る, 網を張る	28227	
-1427900	1427900	貼る	2	To paste or affix a separate piece to a surface — the pasting spelling. Also used for posting a link online.\n張る is for stretching material taut over a frame or surface.	壁にポスターを貼る, 切手を貼る	28226	
+1556740	9023416		1	Actively cooling something from room temperature — chilling a drink, icing a swelling, calming a heated head.\n冷ます lets something hot cool down; 冷やす actively chills something not hot.	飲み物を冷やす, 頭を冷やす	89922	cooling-vt
+9023416	1556740		1	Cooling something that was hot down to room temperature — letting tea or food cool.\n冷ます cools something that was hot; 冷やす actively chills something from room temperature.	お茶を冷ます, 料理を冷ます	37729	cooling-vt
+9001290	1210360		1	The coldness of weather, air, or a place — a cold day, a cold room.\n肌寒い is a slight chill; 寒い is real cold.	寒い日, 寒い部屋	11728	cold-adjectives
+9001290	1556730		2	The coldness of things you touch — water, hands, a surface — and of a person or manner.\n肌寒い is a light weather chill; 冷たい is the coldness of objects you touch.	冷たい水, 冷たい手	37727	cold-adjectives
+9001290	9023385		3	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.\n肌寒い is an unpleasantly light chill; 涼しい is a pleasant coolness.	涼しい風, 涼しい夕方	89834	cold-adjectives
+9023385	1210360		1	The coldness of weather, air, or a place — a cold day, a cold room.\n涼しい is a pleasant coolness; 寒い is an uncomfortable cold.	寒い日, 寒い部屋	11728	cold-adjectives
+9023385	1556730		2	The coldness of things you touch — water, hands, a surface — and of a person or manner.\n涼しい is a pleasant weather coolness; 冷たい is the coldness of objects.	冷たい水, 冷たい手	37727	cold-adjectives
+9023385	9001290		3	A light chill you feel on bare skin — cool enough to notice, but not yet cold.\n涼しい is a pleasant coolness; 肌寒い is an unpleasantly light chill.	肌寒い朝, 肌寒い夜	57367	cold-adjectives

@@ -40,11 +40,18 @@ fields) and `scripts/bake_similarity_notes.py` (fail-closed bake).
 - **Transitivity is the BIG distinction.** vt pages compare only to vt,
   vi only to vi. Never mix. Mixed vi+vt entries (化する/化す) are excluded
   from both.
-- **Meaning similarity matters more than matching readings.** Same-reading
-  homophones are natural contrasts (替える for 変える【かえる】, 替わる
-  for 変わる【かわる】).
-- **Variant rows (same entry) only when spellings differ in meaning** —
-  乗せる/載せる yes; 変る for 変わる NO (same meaning, not helpful).
+- **Grouping is by similar meaning or same reading — never by entry
+  structure.** Whether words share a dictionary entry does not decide
+  whether they are similar; it only decides how a row renders.
+- **Same-reading homophones are natural contrasts** (替える for 変える【かえる】,
+  替わる for 変わる【かわる】). Meaning similarity is the stronger signal,
+  but a shared reading alone qualifies a word for the group.
+- **Variant vs cross-word is a rendering detail, not a grouping rule.**
+  Same-reading spellings that live in one entry (乗せる/載せる,
+  留める/止める/停める) render as variant rows because there is only one
+  page to put them on; the grouping is still by reading/meaning. A row is
+  worth making only when the spellings differ in meaning — 乗せる/載せる
+  yes; 変る for 変わる NO (same meaning, not helpful).
 - **Noun / suru-verb rows are fine** (上昇, 変化, 変更).
 - **Examples must use the word's own reading.** On-yomi compounds are
   WRONG under a kun-yomi row (上京, 登校, 昇天 were rejected). Use
@@ -157,27 +164,42 @@ Ship-time gotchas (when version DOES bump): purge stale `*vN.sql` from
 - Pairs-file groups: `noboru` (のぼる ↔ 上がる/上昇/高まる), `kaeru`
   (変える ↔ 替える/改める/変更/修正/直す), `kawaru` (変わる ↔ 替わる/成る/
   変化/移り変わる/変じる/異なる), `katai-hard` (硬い ↔ 厳しい/キツい/頑な),
-  `jookyo` (状況 ↔ 事情/状態/情勢/有様/様子).
+  `jookyo` (状況 ↔ 事情/状態/情勢/有様/様子), `tomeru` (留める/止める/停める).
+  Spelling-variant sets are their own groups: `noboru-variants`
+  (上る/登る/昇る), `noseru-variants` (乗せる/載せる), `katai-variants`
+  (硬い/固い/堅い), `haru-variants` (張る/貼る) — the とめる pattern: once
+  the spellings are separate words, variant comparisons are cross-word
+  pairs, never variant rows.
 - Differences-file groups: `atsui` (暑い/熱い/厚い), `cold-adjectives`
   (寒い/冷たい/肌寒い/涼しい — verbatim-identical core across pages, only
   the boundary clause varies), `cooling-vi` (冷める ↔ 冷える), `cooling-vt`
   (冷ます ↔ 冷やす). Every cross-word row is two-way; there are no
   one-way notes.
-- Variant rows (never grouped): のぼる (登る/昇る/上る), 硬い (硬い/固い/
-  堅い), のせる (乗せる/載せる), 張る (張る/貼る).
+- Variant rows: none remain. The のぼる (登る/昇る/上る), 硬い (硬い/固い/
+  堅い), のせる (乗せる/載せる), 張る (張る/貼る) variant rows became the
+  `*-variants` pair groups above when their grouped entries were split into
+  independent words. 緊い (a fourth 硬い variant) was never in the curated
+  variant set, so it gets no rows — same meaning, not helpful (§2).
+- Rows that pointed at a multi-spelling entry split into words now point at
+  its primary spelling (the first kanji element, §1): 変更, 異なる, 状況,
+  状態, 情勢, 移り変わる, 頑な, 肌寒い (single-sense batch); 上がる,
+  替える, 改める, 変わる, 替わる, 成る, 硬い, 厳しい, 有様, 様子, 厚い,
+  涼しい, 冷やす (multi-sense batch). Secondary variant pages inherit no
+  rows — same meaning, not helpful (§2).
 - 難い【かたい】 was removed from similarities entirely per user request:
   its former 難しい/ややこしい/キツい/苦しい group is gone; キツい keeps
   only its 硬い row, and the 難しい/ややこしい/苦しい pages have no
   Similar-words section.
 - Exclusions (decided — do not re-curate): 凍る as a cross-row for 張る
-  (variant rows only); 冷ややか/冷淡 from the cold set (purely temperature
-  adjectives); the freezing axis (凍る/凍える/悴む); direct vi↔vt pairs
-  (冷める↔冷ます, 冷える↔冷やす — they restate the transitivity
+  (the haru-variants group only); 冷ややか/冷淡 from the cold set (purely
+  temperature adjectives); the freezing axis (凍る/凍える/悴む); direct
+  vi↔vt pairs (冷める↔冷ます, 冷える↔冷やす — they restate the transitivity
   definition); 変る for 変わる; 態度/姿勢 for 状況 (attitude axis); 情況
   (same-meaning variant of 状況, no row); 態様/体たらく (not in the
-  dictionary). 状況-adjacent sub-fields left uncured on purpose:
-  course/outcome (顛末/成り行き/始末), the times (時勢/世相), physical
-  surroundings (環境/周辺/周囲/近辺/近所).
+  dictionary); 値上る as an example under 上る【のぼる】 (reading mismatch —
+  ねあがる belongs to 上る【あがる】). 状況-adjacent sub-fields left uncured
+  on purpose: course/outcome (顛末/成り行き/始末), the times (時勢/世相),
+  physical surroundings (環境/周辺/周囲/近辺/近所).
 - Data quirk (do NOT "fix"): the dictionary reads 替わる/代わる/換わる as
   かわる — a homophone of 変わる かわる; there is no かわわる reading
   anywhere in the asset. The 替わる note's "same reading" is correct.

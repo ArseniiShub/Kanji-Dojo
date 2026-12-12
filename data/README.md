@@ -22,11 +22,10 @@ The dictionary asset is NOT duplicated here — its single source of truth is
 (`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
 not match `AppDataDatabaseVersion`.
 
-Current: **v32** (app 2.2.4, `user_version` 32) — the Tatoeba
-example-sentence corpus (`sentence` 97,770 rows + `sentence_word` lemma
-index 504,914 rows) linked through curated `vocab_sense_example` rows
-(20,674); the app surfaces sentences under a word via its
-LEMMA → CURATED → SURFACE policy. Curation in `curation/` also drives the
+Current: **v35** (app 2.2.4, `user_version` 35) — the Tatoeba
+example-sentence corpus (`sentence` rows + the `sentence_word` lemma index)
+linked through curated `vocab_sense_example` rows; the app surfaces
+sentences under a word via its CURATED → LEMMA → SURFACE policy. Curation in `curation/` also drives the
 info screen: sense display order (`vocab_sense.sense_order`), vulgar
 register marks, deck/non-deck kanji restrictions, and `vocab_similarity_note`
 — hand-written difference notes for the "Similar words" section, baked by
