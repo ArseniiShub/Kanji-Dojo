@@ -17,7 +17,7 @@ LEMMA → CURATED → SURFACE policy (`VocabExampleSentences.kt`).
 | --- | --- |
 | `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
 | `manage_dict.py` | `add-words` (hand-crafted dictionary entries, reserved id range 9000000–9999999, self-checks the app's reading-pair resolution reaches them) / `backfill-word-ids` (resolve manual deck entries the way the app's info screen does; dry-run by default) |
-| `bake_similarity_notes.py` | bakes `curation/similarity_differences.tsv` into an asset's `vocab_similarity_note` table (fail-closed: contiguous ranks 1..N per entry, FK-checked; refuses same-file src/dst) |
+| `bake_similarity_notes.py` | bakes `curation/similarity_differences.tsv` into an asset's `vocab_similarity_note` table (fail-closed: contiguous ranks 1..N per entry, grouped cross rows pairwise symmetric, FK-checked; refuses same-file src/dst) |
 
 The build inputs live in `data/` (git-ignored except its README — see
 `data/README.md`). The shipped asset's single source of truth is

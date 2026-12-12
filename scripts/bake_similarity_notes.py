@@ -11,6 +11,17 @@ Each row is one difference note shown under a viewed word:
   * a SAME-word spelling-VARIANT note (variant_form set, e.g. 昇る) points at
     the viewed entry itself and renders just that kanji form + the note.
 
+The optional 8th field, group, marks cross-word rows that belong to a mutual
+comparison set: within a group, A->B must exist together with B->A (the bake
+validates the symmetry). Group is curation metadata and is not stored in the
+database.
+
+Symmetric pairs live in curation/similarity_pairs.tsv (see --pairs): one row
+per pair with two description blocks (one per word), per-side examples,
+senses and ranks. Each pair row expands into two mirrored cross rows whose
+notes are the same two blocks in opposite order — the row on a page leads
+with that page word's block, so the two directions read as a flip.
+
 The row's headline meaning comes from the curated sense_id: the glosses of
 that sense, joined and truncated by the UI. Cross-word rows must point their
 sense at the similar entry, variant rows at the viewed entry.
@@ -18,11 +29,13 @@ sense at the similar entry, variant rows at the viewed entry.
 Fail-closed: every entry_id / similar_entry_id / sense_id must exist, the
 sense must belong to the entry the row illustrates, a variant_form must be a
 real kanji element of its entry, cross-word notes must point at a different
-entry, ranks must be unique per entry, and notes must be non-empty. Any
-problem aborts before anything is written.
+entry, ranks must be unique per entry, notes must be non-empty, and grouped
+cross-word rows must be pairwise symmetric (A->B in a group requires B->A
+in the same group). Any problem aborts before anything is written.
 
 Usage:
   bake_similarity_notes.py SRC_ASSET DST_ASSET --version N [--apply]
+                             [--tsv PATH] [--pairs PATH]
 
 Dry-run by default (validates + reports only). --apply copies SRC to DST,
 creates + fills vocab_similarity_note, bumps user_version to N, and verifies
@@ -34,6 +47,7 @@ import sqlite3
 from collections import defaultdict
 
 DEFAULT_TSV = "curation/similarity_differences.tsv"
+DEFAULT_PAIRS = "curation/similarity_pairs.tsv"
 
 CREATE_SQL = """CREATE TABLE vocab_similarity_note (
     entry_id INTEGER NOT NULL,
@@ -57,18 +71,64 @@ def load_tsv(path):
             line = line.rstrip("\n")
             if not line.strip() or line.startswith("#"):
                 continue
-            parts = line.split("\t", 6)
-            if len(parts) != 7:
+            parts = line.split("\t")
+            if len(parts) not in (7, 8):
                 raise SystemExit(
-                    f"{path}:{lineno}: expected 7 tab-separated fields "
+                    f"{path}:{lineno}: expected 7 or 8 tab-separated fields "
                     f"(entry_id, similar_entry_id, variant_form, rank, note, "
-                    f"examples, sense_id), got {len(parts)}")
-            entry, sim, var, order, note, examples, sense = parts
+                    f"examples, sense_id[, group]), got {len(parts)}")
+            entry, sim, var, order, note, examples, sense = parts[:7]
+            group = parts[7].strip() if len(parts) == 8 else ""
             # A literal "\n" (backslash-n) in the TSV becomes a real line
             # break, so a note's contrast clause renders on its own line.
             note = note.replace("\\n", "\n")
             rows.append((int(entry), int(sim), var or None, int(order), note,
-                         examples or None, int(sense) if sense.strip() else None))
+                         examples or None, int(sense) if sense.strip() else None,
+                         group or None))
+    return rows
+
+
+def load_pairs(path):
+    """Expand pair rows into mirrored cross-word rows.
+
+    Field order: group, entry_a, entry_b, rank_a, rank_b, block_a, block_b,
+    example_a, example_b, sense_a, sense_b. The row on a page leads with
+    that page word's block, so the two directions are the same two blocks
+    in opposite order.
+    """
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for lineno, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) != 11:
+                raise SystemExit(
+                    f"{path}:{lineno}: expected 11 tab-separated fields "
+                    f"(group, entry_a, entry_b, rank_a, rank_b, block_a, "
+                    f"block_b, example_a, example_b, sense_a, sense_b), "
+                    f"got {len(parts)}")
+            group, ea, eb, ra, rb, ba, bb, xa, xb, sa, sb = parts
+            if not group.strip():
+                raise SystemExit(
+                    f"{path}:{lineno}: pair rows must carry a group")
+            if ea == eb:
+                raise SystemExit(
+                    f"{path}:{lineno}: entry_a must differ from entry_b")
+            for label, text in (("block_a", ba), ("block_b", bb),
+                                ("example_a", xa), ("example_b", xb)):
+                if not text.strip():
+                    raise SystemExit(
+                        f"{path}:{lineno}: {label} must be non-empty")
+                if chr(92) + "n" in text:
+                    raise SystemExit(
+                        f"{path}:{lineno}: {label} must be single-line "
+                        "(no literal backslash-n marker)")
+            rows.append((int(ea), int(eb), None, int(ra),
+                         bb + "\n" + ba, xb or None, int(sb), group))
+            rows.append((int(eb), int(ea), None, int(rb),
+                         ba + "\n" + bb, xa or None, int(sa), group))
     return rows
 
 
@@ -81,17 +141,19 @@ def main():
     ap.add_argument("--apply", action="store_true",
                     help="write DST (default: dry-run validate + report only)")
     ap.add_argument("--tsv", default=DEFAULT_TSV)
+    ap.add_argument("--pairs", default=DEFAULT_PAIRS)
     args = ap.parse_args()
 
-    rows = load_tsv(args.tsv)
+    rows = load_tsv(args.tsv) + load_pairs(args.pairs)
     if not rows:
-        raise SystemExit(f"{args.tsv}: no note rows")
+        raise SystemExit(f"no note rows in {args.tsv} or {args.pairs}")
 
     src = sqlite3.connect(args.src)
     existing = {r[0] for r in src.execute("SELECT id FROM vocab_entry")}
     problems = []
     seen = set()
-    for entry, sim, var, order, note, _examples, sense in rows:
+    group_pairs = defaultdict(set)
+    for entry, sim, var, order, note, _examples, sense, group in rows:
         if entry not in existing:
             problems.append(f"entry {entry} not in dictionary")
         if sim not in existing:
@@ -110,6 +172,9 @@ def main():
             if sim != entry:
                 problems.append(
                     f"variant row {entry}/{var}: similar_entry_id must equal entry_id")
+            if group:
+                problems.append(
+                    f"variant row {entry}/{var}: groups apply to cross-word rows only")
             hit = src.execute(
                 "SELECT 1 FROM vocab_kanji_element WHERE entry_id=? AND reading=?",
                 (entry, var)).fetchone()
@@ -118,11 +183,21 @@ def main():
         elif sim == entry:
             problems.append(
                 f"cross-word row {entry}->{sim}: set variant_form for same-word notes")
+        else:
+            if group:
+                group_pairs[group].add((entry, sim))
         if (entry, order) in seen:
             problems.append(f"duplicate rank {order} for entry {entry}")
         seen.add((entry, order))
         if not note.strip():
             problems.append(f"empty note for {entry}/{sim or var}")
+
+    for group, pairs in sorted(group_pairs.items()):
+        for a, b in sorted(pairs):
+            if (b, a) not in pairs:
+                problems.append(
+                    f"group '{group}' is not symmetric: row {a}->{b} has no "
+                    f"matching {b}->{a} row in the same group")
     if problems:
         raise SystemExit("VALIDATION FAILED:\n  " + "\n  ".join(problems))
 
@@ -137,6 +212,10 @@ def main():
         assert orders == list(range(1, len(rs) + 1)), \
             f"entry {e}: ranks must be contiguous 1..N, got {orders}"
         print(f"  entry {e} ({'・'.join(kanji)}): {len(rs)} notes, ranks {orders}")
+    for group, pairs in sorted(group_pairs.items()):
+        words = sorted({e for e, _ in pairs} | {s for _, s in pairs})
+        print(f"  group '{group}': {len(pairs)} symmetric cross rows, "
+              f"entries {words}")
     src.close()
 
     if not args.apply:
@@ -152,7 +231,8 @@ def main():
         dst.executemany(
             "INSERT INTO vocab_similarity_note "
             "(entry_id, similar_entry_id, variant_form, display_order, note, "
-            "examples, sense_id) VALUES (?, ?, ?, ?, ?, ?, ?)", rows)
+            "examples, sense_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [r[:7] for r in rows])
         dst.execute(f"PRAGMA user_version = {args.version}")
         dst.execute("COMMIT")
     except Exception:

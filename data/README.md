@@ -29,8 +29,8 @@ index 504,914 rows) linked through curated `vocab_sense_example` rows
 LEMMA → CURATED → SURFACE policy. Curation in `curation/` also drives the
 info screen: sense display order (`vocab_sense.sense_order`), vulgar
 register marks, deck/non-deck kanji restrictions, and `vocab_similarity_note`
-— hand-written difference notes for the "Similar words" section (34 notes
-across 7 words), baked by `scripts/bake_similarity_notes.py`.
+— hand-written difference notes for the "Similar words" section, baked by
+`scripts/bake_similarity_notes.py`.
 
 Tooling lives in `scripts/` — see `scripts/README.md` for the ship workflow.
 

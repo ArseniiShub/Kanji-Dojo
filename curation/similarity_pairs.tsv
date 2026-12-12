@@ -1,0 +1,22 @@
+noboru	1352570	1352290	1	1	Active climbing — of stairs, a mountain, a ladder.	Something that goes up — a temperature, a score, a state. Also means to improve, to be finished, or to win (a game).	階段を上る, 山を上る	気温が上がる, 成績が上がる	22534	22459
+noboru	1352570	1353450	2	1	A plain verb for climbing or going up — stairs, a mountain, a ladder.	A noun for rising or ascent.	山を上る, 塔を上る	気温の上昇, 株価の上昇	22534	22584
+noboru	1352570	1283220	3	1	Physical movement upward — climbing stairs, a mountain, a ladder.	A rise in degree or intensity, not physical movement.	階段を上る, 塔を上る	期待が高まる, 人気が高まる	22534	17210
+kaeru	1510650	1589780	1	1	To change the form or nature of the thing itself.	To replace or exchange one thing for another — the swap spelling, also written 換える or 代える.	生活を変える, 環境を変える	席を替える, 名前を替える	34267	41047
+kaeru	1510650	1200750	2	1	A neutral change — the thing simply becomes different.	To rectify or reform something that has become improper — habits, schedules, behavior.	態度を変える, 心境を変える	日程を改める, 態度を改める	34267	10858
+kaeru	1510650	1511040	3	1	A plain verb for changing something.	A formal noun for change — plans, schedules, rules.	計画を変える, 方針を変える	計画を変更する, 路線を変更する	34267	34294
+kaeru	1510650	1332130	4	1	To change something — the thing itself becomes different.	To correct errors — in documents, code, or data.	命運を変える, 趣味を変える	論文を修正する, データを修正する	34267	20892
+kaeru	1510650	1599390	5	1	To make something different — the change may go any direction.	To put right — to repair or correct.	空気を変える, 住所を変える	時計を直す, 癖を直す	34267	42161
+kawaru	1510790	1590820	1	1	To change its own form — the thing itself becomes different.	To be replaced or to take the place of — a different word with the same reading, also written 代わる or 換わる.	天気が変わる, 結果が変わる	担当者が替わる, 季節が替わる	34279	41177
+kawaru	1510790	1375610	2	1	To change — the thing itself is no longer the same.	To become or turn into a new state, role, or identity — often with に.	心境が変わる, 時代が変わる	先生になる, 春になる	34279	24179
+kawaru	1510790	1510890	3	1	A plain verb for change — the thing itself becomes different.	A noun for change or transformation — of seasons, appearance, or the world.	容姿が変わる, 景色が変わる	時代の変化, 環境の変化	34279	34284
+kawaru	1510790	1848150	4	1	To change — the thing itself becomes different, often suddenly.	To change gradually with time — the seasons, the times, the scene.	気候が変わる, 世の中が変わる	世の中が移り変わる, 移り変わる季節	34279	49618
+kawaru	1510790	1510660	5	1	To change — the everyday word; the thing itself becomes different.	To be transformed — a literary, formal twin of 変わる.	心情が変わる, 容姿が変わる	様相が変わじる, 容姿が変わじる	34279	34269
+kawaru	1510790	1157510	6	1	To change — the thing itself becomes different over time.	To be different or unlike — two things are not the same.	意見が変わる, 風俗が変わる	意見が異なる, 結果が異なる	34279	7836
+katai-hard	1257110	1262530	1	1	Hard as a material — solid, not soft or easily moved.	Strict or severe — the demanding side of hard and tough.	硬い地面, 硬い石	厳しい冬, 厳しい審査	15286	15730
+katai-hard	1257110	1003450	2	1	Hard as a material — solid, firm to the touch.	Tight — clothes or shoes that pinch, a throat or chest that constricts.	硬い岩, 硬い木	靴がキツい, 服がキツい	15286	282
+katai-hard	1257110	1217650	3	1	The stubborn sense of かたい — rarer and stiffer than the everyday word.	Stubborn — refusing to change an opinion or attitude.	硬い態度, 硬い性格	親が頑な, 頑なな態度	15290	12307
+jookyo	1356700	1314010	1	1	The situation itself — the state of affairs around a thing.	The circumstances and background that explain a situation — the reasons behind it.	現在の状況, 現場の状況	家庭の事情, 事情説明	22797	19463
+jookyo	1356700	1356730	2	1	The situation around a thing — the external circumstances it is in.	The condition or state of a thing itself.	状況を確認, 全体の状況	機械の状態, 状態を確認	22797	22798
+jookyo	1356700	1356320	3	1	The concrete situation at hand — the affairs of a specific place or time.	The state of affairs on a large scale — political, economic, social.	当時の状況, 各地の状況	国際情勢, 社会情勢	22797	22773
+jookyo	1356700	1541060	4	1	The situation itself — neutral, without emotional coloring.	The way things actually stand or look — often with pity or criticism.	惨めな状況, 困った状況	惨めな有様, この有様	22797	36497
+jookyo	1356700	1545820	5	1	The actual state of affairs — what is really going on.	The way things look or appear — signs of what is happening.	実際の状況, 状況次第	様子を見る, 怪しい様子	22797	36776
