@@ -1,0 +1,22 @@
+PRAGMA user_version = 15;
+
+-- word_key: the entry's word identity (dictionary entry id, or vocab_manual_word id
+-- for manually added words — see MANUAL_WORD_ID_BASE). Matching collapses to a single
+-- equality on it; word_id keeps its original meaning for display/SRS wiring.
+ALTER TABLE vocab_deck_entry ADD COLUMN word_key INTEGER;
+
+-- Registry of manually added words: one row per distinct displayed form, shared by
+-- every deck entry added under it. Ids come from the reserved range so they never
+-- collide with dictionary entry ids. kanji_reading is '' for kana-only words so the
+-- unique key covers them (SQL unique keys treat NULLs as distinct).
+CREATE TABLE IF NOT EXISTS vocab_manual_word (
+    id INTEGER PRIMARY KEY NOT NULL,
+    kanji_reading TEXT NOT NULL DEFAULT '',
+    kana_reading TEXT NOT NULL,
+    meaning TEXT,
+    UNIQUE(kanji_reading, kana_reading)
+);
+
+-- Dictionary rows: the word key is their dictionary entry id. Manual rows (word_id
+-- NULL) are keyed in code, where each distinct displayed form is registered once.
+UPDATE vocab_deck_entry SET word_key = word_id WHERE word_id IS NOT NULL;

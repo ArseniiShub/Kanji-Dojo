@@ -74,6 +74,14 @@ data class VocabCardData(
     val dictionaryId: Long?
 )
 
+/**
+ * First id assigned to a manually added word (vocab_manual_word). Ids grow from here
+ * so they can never collide with dictionary entry ids — vocab_deck_entry.word_key
+ * carries either kind, and membership matching relies on the two ranges staying
+ * disjoint. Dictionary entry ids currently top out around 9 million.
+ */
+const val MANUAL_WORD_ID_BASE = 500_000_000L
+
 data class SavedVocabCard(
     val cardId: Long,
     val deckId: Long,

@@ -356,8 +356,9 @@ private class SaveWordDialogState(
 
     init {
         coroutineScope.launch {
-            // a deck "contains" the word when it has a card of the same displayed form, or the
-            // same dictionary word when one side is kana-less (see getVocabDecksWithEntryLike)
+            // a deck "contains" the word when a card carries the same word key —
+            // the dictionary entry id, or the manual word id for manually-added
+            // words (see getDeckIdsContainingWordKey)
             val decksContainingWord = decksContainingWord()
             // Same deck order as the Vocab dashboard (position, or last review date
             // depending on the sort preference) — getDecks() returns the decks sorted
@@ -403,9 +404,9 @@ private class SaveWordDialogState(
         if (!canToggleKanji) return
         saveWithKanji.value = !saveWithKanji.value
         // The displayed form changed, so the "already contains" states are re-evaluated
-        // for it. For dictionary words the result is the same either way (the word-id
-        // tiebreaker covers both forms); it only matters for manually added words
-        // without a dictionary id.
+        // for it. For dictionary words the result is the same either way (the word key
+        // is the dictionary entry id, independent of the displayed form); it matters
+        // for manually added words, whose identity is the displayed form.
         coroutineScope.launch {
             val decksContainingWord = decksContainingWord()
             val current = _state.value

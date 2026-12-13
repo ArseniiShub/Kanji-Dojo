@@ -150,7 +150,9 @@ class InfoLoadVocabStateUseCase(
             decks = loadDeckStates(
                 kanji = data.kanjiReading,
                 kana = data.kanaReading.orEmpty(),
-                wordId = data.id
+                // null wordId: a manual word is identified by its displayed form —
+                // the repository resolves it through the manual word registry
+                wordId = null
             ),
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(

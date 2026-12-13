@@ -34,6 +34,11 @@ interface VocabPracticeRepository : ObservableRepository {
     suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>)
     suspend fun deleteDeck(id: Long)
     suspend fun getDecks(): List<VocabDeck>
+    /**
+     * Decks that contain the word. [wordId] is the word's dictionary entry id, or
+     * null for a manually added word — which is identified by its displayed form
+     * ([kanji] + [kana]) through the manual word registry.
+     */
     suspend fun getDecksContainingWord(kanji: String?, kana: String, wordId: Long?): List<Long>
 
     /**
