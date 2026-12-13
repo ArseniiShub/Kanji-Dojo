@@ -10,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -47,12 +48,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.app_data.Sentence
+import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.info_no_data_copy
 import ua.syt0r.kanji.info_no_data_jisho
@@ -258,13 +265,14 @@ private fun LoadingState() {
 @OptIn(ExperimentalFoundationApi::class)
 fun LazyListScope.infoScreenExpandableSection(
     headerText: String,
-    headerCount: Int,
+    headerCount: Int?,
     expanded: MutableState<Boolean>,
+    onHeaderClick: (() -> Unit)? = null,
     expandedContent: LazyListScope.() -> Unit
 ) {
 
     stickyHeader {
-        ExpandableSectionHeader(headerText, headerCount, expanded)
+        ExpandableSectionHeader(headerText, headerCount, expanded, onHeaderClick)
     }
 
     if (expanded.value) {
@@ -294,16 +302,18 @@ private fun <T> LazyListScope.paginateableContent(
 @Composable
 private fun ExpandableSectionHeader(
     headerText: String,
-    headerCount: Int,
-    expanded: MutableState<Boolean>
+    headerCount: Int?,
+    expanded: MutableState<Boolean>,
+    onHeaderClick: (() -> Unit)?
 ) {
 
-    val toggleExpanded = { expanded.value = expanded.value.not() }
+    val toggleExpanded = onHeaderClick ?: { expanded.value = expanded.value.not() }
 
     AppListItem(
         headlineContent = {
             Text(
-                text = "$headerText ($headerCount)",
+                // null count: content not loaded yet — show the bare title.
+                text = headerCount?.let { "$headerText ($it)" } ?: headerText,
                 style = MaterialTheme.typography.titleMedium.copyCentered(),
             )
         },
@@ -372,14 +382,26 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
                 paginateable = paginateable,
                 item = { index, sentence ->
                     AppListItem(
-                        leadingContent = { InfoScreenPaddedListIndex(index) },
                         headlineContent = {
-                            ClickableFuriganaText(
-                                furiganaString = sentence.furigana,
-                                onClick = onFuriganaClick
-                            )
-                        },
-                        supportingContent = { SelectionContainer { Text(sentence.translation) } }
+                            InfoScreenNumberedFuriganaRow(
+                                index = index,
+                                furigana = sentence.furigana,
+                                supporting = {
+                                    SelectionContainer {
+                                        Text(
+                                            text = sentence.translation,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            ) {
+                                ClickableFuriganaText(
+                                    furiganaString = sentence.furigana,
+                                    onClick = onFuriganaClick
+                                )
+                            }
+                        }
                     )
                 }
             )
@@ -388,7 +410,67 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
 
 }
 
+// Row with the index number to the left of a furigana headline (and optional supporting text).
 @Composable
-fun InfoScreenPaddedListIndex(i: Int) {
-    Text(text = (i + 1).toString())
+fun InfoScreenNumberedFuriganaRow(
+    index: Int,
+    furigana: FuriganaString,
+    supporting: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    InfoScreenNumberedRow(
+        index = index,
+        indexTopOffset = furiganaWordLineOffset(furigana),
+        supporting = supporting,
+        content = content
+    )
+}
+
+// Row with the index number to the left of a plain headline (and optional supporting text).
+@Composable
+fun InfoScreenNumberedRow(
+    index: Int,
+    supporting: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    InfoScreenNumberedRow(
+        index = index,
+        indexTopOffset = 0.dp,
+        supporting = supporting,
+        content = content
+    )
+}
+
+@Composable
+private fun InfoScreenNumberedRow(
+    index: Int,
+    indexTopOffset: Dp,
+    supporting: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.Top) {
+        Text(
+            text = (index + 1).toString(),
+            modifier = Modifier.padding(top = indexTopOffset)
+        )
+        Column(modifier = Modifier.weight(1f).padding(start = Dimens.SpacingSmall)) {
+            content()
+            supporting?.let { it() }
+        }
+    }
+}
+
+@Composable
+private fun furiganaWordLineOffset(furigana: FuriganaString): Dp {
+    // Furigana placeholders lift the word line above the annotation line; offset the number
+    // past the annotation so it reads on the word line.
+    if (furigana.compounds.none { it.annotation != null }) return 0.dp
+    val textMeasurer = rememberTextMeasurer()
+    val annotHeight = textMeasurer.measure(
+        AnnotatedString("あ"), MaterialTheme.typography.bodySmall, maxLines = 1
+    ).size.height
+    // The extra term drops the number onto the word line: the placeholder bottom aligns
+    // with the word line box bottom, not its top; the residual centers the digit ink on
+    // the line ink (a baseline-aligned cap-height digit reads slightly low).
+    return with(LocalDensity.current) { (annotHeight * 1.1f + 3.5.sp.toPx()).toDp() }
 }

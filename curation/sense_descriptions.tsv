@@ -1,0 +1,49 @@
+# One curated description per (word, sense), shown wherever that word's sense
+# appears in the Similar-meanings section: as the group header on the word's
+# own page, and as the member row inside other words' groups. Format:
+# entry_id<TAB>sense_id<TAB>description. Every (entry, sense) pair that a
+# meaning row in similarity_groups.tsv references needs a row here.
+# Content rules: curation/SIMILAR_WORDS_RULES.md §1 — factual nuance only, no
+# recommendations or origin info, no apostrophes, no references to other words.
+9020916	82546	Active climbing or going up — of stairs, a mountain, a ladder. The broadest of these: climbing, rising, and going up all fit.
+9020893	82307	Something that goes up — a temperature, a score, a state. Also to improve, to be finished, or to win a game.
+1353450	22584	A noun for rising or ascent, and not a plain verb.
+1283220	17210	A rise in degree or intensity — of expectations, popularity, or prices — not physical movement.
+1510650	34267	To change or make something different — the thing itself becomes different. The plain, everyday verb for change.
+9024384	92640	To replace or exchange one thing for another.
+9018857	76631	To rectify or reform something that has become improper — habits, schedules, behavior.
+9001054	57131	A formal noun for change — of plans, schedules, or rules, and not a plain verb.
+1332130	20892	To correct errors — in documents, code, or data.
+1599390	42161	To put right — to repair or correct something broken or wrong.
+9022880	88413	To change — the thing itself becomes different. The everyday intransitive verb for change.
+9024476	92885	To be replaced or to take the place of.
+9021184	83270	To become or turn into a new state, role, or identity — often with に.
+1510890	34284	A noun for change or transformation — of seasons, appearance, or the world.
+9014119	70196	To change gradually with time — of the seasons, the times, or the scene.
+1510660	34269	To be transformed — literary and formal.
+9000109	56186	To be different or unlike — two things are not the same.
+9019577	78682	Hard or solid as a material — stone or metal.
+9019577	78686	Obstinate or stubborn of a person or attitude.
+9019668	78983	Strict or severe — the demanding side of hard and tough.
+1003450	282	Tight or constricting — clothes, shoes, a throat; also demanding, harsh, or intense.
+9003414	59491	Stubborn — refusing to change an opinion or attitude.
+9000613	56690	The situation or state of affairs around a thing — the concrete circumstances at hand.
+1314010	19463	The circumstances and background that explain a situation — the reasons behind it.
+9000615	56692	The condition or state of a thing itself.
+9005618	61695	The state of affairs on a large scale — political, economic, or social.
+9023215	89327	The way things actually stand or look — often with pity or criticism.
+9023245	89396	The way things look or appear — signs of what is happening.
+1210360	11728	The coldness of weather, air, or a place — a cold day, a cold room.
+1556730	37727	The coldness of things you touch — water, hands, a surface — and of a person or manner.
+9001290	57367	A light chill you feel on bare skin — cool enough to notice, but not yet cold.
+9023385	89834	A pleasant, refreshing coolness — relief from heat, like a breeze or the shade.
+1556630	37721	Growing cold from room temperature or body warmth — a room, hands, food left out.
+1556750	37731	Cooling down from a hot state — tea, a fever, or enthusiasm losing heat.
+1556740	37729	Cooling something that was hot down to room temperature — letting tea or food cool.
+9023416	89922	Actively cooling something from room temperature — chilling a drink, icing a swelling, calming a heated head.
+9000005	19215	Stops or turns off a thing — a car, an engine, a sound — not a person.
+9000004	19218	Stops people, not things.
+9020333	80792	Stops or quits an activity — smoking, drinking, a habit — not a thing.
+9000520	56597	Quits a job or post, not an activity.
+9005653	61730	Holds an advance or spread at bay — an infection, losses, an attack.
+9001638	57715	Detains or restrains someone physically.

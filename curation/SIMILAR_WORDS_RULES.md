@@ -1,38 +1,45 @@
 # Similar words curation — rules of the road
 
-Everything learned curating the "Similar words" section (word info screen),
-so any session can pick up and continue. Companions to
-`similarity_differences.tsv` (8 fields), `similarity_pairs.tsv` (11
-fields) and `scripts/bake_similarity_notes.py` (fail-closed bake).
+Everything learned curating the word info screen's similarity content, so any
+session can pick up and continue. Companions to `sense_descriptions.tsv`
+(3 fields), `similarity_groups.tsv` (meaning rows: 7 fields) and
+`scripts/bake_similarity_notes.py` (fail-closed bake).
+
+The word info screen has TWO sibling sections at the Letters/Decks level:
+
+1. **Homophones** — mechanical, NOT curated. The app derives it at runtime:
+   every dictionary entry sharing the viewed word's kana reading, as plain
+   rows (no descriptions). Curation never touches it.
+2. **Similar meanings** — curated. Similar-meaning groups: each group is
+   headed by one sense of the viewed word (its gloss) plus that sense's
+   curated description, then one row per other word in the group (its word +
+   sense + description + examples). One word can sit in multiple groups.
 
 ## 1. Note content rules (the user's standards)
 
 - **Factual differences only — NO recommendations, NO origin info.**
   "A safe default when in doubt" was rejected as "crap"; "Sino-Japanese
-  noun / suru-verb" was rejected. Style facts are fine ("A higher register
-  than X, and not a plain verb"). Describe noun rows as "A noun for X …
+  noun / suru-verb" was rejected. Style facts are fine ("Literary and
+  formal, and not a plain verb"). Describe noun rows as "A noun for X …
   and not a plain verb".
 - **Notes must not repeat the definition.** State the nuance, the contrast,
   what the word is never used for.
 - **No apostrophes / single quotes** anywhere in notes or examples.
-- **Refer to words in kanji, never ambiguous kana.** Exception: when a
-  sense has no single spelling, the reading is the honest reference (the
-  stubborn sense of かたい, not 硬い).
-- **The note must name the kanji form the row actually displays** — the
-  first `vocab_kanji_element.reading` in raw rowid order (what
-  `findWords().first()` returns): 替える (not 代える), 替わる (not 代わる),
-  異なる (not 異る), 成る, 変更. Mention alternative spellings in passing.
-- **Pair notes are two blocks — one per word.** Both pages show the same
-  two blocks verbatim in opposite order; the row leads with the block of
-  the word it displays, so the opened word decides which block leads.
-  Never hand-write the two directions.
-- Differences-file notes: contrast clause on its own line via the literal
-  `\n` marker in the TSV.
+- **No references to other words.** Each word has its own page and
+  description; naming a sibling in a description is redundant. State the
+  word's own facts — object type, register, grammar — and let the contrast
+  emerge from the rows beside it.
+- **One description per (word, sense)** (`sense_descriptions.tsv`), keyed by
+  entry_id + sense_id. The same description heads the word's own group AND
+  shows as its member row inside other words' groups — it must work in both
+  roles: it describes the word's sense in the group's context, telling the
+  word apart from the other members.
+- Descriptions and examples are single-line text — no `\n` markers.
 - Headline gloss = the curated sense's glosses joined with ", ", truncated
-  at the line width — driven by the row's `sense_id`, NOT the entry's
-  first gloss. One line, `maxLines=1` + `TextOverflow.Ellipsis`.
-- Examples on their own line (italic, `onSurfaceVariant`, no "e.g."
-  prefix); 8dp (`Dimens.SpacingMid`) top padding between headline and note.
+  at the line width — driven by the member row's `member_sense_id`, NOT the
+  entry's first gloss. One line, `maxLines=1` + `TextOverflow.Ellipsis`.
+- Examples on their own line (italic, `onSurface`, no "e.g." prefix); 8dp
+  (`Dimens.SpacingMid`) top padding between headline and note.
 - No filler lines, no version-history comments in code or TSV.
 
 ## 2. Word-selection rules
@@ -40,18 +47,12 @@ fields) and `scripts/bake_similarity_notes.py` (fail-closed bake).
 - **Transitivity is the BIG distinction.** vt pages compare only to vt,
   vi only to vi. Never mix. Mixed vi+vt entries (化する/化す) are excluded
   from both.
-- **Grouping is by similar meaning or same reading — never by entry
-  structure.** Whether words share a dictionary entry does not decide
-  whether they are similar; it only decides how a row renders.
-- **Same-reading homophones are natural contrasts** (替える for 変える【かえる】,
-  替わる for 変わる【かわる】). Meaning similarity is the stronger signal,
-  but a shared reading alone qualifies a word for the group.
-- **Variant vs cross-word is a rendering detail, not a grouping rule.**
-  Same-reading spellings that live in one entry (乗せる/載せる,
-  留める/止める/停める) render as variant rows because there is only one
-  page to put them on; the grouping is still by reading/meaning. A row is
-  worth making only when the spellings differ in meaning — 乗せる/載せる
-  yes; 変る for 変わる NO (same meaning, not helpful).
+- **Grouping policy: a word joins a Similar-meanings group ONLY for
+  similar-sense meaning.** Same-reading words CAN and SHOULD join the group
+  when they share a meaning (留める joins 止める【とめる】 for the stopping
+  sense). Same-reading words with DIFFERENT meanings (停める/泊める,
+  暑い/熱い/厚い) are NOT sense-group members — they surface in the
+  mechanical Homophones section instead.
 - **Noun / suru-verb rows are fine** (上昇, 変化, 変更).
 - **Examples must use the word's own reading.** On-yomi compounds are
   WRONG under a kun-yomi row (上京, 登校, 昇天 were rejected). Use
@@ -68,48 +69,41 @@ fields) and `scripts/bake_similarity_notes.py` (fail-closed bake).
 
 ## 3. TSV formats
 
-### `curation/similarity_differences.tsv` (8 fields)
+### `curation/sense_descriptions.tsv` (3 fields)
 
 ```
-entry_id<TAB>similar_entry_id<TAB>variant_form<TAB>rank<TAB>note<TAB>examples<TAB>sense_id<TAB>group
+entry_id<TAB>sense_id<TAB>description
 ```
 
-- `variant_form` — empty for cross-word notes; the kanji form for
-  same-word variants (then `similar_entry_id` = `entry_id`).
-- `rank` — 1..N contiguous per entry; cross-word notes first, variants last.
-- `note` — literal `\n` marker becomes a real line break.
-- `examples` — comma-separated phrases, no apostrophes.
-- `sense_id` — cross rows: a sense of the SIMILAR entry; variant rows: a
-  sense of the VIEWED entry. The bake validates ownership.
-- `group` — cross rows sharing a group must be pairwise symmetric
-  (A→B requires B→A in the same group; a reverse row in a different group
-  does not count). Curation metadata — not stored in the database.
-  Variant rows must not carry a group. One-way cross rows are not
-  allowed: every comparison is grouped here or lives in the pairs file.
+- One description per (word, sense). Every (entry, sense) pair a meaning row
+  in `similarity_groups.tsv` references — as a group sense or a member
+  sense — needs a row. The bake fails closed on missing descriptions and
+  reports (without failing) descriptions no meaning row references.
+- Descriptions are baked into `vocab_sense_note` and shown as group headers
+  and member rows alike.
 
-### `curation/similarity_pairs.tsv` (11 fields) — symmetric pairs
+### `curation/similarity_groups.tsv` (meaning rows only)
 
 ```
-group<TAB>entry_a<TAB>entry_b<TAB>rank_a<TAB>rank_b<TAB>block_a<TAB>block_b<TAB>example_a<TAB>example_b<TAB>sense_a<TAB>sense_b
+meaning<TAB>entry_a<TAB>sense_a<TAB>entry_b<TAB>sense_b<TAB>example_a<TAB>example_b
 ```
 
-- One row per word pair; the bake expands it into two mirrored cross rows.
-  The row on a page leads with that page word's block: A's page displays
-  B (note = block_b + line break + block_a, example_b, sense_b); B's page
-  displays A (note = block_a + line break + block_b, example_a, sense_a).
-- `rank_a` / `rank_b` — each side's rank among the other rows on its page;
-  ranks stay contiguous per entry, variant rows last.
-- `example_a` / `sense_a` illustrate A and render on B's page; `example_b`
-  / `sense_b` illustrate B and render on A's page.
-- Blocks must be single-line text — no `\n` markers inside them (the bake
-  joins them with a real break and rejects markers). Pair rows must carry
-  a group; `entry_a` must differ from `entry_b`.
+- A similar-SENSE pair. On A's page it joins the group headed by sense_a
+  (a sense of A) as member B, with B's sense, description and example_b;
+  the mirror puts A in the group headed by sense_b on B's page, with A's
+  description, example_a and sense_a. Never hand-write the two directions.
+- `sense_a` must be a sense of entry_a, `sense_b` a sense of entry_b.
+  `entry_a` must differ from `entry_b`.
+- Rows sharing the same (entry, sense) MERGE into one group on that word's
+  page — curate one pair per member; the bake aggregates.
+- Reading rows are obsolete: the bake rejects them (the Homophones section
+  is mechanical).
 
 The bake is fail-closed: every entry/sense must exist and belong to the
-right entry, variant forms must be real kanji, ranks unique + contiguous
-per entry, notes non-empty, groups symmetric. Dry-run first, `--apply`.
+right entry, examples must be non-empty, every referenced (entry, sense)
+must have a description. Dry-run first, `--apply`.
 
-## 4. Iteration workflow (DO NOT bump the data version)
+## 4. Iteration workflow
 
 1. Edit the TSV(s).
 2. Bake in place:
@@ -118,78 +112,56 @@ per entry, notes non-empty, groups symmetric. Dry-run first, `--apply`.
    `buildSrc/src/main/kotlin/AppAssets.kt`; then `mv` over
    `core/src/commonMain/composeResources/files/kanji-dojo-data-base-vN.sql`
    (git-ignored).
-3. `./gradlew :app:assembleFdroidDebug` and
-   `adb install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk`.
-4. Delete the device DB to force re-import:
-   `adb shell "run-as ua.syt0r.kanji.fdroid.fixed.dev sh -c 'rm -f databases/kanji_data databases/kanji_data-shm databases/kanji_data-wal'"`
-   (user data lives in a separate `user_data` DB — streak/decks preserved).
-5. Relaunch: `adb shell am start -n ua.syt0r.kanji.fdroid.fixed.dev/ua.syt0r.kanji.presentation.screen.main.FdroidMainActivity`
-6. Verify via `uiautomator dump /sdcard/ud.xml` (see §5).
+3. Rebuild and launch the desktop app to verify (see §5):
+   `./gradlew :desktopApp:packageDistributionForCurrentOS`, then run
+   `desktopApp/build/compose/binaries/main/app/Kanji Dojo/bin/Kanji Dojo`.
+   The app replaces the dictionary DB from the asset on a `user_version`
+   mismatch, so the freshly baked data loads automatically.
 
-Ship-time gotchas (when version DOES bump): purge stale `*vN.sql` from
-`core/build` + `app/build` before release builds; ship commits update only
-`AppAssets.kt`, `AppVersion.kt`, `data/README.md`.
+Bumping N: purge stale `*vN-1.sql` from `core/build` + `app/build` before
+release builds (Compose resource caching keeps deleted files alive); ship
+commits update only `AppAssets.kt`, `AppVersion.kt`, `data/README.md`.
+A version already imported by the user's desktop DB must NOT be re-baked
+under the same number — the app would keep the stale DB; bump instead.
 
 ## 5. Verification environment
 
 - Repo `/home/arsenii/ai/projects/kanjidojo`, branch `develop`. Public data
   repo is READ-ONLY. Nothing is pushed without the user's explicit say-so.
-- Verification is TEXT-only: the user cannot process images, and this model
-  cannot read images either. One-line headlines are verified via node
-  height (113px = one furigana line at density 2.625; the 8dp gap is 21px).
-- Emulator: AVD `kanjidojo`; if down:
-  `DISPLAY=:0 nohup /opt/android-sdk/emulator/emulator -avd kanjidojo -gpu swiftshader_indirect -no-snapshot -no-boot-anim > /tmp/opencode/emulator.log 2>&1 &`
-  wait for `sys.boot_completed=1`. adb: `/opt/android-sdk/platform-tools/adb`.
-- Package `ua.syt0r.kanji.fdroid.fixed.dev`; APK asset path inside:
-  `assets/composeResources/ua.syt0r.kanji/files/kanji-dojo-data-base-vN.sql`
-  (grep the binary for Japanese strings — `strings` is ASCII-only).
-- Word screen navigation: 語 tab (435,2214) → search field (~y472; matches
-  kanji, kana AND English glosses, substring) → tap the word row → scroll
-  → tap the "Similar words (N)" header → dump. Section order: Senses →
-  Letters → Decks → Similar words → Sentences. The vocab search only
-  returns words in the user's decks (Other / JLPT・N5..N2; membership in
-  `vocab_deck_card.deck`); the Similar-words section itself is not
-  deck-scoped.
+- Verification runs on the desktop (native) build: rebuild the distribution
+  (`./gradlew :desktopApp:packageDistributionForCurrentOS`) and launch
+  `desktopApp/build/compose/binaries/main/app/Kanji Dojo/bin/Kanji Dojo`.
+  The app replaces the dictionary DB from the bundled asset on a
+  `user_version` mismatch, so freshly baked data loads automatically.
+- Reaching the sections under test: 語 tab → search the word (matches kanji,
+  kana AND English glosses, substring) → open the word → expand the
+  "Homophones" / "Similar meanings" sections. Section order: Senses →
+  Letters → Decks → Homophones → Similar meanings → Sentences. The vocab
+  search only returns words in the user's decks (Other / JLPT・N5..N2;
+  membership in `vocab_deck_card.deck`); both sections are not deck-scoped.
 - English-gloss search is fuzzy (e.g. "ride" matches 麒麟/誇り via
   "pride"); prefer a distinctive gloss ("transform") or a Japanese query.
-- `adb shell input text` CANNOT type Japanese. For Japanese queries use
-  the UiAutomator2 route in `docs/emu-typing-uiautomator2.md`. GOTCHA:
-  `uiautomator dump` HANGS while the u2 server runs — verify with the
-  server's `GET /session/{sid}/source` instead, or tear it down first.
-- Device-side SQL: `run-as ua.syt0r.kanji.fdroid.fixed.dev sqlite3
-  databases/kanji_data '<query>'`.
 
 ## 6. Current state
 
-- Pairs-file groups: `noboru` (のぼる ↔ 上がる/上昇/高まる), `kaeru`
-  (変える ↔ 替える/改める/変更/修正/直す), `kawaru` (変わる ↔ 替わる/成る/
-  変化/移り変わる/変じる/異なる), `katai-hard` (硬い ↔ 厳しい/キツい/頑な),
-  `jookyo` (状況 ↔ 事情/状態/情勢/有様/様子), `tomeru` (留める/止める/停める).
-  Spelling-variant sets are their own groups: `noboru-variants`
-  (上る/登る/昇る), `noseru-variants` (乗せる/載せる), `katai-variants`
-  (硬い/固い/堅い), `haru-variants` (張る/貼る) — the とめる pattern: once
-  the spellings are separate words, variant comparisons are cross-word
-  pairs, never variant rows.
-- Differences-file groups: `atsui` (暑い/熱い/厚い), `cold-adjectives`
-  (寒い/冷たい/肌寒い/涼しい — verbatim-identical core across pages, only
-  the boundary clause varies), `cooling-vi` (冷める ↔ 冷える), `cooling-vt`
-  (冷ます ↔ 冷やす). Every cross-word row is two-way; there are no
-  one-way notes.
-- Variant rows: none remain. The のぼる (登る/昇る/上る), 硬い (硬い/固い/
-  堅い), のせる (乗せる/載せる), 張る (張る/貼る) variant rows became the
-  `*-variants` pair groups above when their grouped entries were split into
-  independent words. 緊い (a fourth 硬い variant) was never in the curated
-  variant set, so it gets no rows — same meaning, not helpful (§2).
-- Rows that pointed at a multi-spelling entry split into words now point at
-  its primary spelling (the first kanji element, §1): 変更, 異なる, 状況,
-  状態, 情勢, 移り変わる, 頑な, 肌寒い (single-sense batch); 上がる,
-  替える, 改める, 変わる, 替わる, 成る, 硬い, 厳しい, 有様, 様子, 厚い,
-  涼しい, 冷やす (multi-sense batch). Secondary variant pages inherit no
-  rows — same meaning, not helpful (§2).
-- 難い【かたい】 was removed from similarities entirely per user request:
-  its former 難しい/ややこしい/キツい/苦しい group is gone; キツい keeps
-  only its 硬い row, and the 難しい/ややこしい/苦しい pages have no
-  Similar-words section.
+- Similar-meaning groups: `noboru` (上る → 上がる/上昇/高まる), `kaeru`
+  (変える → 替える/改める/変更/修正/直す), `kawaru` (変わる → 替わる/成る/
+  変化/移り変わる/変じる/異なる), `katai-hard` (硬い → 厳しい/キツい under
+  the hard-solid sense, 頑な under the stubborn sense — 硬い has two sense
+  descriptions), `jookyo` (状況 → 事情/状態/情勢/有様/様子), `cold-adjectives`
+  (寒い/冷たい/肌寒い/涼しい — all pairwise), `cooling-vi` (冷える ↔ 冷める),
+  `cooling-vt` (冷ます ↔ 冷やす), `tomeru-yameru` (flat, all pairwise:
+  止める【とめる】, 留める, 止める【やめる】, 辞める, 食い止める, 引き止める —
+  all six in one group on every page; 止める is two independent entries,
+  disambiguated by their furigana headlines).
+- Homophones (mechanical, verified sets): 上る/登る/昇る【のぼる】,
+  硬い/固い/堅い/緊い/乞丐/難い/下腿/癩【かたい】, 留める/止める/停める/泊める
+  【とめる】, 暑い/熱い/厚い/篤い【あつい】, 乗せる/載せる【のせる】,
+  張る/貼る/春【はる】.
+- 難い【かたい】 has no curated sense groups per user request (its former
+  難しい/ややこしい/キツい/苦しい group is gone; キツい keeps only its 硬い
+  row); it still surfaces under 硬い in the mechanical Homophones section,
+  which is dictionary fact, not curation.
 - Exclusions (decided — do not re-curate): 凍る as a cross-row for 張る
   (the haru-variants group only); 冷ややか/冷淡 from the cold set (purely
   temperature adjectives); the freezing axis (凍る/凍える/悴む); direct

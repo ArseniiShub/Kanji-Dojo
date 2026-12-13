@@ -18,7 +18,7 @@
 ## About this app
 Practice writing Japanese letters, learn their meanings and related words
 
-This is a personal fork of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo), kept F-Droid-only on mobile (the iOS and Google Play targets are removed) with a restored Linux desktop app that mirrors the phone layout. It adds vocab-deck editing with in-deck search, a Similar words section on the word info screen with hand-curated difference notes, and curated dictionary data: sense display order, register marks, kanji-spelling restrictions and example sentences.
+This is a personal fork of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo), kept F-Droid-only on mobile (the iOS and Google Play targets are removed) with a restored Linux desktop app that mirrors the phone layout. It adds vocab-deck editing with in-deck search, a Similar meanings section on the word info screen with curated sense groups plus a mechanical Homophones section, and curated dictionary data: sense display order, register marks, kanji-spelling restrictions and example sentences.
 
 ### Features
 - Memorize how to write and read kana and kanji

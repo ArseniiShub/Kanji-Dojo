@@ -8,6 +8,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -37,7 +38,9 @@ fun MainScreen(
             )
         }
     ) {
-        MainNavigation(navigationState)
+        CompositionLocalProvider(LocalShowSnackbar provides viewModel::showSnackbar) {
+            MainNavigation(navigationState)
+        }
     }
 
     deepLinkHandler.HandleDeepLinksLaunchedEffect(navigationState)

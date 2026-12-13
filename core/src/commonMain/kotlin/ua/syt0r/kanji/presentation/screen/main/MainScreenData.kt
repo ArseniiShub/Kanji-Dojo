@@ -2,9 +2,13 @@ package ua.syt0r.kanji.presentation.screen.main
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarVisuals
+import androidx.compose.runtime.compositionLocalOf
 import kotlinx.datetime.LocalDateTime
 import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+
+// Lets nested screens push small notifications into the main screen snackbar.
+val LocalShowSnackbar = compositionLocalOf<(String) -> Unit> { {} }
 
 data class MainSnackbarNotification(
     override val message: String,

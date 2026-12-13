@@ -13,6 +13,7 @@ interface MainContract {
         val syncDialogState: StateFlow<SyncDialogState>
         fun cancelSync()
         fun resolveSyncConflict(strategy: SyncConflictResolveStrategy)
+        fun showSnackbar(message: String)
     }
 
 }

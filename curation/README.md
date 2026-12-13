@@ -1,8 +1,8 @@
 # Sense curation data
 
 Hand-curated sense display order and register marks for multi-sense words,
-kanji restrictions for non-deck entries, and Similar-words difference
-notes. Produced by reading every sense of every multi-sense word and
+kanji restrictions for non-deck entries, and Similar-meanings group
+content. Produced by reading every sense of every multi-sense word and
 judging it against the data (JMdict-derived asset).
 
 Only *changed* words appear in the override files; untouched words keep
@@ -53,13 +53,15 @@ word_id<TAB>sense_id<TAB>restrict_to
   keep all senses on all spellings; ambiguous overlaps and multi-spelling
   senses are left untouched; existing restrictions are never modified.
 
-### Similar-words notes
+### Similar-meanings groups
 
-- `similarity_differences.tsv` — hand-written difference notes shown in
-  the word info screen's "Similar words" section (collapsed by default,
-  right before Sentences).
-- `similarity_pairs.tsv` — symmetric word pairs; the bake expands each
-  into two mirrored rows built from the same two description blocks.
+- `sense_descriptions.tsv` — one curated description per (word, sense),
+  shown as the group header on the word's own page and as the member row
+  inside other words' groups.
+- `similarity_groups.tsv` — similar-sense pairs; the bake mirrors each
+  onto both words' pages and merges rows sharing a (word, sense) into one
+  group. The "Homophones" section is not curated — the app derives it
+  mechanically from the dictionary.
 - Formats, content rules, workflow and the current groups/decisions:
   `SIMILAR_WORDS_RULES.md`.
 

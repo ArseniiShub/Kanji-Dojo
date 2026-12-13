@@ -365,70 +365,91 @@ class SqlDelightAppDataRepository(
         return glosses
     }
 
-    override suspend fun getVocabSimilarWordNotes(
-        entryId: Long,
-        kanaReading: String
-    ): List<VocabSimilarWordNote> {
+    override suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords {
         val rows = vocabQuery {
-            runCatching { getVocabSimilarWordNotes(entryId).executeAsList() }
+            runCatching { getVocabSimilarMembers(entryId).executeAsList() }
                 .getOrElse {
                     Logger.e(it.message ?: it.stackTraceToString())
                     emptyList()
                 }
         }
-        // Glosses of the sense each row illustrates, keyed by sense id. The
-        // row's headline shows these instead of the entry's first gloss, so
-        // e.g. 乗せる shows its ride sense rather than the entry's placing one.
+        if (rows.isEmpty()) return VocabSimilarWords(emptyList())
+
+        // Glosses of every sense the rows reference — group headers and member
+        // headline senses — keyed by sense id and joined for display.
         val senseGlosses: Map<Long, String> = vocabQuery {
-            runCatching { getVocabSimilarWordNoteGlosses(entryId).executeAsList() }
+            runCatching { getVocabSimilarGlosses(entryId).executeAsList() }
                 .getOrElse {
                     Logger.e(it.message ?: it.stackTraceToString())
                     emptyList()
                 }
-                .filter { it.sense_id != null }
-                .groupBy { it.sense_id!! }
-                .mapValues { (_, glossRows) ->
-                    glossRows.joinToString(", ") { it.gloss_text }
+        }
+            .groupBy { it.sense_id }
+            .mapValues { (_, glossRows) ->
+                glossRows.joinToString(", ") { it.gloss_text }
+            }
+
+        // Curated descriptions for every referenced sense — group headers use
+        // the viewed word's sense description, member rows the member's own.
+        val senseIds = rows.flatMap { listOf(it.group_sense_id, it.member_sense_id) }
+            .distinct()
+        val senseDescriptions: Map<Long, String> = vocabQuery {
+            runCatching { getVocabSenseNotes(senseIds).executeAsList() }
+                .getOrElse {
+                    Logger.e(it.message ?: it.stackTraceToString())
+                    emptyList()
+                }
+        }.associate { it.sense_id to it.description }
+
+        val wordCache = HashMap<Long, JapaneseWord?>()
+        suspend fun wordFor(id: Long): JapaneseWord? = wordCache.getOrPut(id) {
+            findWords(id = id, kanjiReading = null, kanaReading = null).firstOrNull()
+        }
+
+        // Rows arrive ordered by group_order then member_order; distinct() keeps
+        // the first-appearance order of the groups.
+        val groups = rows.map { it.group_order }.distinct().mapNotNull { order ->
+            val groupRows = rows.filter { it.group_order == order }
+            val groupSenseId = groupRows.first().group_sense_id
+            val members = groupRows.mapNotNull { row ->
+                val word = wordFor(row.similar_entry_id)
+                if (word == null) {
+                    Logger.d("Similar word entry[${row.similar_entry_id}] not found")
+                    null
+                } else {
+                    VocabSimilarMember(
+                        word = word,
+                        senseGloss = senseGlosses[row.member_sense_id],
+                        description = senseDescriptions[row.member_sense_id],
+                        examples = row.examples
+                    )
+                }
+            }
+            if (members.isEmpty()) null else VocabSimilarGroup(
+                senseGloss = senseGlosses[groupSenseId],
+                description = senseDescriptions[groupSenseId],
+                members = members
+            )
+        }
+        return VocabSimilarWords(groups)
+    }
+
+    override suspend fun getVocabWordsWithReading(
+        reading: String,
+        entryId: Long
+    ): List<JapaneseWord> {
+        val entryIds = vocabQuery {
+            runCatching { getVocabEntryIdsWithReading(reading, entryId).executeAsList() }
+                .getOrElse {
+                    Logger.e(it.message ?: it.stackTraceToString())
+                    emptyList()
                 }
         }
-        return rows.mapNotNull { row ->
-            val variantForm = row.variant_form
-            // Cross-word notes resolve the similar entry to its primary reading;
-            // variant notes carry no word (they describe the viewed entry itself).
-            val word = if (variantForm == null) {
-                findWords(id = row.similar_entry_id, kanjiReading = null, kanaReading = null)
-                    .firstOrNull()
-            } else {
-                null
-            }
-            if (word == null && variantForm == null) {
-                Logger.d("Similar word entry[${row.similar_entry_id}] not found")
-                null
-            } else {
-                // Variant spellings of the viewed word show the viewed reading
-                // with furigana resolved for their own kanji form, like the
-                // word header; falls back to the kana-only display when the
-                // furigana table has no entry for the pair.
-                val variantReading = variantForm?.let { form ->
-                    vocabQuery {
-                        VocabReading(
-                            kanjiReading = form,
-                            kanaReading = kanaReading,
-                            furigana = searchFurigana(form, kanaReading)
-                                .executeAsOneOrNull()
-                                ?.parseAsFurigana()
-                        )
-                    }
-                }
-                VocabSimilarWordNote(
-                    word = word,
-                    variantForm = variantForm,
-                    note = row.note,
-                    examples = row.examples,
-                    variantReading = variantReading,
-                    senseGloss = row.sense_id?.let { senseGlosses[it] }
-                )
-            }
+        return entryIds.mapNotNull { id ->
+            // getWord matches the shared reading directly against the entry's
+            // readings — deterministic, unlike findWords' element picking,
+            // whose GROUP BY returns one arbitrary element row per entry.
+            vocabQuery { getWord(id = id, kanaReading = reading, kanjiReading = null) }
         }
     }
 

@@ -493,35 +493,65 @@ FROM (SELECT entry_id FROM vocab_kanji_element WHERE reading = :reading
 ORDER BY entry_id
 LIMIT 1;
 
--- Hand-written difference notes for the word info screen's "Similar words"
--- section. A row either compares the viewed entry to another entry
--- (similar_entry_id differs, variant_form NULL) or explains an alternative
--- spelling of the viewed entry itself (variant_form set, similar_entry_id
--- equals entry_id). Populated when the database asset is built (user_version
--- 28); the declaration here exists for query validation only — the shipped
--- asset already contains the table.
-CREATE TABLE vocab_similarity_note (
+-- One curated description per (word, sense), shown wherever that word's
+-- sense appears in the Similar-meanings section: as the group header on the
+-- word's own page, and as the member row inside other words' groups.
+-- Populated when the database asset is built; the declaration here exists for
+-- query validation only — the shipped asset already contains the table.
+CREATE TABLE vocab_sense_note (
     entry_id INTEGER NOT NULL,
-    similar_entry_id INTEGER NOT NULL,
-    variant_form TEXT,
-    display_order INTEGER NOT NULL,
-    note TEXT NOT NULL,
-    examples TEXT,
-    sense_id INTEGER,
-    PRIMARY KEY (entry_id, display_order)
+    sense_id INTEGER NOT NULL,
+    description TEXT NOT NULL,
+    PRIMARY KEY (entry_id, sense_id)
 );
 
-getVocabSimilarWordNotes:
-SELECT *
-FROM vocab_similarity_note
-WHERE entry_id = :entryId
-ORDER BY display_order;
+-- Similar-meaning groups: one row per member. Each group is headed by one
+-- sense of the viewed entry (group_sense_id); members carry the sense the
+-- group illustrates (member_sense_id). Descriptions are not stored here —
+-- they are looked up in vocab_sense_note by sense. Populated with the asset;
+-- declared here for query validation.
+CREATE TABLE vocab_similarity_member (
+    entry_id INTEGER NOT NULL,
+    group_order INTEGER NOT NULL,
+    member_order INTEGER NOT NULL,
+    group_sense_id INTEGER NOT NULL,
+    similar_entry_id INTEGER NOT NULL,
+    member_sense_id INTEGER NOT NULL,
+    examples TEXT,
+    PRIMARY KEY (entry_id, group_order, member_order)
+);
 
--- Glosses of the sense each note row illustrates (sense_id), so the row's
--- headline shows that sense instead of the entry's first gloss.
-getVocabSimilarWordNoteGlosses:
-SELECT DISTINCT n.sense_id AS sense_id, g.gloss_text AS gloss_text
-FROM vocab_similarity_note n
-INNER JOIN vocab_sense s ON s.id = n.sense_id
-INNER JOIN vocab_sense_gloss g ON g.sense_id = s.id
-WHERE n.entry_id = :entryId;
+getVocabSimilarMembers:
+SELECT *
+FROM vocab_similarity_member
+WHERE entry_id = :entryId
+ORDER BY group_order, member_order;
+
+-- Glosses of every sense this entry's similarity rows reference: the group
+-- headers (group_sense_id) and the member headline senses (member_sense_id).
+getVocabSimilarGlosses:
+SELECT g.sense_id AS sense_id, g.gloss_text AS gloss_text
+FROM vocab_similarity_member m
+INNER JOIN vocab_sense_gloss g ON g.sense_id = m.group_sense_id
+WHERE m.entry_id = :entryId
+UNION
+SELECT g.sense_id AS sense_id, g.gloss_text AS gloss_text
+FROM vocab_similarity_member m
+INNER JOIN vocab_sense_gloss g ON g.sense_id = m.member_sense_id
+WHERE m.entry_id = :entryId;
+
+-- Curated descriptions for the senses a word's similarity rows reference —
+-- group headers and member rows alike.
+getVocabSenseNotes:
+SELECT sense_id, description
+FROM vocab_sense_note
+WHERE sense_id IN :senseIds;
+
+-- The mechanical "Homophones" section: every other entry sharing a kana
+-- reading with the viewed word. Filled from the dictionary at runtime, never
+-- curated.
+getVocabEntryIdsWithReading:
+SELECT DISTINCT entry_id
+FROM vocab_kana_element
+WHERE reading = :reading AND entry_id != :entryId
+ORDER BY entry_id;

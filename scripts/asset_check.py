@@ -8,8 +8,10 @@ Commands:
 
   verify ASSET [--deck-db DB] [--full]
       Integrity, structure and coverage check. Fails on: corruption, dangling
-      sentence_word rows, deck words with zero example sentences (the app's
-      LEMMA -> CURATED -> SURFACE policy, see VocabExampleSentences.kt).
+      sentence_word rows, letter_vocab_example rows pointing at missing
+      dictionary entries (crash the practice queue otherwise), deck words with
+      zero example sentences (the app's LEMMA -> CURATED -> SURFACE policy,
+      see VocabExampleSentences.kt).
       --full additionally sweeps every sentence: furigana t-concat must equal
       the sentence text (fatal); empty translations / out-of-range scores are
       reported only.
@@ -106,6 +108,16 @@ def cmd_verify(args):
         '(SELECT tatoeba_id FROM sentence)').fetchone()[0]
     print(f'dangling sentence_word: 0; dangling vocab_sense_example: {dangling_ex} '
           '(upstream leftovers, informational)')
+
+    # letter_vocab_example feeds the practice queue's example list; a row whose
+    # vocab_id has no entry/sense crashes getWordExamples (NoSuchElementException)
+    # and with it the whole practice scope — fail closed on any such row.
+    orphan_ex = c.execute(
+        'SELECT COUNT(*) FROM letter_vocab_example e WHERE NOT EXISTS '
+        '(SELECT 1 FROM vocab_sense s WHERE s.entry_id = e.vocab_id)').fetchone()[0]
+    assert orphan_ex == 0, (
+        f'{orphan_ex} letter_vocab_example rows reference entries without senses')
+    print('letter_vocab_example references: ok')
 
     if args.full:
         bad, empty_tr, bad_score = 0, 0, 0

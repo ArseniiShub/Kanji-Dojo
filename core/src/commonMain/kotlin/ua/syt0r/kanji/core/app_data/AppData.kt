@@ -102,47 +102,52 @@ interface AppDataRepository {
     suspend fun getVocabGlosses(): Map<Long, List<String>>
 
     /**
-     * Curated difference notes for the word info screen's "Similar words"
-     * section, in display order. Empty for words without curated notes.
-     * [kanaReading] is the reading of the viewed word form; variant notes are
-     * rendered with furigana resolved for it.
+     * Curated "Similar meanings" content for the word info screen: the groups
+     * of words similar in sense to one sense of the viewed word. Empty for
+     * words without curated content.
      */
-    suspend fun getVocabSimilarWordNotes(
-        entryId: Long,
-        kanaReading: String
-    ): List<VocabSimilarWordNote>
+    suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords
+
+    /**
+     * Every dictionary entry sharing a kana reading with the viewed word —
+     * the mechanical "Homophones" section. The viewed entry itself is
+     * excluded; empty when no other entry shares the reading.
+     */
+    suspend fun getVocabWordsWithReading(reading: String, entryId: Long): List<JapaneseWord>
 
 }
 
 /**
- * One curated difference note from the word info screen's "Similar words"
- * section. A note either compares the word to another dictionary entry
- * ([word] != null, [variantForm] == null) or explains an alternative spelling
- * of the same entry ([variantForm] != null, [word] == null).
+ * Curated "Similar meanings" content for the word info screen: the groups of
+ * similar words, each headed by one sense of the viewed word.
  */
-data class VocabSimilarWordNote(
-    val word: JapaneseWord?,
-    val variantForm: String?,
-    val note: String,
-    /**
-     * Usage examples, kept separate from [note] so the UI can render them as
-     * their own styled line under the difference description. Null or blank
-     * when the note has no examples.
-     */
-    val examples: String? = null,
-    /**
-     * Reading for the [variantForm] row: the viewed word's kana reading with
-     * the furigana resolved for the variant's kanji form, so the spelling
-     * shows its reading like the word header does. Null when the note is not
-     * a variant note.
-     */
-    val variantReading: VocabReading? = null,
-    /**
-     * Glosses of the curated sense this row illustrates, joined with ", ".
-     * Shown as the row's headline meaning instead of the entry's first
-     * gloss. Null when no sense is curated for the row.
-     */
-    val senseGloss: String? = null
+data class VocabSimilarWords(
+    val groups: List<VocabSimilarGroup>
+)
+
+/**
+ * One group of words similar in meaning to one sense of the viewed word.
+ * [senseGloss] and [description] head the group — the gloss of the viewed
+ * word's sense and that sense's curated description — and [members] are the
+ * other words the group illustrates.
+ */
+data class VocabSimilarGroup(
+    val senseGloss: String?,
+    val description: String?,
+    val members: List<VocabSimilarMember>
+)
+
+/**
+ * One similar word in a group. [senseGloss] holds the glosses of the similar
+ * word's sense the group illustrates, shown as the row headline; [description]
+ * is that word's curated description for the sense, telling it apart from the
+ * other group members; [examples] are example phrases in the group's context.
+ */
+data class VocabSimilarMember(
+    val word: JapaneseWord,
+    val senseGloss: String?,
+    val description: String?,
+    val examples: String?
 )
 
 data class ImportDeckWord(

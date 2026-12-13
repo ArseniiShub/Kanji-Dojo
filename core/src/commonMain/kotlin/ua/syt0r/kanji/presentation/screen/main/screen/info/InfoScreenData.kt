@@ -3,7 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.info
 import androidx.compose.ui.graphics.Path
 import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.app_data.Sentence
-import ua.syt0r.kanji.core.app_data.VocabSimilarWordNote
+import ua.syt0r.kanji.core.app_data.VocabSimilarWords
 import ua.syt0r.kanji.core.app_data.data.DetailedJapaneseWord
 import ua.syt0r.kanji.core.app_data.data.DetailedVocabReading
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
@@ -87,11 +87,18 @@ data class VocabInfoData(
      */
     val decks: List<DeckState> = emptyList(),
     /**
-     * Curated difference notes shown in the "Similar words" section (collapsed
-     * by default, right before Sentences). Empty for words without curated
-     * notes.
+     * Loads the dictionary words sharing the viewed word's kana reading — the
+     * mechanical "Homophones" section. Called lazily when the section is
+     * first expanded; every word gets the loader, words without homophones
+     * simply load an empty list.
      */
-    val similarWords: List<VocabSimilarWordNote> = emptyList()
+    val loadHomophones: suspend () -> List<JapaneseWord> = { emptyList() },
+    /**
+     * Curated similar-meaning groups shown in the "Similar meanings" section
+     * (collapsed by default): each group is headed by one sense of the word
+     * and its description, then lists the other words similar to that sense.
+     */
+    val similarWords: VocabSimilarWords = VocabSimilarWords(emptyList())
 ) {
 
     data class Sense(

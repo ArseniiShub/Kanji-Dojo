@@ -150,6 +150,18 @@ class MainScreenViewModel(
         send(a)
     }
 
+    override fun showSnackbar(message: String) {
+        viewModelScope.launch {
+            _notifications.emitWhenWithSubscribers(
+                MainSnackbarNotification(
+                    message = message,
+                    isError = false,
+                    handleAction = { null }
+                )
+            )
+        }
+    }
+
     private suspend fun notifySubscriptionAlert(alert: String) {
         val notification = MainSnackbarNotification(
             message = alert,

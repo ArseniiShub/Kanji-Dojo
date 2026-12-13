@@ -32,6 +32,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,13 +43,17 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.baseline_open_in_new_24
-import ua.syt0r.kanji.core.app_data.VocabSimilarWordNote
+import ua.syt0r.kanji.core.app_data.VocabSimilarGroup
+import ua.syt0r.kanji.core.app_data.VocabSimilarMember
+import ua.syt0r.kanji.core.app_data.VocabSimilarWords
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
+import ua.syt0r.kanji.core.app_data.data.formattedVocabDefinition
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.info_manual_word_note
 import ua.syt0r.kanji.presentation.common.AppListItem
@@ -66,8 +72,10 @@ import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
+import ua.syt0r.kanji.presentation.screen.main.LocalShowSnackbar
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
-import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenPaddedListIndex
+import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenNumberedFuriganaRow
+import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenNumberedRow
 import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabInfoData
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSentenceSection
@@ -85,9 +93,25 @@ fun VocabInfoUI(
     val senseExpanded = rememberSaveable { mutableStateOf(true) }
     val lettersExpanded = rememberSaveable { mutableStateOf(true) }
     val decksExpanded = rememberSaveable { mutableStateOf(true) }
-    // Collapsed by default — the only section that starts collapsed; the notes
-    // are reference material, not something to read on every word.
-    val similarWordsExpanded = rememberSaveable { mutableStateOf(false) }
+    val homophonesExpanded = rememberSaveable { mutableStateOf(false) }
+    val similarMeaningsExpanded = rememberSaveable { mutableStateOf(false) }
+    var homophones by remember(vocabData.word.id) {
+        mutableStateOf<List<JapaneseWord>?>(null)
+    }
+    val showSnackbar = LocalShowSnackbar.current
+    val scope = rememberCoroutineScope()
+    // Loading happens on click: an empty result must not open an empty section.
+    val onHomophonesHeaderClick: () -> Unit = {
+        when {
+            homophonesExpanded.value -> homophonesExpanded.value = false
+            homophones?.isEmpty() == true -> showSnackbar("No homophones found")
+            else -> scope.launch {
+                val list = homophones ?: vocabData.loadHomophones().also { homophones = it }
+                if (list.isEmpty()) showSnackbar("No homophones found")
+                else homophonesExpanded.value = true
+            }
+        }
+    }
     val sentencesExpanded = rememberSaveable { mutableStateOf(true) }
     val sentences = vocabData.sentences.collectAsState()
 
@@ -126,10 +150,18 @@ fun VocabInfoUI(
                     onMakeDue = onDeckEntryMakeDue
                 )
 
-                expandableSimilarWordsSection(
+                expandableHomophonesSection(
+                    homophones = homophones,
+                    expanded = homophonesExpanded,
+                    onHeaderClick = onHomophonesHeaderClick,
+                    onWordClick = onWordClick,
+                    onFuriganaClick = onLetterClick
+                )
+
+                expandableSimilarMeaningsSection(
                     similarWords = vocabData.similarWords,
-                    wordMeaning = vocabData.word.glossary.firstOrNull().orEmpty(),
-                    expanded = similarWordsExpanded,
+                    wordReading = vocabData.word.reading,
+                    expanded = similarMeaningsExpanded,
                     onWordClick = onWordClick,
                     onFuriganaClick = onLetterClick
                 )
@@ -178,10 +210,18 @@ fun VocabInfoUI(
                         onMakeDue = onDeckEntryMakeDue
                     )
 
-                    expandableSimilarWordsSection(
+                    expandableHomophonesSection(
+                        homophones = homophones,
+                        expanded = homophonesExpanded,
+                        onHeaderClick = onHomophonesHeaderClick,
+                        onWordClick = onWordClick,
+                        onFuriganaClick = onLetterClick
+                    )
+
+                    expandableSimilarMeaningsSection(
                         similarWords = vocabData.similarWords,
-                        wordMeaning = vocabData.word.glossary.firstOrNull().orEmpty(),
-                        expanded = similarWordsExpanded,
+                        wordReading = vocabData.word.reading,
+                        expanded = similarMeaningsExpanded,
                         onWordClick = onWordClick,
                         onFuriganaClick = onLetterClick
                     )
@@ -428,55 +468,138 @@ private fun DeckStateRow(
     )
 }
 
-private fun LazyListScope.expandableSimilarWordsSection(
-    similarWords: List<VocabSimilarWordNote>,
-    wordMeaning: String,
+private fun LazyListScope.expandableHomophonesSection(
+    homophones: List<JapaneseWord>?,
     expanded: MutableState<Boolean>,
+    onHeaderClick: () -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
     onFuriganaClick: (String) -> Unit
 ) {
-    if (similarWords.isEmpty()) return
-
     infoScreenExpandableSection(
-        headerText = "Similar words",
-        headerCount = similarWords.size,
+        headerText = "Homophones",
+        headerCount = homophones?.size,
         expanded = expanded,
+        onHeaderClick = onHeaderClick,
         expandedContent = {
-            itemsIndexed(similarWords) { i, similar ->
-                SimilarWordListItem(
-                    index = i,
-                    similar = similar,
-                    wordMeaning = wordMeaning,
-                    onWordClick = onWordClick,
-                    onFuriganaClick = onFuriganaClick
+            itemsIndexed(homophones.orEmpty()) { index, word ->
+                val glossary = word.glossary.joinToString()
+                AppListItem(
+                    headlineContent = {
+                        InfoScreenNumberedFuriganaRow(
+                            index = index,
+                            furigana = formattedVocabDefinition(word.reading, glossary),
+                        ) {
+                            SelectionContainer {
+                                FuriganaWordHeadline(
+                                    reading = word.reading,
+                                    glossary = glossary,
+                                    onFuriganaClick = onFuriganaClick
+                                )
+                            }
+                        }
+                    },
+                    onClick = { onWordClick(word) }
                 )
             }
         }
     )
 }
 
-@Composable
-private fun SimilarWordListItem(
-    index: Int,
-    similar: VocabSimilarWordNote,
-    wordMeaning: String,
+private fun LazyListScope.expandableSimilarMeaningsSection(
+    similarWords: VocabSimilarWords,
+    wordReading: VocabReading,
+    expanded: MutableState<Boolean>,
     onWordClick: (JapaneseWord) -> Unit,
     onFuriganaClick: (String) -> Unit
 ) {
-    val word = similar.word
-    // The curated sense's glosses when available; falls back to the similar
-    // word's (or the viewed word's) first gloss for rows without one. The
-    // headline is capped to a single line, so a long sense is ellipsized at
-    // the line width rather than wrapping.
-    val gloss = similar.senseGloss
-        ?: word?.glossary?.firstOrNull()
-        ?: wordMeaning
-    if (word != null) {
-        // Note about another word: furigana form + sense gloss for context, the
-        // row opens that word's info screen.
-        AppListItem(
-            leadingContent = { InfoScreenPaddedListIndex(index) },
-            headlineContent = {
+    if (similarWords.groups.isEmpty()) return
+
+    infoScreenExpandableSection(
+        headerText = "Similar meanings",
+        headerCount = similarWords.groups.sumOf { it.members.size },
+        expanded = expanded,
+        expandedContent = {
+            // Member rows keep a continuous index across all groups.
+            var memberIndex = 0
+            similarWords.groups.forEach { group ->
+                item { SimilarMeaningGroupHeader(group, wordReading, onFuriganaClick) }
+                val members = group.members
+                for (i in members.indices) {
+                    val index = memberIndex
+                    memberIndex++
+                    item {
+                        SimilarWordMemberListItem(
+                            index = index,
+                            member = members[i],
+                            onWordClick = onWordClick,
+                            onFuriganaClick = onFuriganaClick
+                        )
+                    }
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun SimilarMeaningGroupHeader(
+    group: VocabSimilarGroup,
+    wordReading: VocabReading,
+    onFuriganaClick: (String) -> Unit
+) {
+    // Card separates the group anchor (viewed word + sense + description) from member rows.
+    Column(
+        modifier = Modifier
+            .padding(
+                horizontal = Dimens.ContentPaddingSmall,
+                vertical = Dimens.SpacingMid
+            )
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = MaterialTheme.shapes.small
+            )
+            .padding(Dimens.SpacingBig)
+    ) {
+        SelectionContainer {
+            FuriganaWordHeadline(
+                reading = wordReading,
+                glossary = group.senseGloss.orEmpty(),
+                onFuriganaClick = onFuriganaClick
+            )
+        }
+        group.description?.let { description ->
+            SelectionContainer {
+                Text(
+                    text = description,
+                    modifier = Modifier.padding(top = Dimens.SpacingMid)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimilarWordMemberListItem(
+    index: Int,
+    member: VocabSimilarMember,
+    onWordClick: (JapaneseWord) -> Unit,
+    onFuriganaClick: (String) -> Unit
+) {
+    val word = member.word
+    // Curated sense gloss, falling back to the first gloss; ellipsized to one line.
+    val gloss = member.senseGloss
+        ?: word.glossary.firstOrNull()
+        .orEmpty()
+    AppListItem(
+        headlineContent = {
+            InfoScreenNumberedFuriganaRow(
+                index = index,
+                furigana = formattedVocabDefinition(word.reading, gloss),
+                supporting = member.description?.let { description ->
+                    { SimilarWordMemberNoteText(description, member.examples) }
+                }
+            ) {
                 SelectionContainer {
                     FuriganaWordHeadline(
                         reading = word.reading,
@@ -486,61 +609,29 @@ private fun SimilarWordListItem(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            },
-            supportingContent = { SimilarWordNoteText(similar) },
-            onClick = { onWordClick(word) }
-        )
-    } else {
-        // Note about an alternative spelling of the viewed word itself — nothing
-        // to navigate to. Rendered like the cross-word rows: the variant's
-        // furigana form + its own sense gloss on one line, the difference below.
-        val variantReading = similar.variantReading
-        AppListItem(
-            leadingContent = { InfoScreenPaddedListIndex(index) },
-            headlineContent = {
-                SelectionContainer {
-                    if (variantReading != null) {
-                        FuriganaWordHeadline(
-                            reading = variantReading,
-                            glossary = gloss,
-                            onFuriganaClick = onFuriganaClick,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    } else {
-                        Text(
-                            text = listOfNotNull(
-                                similar.variantForm,
-                                gloss.takeIf { it.isNotBlank() }
-                            ).joinToString("・"),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            },
-            supportingContent = { SimilarWordNoteText(similar) }
-        )
-    }
+            }
+        },
+        onClick = { onWordClick(word) }
+    )
 }
 
 @Composable
-private fun SimilarWordNoteText(similar: VocabSimilarWordNote) {
+private fun SimilarWordMemberNoteText(description: String, examples: String?) {
     SelectionContainer {
-        // Top padding separates the difference description from the headline
-        // above it; the headline is a single line now, so without this the note
-        // sits tight against it.
+        // Top padding keeps the note off the single-line headline.
         Column(modifier = Modifier.padding(top = Dimens.SpacingMid)) {
-            Text(similar.note)
-            // Examples live in their own column of the curated data; render
-            // them as a separate, visually distinct line so the difference
-            // description stays clean and scannable.
-            similar.examples?.takeIf { it.isNotBlank() }?.let { examples ->
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            examples?.takeIf { it.isNotBlank() }?.let { examples ->
                 Text(
                     text = examples,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = Dimens.SpacingSmall)
                 )
             }
         }
@@ -580,9 +671,11 @@ private fun LazyListScope.expandableSenseSection(
                 }
 
                 AppListItem(
-                    leadingContent = { InfoScreenPaddedListIndex(i) },
-                    headlineContent = { SelectionContainer { Text(sense.glossary) } },
-                    supportingContent = supportingContent
+                    headlineContent = {
+                        InfoScreenNumberedRow(index = i, supporting = supportingContent) {
+                            SelectionContainer { Text(sense.glossary) }
+                        }
+                    }
                 )
 
             }

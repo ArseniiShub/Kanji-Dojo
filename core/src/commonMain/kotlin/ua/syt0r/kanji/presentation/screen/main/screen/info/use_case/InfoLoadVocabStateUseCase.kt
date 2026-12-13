@@ -83,10 +83,13 @@ class InfoLoadVocabStateUseCase(
                 kana = reading.kanaReading,
                 wordId = targetWord.id
             ),
-            similarWords = appDataRepository.getVocabSimilarWordNotes(
-                entryId = targetWord.id,
-                kanaReading = reading.kanaReading
-            )
+            similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
+            loadHomophones = {
+                appDataRepository.getVocabWordsWithReading(
+                    reading = reading.kanaReading,
+                    entryId = targetWord.id
+                )
+            }
         )
 
         return ScreenState.Loaded.Vocab(vocabInfoData)
@@ -148,7 +151,13 @@ class InfoLoadVocabStateUseCase(
                 kanji = data.kanjiReading,
                 kana = data.kanaReading.orEmpty(),
                 wordId = data.id
-            )
+            ),
+            loadHomophones = {
+                appDataRepository.getVocabWordsWithReading(
+                    reading = reading.kanaReading,
+                    entryId = word.id
+                )
+            }
         )
         return ScreenState.Loaded.Vocab(vocabInfoData)
     }
