@@ -410,6 +410,11 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
 
 }
 
+@Composable
+fun InfoScreenPaddedListIndex(i: Int) {
+    Text(text = (i + 1).toString())
+}
+
 // Row with the index number to the left of a furigana headline (and optional supporting text).
 @Composable
 fun InfoScreenNumberedFuriganaRow(
@@ -426,17 +431,18 @@ fun InfoScreenNumberedFuriganaRow(
     )
 }
 
-// Row with the index number to the left of a plain headline (and optional supporting text).
 @Composable
-fun InfoScreenNumberedRow(
+private fun InfoScreenNumberedRow(
     index: Int,
-    supporting: (@Composable () -> Unit)? = null,
+    indexTopOffset: Dp,
+    supporting: (@Composable () -> Unit)?,
     content: @Composable () -> Unit,
 ) {
     InfoScreenNumberedRow(
         index = index,
-        indexTopOffset = 0.dp,
+        indexTopOffset = indexTopOffset,
         supporting = supporting,
+        contentPaddingStart = Dimens.SpacingSmall,
         content = content
     )
 }
@@ -446,6 +452,7 @@ private fun InfoScreenNumberedRow(
     index: Int,
     indexTopOffset: Dp,
     supporting: (@Composable () -> Unit)?,
+    contentPaddingStart: Dp,
     content: @Composable () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.Top) {
@@ -453,7 +460,7 @@ private fun InfoScreenNumberedRow(
             text = (index + 1).toString(),
             modifier = Modifier.padding(top = indexTopOffset)
         )
-        Column(modifier = Modifier.weight(1f).padding(start = Dimens.SpacingSmall)) {
+        Column(modifier = Modifier.weight(1f).padding(start = contentPaddingStart)) {
             content()
             supporting?.let { it() }
         }

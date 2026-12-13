@@ -53,6 +53,11 @@ The word info screen has TWO sibling sections at the Letters/Decks level:
   sense). Same-reading words with DIFFERENT meanings (停める/泊める,
   暑い/熱い/厚い) are NOT sense-group members — they surface in the
   mechanical Homophones section instead.
+- **Groups are flat: every member shows every other member.** Meaning rows
+  are edges; the bake closes them into connected components, so each
+  member's page lists all other senses of its component. There is no
+  star/leader structure: curating 上る ↔ 高まる alone must not leave
+  高まる's page showing only 上る.
 - **Noun / suru-verb rows are fine** (上昇, 変化, 変更).
 - **Examples must use the word's own reading.** On-yomi compounds are
   WRONG under a kun-yomi row (上京, 登校, 昇天 were rejected). Use
@@ -88,14 +93,15 @@ entry_id<TAB>sense_id<TAB>description
 meaning<TAB>entry_a<TAB>sense_a<TAB>entry_b<TAB>sense_b<TAB>example_a<TAB>example_b
 ```
 
-- A similar-SENSE pair. On A's page it joins the group headed by sense_a
-  (a sense of A) as member B, with B's sense, description and example_b;
-  the mirror puts A in the group headed by sense_b on B's page, with A's
-  description, example_a and sense_a. Never hand-write the two directions.
+- A similar-SENSE pair — an edge between sense_a (a sense of A) and sense_b
+  (a sense of B). Never hand-write the two directions; the bake mirrors and
+  closes edges into components.
 - `sense_a` must be a sense of entry_a, `sense_b` a sense of entry_b.
   `entry_a` must differ from `entry_b`.
-- Rows sharing the same (entry, sense) MERGE into one group on that word's
-  page — curate one pair per member; the bake aggregates.
+- Groups are the connected components of these edges: every member's page
+  lists every other sense in the component (flat, all-pairwise). Every
+  member row carries examples: the direct pair's when the pair is curated,
+  otherwise the member's own examples from its first curated row.
 - Reading rows are obsolete: the bake rejects them (the Homophones section
   is mechanical).
 
@@ -144,16 +150,20 @@ under the same number — the app would keep the stale DB; bump instead.
 
 ## 6. Current state
 
-- Similar-meaning groups: `noboru` (上る → 上がる/上昇/高まる), `kaeru`
-  (変える → 替える/改める/変更/修正/直す), `kawaru` (変わる → 替わる/成る/
-  変化/移り変わる/変じる/異なる), `katai-hard` (硬い → 厳しい/キツい under
-  the hard-solid sense, 頑な under the stubborn sense — 硬い has two sense
-  descriptions), `jookyo` (状況 → 事情/状態/情勢/有様/様子), `cold-adjectives`
-  (寒い/冷たい/肌寒い/涼しい — all pairwise), `cooling-vi` (冷える ↔ 冷める),
-  `cooling-vt` (冷ます ↔ 冷やす), `tomeru-yameru` (flat, all pairwise:
-  止める【とめる】, 留める, 止める【やめる】, 辞める, 食い止める, 引き止める —
-  all six in one group on every page; 止める is two independent entries,
-  disambiguated by their furigana headlines).
+- Similar-meaning groups (flat, all-pairwise on every member's page):
+  `noboru` (上る/上がる/上昇/高まる), `kaeru` (変える/替える/改める/変更/
+  修正/直す), `kawaru` (変わる/替わる/成る/変化/移り変わる/変じる/異なる),
+  `katai-hard` (hard-solid: 硬い/厳しい/キツい; stubborn: 硬い/頑な — 硬い
+  has two sense descriptions, so two components), `jookyo` (状況/事情/状態/
+  情勢/有様/様子), `appearance` (様子/容子/見た目/見かけ/外観/外見/佇まい —
+  様子's appearance sense; its situation sense is in `jookyo`),
+  `impressions` (印象/感想/感じ/所感 — 所感 is the humble-register twin of
+  感想), `hold-event` (開く【ひらく】's event sense/行う/催す/開催/営む — 営む
+  joins via its ceremony sense), `cold-adjectives` (寒い/冷たい/肌寒い/涼しい),
+  `cooling-vi`
+  (冷える/冷める), `cooling-vt` (冷ます/冷やす), `tomeru-yameru` (止める
+  【とめる】, 留める, 止める【やめる】, 辞める, 食い止める, 引き止める — 止める
+  is two independent entries, disambiguated by their furigana headlines).
 - Homophones (mechanical, verified sets): 上る/登る/昇る【のぼる】,
   硬い/固い/堅い/緊い/乞丐/難い/下腿/癩【かたい】, 留める/止める/停める/泊める
   【とめる】, 暑い/熱い/厚い/篤い【あつい】, 乗せる/載せる【のせる】,
@@ -171,7 +181,29 @@ under the same number — the app would keep the stale DB; bump instead.
   dictionary); 値上る as an example under 上る【のぼる】 (reading mismatch —
   ねあがる belongs to 上る【あがる】). 状況-adjacent sub-fields left uncured
   on purpose: course/outcome (顛末/成り行き/始末), the times (時勢/世相),
-  physical surroundings (環境/周辺/周囲/近辺/近所).
+  physical surroundings (環境/周辺/周囲/近辺/近所). Appearance-group
+  exclusions (decided): the face axis (面持ち/表情/顔つき/人相/面相/顔色),
+  the behavior axis (仕草/振る舞い/行儀/動作/言動), social face (体裁/上辺/
+  外面/見栄), style/charm/texture (風【ふう】/趣/風情/風合い/風格), the signs
+  axis (模様/気配 — a possible separate group on 様子's indication/sign
+  sense), 容態 (health condition), 姿 (figure/form axis), 有様 (kept in
+  `jookyo`), and the person-scoped 風采/身なり/見栄え/格好 (offered, left
+  out — core-only decision). Impressions-group exclusions (decided): the
+  literal seal/print senses (印/版/刻印/歯形/縫箔/押捺), loanwords
+  (イメージ/インパクト), descriptors of what impresses (立派/堂々/厳か/荘厳/
+  魁偉/大層/見応え/迫力), praise (賞賛/称賛/絶賛/崇拝), yearning (憧れ),
+  false impressions (思い込み/思い違い), tactile/linguistic feel (感触/語感),
+  verbs with other cores (染みる/響く/打つ/惚れる/恐れ入る/感じ入る/感ずる/
+  印象付ける), influence (感化), empathy (共感), interest (感興), 第一印象,
+  grammar/suffixal (そうだ/ような気がする/付き/聞こえ). The 感心/感動/感激/
+  感銘/感服/感慨/好感/印象的/敬服/感嘆 reaction family was offered, left
+  out — core-only decision. Hold-event exclusions (decided): 開く【あく】
+  (intransitive, different entry), 開く【ひらく】's other senses (open/unseal,
+  bloom, establish/found — 10980 could seed a separate group), performance
+  nouns (公演/上演/初演/独演/実演/披露), specific acts (執行/敢行/挙式/供養),
+  主管/招致/遂げる/設ける/持つ (rare sense), する (too general), 展開. The
+  実施/実行/主催/興行/成す options were offered, left out — core-plus-
+  ceremony decision.
 - Data quirk (do NOT "fix"): the dictionary reads 替わる/代わる/換わる as
   かわる — a homophone of 変わる かわる; there is no かわわる reading
   anywhere in the asset. The 替わる note's "same reading" is correct.

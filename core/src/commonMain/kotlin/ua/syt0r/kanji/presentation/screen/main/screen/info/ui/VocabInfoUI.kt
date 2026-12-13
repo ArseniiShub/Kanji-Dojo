@@ -75,7 +75,7 @@ import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.LocalShowSnackbar
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenNumberedFuriganaRow
-import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenNumberedRow
+import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenPaddedListIndex
 import ua.syt0r.kanji.presentation.screen.main.screen.info.VocabInfoData
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSection
 import ua.syt0r.kanji.presentation.screen.main.screen.info.infoScreenExpandableSentenceSection
@@ -671,11 +671,9 @@ private fun LazyListScope.expandableSenseSection(
                 }
 
                 AppListItem(
-                    headlineContent = {
-                        InfoScreenNumberedRow(index = i, supporting = supportingContent) {
-                            SelectionContainer { Text(sense.glossary) }
-                        }
-                    }
+                    leadingContent = { InfoScreenPaddedListIndex(i) },
+                    headlineContent = { SelectionContainer { Text(sense.glossary) } },
+                    supportingContent = supportingContent
                 )
 
             }

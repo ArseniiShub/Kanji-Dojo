@@ -22,7 +22,13 @@ The dictionary asset is NOT duplicated here — its single source of truth is
 (`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
 not match `AppDataDatabaseVersion`.
 
-Current: **v40** (app 2.2.6, `user_version` 40) — dictionary repair: the
+Current: **v41** — flat similarity groups: the bake treats meaning rows as
+edges and groups as connected components, so every member's page lists every
+other member of the group (all-pairwise, no star/leader structure); every
+member row carries examples, falling back to the member's own from its first
+curated row when the pair itself is not curated.
+
+v40 (app 2.2.6, `user_version` 40) — dictionary repair: the
 v35+ entry-splitting pipeline re-keyed ~10.6k entries into the reserved
 9000000+ range but left `letter_vocab_example` pointing at the dropped ids
 (8.8k orphaned rows — `getWordExamples` crashed on them, killing the practice

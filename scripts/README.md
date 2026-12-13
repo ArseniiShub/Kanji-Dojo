@@ -17,7 +17,7 @@ LEMMA → CURATED → SURFACE policy (`VocabExampleSentences.kt`).
 | --- | --- |
 | `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
 | `manage_dict.py` | `add-words` (hand-crafted dictionary entries, reserved id range 9000000–9999999, self-checks the app's reading-pair resolution reaches them) / `backfill-word-ids` (resolve manual deck entries the way the app's info screen does; dry-run by default) |
-| `bake_similarity_notes.py` | bakes `curation/sense_descriptions.tsv` + `curation/similarity_groups.tsv` into an asset's `vocab_sense_note` / `vocab_similarity_member` tables (fail-closed: senses must belong to their entries, every referenced (entry, sense) needs a description, examples non-empty; pair rows auto-mirror onto both words' pages and rows sharing a (entry, sense) merge into one group). The Homophones section is not baked — the app derives it mechanically from the dictionary. |
+| `bake_similarity_notes.py` | bakes `curation/sense_descriptions.tsv` + `curation/similarity_groups.tsv` into an asset's `vocab_sense_note` / `vocab_similarity_member` tables (fail-closed: senses must belong to their entries, every referenced (entry, sense) needs a description, examples non-empty; pair rows are edges and groups are their connected components, so every member's page lists every other member — flat, all-pairwise; every member row carries examples, falling back to the member's own from its first curated row). The Homophones section is not baked — the app derives it mechanically from the dictionary. |
 
 The build inputs live in `data/` (git-ignored except its README — see
 `data/README.md`). The shipped asset's single source of truth is

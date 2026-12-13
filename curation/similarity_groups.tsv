@@ -3,11 +3,13 @@
 # both words' pages:
 #
 #   meaning<TAB>entry_a<TAB>sense_a<TAB>entry_b<TAB>sense_b<TAB>example_a<TAB>example_b
-#     A similar-SENSE pair. On A's page it joins the group headed by sense_a
-#     (a sense of A) as member B (B's sense, description, example_b); the
-#     mirror puts A in the group headed by sense_b on B's page. sense_a must
-#     be a sense of entry_a, sense_b a sense of entry_b. Rows sharing the
-#     same (entry, sense) merge into one group on that word's page.
+#     A similar-SENSE pair — an edge between sense_a (a sense of entry_a) and
+#     sense_b (a sense of entry_b). Groups are the connected components of
+#     these edges: every member's page lists every other sense in the
+#     component (flat, all-pairwise — no star/leader structure). Every
+#     member row carries examples: the direct pair's when the pair is
+#     curated, otherwise the member's own from its first curated row.
+#     sense_a must be a sense of entry_a, sense_b a sense of entry_b.
 #
 # The "Homophones" section is NOT curated here — it is filled mechanically at
 # runtime from the dictionary (every entry sharing the viewed word's reading).
@@ -59,3 +61,16 @@ meaning	9020333	80792	9001638	57715	タバコをやめる, 酒をやめる	外�
 meaning	9000520	56597	9005653	61730	会社を辞める, 職を辞める	感染を食い止める, 損失を食い止める
 meaning	9000520	56597	9001638	57715	会社を辞める, 職を辞める	外出を引き止める, 行動を引き止める
 meaning	9005653	61730	9001638	57715	感染を食い止める, 損失を食い止める	外出を引き止める, 行動を引き止める
+meaning	9023245	89397	9023246	89400	元気な様子, 悲しげな様子	よろこばしき容子, 和やかな容子
+meaning	9023245	89397	9001794	57871	元気な様子, 悲しげな様子	見た目が良い, 見た目だけで判断する
+meaning	9023245	89397	9025480	95732	元気な様子, 悲しげな様子	見かけは厳しい, 見かけより若い
+meaning	9023245	89397	1203460	11118	元気な様子, 悲しげな様子	建物の外観, 外観を損なう
+meaning	9023245	89397	1203520	11123	元気な様子, 悲しげな様子	外見が威圧的, 外見だけではない
+meaning	9023245	89397	9010517	66594	元気な様子, 悲しげな様子	山小屋の佇まい, 佇まいが良い
+meaning	1168390	8652	1212480	11874	良い印象を与える, 強い印象を残す	感想を述べる, 感想を書く
+meaning	1168390	8652	1212250	11846	良い印象を与える, 強い印象を残す	良い感じ, 不吉な感じ
+meaning	1168390	8652	1343180	21715	良い印象を与える, 強い印象を残す	所感を申し上げる, 所感を伺う
+meaning	1202440	10979	9001367	57444	会議を開く, パーティーを開く	調査を行う, 手術を行う
+meaning	1202440	10979	1292160	17923	会議を開く, パーティーを開く	宴を催す, パーティーを催す
+meaning	1202440	10979	1202710	11030	会議を開く, パーティーを開く	会議を開催する, オリンピックを開催する
+meaning	1202440	10979	1173420	9065	会議を開く, パーティーを開く	儀式を営む, 法要を営む

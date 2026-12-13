@@ -9,11 +9,13 @@ feed the word info screen's "Similar meanings" section:
   * vocab_similarity_member — the similar words, as sense groups
     (curation/similarity_groups.tsv).
 
-A "meaning" row is a similar-SENSE pair: on A's page it joins the group
-headed by sense_a (a sense of A) as member B, and the mirror puts A in the
-group headed by sense_b on B's page. Rows sharing the same (entry, sense)
-merge into one group on that word's page. The "Homophones" section is not
-baked — the app derives it mechanically from the dictionary at runtime.
+A "meaning" row is a similar-SENSE pair — an edge between two senses. A
+group is the connected component of senses: every member's page lists every
+other sense in the component (flat, all-pairwise, no star/leader structure).
+A member row shows the examples curated for the member sense: the direct
+pair's examples when the pair is curated, otherwise the member's own
+examples from its first curated row. The "Homophones" section is not baked
+— the app derives it mechanically from the dictionary at runtime.
 
 Fail-closed: every entry and sense must exist and belong to the right entry,
 examples must be non-empty, and every (entry, sense) a meaning row references
@@ -192,22 +194,59 @@ def main():
     if problems:
         raise SystemExit("VALIDATION FAILED:\n  " + "\n  ".join(problems))
 
-    # Build per-page groups. A group is headed by one sense of the page word;
-    # rows sharing the same (entry, sense) merge into it. Group order is
-    # first-appearance; member order is first-appearance within the group.
-    # pages[entry] = OrderedDict{sense_id: [member,...]} where a member is
+    # Build per-page groups. Meaning rows are edges; a group is the connected
+    # component of senses, so every member's page lists every other sense in
+    # the component. Group order is first-appearance; member order is
+    # first-appearance within the component. pages[entry] =
+    # OrderedDict{sense_id: [member,...]} where a member is
     # (similar_entry_id, member_sense_id, examples).
-    pages = OrderedDict()
+    parent = {}
 
-    def add_member(entry, sense, member):
-        pg = pages.setdefault(entry, OrderedDict())
-        pg.setdefault(sense, []).append(member)
+    def find(key):
+        parent.setdefault(key, key)
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
 
+    for ea, sa, eb, sb, _xa, _xb in meaning_rows:
+        ra, rb = find((ea, sa)), find((eb, sb))
+        if ra != rb:
+            parent[ra] = rb
+
+    comp_members = {}
+    for ea, sa, eb, sb, _xa, _xb in meaning_rows:
+        members = comp_members.setdefault(find((ea, sa)), [])
+        for key in ((ea, sa), (eb, sb)):
+            if key not in members:
+                members.append(key)
+
+    examples_by_pair = {}
+    sense_examples = {}
     for ea, sa, eb, sb, xa, xb in meaning_rows:
-        # A's page: group sa, member B (B's sense, example_b)
-        add_member(ea, sa, (eb, sb, xb))
-        # B's page: group sb, member A (A's sense, example_a)
-        add_member(eb, sb, (ea, sa, xa))
+        examples_by_pair[((ea, sa), (eb, sb))] = xb
+        examples_by_pair[((eb, sb), (ea, sa))] = xa
+        sense_examples.setdefault((ea, sa), xa)
+        sense_examples.setdefault((eb, sb), xb)
+
+    heads = OrderedDict()
+    for ea, sa, eb, sb, _xa, _xb in meaning_rows:
+        for entry, sense in ((ea, sa), (eb, sb)):
+            heads.setdefault(entry, OrderedDict()).setdefault(sense, None)
+
+    pages = OrderedDict()
+    for entry, sense_heads in heads.items():
+        groups = OrderedDict()
+        for sense in sense_heads:
+            members = [
+                (m_entry, m_sense, examples_by_pair.get(
+                    ((entry, sense), (m_entry, m_sense)))
+                 or sense_examples[(m_entry, m_sense)])
+                for m_entry, m_sense in comp_members[find((entry, sense))]
+                if (m_entry, m_sense) != (entry, sense)
+            ]
+            groups[sense] = members
+        pages[entry] = groups
 
     # Flatten to rows with group_order / member_order.
     out_rows = []
