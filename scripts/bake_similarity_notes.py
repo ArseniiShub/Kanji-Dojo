@@ -14,8 +14,11 @@ group is the connected component of senses: every member's page lists every
 other sense in the component (flat, all-pairwise, no star/leader structure).
 A member row shows the examples curated for the member sense: the direct
 pair's examples when the pair is curated, otherwise the member's own
-examples from its first curated row. The "Homophones" section is not baked
-— the app derives it mechanically from the dictionary at runtime.
+examples from its first curated row. The group header shows the group
+sense's own examples — the first curated example for that (entry, sense) —
+stored redundantly on every row of the group as group_examples. The
+"Homophones" section is not baked — the app derives it mechanically from
+the dictionary at runtime.
 
 Fail-closed: every entry and sense must exist and belong to the right entry,
 examples must be non-empty, and every (entry, sense) a meaning row references
@@ -54,6 +57,7 @@ CREATE_SQL = [
         similar_entry_id INTEGER NOT NULL,
         member_sense_id INTEGER NOT NULL,
         examples TEXT,
+        group_examples TEXT,
         PRIMARY KEY (entry_id, group_order, member_order),
         FOREIGN KEY (entry_id) REFERENCES vocab_entry(id) ON DELETE CASCADE,
         FOREIGN KEY (group_sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE,
@@ -252,9 +256,10 @@ def main():
     out_rows = []
     for entry, groups in pages.items():
         for g_order, sense in enumerate(groups, 1):
+            header_examples = sense_examples[(entry, sense)]
             for m_order, (sim, m_sense, examples) in enumerate(groups[sense], 1):
                 out_rows.append((entry, g_order, m_order, sense, sim, m_sense,
-                                 examples))
+                                 examples, header_examples))
 
     # Report
     kanji_of = lambda e: "・".join(
@@ -299,8 +304,8 @@ def main():
         dst.executemany(
             "INSERT INTO vocab_similarity_member "
             "(entry_id, group_order, member_order, group_sense_id, "
-            "similar_entry_id, member_sense_id, examples) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "similar_entry_id, member_sense_id, examples, group_examples) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             out_rows)
         dst.execute(f"PRAGMA user_version = {args.version}")
         dst.execute("COMMIT")

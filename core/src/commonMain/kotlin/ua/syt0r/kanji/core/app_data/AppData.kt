@@ -128,12 +128,14 @@ data class VocabSimilarWords(
 /**
  * One group of words similar in meaning to one sense of the viewed word.
  * [senseGloss] and [description] head the group — the gloss of the viewed
- * word's sense and that sense's curated description — and [members] are the
- * other words the group illustrates.
+ * word's sense and that sense's curated description — [examples] are the
+ * group sense's own helper examples shown under the description, and
+ * [members] are the other words the group illustrates.
  */
 data class VocabSimilarGroup(
     val senseGloss: String?,
     val description: String?,
+    val examples: String?,
     val members: List<VocabSimilarMember>
 )
 

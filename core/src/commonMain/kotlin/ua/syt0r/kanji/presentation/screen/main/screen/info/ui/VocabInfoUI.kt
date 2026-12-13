@@ -53,7 +53,6 @@ import ua.syt0r.kanji.core.app_data.VocabSimilarMember
 import ua.syt0r.kanji.core.app_data.VocabSimilarWords
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
-import ua.syt0r.kanji.core.app_data.data.formattedVocabDefinition
 import ua.syt0r.kanji.core.japanese.isKanji
 import ua.syt0r.kanji.info_manual_word_note
 import ua.syt0r.kanji.presentation.common.AppListItem
@@ -487,7 +486,6 @@ private fun LazyListScope.expandableHomophonesSection(
                     headlineContent = {
                         InfoScreenNumberedFuriganaRow(
                             index = index,
-                            furigana = formattedVocabDefinition(word.reading, glossary),
                         ) {
                             SelectionContainer {
                                 FuriganaWordHeadline(
@@ -576,6 +574,11 @@ private fun SimilarMeaningGroupHeader(
                 )
             }
         }
+        group.examples?.let { examples ->
+            SelectionContainer {
+                SimilarExampleText(examples)
+            }
+        }
     }
 }
 
@@ -595,7 +598,6 @@ private fun SimilarWordMemberListItem(
         headlineContent = {
             InfoScreenNumberedFuriganaRow(
                 index = index,
-                furigana = formattedVocabDefinition(word.reading, gloss),
                 supporting = member.description?.let { description ->
                     { SimilarWordMemberNoteText(description, member.examples) }
                 }
@@ -625,16 +627,21 @@ private fun SimilarWordMemberNoteText(description: String, examples: String?) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            examples?.takeIf { it.isNotBlank() }?.let { examples ->
-                Text(
-                    text = examples,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = Dimens.SpacingSmall)
-                )
-            }
+            SimilarExampleText(examples)
         }
+    }
+}
+
+@Composable
+private fun SimilarExampleText(examples: String?) {
+    examples?.takeIf { it.isNotBlank() }?.let { examples ->
+        Text(
+            text = examples,
+            style = MaterialTheme.typography.bodySmall,
+            fontStyle = FontStyle.Italic,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Dimens.SpacingSmall)
+        )
     }
 }
 

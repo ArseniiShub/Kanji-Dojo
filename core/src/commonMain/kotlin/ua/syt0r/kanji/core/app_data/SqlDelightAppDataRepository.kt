@@ -428,6 +428,7 @@ class SqlDelightAppDataRepository(
             if (members.isEmpty()) null else VocabSimilarGroup(
                 senseGloss = senseGlosses[groupSenseId],
                 description = senseDescriptions[groupSenseId],
+                examples = groupRows.first().group_examples,
                 members = members
             )
         }

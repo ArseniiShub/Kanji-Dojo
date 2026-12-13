@@ -62,8 +62,8 @@ word_id<TAB>sense_id<TAB>restrict_to
   onto both words' pages and merges rows sharing a (word, sense) into one
   group. The "Homophones" section is not curated — the app derives it
   mechanically from the dictionary.
-- Formats, content rules, workflow and the current groups/decisions:
-  `SIMILAR_WORDS_RULES.md`.
+- Formats, content rules and workflow: `SIMILAR_WORDS_RULES.md`. The TSVs
+  themselves are the source of truth for what is curated.
 
 ## Curation policy
 

@@ -48,18 +48,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.app_data.Sentence
-import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.info_no_data_copy
 import ua.syt0r.kanji.info_no_data_jisho
@@ -385,7 +380,6 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
                         headlineContent = {
                             InfoScreenNumberedFuriganaRow(
                                 index = index,
-                                furigana = sentence.furigana,
                                 supporting = {
                                     SelectionContainer {
                                         Text(
@@ -415,69 +409,27 @@ fun InfoScreenPaddedListIndex(i: Int) {
     Text(text = (i + 1).toString())
 }
 
-// Row with the index number to the left of a furigana headline (and optional supporting text).
+// Row with the index number to the left of a furigana headline (and optional
+// supporting text). The number sits vertically centered on the row, in a fixed
+// slot so the content column starts at the same x regardless of digit count.
 @Composable
 fun InfoScreenNumberedFuriganaRow(
     index: Int,
-    furigana: FuriganaString,
     supporting: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    InfoScreenNumberedRow(
-        index = index,
-        indexTopOffset = furiganaWordLineOffset(furigana),
-        supporting = supporting,
-        content = content
-    )
-}
-
-@Composable
-private fun InfoScreenNumberedRow(
-    index: Int,
-    indexTopOffset: Dp,
-    supporting: (@Composable () -> Unit)?,
-    content: @Composable () -> Unit,
-) {
-    InfoScreenNumberedRow(
-        index = index,
-        indexTopOffset = indexTopOffset,
-        supporting = supporting,
-        contentPaddingStart = Dimens.SpacingSmall,
-        content = content
-    )
-}
-
-@Composable
-private fun InfoScreenNumberedRow(
-    index: Int,
-    indexTopOffset: Dp,
-    supporting: (@Composable () -> Unit)?,
-    contentPaddingStart: Dp,
-    content: @Composable () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.Top) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = (index + 1).toString(),
-            modifier = Modifier.padding(top = indexTopOffset)
+            // Right-aligned in a fixed slot: the content column starts at the
+            // same x for any digit count, and the number-to-content gap stays
+            // constant instead of growing for single digits.
+            modifier = Modifier.width(20.dp),
+            textAlign = TextAlign.End
         )
-        Column(modifier = Modifier.weight(1f).padding(start = contentPaddingStart)) {
+        Column(modifier = Modifier.weight(1f).padding(start = Dimens.SpacingMid)) {
             content()
             supporting?.let { it() }
         }
     }
-}
-
-@Composable
-private fun furiganaWordLineOffset(furigana: FuriganaString): Dp {
-    // Furigana placeholders lift the word line above the annotation line; offset the number
-    // past the annotation so it reads on the word line.
-    if (furigana.compounds.none { it.annotation != null }) return 0.dp
-    val textMeasurer = rememberTextMeasurer()
-    val annotHeight = textMeasurer.measure(
-        AnnotatedString("あ"), MaterialTheme.typography.bodySmall, maxLines = 1
-    ).size.height
-    // The extra term drops the number onto the word line: the placeholder bottom aligns
-    // with the word line box bottom, not its top; the residual centers the digit ink on
-    // the line ink (a baseline-aligned cap-height digit reads slightly low).
-    return with(LocalDensity.current) { (annotHeight * 1.1f + 3.5.sp.toPx()).toDp() }
 }

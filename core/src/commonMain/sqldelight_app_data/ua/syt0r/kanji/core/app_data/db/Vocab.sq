@@ -508,8 +508,10 @@ CREATE TABLE vocab_sense_note (
 -- Similar-meaning groups: one row per member. Each group is headed by one
 -- sense of the viewed entry (group_sense_id); members carry the sense the
 -- group illustrates (member_sense_id). Descriptions are not stored here —
--- they are looked up in vocab_sense_note by sense. Populated with the asset;
--- declared here for query validation.
+-- they are looked up in vocab_sense_note by sense. examples are the member
+-- row's helper examples; group_examples are the group sense's own helper
+-- examples, repeated on every row of the group for the header card.
+-- Populated with the asset; declared here for query validation.
 CREATE TABLE vocab_similarity_member (
     entry_id INTEGER NOT NULL,
     group_order INTEGER NOT NULL,
@@ -518,6 +520,7 @@ CREATE TABLE vocab_similarity_member (
     similar_entry_id INTEGER NOT NULL,
     member_sense_id INTEGER NOT NULL,
     examples TEXT,
+    group_examples TEXT,
     PRIMARY KEY (entry_id, group_order, member_order)
 );
 
