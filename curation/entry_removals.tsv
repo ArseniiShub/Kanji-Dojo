@@ -1,0 +1,8 @@
+# Phantom-entry removals (data v52).
+# A homophone split sometimes swept in a spelling that does not actually carry the
+# group's reading. Judgment, not a dictionary reference: the entry is removed only
+# when the headword is never read with the group's reading and a correct entry for
+# the real reading already exists. Removing an entry cascades to its kanji/kana/
+# sense rows; its sentence_word rows (which have no FK) are removed explicitly.
+# Format: entry_id <TAB> headword <TAB> readings <TAB> rationale
+# (no entries removed in v52)

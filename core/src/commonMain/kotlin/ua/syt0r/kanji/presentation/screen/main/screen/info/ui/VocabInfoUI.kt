@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,6 +110,18 @@ fun VocabInfoUI(
                 if (list.isEmpty()) showSnackbar("No homophones found")
                 else homophonesExpanded.value = true
             }
+        }
+    }
+    // Back-navigation restores the expanded flag (rememberSaveable) but the
+    // lazily loaded list is plain remember state and comes back null, which
+    // would render the section expanded-but-empty. Reload on restore; an
+    // empty result collapses instead of opening an empty section (same
+    // semantics as the header click).
+    LaunchedEffect(vocabData.word.id) {
+        if (homophonesExpanded.value && homophones == null) {
+            val list = vocabData.loadHomophones()
+            homophones = list
+            if (list.isEmpty()) homophonesExpanded.value = false
         }
     }
     val sentencesExpanded = rememberSaveable { mutableStateOf(true) }

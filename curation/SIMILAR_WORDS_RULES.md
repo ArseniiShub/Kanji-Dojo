@@ -124,6 +124,10 @@ must have a description.
 - Data quirk (do NOT "fix"): the dictionary reads 替わる/代わる/換わる as
   かわる — a homophone of 変わる かわる; there is no かわわる reading
   anywhere in the asset.
+- Transitivity: some deck verb senses carry curated vt/vi codes in
+  `vocab_sense_part_of_speech` (source `curation/sense_transitivity.tsv`,
+  applied via `scripts/apply_sense_transitivity.py`). Untagged senses keep
+  no valency claim — judge them by hand, never assume intransitive.
 - Git: curation changes get committed locally when complete (never push
   without explicit user approval). The data asset is git-ignored — rebuilt
   from the TSVs via `scripts/bake_similarity_notes.py`.

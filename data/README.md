@@ -20,8 +20,13 @@ The dictionary asset is NOT duplicated here — its single source of truth is
 (`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
 not match `AppDataDatabaseVersion`.
 
-Current: **v49** — display text: the "suru verb - included" part-of-speech
-label simplified to "suru verb". Codes and all other labels untouched.
+Current: **v56** — curation: hand-written example sentences. Adds 7
+sentences (one per sense) for かまど (竈/竃), 簡易, 用水 — words with zero
+corpus coverage (no sentence links AND no occurrence in any baked sentence
+text). Linked through both the curated tier (`vocab_sense_example`) and the
+lemma tier (`sentence_word`); ids continue the reserved 90000000+ range.
+Source: `curation/sentence_additions.tsv`, applied via
+`scripts/apply_sentence_additions.py`.
 
 Version history lives in the git history — this file tracks only the
 current version.

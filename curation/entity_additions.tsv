@@ -1,0 +1,13 @@
+# Missing label rows for vocab_entity — POS codes the senses use but the
+# label table never got a row for. The app resolves a sense's gray POS line
+# with INNER JOIN vocab_entity, so an unlabeled code renders as nothing
+# (e.g. なる sense 4 "I see", code ∫, showed no POS line at all).
+# Format: name<TAB>explanation
+#   Comment lines start with "# " (hash + space) or are bare "#"; the data
+#   row whose name is "#" starts with "#<TAB>" and is NOT a comment.
+# Policy: explanation mirrors the table's existing wording for the
+# equivalent standard JMdict code (∫ ~ int 'interjection (kandoushi)',
+# # ~ num 'numeric'). Additive only: the script refuses names that already
+# exist; vocab_sense_part_of_speech rows are never touched.
+∫	interjection (kandoushi)
+#	numeric
