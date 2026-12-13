@@ -31,12 +31,11 @@ android {
         }
 
         val release = getByName("release") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // Minification removed project-wide: release builds never run R8
+            // or resource shrinking. Builds stay fast and config simple; the
+            // APK is larger (~60 MB vs ~47 MB) but functionally identical.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 

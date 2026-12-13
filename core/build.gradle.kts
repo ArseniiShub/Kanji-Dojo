@@ -13,9 +13,14 @@ plugins {
     id("app.cash.sqldelight")
 }
 
+// Android-only iteration builds (-PkanjiDojoAndroidOnly) skip the desktop
+// stack entirely: no jvm target, no jvm source sets, no desktop module
+// (see settings.gradle.kts). Ship builds keep everything.
+val androidOnly = gradle.startParameter.projectProperties.containsKey("kanjiDojoAndroidOnly")
+
 kotlin {
 
-    jvm()
+    if (!androidOnly) jvm()
 
     android {
         namespace = "ua.syt0r.kanji.core"
@@ -98,12 +103,14 @@ kotlin {
                 implementation(libs.media3.exoplayer)
             }
         }
-        jvmMain {
-            dependencies {
-                implementation(libs.compose.ui)
-                implementation(libs.compose.foundation)
-                implementation(libs.compose.material)
-                implementation(libs.sqldelight.jvm.sqlite.driver)
+        if (!androidOnly) {
+            jvmMain {
+                dependencies {
+                    implementation(libs.compose.ui)
+                    implementation(libs.compose.foundation)
+                    implementation(libs.compose.material)
+                    implementation(libs.sqldelight.jvm.sqlite.driver)
+                }
             }
         }
     }
@@ -115,7 +122,7 @@ compose.resources {
     publicResClass = true
 }
 
-registerPrepareAppAssetTasks()
+registerPrepareAppAssetTasks(androidOnly)
 
 sqldelight {
     linkSqlite = true
@@ -149,11 +156,13 @@ buildConfig {
         )
     }
 
-    sourceSets.getByName("jvmMain") {
-        buildConfigField(
-            name = kanaVoiceFieldName,
-            value = AppAssets.kanaVoiceWav.fileName
-        )
+    if (!androidOnly) {
+        sourceSets.getByName("jvmMain") {
+            buildConfigField(
+                name = kanaVoiceFieldName,
+                value = AppAssets.kanaVoiceWav.fileName
+            )
+        }
     }
 
 }

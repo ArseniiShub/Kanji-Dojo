@@ -20,13 +20,12 @@ The dictionary asset is NOT duplicated here — its single source of truth is
 (`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
 not match `AppDataDatabaseVersion`.
 
-Current: **v56** — curation: hand-written example sentences. Adds 7
-sentences (one per sense) for かまど (竈/竃), 簡易, 用水 — words with zero
-corpus coverage (no sentence links AND no occurrence in any baked sentence
-text). Linked through both the curated tier (`vocab_sense_example`) and the
-lemma tier (`sentence_word`); ids continue the reserved 90000000+ range.
-Source: `curation/sentence_additions.tsv`, applied via
-`scripts/apply_sentence_additions.py`.
+Current: **v58** — curation: similarity group. Adds the 評価/評判
+"reputation" group: 2 sense descriptions + 1 meaning edge, baked via
+`scripts/bake_similarity_notes.py` from `curation/sense_descriptions.tsv` +
+`curation/similarity_groups.tsv`. 評価 32921 (evaluation) pairs with 評判
+32926 (reputation) on the shared "how something is regarded" axis; the
+praise (32922), rumor (32927), and fame (32928) senses stay out.
 
 Version history lives in the git history — this file tracks only the
 current version.

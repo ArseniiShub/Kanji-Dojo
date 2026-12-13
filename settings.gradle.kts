@@ -22,4 +22,9 @@ pluginManagement {
 }
 
 rootProject.name = "kanji-dojo"
-include(":app", ":core", ":desktopApp")
+include(":app", ":core")
+// Android-only iteration builds (-PkanjiDojoAndroidOnly) skip the desktop
+// module and core's jvm target entirely; ship builds keep everything.
+if (!gradle.startParameter.projectProperties.containsKey("kanjiDojoAndroidOnly")) {
+    include(":desktopApp")
+}
