@@ -10,14 +10,13 @@ Two curation feeds, both judgment-based (see each TSV header):
                                  correct entry for the real reading already exists.
 
 Deletion cascades: a removed sense takes its child rows (gloss, part-of-speech,
-example, note, ...) with it; a removed entry takes its kanji/kana/sense rows.
+example, ...) with it; a removed entry takes its kanji/kana/sense rows.
 sentence_word has no foreign key, so its rows for a removed entry are deleted
 explicitly.
 
 Fail-closed: every sense must exist and belong to its entry; every entry must
-exist; no removal may target an entry that is itself being removed; no target
-sense may appear in the similarity graph (deleting one would silently drop a
-similarity link). Any problem aborts before anything is written.
+exist; no removal may target an entry that is itself being removed. Any
+problem aborts before anything is written.
 
 Usage:
   apply_data_removals.py SRC_ASSET DST_ASSET --version N [--apply]
@@ -105,14 +104,6 @@ def main():
         elif owner[0] != entry:
             problems.append(
                 f"sense {sense} belongs to entry {owner[0]}, not {entry}")
-        sim = src.execute(
-            "SELECT COUNT(*) FROM vocab_similarity_member "
-            "WHERE group_sense_id=? OR member_sense_id=?",
-            (sense, sense)).fetchone()[0]
-        if sim:
-            problems.append(
-                f"sense {sense} is referenced by {sim} similarity_member row(s) "
-                f"— removing it would drop a similarity link")
 
     for entry, headword, readings, rationale in entry_rows:
         exists = src.execute(

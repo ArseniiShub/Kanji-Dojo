@@ -1,9 +1,9 @@
 # Sense curation data
 
 Hand-curated sense display order and register marks for multi-sense words,
-kanji restrictions for non-deck entries, and Similar-meanings group
-content. Produced by reading every sense of every multi-sense word and
-judging it against the data (JMdict-derived asset).
+and kanji restrictions for non-deck entries. Produced by reading every sense
+of every multi-sense word and judging it against the data (JMdict-derived
+asset).
 
 Only *changed* words appear in the override files; untouched words keep
 the JMdict row order shipped in the asset.
@@ -55,15 +55,10 @@ word_id<TAB>sense_id<TAB>restrict_to
 
 ### Similar-meanings groups
 
-- `sense_descriptions.tsv` — one curated description per (word, sense),
-  shown as the group header on the word's own page and as the member row
-  inside other words' groups.
-- `similarity_groups.tsv` — similar-sense pairs; the bake mirrors each
-  onto both words' pages and merges rows sharing a (word, sense) into one
-  group. The "Homophones" section is not curated — the app derives it
-  mechanically from the dictionary.
-- Formats, content rules and workflow: `SIMILAR_WORDS_RULES.md`. The TSVs
-  themselves are the source of truth for what is curated.
+Sense-level curated data lives in `similarity_data.sql` (force-added to git —
+the only copy of the curated content) and is merged into the dictionary asset
+at build time. The old TSVs and bake tooling are gone; edit the SQL by hand.
+Rules and format: `SIMILAR_WORDS_RULES.md`.
 
 ## Curation policy
 

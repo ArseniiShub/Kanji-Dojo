@@ -119,6 +119,26 @@ def cmd_verify(args):
         f'{orphan_ex} letter_vocab_example rows reference entries without senses')
     print('letter_vocab_example references: ok')
 
+    # similarity overlay (curation/similarity_data.sql, merged at build time):
+    # edges must be normalized (a<b), reference real senses of DIFFERENT
+    # entries (same-entry spellings are restriction territory, never
+    # similarity), and every note must reference a real sense.
+    n_edges = c.execute('SELECT COUNT(*) FROM similar_sense').fetchone()[0]
+    n_notes = c.execute('SELECT COUNT(*) FROM sense_note').fetchone()[0]
+    bad_edges = c.execute(
+        'SELECT COUNT(*) FROM similar_sense s WHERE s.a_sense_id >= s.b_sense_id '
+        'OR NOT EXISTS (SELECT 1 FROM vocab_sense v WHERE v.id = s.a_sense_id) '
+        'OR NOT EXISTS (SELECT 1 FROM vocab_sense v WHERE v.id = s.b_sense_id) '
+        'OR EXISTS (SELECT 1 FROM vocab_sense va, vocab_sense vb '
+        '           WHERE va.id = s.a_sense_id AND vb.id = s.b_sense_id '
+        '           AND va.entry_id = vb.entry_id)').fetchone()[0]
+    assert bad_edges == 0, f'{bad_edges} invalid similar_sense edges'
+    bad_notes = c.execute(
+        'SELECT COUNT(*) FROM sense_note n WHERE NOT EXISTS '
+        '(SELECT 1 FROM vocab_sense v WHERE v.id = n.sense_id)').fetchone()[0]
+    assert bad_notes == 0, f'{bad_notes} sense_note rows reference missing senses'
+    print(f'similarity: {n_edges} edges, {n_notes} notes — ok')
+
     if args.full:
         bad, empty_tr, bad_score = 0, 0, 0
         for tid, s, tr, sc, fu in c.execute(

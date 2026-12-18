@@ -20,12 +20,12 @@ The dictionary asset is NOT duplicated here — its single source of truth is
 (`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
 not match `AppDataDatabaseVersion`.
 
-Current: **v58** — curation: similarity group. Adds the 評価/評判
-"reputation" group: 2 sense descriptions + 1 meaning edge, baked via
-`scripts/bake_similarity_notes.py` from `curation/sense_descriptions.tsv` +
-`curation/similarity_groups.tsv`. 評価 32921 (evaluation) pairs with 評判
-32926 (reputation) on the shared "how something is regarded" axis; the
-praise (32922), rumor (32927), and fame (32928) senses stay out.
+Current: **v61** — sense-level similarity. The old denormalized similarity
+tables were replaced by two overlay tables merged from
+`curation/similarity_data.sql`: `similar_sense` (cross-entry sense-pair
+edges) + `sense_note` (per-sense description + example). The app computes
+the Similar meanings groups at runtime (connected components); see
+`curation/SIMILAR_WORDS_RULES.md`.
 
 Version history lives in the git history — this file tracks only the
 current version.

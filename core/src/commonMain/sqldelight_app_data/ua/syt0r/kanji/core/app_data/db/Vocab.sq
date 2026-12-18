@@ -493,63 +493,6 @@ FROM (SELECT entry_id FROM vocab_kanji_element WHERE reading = :reading
 ORDER BY entry_id
 LIMIT 1;
 
--- One curated description per (word, sense), shown wherever that word's
--- sense appears in the Similar-meanings section: as the group header on the
--- word's own page, and as the member row inside other words' groups.
--- Populated when the database asset is built; the declaration here exists for
--- query validation only — the shipped asset already contains the table.
-CREATE TABLE vocab_sense_note (
-    entry_id INTEGER NOT NULL,
-    sense_id INTEGER NOT NULL,
-    description TEXT NOT NULL,
-    PRIMARY KEY (entry_id, sense_id)
-);
-
--- Similar-meaning groups: one row per member. Each group is headed by one
--- sense of the viewed entry (group_sense_id); members carry the sense the
--- group illustrates (member_sense_id). Descriptions are not stored here —
--- they are looked up in vocab_sense_note by sense. examples are the member
--- row's helper examples; group_examples are the group sense's own helper
--- examples, repeated on every row of the group for the header card.
--- Populated with the asset; declared here for query validation.
-CREATE TABLE vocab_similarity_member (
-    entry_id INTEGER NOT NULL,
-    group_order INTEGER NOT NULL,
-    member_order INTEGER NOT NULL,
-    group_sense_id INTEGER NOT NULL,
-    similar_entry_id INTEGER NOT NULL,
-    member_sense_id INTEGER NOT NULL,
-    examples TEXT,
-    group_examples TEXT,
-    PRIMARY KEY (entry_id, group_order, member_order)
-);
-
-getVocabSimilarMembers:
-SELECT *
-FROM vocab_similarity_member
-WHERE entry_id = :entryId
-ORDER BY group_order, member_order;
-
--- Glosses of every sense this entry's similarity rows reference: the group
--- headers (group_sense_id) and the member headline senses (member_sense_id).
-getVocabSimilarGlosses:
-SELECT g.sense_id AS sense_id, g.gloss_text AS gloss_text
-FROM vocab_similarity_member m
-INNER JOIN vocab_sense_gloss g ON g.sense_id = m.group_sense_id
-WHERE m.entry_id = :entryId
-UNION
-SELECT g.sense_id AS sense_id, g.gloss_text AS gloss_text
-FROM vocab_similarity_member m
-INNER JOIN vocab_sense_gloss g ON g.sense_id = m.member_sense_id
-WHERE m.entry_id = :entryId;
-
--- Curated descriptions for the senses a word's similarity rows reference —
--- group headers and member rows alike.
-getVocabSenseNotes:
-SELECT sense_id, description
-FROM vocab_sense_note
-WHERE sense_id IN :senseIds;
-
 -- The mechanical "Homophones" section: every other entry sharing a kana
 -- reading with the viewed word. Filled from the dictionary at runtime, never
 -- curated.
@@ -558,3 +501,71 @@ SELECT DISTINCT entry_id
 FROM vocab_kana_element
 WHERE reading = :reading AND entry_id != :entryId
 ORDER BY entry_id;
+
+-- Similarity overlay: curated cross-entry sense links and per-sense notes
+-- (curation/similarity_data.sql, merged into the asset at build time). The
+-- declarations here exist for query validation only — the shipped asset
+-- already contains the tables.
+CREATE TABLE similar_sense (
+    a_sense_id INTEGER NOT NULL,
+    b_sense_id INTEGER NOT NULL,
+    PRIMARY KEY (a_sense_id, b_sense_id),
+    FOREIGN KEY (a_sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE,
+    FOREIGN KEY (b_sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
+);
+
+CREATE TABLE sense_note (
+    sense_id INTEGER PRIMARY KEY,
+    description TEXT NOT NULL,
+    example TEXT,
+    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
+);
+
+-- Edges touching any sense of the viewed entry — the raw material of the
+-- "Similar meanings" groups; the repository computes the connected
+-- components (curation/SIMILAR_WORDS_RULES.md).
+getSimilarEdgesForEntry:
+SELECT similar_sense.a_sense_id, similar_sense.b_sense_id
+FROM similar_sense
+WHERE similar_sense.a_sense_id IN (SELECT id FROM vocab_sense WHERE entry_id = :entryId)
+   OR similar_sense.b_sense_id IN (SELECT id FROM vocab_sense WHERE entry_id = :entryId);
+
+getVocabSenseEntryIds:
+SELECT id, entry_id
+FROM vocab_sense
+WHERE id IN :senseIds;
+
+-- Glosses of the group senses, in curated row order (rowid), for the group
+-- headers and member headlines.
+getSenseGlossTexts:
+SELECT sense_id, gloss_text
+FROM vocab_sense_gloss
+WHERE sense_id IN :senseIds
+ORDER BY rowid;
+
+getSenseNotes:
+SELECT sense_id, description, example
+FROM sense_note
+WHERE sense_id IN :senseIds;
+
+-- Per-sense kanji restrictions, for member spelling resolution: a sense with
+-- exactly one restriction shows that spelling, not the entry's first one.
+getSenseKanjiRestrictions:
+SELECT sense_id, reading
+FROM vocab_sense_kanji_restriction
+WHERE sense_id IN :senseIds;
+
+-- Entry spellings in storage order; the repository takes the first row per
+-- entry as the fallback member spelling (kanji first, kana for kana-only
+-- entries).
+getEntryKanjiSpellings:
+SELECT entry_id, reading
+FROM vocab_kanji_element
+WHERE entry_id IN :entryIds
+ORDER BY element_id;
+
+getEntryKanaReadings:
+SELECT entry_id, reading
+FROM vocab_kana_element
+WHERE entry_id IN :entryIds
+ORDER BY element_id;

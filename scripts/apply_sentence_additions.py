@@ -9,6 +9,10 @@ sentence text) the sentences are written from scratch and linked through
 both the curated tier (vocab_sense_example) and the lemma tier
 (sentence_word), so the info screen serves them.
 
+surface is the word's form as it occurs in the sentence; inflected forms
+(verb past 組み上げた, continuous 組み上げている) are normal and the
+dictionary form need not appear — the lemma is carried by entry_id.
+
 Tatoeba ids are auto-assigned continuing the reserved 90000000+ range
 (max existing id + 1, incrementing per row); score is fixed.
 

@@ -8,18 +8,20 @@ explicit review.
 | --- | --- |
 | `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
 | `manage_dict.py` | `add-words` (hand-crafted dictionary entries, reserved id range 9000000–9999999, self-checks the app's reading-pair resolution reaches them) / `backfill-word-ids` (resolve manual deck entries the way the app's info screen does; dry-run by default) |
-| `bake_similarity_notes.py` | bakes `curation/sense_descriptions.tsv` + `curation/similarity_groups.tsv` into the asset's `vocab_sense_note` / `vocab_similarity_member` tables. Fail-closed; meaning rows are edges closed into connected components (flat, all-pairwise pages); member rows and group headers carry curated examples. Rules: `curation/SIMILAR_WORDS_RULES.md`. |
 | `apply_sense_transitivity.py` | inserts `curation/sense_transitivity.tsv` rows (vt/vi for senses the dictionary left untagged) into `vocab_sense_part_of_speech`. Fail-closed: refuses senses that already carry a transitivity code — re-tagging is a deliberate TSV edit. |
 | `apply_transitivity_removals.py` | deletes `curation/transitivity_removals.tsv` rows (wrong vt/vi codes on mono-valent verbs) from `vocab_sense_part_of_speech`. Mirror of the add-only script. Fail-closed: every sense must exist, belong to its entry, carry the code, and keep at least one POS code afterwards; dry-run by default, `--apply` to write. |
 | `apply_sense_additions.py` | applies `curation/sense_additions.tsv` (new senses for existing entries) + `curation/gloss_fixes.tsv` (append/replace gloss lines on existing senses) to a copy of the asset. Fail-closed: entries/senses must exist, new sense ids free, no sense_order collision, pos codes in vocab_entity, replace requires every existing gloss verbatim in the new list; dry-run by default, `--apply` to write. |
-| `apply_data_removals.py` | applies `curation/sense_removals.tsv` + `curation/entry_removals.tsv` (judgment-based homophone contamination fixes) to a copy of the asset: deletes the listed senses/entries, their glosses/examples/POS rows, and — since `sentence_word` has no FK — the listed entries' sentence rows explicitly. Fail-closed: every id must exist in the asset, removed entries must not be referenced by similarity tables; dry-run by default, `--apply` to write. |
+| `apply_data_removals.py` | applies `curation/sense_removals.tsv` + `curation/entry_removals.tsv` (judgment-based homophone contamination fixes) to a copy of the asset: deletes the listed senses/entries, their glosses/examples/POS rows, and — since `sentence_word` has no FK — the listed entries' sentence rows explicitly. Fail-closed: every id must exist in the asset; dry-run by default, `--apply` to write. |
 | `apply_entity_additions.py` | inserts `curation/entity_additions.tsv` rows (missing `vocab_entity` label rows for POS codes the senses already use — an unlabeled code renders as no gray POS line) into the label table. Additive only, never touches sense rows; fail-closed: refuses names that already exist, explanations must be single-line; dry-run by default, `--apply` to write. |
 | `apply_sentence_additions.py` | inserts `curation/sentence_additions.tsv` rows (hand-written example sentences for words with zero corpus coverage) into `sentence` + `sentence_word` + `vocab_sense_example`. Tatoeba ids auto-assigned continuing the reserved 90000000+ range, score fixed. Fail-closed: entry/sense must exist and belong together, surface must occur in the sentence, furigana JSON must concatenate to the sentence exactly, sentence text must be new; dry-run by default, `--apply` to write. |
 
 The build inputs live in `data/` (git-ignored except its README — see
 `data/README.md`). The shipped asset's single source of truth is
-`core/src/commonMain/composeResources/files/` (`*.sql` is git-ignored), and
-`PrepareAssetsTask` prunes any file that does not match `AppDataDatabaseVersion`.
+`core/src/commonMain/composeResources/files/` (`*.sql` is git-ignored).
+`PrepareAssetsTask` prunes any file not listed in `AppAssets`
+`expectedAssets`. The curated similarity data lives outside the build as
+`curation/similarity_data.sql` (force-added to git) and is merged into the
+asset at bake time.
 
 ## Ship workflow (new data version)
 

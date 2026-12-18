@@ -366,73 +366,117 @@ class SqlDelightAppDataRepository(
     }
 
     override suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords {
-        val rows = vocabQuery {
-            runCatching { getVocabSimilarMembers(entryId).executeAsList() }
+        val edges = vocabQuery {
+            runCatching { getSimilarEdgesForEntry(entryId).executeAsList() }
                 .getOrElse {
                     Logger.e(it.message ?: it.stackTraceToString())
                     emptyList()
                 }
         }
-        if (rows.isEmpty()) return VocabSimilarWords(emptyList())
+        if (edges.isEmpty()) return VocabSimilarWords(emptyList())
 
-        // Glosses of every sense the rows reference — group headers and member
-        // headline senses — keyed by sense id and joined for display.
-        val senseGlosses: Map<Long, String> = vocabQuery {
-            runCatching { getVocabSimilarGlosses(entryId).executeAsList() }
-                .getOrElse {
-                    Logger.e(it.message ?: it.stackTraceToString())
-                    emptyList()
-                }
+        // Groups are the connected components of the edge graph (tiny graph;
+        // rules: curation/SIMILAR_WORDS_RULES.md). Each sense of the viewed
+        // entry touching an edge heads its component's group.
+        val adjacency = HashMap<Long, MutableSet<Long>>()
+        edges.forEach { edge ->
+            adjacency.getOrPut(edge.a_sense_id) { mutableSetOf() }.add(edge.b_sense_id)
+            adjacency.getOrPut(edge.b_sense_id) { mutableSetOf() }.add(edge.a_sense_id)
         }
-            .groupBy { it.sense_id }
-            .mapValues { (_, glossRows) ->
-                glossRows.joinToString(", ") { it.gloss_text }
-            }
 
-        // Curated descriptions for every referenced sense — group headers use
-        // the viewed word's sense description, member rows the member's own.
-        val senseIds = rows.flatMap { listOf(it.group_sense_id, it.member_sense_id) }
+        val senseIds = adjacency.keys.toList()
+        val entryBySense = vocabQuery {
+            getVocabSenseEntryIds(senseIds).executeAsList()
+        }.associate { it.id to it.entry_id }
+
+        val headSenseIds = adjacency.keys
+            .filter { entryBySense[it] == entryId }
+            .sorted()
+        if (headSenseIds.isEmpty()) return VocabSimilarWords(emptyList())
+
+        val memberSenseIds = headSenseIds
+            .flatMap { connectedSenses(it, adjacency).filter { sense -> sense != it } }
             .distinct()
-        val senseDescriptions: Map<Long, String> = vocabQuery {
-            runCatching { getVocabSenseNotes(senseIds).executeAsList() }
-                .getOrElse {
-                    Logger.e(it.message ?: it.stackTraceToString())
-                    emptyList()
-                }
-        }.associate { it.sense_id to it.description }
+            .sorted()
 
-        val wordCache = HashMap<Long, JapaneseWord?>()
-        suspend fun wordFor(id: Long): JapaneseWord? = wordCache.getOrPut(id) {
-            findWords(id = id, kanjiReading = null, kanaReading = null).firstOrNull()
-        }
+        val allSenseIds = (headSenseIds + memberSenseIds).distinct()
 
-        // Rows arrive ordered by group_order then member_order; distinct() keeps
-        // the first-appearance order of the groups.
-        val groups = rows.map { it.group_order }.distinct().mapNotNull { order ->
-            val groupRows = rows.filter { it.group_order == order }
-            val groupSenseId = groupRows.first().group_sense_id
-            val members = groupRows.mapNotNull { row ->
-                val word = wordFor(row.similar_entry_id)
-                if (word == null) {
-                    Logger.d("Similar word entry[${row.similar_entry_id}] not found")
-                    null
-                } else {
-                    VocabSimilarMember(
-                        word = word,
-                        senseGloss = senseGlosses[row.member_sense_id],
-                        description = senseDescriptions[row.member_sense_id],
-                        examples = row.examples
-                    )
+        // Glosses and curated notes for every sense in the groups.
+        val glosses = vocabQuery {
+            getSenseGlossTexts(allSenseIds).executeAsList()
+        }.groupBy { it.sense_id }
+            .mapValues { (_, rows) -> rows.joinToString(", ") { it.gloss_text } }
+
+        val notes = vocabQuery {
+            getSenseNotes(allSenseIds).executeAsList()
+        }.associateBy { it.sense_id }
+
+        // Member spelling: the sense's single kanji restriction, else the
+        // entry's first spelling — kanji preferred, kana for kana-only
+        // entries (curation/SIMILAR_WORDS_RULES.md).
+        val restrictions = vocabQuery {
+            getSenseKanjiRestrictions(memberSenseIds).executeAsList()
+        }.groupBy { it.sense_id }
+
+        val memberEntries = memberSenseIds.map { entryBySense.getValue(it) }.distinct()
+        val firstKanji = vocabQuery {
+            getEntryKanjiSpellings(memberEntries).executeAsList()
+        }.groupBy { it.entry_id }.mapValues { (_, rows) -> rows.first().reading }
+        val firstKana = vocabQuery {
+            getEntryKanaReadings(memberEntries).executeAsList()
+        }.groupBy { it.entry_id }.mapValues { (_, rows) -> rows.first().reading }
+
+        suspend fun memberWord(entryId: Long, senseId: Long): JapaneseWord? {
+            val kanji = restrictions[senseId]?.singleOrNull()?.reading ?: firstKanji[entryId]
+            return if (kanji != null) {
+                vocabQuery { getWord(id = entryId, kanaReading = null, kanjiReading = kanji) }
+            } else {
+                vocabQuery {
+                    getWord(id = entryId, kanaReading = firstKana[entryId], kanjiReading = null)
                 }
             }
+        }
+
+        val groups = headSenseIds.mapNotNull { head ->
+            val members = connectedSenses(head, adjacency)
+                .filter { it != head }
+                .sorted()
+                .mapNotNull { senseId ->
+                    val entryId = entryBySense.getValue(senseId)
+                    val word = memberWord(entryId, senseId)
+                    if (word == null) {
+                        Logger.d("Similar word entry[$entryId] (sense $senseId) not found")
+                        null
+                    } else {
+                        VocabSimilarMember(
+                            word = word,
+                            senseGloss = glosses[senseId],
+                            description = notes[senseId]?.description,
+                            examples = notes[senseId]?.example
+                        )
+                    }
+                }
             if (members.isEmpty()) null else VocabSimilarGroup(
-                senseGloss = senseGlosses[groupSenseId],
-                description = senseDescriptions[groupSenseId],
-                examples = groupRows.first().group_examples,
+                senseGloss = glosses[head],
+                description = notes[head]?.description,
+                examples = notes[head]?.example,
                 members = members
             )
         }
         return VocabSimilarWords(groups)
+    }
+
+    private fun connectedSenses(start: Long, adjacency: Map<Long, Set<Long>>): List<Long> {
+        val seen = mutableSetOf(start)
+        val stack = ArrayDeque<Long>()
+        stack.addLast(start)
+        while (stack.isNotEmpty()) {
+            val current = stack.removeFirst()
+            adjacency[current].orEmpty().forEach { neighbor ->
+                if (seen.add(neighbor)) stack.addLast(neighbor)
+            }
+        }
+        return seen.toList()
     }
 
     override suspend fun getVocabWordsWithReading(

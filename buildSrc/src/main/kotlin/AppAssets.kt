@@ -9,7 +9,7 @@ data class AssetLocation(
 
 object AppAssets {
 
-    const val AppDataDatabaseVersion = 58
+    const val AppDataDatabaseVersion = 62
     const val AppDataAssetFileName = "kanji-dojo-data-base-v$AppDataDatabaseVersion.sql"
 
     val kanaVoiceOpus = Asset(

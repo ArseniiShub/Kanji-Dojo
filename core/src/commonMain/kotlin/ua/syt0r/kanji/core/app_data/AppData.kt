@@ -105,6 +105,10 @@ interface AppDataRepository {
      * Curated "Similar meanings" content for the word info screen: the groups
      * of words similar in sense to one sense of the viewed word. Empty for
      * words without curated content.
+     *
+     * Groups are the connected components of the curated sense-level
+     * similarity graph (curation/similarity_data.sql, merged into the asset);
+     * each sense of the viewed word touching an edge heads a group.
      */
     suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords
 

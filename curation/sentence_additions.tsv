@@ -4,8 +4,12 @@
 # sentences are written from scratch (one per sense) and linked through both
 # the curated tier (vocab_sense_example) and the lemma tier (sentence_word).
 # Format: entry_id<TAB>sense_id<TAB>surface<TAB>sentence<TAB>translation<TAB>furigana_json
-#   surface: the word's surface as it occurs in the sentence (dictionary
-#            form; inflections like 簡易な still carry 簡易)
+#   surface: the word's surface as it occurs in the sentence — write the form
+#            that actually appears there. Inflected forms are normal and
+#            expected (verb past 組み上げた, continuous 組み上げている, etc.);
+#            the dictionary form often does not occur in the sentence at all,
+#            so do not force it. The lemma is carried by entry_id; the script
+#            only requires this surface to occur in the sentence.
 #   furigana_json: [{"t": token, "a": reading}, ...] — "a" only on tokens
 #            that need it; the "t" fields must concatenate to the sentence
 #            EXACTLY (the script enforces this)
@@ -19,3 +23,4 @@
 1214270	12015	簡易	簡易版の地図なら重くなくて、持ち歩きに便利です。	A simplified version of the map is light and convenient to carry around.	[{"t":"簡易","a":"かんい"},{"t":"版","a":"ばん"},{"t":"の"},{"t":"地図","a":"ちず"},{"t":"なら"},{"t":"重","a":"おも"},{"t":"くなくて"},{"t":"、"},{"t":"持","a":"も"},{"t":"ち歩","a":"ある"},{"t":"き"},{"t":"に"},{"t":"便利","a":"べんり"},{"t":"です"},{"t":"。"}]
 1214270	12016	簡易	キャンプなので、焚き火で焼くだけの簡易な昼ごはんにしました。	Since we were camping, we made a simple meal grilled over the campfire for lunch.	[{"t":"キャンプ"},{"t":"なので"},{"t":"、"},{"t":"焚","a":"た"},{"t":"き火","a":"び"},{"t":"で"},{"t":"焼","a":"や"},{"t":"く"},{"t":"だけの"},{"t":"簡易","a":"かんい"},{"t":"な"},{"t":"昼","a":"ひる"},{"t":"ごはん"},{"t":"にしました"},{"t":"。"}]
 1546350	36835	用水	春先になると用水に水が満ち、田植えの準備が始まります。	When early spring comes, the irrigation channels fill with water and the rice-planting preparations begin.	[{"t":"春先","a":"しゅんさき"},{"t":"に"},{"t":"なる"},{"t":"と"},{"t":"用水","a":"ようすい"},{"t":"に"},{"t":"水","a":"みず"},{"t":"が"},{"t":"満","a":"み"},{"t":"ち"},{"t":"、"},{"t":"田植","a":"たう"},{"t":"えの"},{"t":"準備","a":"じゅんび"},{"t":"が"},{"t":"始","a":"はじ"},{"t":"まります"},{"t":"。"}]
+1696990	46620	組み上げた	弟は新しい自転車を自分で組み上げた。	My younger brother assembled the new bicycle by himself.	[{"t":"弟","a":"おとうと"},{"t":"は"},{"t":"新","a":"あたら"},{"t":"しい"},{"t":"自転車","a":"じてんしゃ"},{"t":"を"},{"t":"自分","a":"じぶん"},{"t":"で"},{"t":"組","a":"く"},{"t":"み"},{"t":"上","a":"あ"},{"t":"げ"},{"t":"た"},{"t":"。"}]
