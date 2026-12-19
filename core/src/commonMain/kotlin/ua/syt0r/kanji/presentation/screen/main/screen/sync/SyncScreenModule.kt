@@ -11,7 +11,8 @@ val syncScreenModule = module {
             accountManager = get(),
             syncManager = get(),
             appPreferences = get(),
-            getLocalSyncDataInfoUseCase = get()
+            getLocalSyncDataInfoUseCase = get(),
+            driveOAuthClient = get()
         )
     }
 

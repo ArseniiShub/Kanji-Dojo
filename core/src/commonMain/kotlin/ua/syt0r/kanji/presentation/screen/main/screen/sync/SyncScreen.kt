@@ -21,7 +21,8 @@ fun SyncScreen(
         onUpClick = mainNavigationState::navigateBack,
         navigateToAccountScreen = { mainNavigationState.navigate(MainDestination.Account()) },
         navigateToDiscord = { uriHandler.openUri(SocialButton.Discord.url) },
-        sync = viewModel::sync
+        sync = viewModel::sync,
+        onConnectDrive = viewModel::connectDrive
     )
 
 }

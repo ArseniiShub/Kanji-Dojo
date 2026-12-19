@@ -6,6 +6,7 @@ import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.InstantSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.LocalTimeSuspendedPropertyType
+import ua.syt0r.kanji.core.suspended_property.LongSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.StringSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
@@ -67,6 +68,41 @@ class AppPreferences(
             initialValue = { null },
             enableBackup = false
         )
+
+    override val driveAccessToken: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "drive_access_token",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val driveRefreshToken: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "drive_refresh_token",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val driveTokenExpiryEpochSeconds: SuspendedProperty<Long?> = createNullableProperty(
+        type = LongSuspendedPropertyType,
+        key = "drive_token_expiry_epoch_seconds",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val driveOAuthState: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "drive_oauth_state",
+        enableBackup = false,
+        initialValue = { null }
+    )
+
+    override val driveOAuthVerifier: SuspendedProperty<String?> = createNullableProperty(
+        type = StringSuspendedPropertyType,
+        key = "drive_oauth_verifier",
+        enableBackup = false,
+        initialValue = { null }
+    )
 
     override val analyticsEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,

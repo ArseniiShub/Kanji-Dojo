@@ -29,7 +29,8 @@ class SyncScreenViewModel(
     private val accountManager: AccountManager,
     private val syncManager: SyncManager,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase
+    private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
+    private val driveOAuthClient: ua.syt0r.kanji.core.sync.drive.DriveOAuthClient
 ) : SyncScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
@@ -46,6 +47,10 @@ class SyncScreenViewModel(
             is SyncFeatureState.Enabled -> syncState.sync()
             else -> error("Unexpected state")
         }
+    }
+
+    override fun connectDrive() {
+        driveOAuthClient.startAuthFlow()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

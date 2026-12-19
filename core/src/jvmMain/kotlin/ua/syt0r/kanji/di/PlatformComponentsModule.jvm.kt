@@ -49,6 +49,10 @@ actual val platformComponentsModule: Module = module {
         JvmSyncBackupFileProvider()
     }
 
+    single<ua.syt0r.kanji.core.sync.drive.ExternalUrlOpener> {
+        ua.syt0r.kanji.core.sync.drive.JvmExternalUrlOpener()
+    }
+
     single<DataStore<*>> {
         PreferenceDataStoreFactory.create(
             migrations = DefaultUserPreferencesMigrationManager.DefaultMigrations,

@@ -19,6 +19,12 @@ interface PreferencesContract {
         val localDataTimestamp: SuspendedProperty<Instant?>
         val lastSyncedDataInfo: SuspendedProperty<PreferencesSyncDataInfo?>
 
+        val driveAccessToken: SuspendedProperty<String?>
+        val driveRefreshToken: SuspendedProperty<String?>
+        val driveTokenExpiryEpochSeconds: SuspendedProperty<Long?>
+        val driveOAuthState: SuspendedProperty<String?>
+        val driveOAuthVerifier: SuspendedProperty<String?>
+
         val analyticsEnabled: SuspendedProperty<Boolean>
 
         val practiceType: SuspendedProperty<PreferencesLetterPracticeType>

@@ -3,7 +3,7 @@
   <img src="preview_assets/inkscape_icon.svg" height=120 style="border-radius: 20px;">
 
   # Kanji Dojo
-  ![Version Badge](https://img.shields.io/badge/version-v2.2.9-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
+  ![Version Badge](https://img.shields.io/badge/version-v2.2.12-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
 
 </div>
 
@@ -52,7 +52,7 @@ You can also build the `fdroid` flavor from source:
 ./gradlew assembleFdroidRelease
 ```
 
-Local builds use a separate application ID suffix so they can be installed alongside the F-Droid build; pass `-PfdroidAppIdSuffix=` to build the original package ID.
+The fork uses its own application ID (`io.github.arseniishub.kanjidojo`), so it can be installed alongside the original F-Droid build.
 
 The original app is available in [F-Droid](https://f-droid.org/en/packages/ua.syt0r.kanji.fdroid/) and in the [upstream GitHub Releases](https://github.com/syt0r/Kanji-Dojo/releases/latest).
 
@@ -104,6 +104,8 @@ Used Libraries: `Compose Multiplatform`, `Kotlin Coroutines`, `Koin`, `SqlDeligh
 
 ### License
 > (c) 2022-2023 Yaroslav Shuliak
+> 
+> (c) 2026 ArseniiShub (fork modifications)
 > 
 > This is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 > 

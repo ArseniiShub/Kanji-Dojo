@@ -55,6 +55,12 @@ actual val platformComponentsModule: Module = module {
         )
     }
 
+    factory<ua.syt0r.kanji.core.sync.drive.ExternalUrlOpener> {
+        ua.syt0r.kanji.core.sync.drive.AndroidExternalUrlOpener(
+            context = androidContext()
+        )
+    }
+
     factory<KanaTtsManager> {
         AndroidKanaTtsManager(
             player = get(),

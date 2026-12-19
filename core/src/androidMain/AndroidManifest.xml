@@ -6,6 +6,25 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <application />
+    <application>
+
+        <activity
+            android:name="ua.syt0r.kanji.core.sync.drive.DriveOAuthRedirectActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="com.googleusercontent.apps.61610999093-vjlu3elosc15c755s77l7gn71i6irjrg"
+                    android:path="/oauth2redirect" />
+            </intent-filter>
+
+        </activity>
+
+    </application>
 
 </manifest>

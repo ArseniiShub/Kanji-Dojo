@@ -23,6 +23,14 @@ fun Module.addSyncDefinitions() {
         )
     }
 
+    single<ua.syt0r.kanji.core.sync.drive.DriveOAuthClient> {
+        ua.syt0r.kanji.core.sync.drive.DriveOAuthClient(
+            appPreferences = get(),
+            networkClients = get(),
+            externalUrlOpener = get()
+        )
+    }
+
     factory<GetLocalSyncDataInfoUseCase> {
         DefaultGetLocalSyncDataInfoUseCase(
             appPreferences = get()

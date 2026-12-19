@@ -1,9 +1,12 @@
 import glob, sqlite3, sys
 from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # Resolve the current data asset (PrepareAssetsTask prunes every non-current
 # kanji-dojo-data-base-vN.sql, so exactly one exists at a time).
-_assets = glob.glob('/home/arsenii/kanjidojo/core/src/commonMain/composeResources/files/kanji-dojo-data-base-v*.sql')
+_assets = glob.glob(str(ROOT / 'core/src/commonMain/composeResources/files/kanji-dojo-data-base-v*.sql'))
 if len(_assets) != 1:
     raise SystemExit(f'expected exactly one data asset, found: {_assets}')
 asset = sqlite3.connect(f'file:{_assets[0]}?mode=ro', uri=True)
@@ -46,7 +49,7 @@ def check(path, label):
     return len(errors)
 
 total = 0
-total += check('/home/arsenii/kanjidojo/curation/sense_order_overrides.tsv', 'deck (committed)')
-total += check('/home/arsenii/kanjidojo/curation/sense_order_overrides_nondeck.tsv', 'non-deck (committed)')
+total += check(ROOT / 'curation/sense_order_overrides.tsv', 'deck (committed)')
+total += check(ROOT / 'curation/sense_order_overrides_nondeck.tsv', 'non-deck (committed)')
 print("TOTAL ERRORS:", total)
 sys.exit(1 if total else 0)

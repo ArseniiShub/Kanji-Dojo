@@ -17,7 +17,7 @@ android {
     // Compose 1.13 Android artifacts require the 37.1+ minor SDK release.
     compileSdkMinor = 2
     defaultConfig {
-        applicationId = "ua.syt0r.kanji"
+        applicationId = "io.github.arseniishub.kanjidojo"
         minSdk = 26
         targetSdk = 36
         versionCode = AppVersion.versionCode
@@ -44,10 +44,6 @@ android {
     productFlavors {
         create("fdroid") {
             dimension = "version"
-            // Local builds default to a distinct package so they can be installed
-            // alongside the developer-signed F-Droid build (".fdroid") on the same
-            // phone. Pass -PfdroidAppIdSuffix=.fdroid to build the original package.
-            applicationIdSuffix = providers.gradleProperty("fdroidAppIdSuffix").orElse(".fdroid.fixed").get()
         }
     }
 

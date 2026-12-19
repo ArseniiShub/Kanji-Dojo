@@ -1,9 +1,12 @@
-import glob, sqlite3, csv
+import glob, sqlite3, csv, sys
 from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 # Resolve the current data asset (PrepareAssetsTask prunes every non-current
 # kanji-dojo-data-base-vN.sql, so exactly one exists at a time).
-_assets = glob.glob('/home/arsenii/kanjidojo/core/src/commonMain/composeResources/files/kanji-dojo-data-base-v*.sql')
+_assets = glob.glob(str(ROOT / 'core/src/commonMain/composeResources/files/kanji-dojo-data-base-v*.sql'))
 if len(_assets) != 1:
     raise SystemExit(f'expected exactly one data asset, found: {_assets}')
 asset = sqlite3.connect(f'file:{_assets[0]}?mode=ro', uri=True)
@@ -19,7 +22,7 @@ kr = defaultdict(set)
 for sid, r in ac.execute("SELECT sense_id, reading FROM vocab_sense_kanji_restriction"):
     kr[sid].add(r)
 
-rows = [l.rstrip('\n').split('\t') for l in open('/home/arsenii/kanjidojo/curation/sense_kanji_restrictions.tsv') if l.strip()]
+rows = [l.rstrip('\n').split('\t') for l in open(ROOT / 'curation/sense_kanji_restrictions.tsv') if l.strip()]
 print(f"judgment rows: {len(rows)}")
 
 errors = []
@@ -39,9 +42,9 @@ for e, s, sp in rows:
 
 # guardrail: no card of a touched entry loses all senses (reuse deck backup if present)
 import os
-bk_path = '/home/arsenii/kanji-dojo-user-data-backup-2026-12-9-pre-reset.db'
+bk_path = sys.argv[1] if len(sys.argv) > 1 else ''
 problems = []
-if os.path.exists(bk_path):
+if bk_path and os.path.exists(bk_path):
     bk = sqlite3.connect(f'file:{bk_path}?mode=ro', uri=True)
     deck = defaultdict(set)
     for k, ka, w in bk.execute("SELECT kanji_reading, kana_reading, word_id FROM vocab_deck_entry"):

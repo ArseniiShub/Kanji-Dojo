@@ -9,6 +9,7 @@ interface SyncScreenContract {
     interface ViewModel {
         val state: StateFlow<ScreenState>
         fun sync()
+        fun connectDrive()
     }
 
     sealed interface ScreenState {
