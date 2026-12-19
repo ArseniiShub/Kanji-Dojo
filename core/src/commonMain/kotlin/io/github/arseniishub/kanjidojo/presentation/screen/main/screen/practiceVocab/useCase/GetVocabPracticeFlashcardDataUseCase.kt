@@ -5,7 +5,7 @@ import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.appData.data.formattedVocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.toFurigana
 import io.github.arseniishub.kanjidojo.core.appData.data.withEmptyFurigana
-import io.github.arseniishub.kanjidojo.core.appData.loadVocabExampleSentences
+import io.github.arseniishub.kanjidojo.core.appData.loadVocabExampleSentence
 import io.github.arseniishub.kanjidojo.core.toInfoScreenData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabExampleSentence
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeItemData
@@ -31,11 +31,9 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
             ?: card.kanjiReading?.toFurigana()
             ?: card.kanaReading.toFurigana()
 
-        val sentence = appDataRepository.loadVocabExampleSentences(
+        val sentence = appDataRepository.loadVocabExampleSentence(
             dictionaryId = card.dictionaryId,
-            surface = card.kanjiReading ?: card.kanaReading,
-            limit = 1,
-        ).firstOrNull()
+        )
 
         return VocabPracticeItemData.Flashcard(
             reading = revealedReading,

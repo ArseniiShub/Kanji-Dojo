@@ -107,7 +107,8 @@ class InfoLoadLetterStateUseCase(
 
     private suspend fun getPaginateableVocab(letter: String, coroutineScope: CoroutineScope) = paginateable(
         coroutineScope = coroutineScope,
-        limit = appDataRepository.getWordsWithTextCount(letter),
+        pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
+        total = appDataRepository.getWordsWithTextCount(letter),
         load = { offset ->
             appDataRepository.getWordsWithText(
                 text = letter,
@@ -122,7 +123,7 @@ class InfoLoadLetterStateUseCase(
         coroutineScope: CoroutineScope,
     ): Paginateable<Sentence> = paginateable(
         coroutineScope,
-        limit = appDataRepository.getSentencesWithTextCount(character),
+        pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
         load = { offset ->
             appDataRepository.getSentencesWithText(
                 text = character,

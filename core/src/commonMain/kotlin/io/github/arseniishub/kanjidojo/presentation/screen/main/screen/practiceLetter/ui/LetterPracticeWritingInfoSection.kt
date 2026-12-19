@@ -173,12 +173,13 @@ fun LetterPracticeWritingInfoSection(
             }
 
             val examples = currentSectionData.characterData.examples
+            val examplesTotal = examples.total ?: 0
 
-            if (examples.total != 0) {
+            if (examplesTotal != 0) {
                 ExpressionsSection(
                     letter = currentSectionData.characterData.character,
                     reveal = state.value.run { revealCharacter || isStudyMode },
-                    totalExamplesCount = examples.total,
+                    totalExamplesCount = examplesTotal,
                     examples = examples.list.value,
                     isNoTranslationLayout = currentSectionData.layoutConfiguration.noTranslationsLayout,
                     onClick = onExpressionsClick,

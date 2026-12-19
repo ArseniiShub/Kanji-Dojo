@@ -51,29 +51,14 @@ interface VocabRepository {
 interface VocabContentRepository {
     suspend fun getImportDeckWordsCount(classification: String): Int
     suspend fun getImportDeckWords(classification: String): List<ImportDeckWord>
-    suspend fun getSentencesWithTextCount(text: String): Int
     suspend fun getSentencesWithText(text: String, offset: Int = 0, limit: Int = Int.MAX_VALUE): List<Sentence>
 
     /**
-     * Up to [limit] example sentences for a dictionary word, best first:
-     * curated sense-example links, then lemma-indexed corpus sentences, then
-     * surface substring matches — each tier excluding sentences a higher tier
-     * already provides. An empty [surface] disables the surface tier.
-     *
-     * [formPrefix] is the leading ideograph run of [surface] (see
-     * [io.github.arseniishub.kanjidojo.core.appData.vocabFormKanjiPrefix]): for entries with
-     * several kanji spellings, the curated and lemma tiers only serve
-     * sentences that spell the word's own form. When nothing matches, the
-     * implementation falls back to the entry-wide pool so variant spellings
-     * the corpus never writes keep examples.
+     * One page of the word's frozen example sentences (see
+     * [paginateableVocabExampleSentences]) — frozen once in data/dict/ (the
+     * dictionary sources are static), so the runtime is one indexed lookup.
      */
-    suspend fun getVocabExampleSentences(entryId: Long, surface: String, formPrefix: String, limit: Int): List<Sentence>
-
-    /**
-     * Resolves a free-form reading to a dictionary entry — for manually added
-     * words, which carry no stored word_id. Null when no entry matches.
-     */
-    suspend fun getVocabEntryIdForReading(reading: String): Long?
+    suspend fun getVocabWordExamples(entryId: Long, offset: Int, limit: Int): List<Sentence>
 
     suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup>
 
@@ -90,7 +75,7 @@ interface VocabContentRepository {
      * words without curated content.
      *
      * Groups are the connected components of the curated sense-level
-     * similarity graph (curation/similarity_data.sql, merged into the asset);
+     * similarity graph (data/dict/similar_sense.sql + sense_note.sql);
      * each sense of the viewed word touching an edge heads a group.
      */
     suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords

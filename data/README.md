@@ -1,10 +1,14 @@
 # data — local data workspace
 
-Build inputs and workspace files for the dictionary data assets. Everything
-here is git-ignored except this README — the files are regenerable or
-personal and must never be committed or pushed.
+## `dict/` — the dictionary's text source of truth (git-tracked)
 
-## Contents
+`schema.sql` (DDL + user_version) plus one INSERT file per table. This is
+what the dictionary *is*; the SQLite asset
+(`core/src/commonMain/composeResources/files/`, git-ignored) is a build
+artifact: `scripts/build_asset.py` regenerates it from these files. Edit
+rows here, rebuild, verify, ship — see `scripts/README.md`.
+
+## Everything else (git-ignored — regenerable or personal)
 
 - `JmdictFurigana.json` (31 MB) — kanji→reading dictionary (furigana
   source); re-downloadable from upstream.
@@ -12,10 +16,3 @@ personal and must never be committed or pushed.
   `deck_map`: surface→word_id); the default `--deck-db` for
   `scripts/asset_check.py`. **Personal data** — derived from the user's
   device; rebuild via `scripts/manage_dict.py backfill-word-ids`.
-
-## The shipped asset
-
-The dictionary asset is NOT duplicated here — its single source of truth is
-`core/src/commonMain/composeResources/files/` (`*.sql` is git-ignored); see
-`scripts/README.md` for the ship workflow and the similarity-data design
-(`curation/SIMILAR_WORDS_RULES.md`).

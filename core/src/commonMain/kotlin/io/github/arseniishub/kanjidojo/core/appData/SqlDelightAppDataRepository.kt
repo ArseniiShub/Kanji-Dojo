@@ -219,10 +219,6 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
             .map { getWord(it.entry_id, it.reading, null)!! }
     }
 
-    override suspend fun getSentencesWithTextCount(text: String): Int = vocabQuery {
-        getSentencesWithTextCount(text).executeAsOne().toInt()
-    }
-
     override suspend fun getSentencesWithText(text: String, offset: Int, limit: Int): List<Sentence> = vocabQuery {
         getSentencesWithText(text = text, offset = offset.toLong(), limit = limit.toLong())
             .executeAsList()
@@ -235,48 +231,18 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
             }
     }
 
-    override suspend fun getVocabExampleSentences(
-        entryId: Long,
-        surface: String,
-        formPrefix: String,
-        limit: Int,
-    ): List<Sentence> = vocabQuery {
-        val wordWide = getVocabExampleSentencesCombined(
+    override suspend fun getVocabWordExamples(entryId: Long, offset: Int, limit: Int): List<Sentence> = vocabQuery {
+        getVocabWordExamples(
             entry = entryId,
-            text = surface,
-            formPrefix = formPrefix,
+            offset = offset.toLong(),
             cap = limit.toLong(),
-        ).executeAsList()
-
-        // Word-wide matching can come up empty for spellings the corpus
-        // never writes (okurigana variants like お握り for おにぎり, rare
-        // kanji like 屹度 for きっと); fall back to the entry-wide pool so
-        // such words keep examples instead of going blank.
-        if (wordWide.isNotEmpty()) {
-            wordWide.map {
-                Sentence(
-                    value = it.sentence,
-                    translation = it.translation,
-                    furigana = it.furigana.parseAsFurigana(),
-                )
-            }
-        } else {
-            getVocabExampleSentencesEntryWide(
-                entry = entryId,
-                text = surface,
-                cap = limit.toLong(),
-            ).executeAsList().map {
-                Sentence(
-                    value = it.sentence,
-                    translation = it.translation,
-                    furigana = it.furigana.parseAsFurigana(),
-                )
-            }
+        ).executeAsList().map {
+            Sentence(
+                value = it.sentence,
+                translation = it.translation,
+                furigana = it.furigana.parseAsFurigana(),
+            )
         }
-    }
-
-    override suspend fun getVocabEntryIdForReading(reading: String): Long? = vocabQuery {
-        getVocabEntryIdForReading(reading).executeAsOneOrNull()
     }
 
     override suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup> = vocabQuery {

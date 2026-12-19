@@ -348,7 +348,8 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
 ) {
     infoScreenExpandableSection(
         headerText = "Sentences",
-        headerCount = paginateable.total,
+        // No count query: the header grows with the loaded pages.
+        headerCount = paginateable.list.size,
         expanded = expanded,
         expandedContent = {
             paginateableContent(

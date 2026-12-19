@@ -8,10 +8,9 @@ Commands:
 
   verify ASSET [--deck-db DB] [--full]
       Integrity, structure and coverage check. Fails on: corruption, dangling
-      sentence_word rows, letter_vocab_example rows pointing at missing
-      dictionary entries (crash the practice queue otherwise), deck words with
-      zero example sentences (the app's LEMMA -> CURATED -> SURFACE policy,
-      see VocabExampleSentences.kt).
+      vocab_word_example rows, letter_vocab_example rows pointing at missing
+      dictionary entries (crash the practice queue otherwise), deck words
+      with zero frozen example sentences.
       --full additionally sweeps every sentence: furigana t-concat must equal
       the sentence text (fatal); empty translations / out-of-range scores are
       reported only.
@@ -30,19 +29,11 @@ DEFAULT_DATA_DIR = os.path.join(
 )
 
 # ----------------------------------------------------------------------
-def deck_word_counts(con, wid, surface):
-    """(lemma, curated, surface) sentence counts for one dictionary word —
-    the app's LEMMA -> CURATED -> SURFACE tiers (VocabExampleSentences.kt)."""
-    lemma = con.execute('SELECT COUNT(*) FROM sentence WHERE tatoeba_id IN '
-                        '(SELECT tatoeba_id FROM sentence_word WHERE entry_id=?)',
-                        (wid,)).fetchone()[0]
-    curated = con.execute('SELECT COUNT(*) FROM sentence WHERE tatoeba_id IN '
-                          '(SELECT tatoeba_id FROM vocab_sense_example WHERE sense_id IN '
-                          '(SELECT id FROM vocab_sense WHERE entry_id=?))',
-                          (wid,)).fetchone()[0]
-    surface = con.execute('SELECT COUNT(*) FROM sentence WHERE sentence LIKE ?',
-                          ('%' + surface + '%',)).fetchone()[0]
-    return lemma, curated, surface
+def frozen_count(con, wid):
+    """Frozen example-sentence count for one dictionary entry
+    (vocab_word_example)."""
+    return con.execute('SELECT COUNT(*) FROM vocab_word_example '
+                       'WHERE entry_id=?', (wid,)).fetchone()[0]
 
 
 def iter_deck_words(deck_db, con):
@@ -75,9 +66,9 @@ def cmd_stats(args):
     uv = c.execute('PRAGMA user_version').fetchone()[0]
     print(f'{args.asset}')
     print(f'  user_version: {uv}')
-    for table in ('sentence', 'sentence_word', 'vocab_entry', 'vocab_kanji_element',
+    for table in ('sentence', 'vocab_entry', 'vocab_kanji_element',
                   'vocab_kana_element', 'vocab_sense', 'vocab_sense_gloss',
-                  'vocab_furigana', 'vocab_sense_example'):
+                  'vocab_furigana', 'vocab_word_example'):
         try:
             n = c.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
             print(f'  {table}: {n:,}')
@@ -96,18 +87,7 @@ def cmd_verify(args):
     assert ic == 'ok', f'integrity_check: {ic}'
     print(f'integrity: ok, user_version: {c.execute("PRAGMA user_version").fetchone()[0]}')
     n_s = c.execute('SELECT COUNT(*) FROM sentence').fetchone()[0]
-    n_w = c.execute('SELECT COUNT(*) FROM sentence_word').fetchone()[0]
-    print(f'sentences: {n_s:,}, sentence_word rows: {n_w:,}')
-
-    dangling = c.execute(
-        'SELECT COUNT(*) FROM sentence_word WHERE tatoeba_id NOT IN '
-        '(SELECT tatoeba_id FROM sentence)').fetchone()[0]
-    assert dangling == 0, f'{dangling} dangling sentence_word rows'
-    dangling_ex = c.execute(
-        'SELECT COUNT(*) FROM vocab_sense_example WHERE tatoeba_id NOT IN '
-        '(SELECT tatoeba_id FROM sentence)').fetchone()[0]
-    print(f'dangling sentence_word: 0; dangling vocab_sense_example: {dangling_ex} '
-          '(upstream leftovers, informational)')
+    print(f'sentences: {n_s:,}')
 
     # letter_vocab_example feeds the practice queue's example list; a row whose
     # vocab_id has no entry/sense crashes getWordExamples (NoSuchElementException)
@@ -119,7 +99,16 @@ def cmd_verify(args):
         f'{orphan_ex} letter_vocab_example rows reference entries without senses')
     print('letter_vocab_example references: ok')
 
-    # similarity overlay (curation/similarity_data.sql, merged at build time):
+    # vocab_word_example feeds the word-info example list; dangling ids would
+    # silently drop rows or crash the join — fail closed on any.
+    dangling_we = c.execute(
+        'SELECT COUNT(*) FROM vocab_word_example WHERE tatoeba_id NOT IN '
+        '(SELECT tatoeba_id FROM sentence) OR entry_id NOT IN '
+        '(SELECT id FROM vocab_entry)').fetchone()[0]
+    assert dangling_we == 0, f'{dangling_we} dangling vocab_word_example rows'
+    print('vocab_word_example references: ok')
+
+    # similarity overlay (data/dict/similar_sense.sql + sense_note.sql):
     # edges must be normalized (a<b), reference real senses of DIFFERENT
     # entries (same-entry spellings are restriction territory, never
     # similarity), and every note must reference a real sense.
@@ -163,14 +152,13 @@ def cmd_verify(args):
                        'WHERE word_id IS NULL').fetchone()[0]
     ud.close()
     for surface, wid, _title, _pron in iter_deck_words(args.deck_db, con):
-        lemma, curated, surf = deck_word_counts(con, wid, surface)
-        if lemma == 0 and curated == 0 and surf == 0:
+        if frozen_count(con, wid) == 0:
             gaps.append((surface, wid))
     if nulls:
         print(f'note: {nulls} manual deck entries have NULL word_id — '
               'run backfill-word-ids to make them first-class')
     assert not gaps, (f'{len(gaps)} deck words without any sentence: {gaps[:10]} — '
-                      'run gap-report + add-sentences')
+                      'run gap-report, then add rows in data/dict/')
     print(f'coverage: all deck words have >= 1 example sentence')
     con.close()
     print('VERIFY PASSED')
@@ -181,8 +169,7 @@ def cmd_gap_report(args):
     gaps = []
     covered = 0
     for surface, wid, title, pron in iter_deck_words(args.deck_db, con):
-        lemma, curated, surf = deck_word_counts(con, wid, surface)
-        if lemma + curated + surf > 0:
+        if frozen_count(con, wid) > 0:
             covered += 1
             continue
         gaps.append({'surface': surface, 'word_id': wid, 'deck': title,

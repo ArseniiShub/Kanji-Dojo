@@ -99,7 +99,8 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(private val appDataRepository
 
         val paginateable = paginateable(
             coroutineScope = coroutineScope,
-            limit = countProvider(),
+            pageSize = LetterPracticeScreenContract.EXAMPLES_LOAD_PAGE_SIZE,
+            total = countProvider(),
             initial = primaryExamples,
             loadMoreImmediately = true,
         ) { offset ->

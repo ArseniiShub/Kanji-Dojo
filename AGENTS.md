@@ -47,7 +47,7 @@ core/                                    the shared module (93% of code)
 app/                                     Android entry: src/main/kotlin/ (application, DI, previews, Android UI helpers) + src/fdroid/kotlin/ (FdroidMainActivity)
 desktopApp/                              Compose desktop entry (src/jvmMain/) + linux/ packaging (flatpak, snap, AppImage)
 buildSrc/                                AppVersion.kt, AppAssets.kt (asset names + data version)
-curation/ scripts/ data/                 dictionary data pipeline
+data/dict/ scripts/                      dictionary data (text in git, asset built from it)
 ```
 
 ### Feature folder pattern (general shape — vary by complexity, don't add boilerplate)
@@ -70,8 +70,8 @@ presentation/screen/main/screen/<name>/
 - `presentation/common/resources/string/` (`EnglishStrings`/`JapaneseStrings` implementing `Strings`) builds AnnotatedStrings programmatically (dates, links) — separate role from composeResources; do not conflate.
 
 ### Databases — two, different mechanisms
-1. **Dictionary DB `kanji_data`**: built from asset `kanji-dojo-data-base-v<N>.sql` (pipeline-generated, git-ignored). Version constant: `AppAssets.AppDataDatabaseVersion` in `buildSrc`. On version mismatch the app deletes and recreates from the asset. Never hand-edit the schema; change the data pipeline instead.
-2. **User DB**: SQLDelight migrations in `core/src/commonMain/sqldelight_user_data/migrations/`. File `N.sqm` migrates N → N+1 and MUST end with `PRAGMA user_version = N+1`. Generated `*.sql` assets are git-ignored (exception: `curation/similarity_data.sql`).
+1. **Dictionary DB `kanji_data`**: the dictionary is text SQL in `data/dict/` (git-tracked — schema + one INSERT file per table); `scripts/build_asset.py` regenerates the asset `kanji-dojo-data-base-v<N>.sql` from it (git-ignored build artifact). Version constant: `AppAssets.AppDataDatabaseVersion` in `buildSrc`. On version mismatch the app deletes and recreates from the asset. Never hand-edit the asset; edit `data/dict/` and rebuild.
+2. **User DB**: SQLDelight migrations in `core/src/commonMain/sqldelight_user_data/migrations/`. File `N.sqm` migrates N → N+1 and MUST end with `PRAGMA user_version = N+1`. Generated `*.sql` assets are git-ignored.
 
 ### Versions
 - App version (`buildSrc/AppVersion.kt`): bump ONLY on feature completion or explicit request.
@@ -88,6 +88,7 @@ presentation/screen/main/screen/<name>/
 - Repo-wide bulk edits: some paths contain spaces (`Kanji Dojo.desktop`) — use `git ls-files -z | xargs -0`.
 
 ### Dictionary content curation
+- Curation = editing rows in `data/dict/` (text SQL), then `scripts/build_asset.py` + `asset_check.py verify` (see `scripts/README.md`).
 - Sense attribution: user's judgment is authority; JMdict is only a hint.
 - Descriptions: factual, nuance-only, no apostrophes, no cross-references, single-line.
 - Custom sentences may contain inflected forms.

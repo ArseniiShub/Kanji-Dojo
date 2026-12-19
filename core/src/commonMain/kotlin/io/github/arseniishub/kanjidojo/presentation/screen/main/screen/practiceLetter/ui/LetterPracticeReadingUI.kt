@@ -144,7 +144,9 @@ private fun LazyListScope.addWordItems(
 ) {
     stickyHeader {
         Text(
-            text = resolveString { letterPractice.headerWordsMessage(examples.total) },
+            text = resolveString {
+                letterPractice.headerWordsMessage(examples.total ?: examples.list.size)
+            },
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)

@@ -1,11 +1,9 @@
 # Similar words — instruction file
 
-**State: shipped.** Curated data lives in `curation/similarity_data.sql`
-(force-added to git — `*.sql` is otherwise ignored; the only copy of the
-curated content) and is merged into the dictionary asset at build time. The
-app reads the tables from the asset; the standalone file is the curation
-source only. No curation tooling exists (TSVs + bake deleted) — edit the
-SQL by hand.
+**State: shipped.** Curated data lives in `data/dict/similar_sense.sql`
+and `data/dict/sense_note.sql` — git-tracked text SQL, the dictionary's
+source of truth. Edit the rows by hand, then `scripts/build_asset.py`
+regenerates the asset.
 
 ## Responsibility split — similarity is cross-entry only
 
@@ -34,9 +32,8 @@ the dictionary tables:
 - Member row: sense → entry → word. Spelling = the sense's single kanji
   restriction, else the entry's first spelling — so a restricted sense of a
   merged entry shows its own spelling, not the first one.
-- Placement: merge into the dictionary asset at build time (real FKs, one
-  DB, existing verify gate); the standalone file remains the curation
-  source.
+- Placement: rows live in the dictionary asset's tables (real FKs, one
+  DB, existing verify gate).
 
 ## Curation rules
 

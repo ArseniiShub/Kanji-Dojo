@@ -1,40 +1,35 @@
 # scripts
 
-Maintenance tools for the fork's data assets. Fork-local, `develop` branch;
-the public Kanji-Dojo-Data repo is read-only and nothing is pushed without
-explicit review.
+Maintenance tools for the dictionary data. The dictionary itself is text:
+`data/dict/` (git-tracked) — `schema.sql` plus one INSERT file per table.
+The SQLite asset under `core/src/commonMain/composeResources/files/` is a
+build artifact regenerated from it (git-ignored; on a fresh clone run
+`build_asset.py` once before building).
 
 | script | what it does |
 | --- | --- |
+| `build_asset.py` | builds the asset from `data/dict/`: schema + every table file, then integrity + FK checks — fails closed, writes nothing on violation. |
+| `dump_asset.py` | re-dump: asset → text SQL in `data/dict/`. Only for data that originates in the binary; afterwards the text files are the source of truth. |
 | `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
-| `manage_dict.py` | `add-words` (hand-crafted dictionary entries, reserved id range 9000000–9999999, self-checks the app's reading-pair resolution reaches them) / `backfill-word-ids` (resolve manual deck entries the way the app's info screen does; dry-run by default) |
-| `apply_sense_transitivity.py` | inserts `curation/sense_transitivity.tsv` rows (vt/vi for senses the dictionary left untagged) into `vocab_sense_part_of_speech`. Fail-closed: refuses senses that already carry a transitivity code — re-tagging is a deliberate TSV edit. |
-| `apply_transitivity_removals.py` | deletes `curation/transitivity_removals.tsv` rows (wrong vt/vi codes on mono-valent verbs) from `vocab_sense_part_of_speech`. Mirror of the add-only script. Fail-closed: every sense must exist, belong to its entry, carry the code, and keep at least one POS code afterwards; dry-run by default, `--apply` to write. |
-| `apply_sense_additions.py` | applies `curation/sense_additions.tsv` (new senses for existing entries) + `curation/gloss_fixes.tsv` (append/replace gloss lines on existing senses) to a copy of the asset. Fail-closed: entries/senses must exist, new sense ids free, no sense_order collision, pos codes in vocab_entity, replace requires every existing gloss verbatim in the new list; dry-run by default, `--apply` to write. |
-| `apply_data_removals.py` | applies `curation/sense_removals.tsv` + `curation/entry_removals.tsv` (judgment-based homophone contamination fixes) to a copy of the asset: deletes the listed senses/entries, their glosses/examples/POS rows, and — since `sentence_word` has no FK — the listed entries' sentence rows explicitly. Fail-closed: every id must exist in the asset; dry-run by default, `--apply` to write. |
-| `apply_entity_additions.py` | inserts `curation/entity_additions.tsv` rows (missing `vocab_entity` label rows for POS codes the senses already use — an unlabeled code renders as no gray POS line) into the label table. Additive only, never touches sense rows; fail-closed: refuses names that already exist, explanations must be single-line; dry-run by default, `--apply` to write. |
-| `apply_sentence_additions.py` | inserts `curation/sentence_additions.tsv` rows (hand-written example sentences for words with zero corpus coverage) into `sentence` + `sentence_word` + `vocab_sense_example`. Tatoeba ids auto-assigned continuing the reserved 90000000+ range, score fixed. Fail-closed: entry/sense must exist and belong together, surface must occur in the sentence, furigana JSON must concatenate to the sentence exactly, sentence text must be new; dry-run by default, `--apply` to write. |
+| `manage_dict.py` | `backfill-word-ids` (resolve manual deck entries to dictionary entries) / `remap-word-ids` (re-resolve stale deck word_ids); both dry-run by default |
 
-The build inputs live in `data/` (git-ignored except its README — see
-`data/README.md`). The shipped asset's single source of truth is
-`core/src/commonMain/composeResources/files/` (`*.sql` is git-ignored).
-`PrepareAssetsTask` prunes any file not listed in `AppAssets`
-`expectedAssets`. The curated similarity data lives outside the build as
-`curation/similarity_data.sql` (force-added to git) and is merged into the
-asset at bake time.
+## Workflow (dictionary data change)
 
-## Ship workflow (new data version)
-
-1. Bake/transform the new asset to
-   `core/src/commonMain/composeResources/files/kanji-dojo-data-base-vN+1.sql`.
-2. `asset_check.py verify ASSET` — must pass.
-3. Bump `AppDataDatabaseVersion` in `buildSrc/src/main/kotlin/AppAssets.kt`
+1. Edit rows in `data/dict/` — plain SQL INSERTs; grep the table's file for
+   the word or id. New content means a new data version.
+2. `python3 scripts/build_asset.py core/src/commonMain/composeResources/files/kanji-dojo-data-base-vN+1.sql`
+   — fails closed on any integrity/FK violation.
+3. `python3 scripts/asset_check.py verify ASSET` — must pass.
+4. Bump `AppDataDatabaseVersion` in `buildSrc/src/main/kotlin/AppAssets.kt`
    (the asset file name follows it).
-4. Purge stale `*vN-1.sql` copies from `core/build` and `app/build`
+5. Purge stale `*vN-1.sql` copies from `core/build` and `app/build`
    intermediates before building — Compose resource caching keeps deleted
    files alive otherwise.
-5. `./gradlew assembleFdroidRelease`; verify the APK's asset hash against
-   the baked file; copy the APK to `publish/`; commit.
+6. `./gradlew assembleFdroidRelease`; verify the APK's asset hash against
+   the built file; copy the APK to `publish/`; commit.
+
+`PrepareAssetsTask` prunes any file not listed in `AppAssets`
+`expectedAssets`.
 
 ## Build notes
 

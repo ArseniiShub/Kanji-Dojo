@@ -1,0 +1,24 @@
+-- similar_sense (23 rows), columns: a_sense_id, b_sense_id
+INSERT INTO similar_sense VALUES (279, 15735);
+INSERT INTO similar_sense VALUES (8652, 11846);
+INSERT INTO similar_sense VALUES (8652, 11874);
+INSERT INTO similar_sense VALUES (8652, 21715);
+INSERT INTO similar_sense VALUES (9065, 10979);
+INSERT INTO similar_sense VALUES (9065, 11030);
+INSERT INTO similar_sense VALUES (9065, 17923);
+INSERT INTO similar_sense VALUES (10979, 11030);
+INSERT INTO similar_sense VALUES (10979, 17923);
+INSERT INTO similar_sense VALUES (11030, 17923);
+INSERT INTO similar_sense VALUES (11118, 11123);
+INSERT INTO similar_sense VALUES (11728, 37727);
+INSERT INTO similar_sense VALUES (11846, 11874);
+INSERT INTO similar_sense VALUES (11846, 21715);
+INSERT INTO similar_sense VALUES (11874, 21715);
+INSERT INTO similar_sense VALUES (17210, 22584);
+INSERT INTO similar_sense VALUES (20892, 34267);
+INSERT INTO similar_sense VALUES (20892, 42161);
+INSERT INTO similar_sense VALUES (29407, 37422);
+INSERT INTO similar_sense VALUES (32921, 32926);
+INSERT INTO similar_sense VALUES (34267, 42161);
+INSERT INTO similar_sense VALUES (34269, 34284);
+INSERT INTO similar_sense VALUES (37721, 37731);

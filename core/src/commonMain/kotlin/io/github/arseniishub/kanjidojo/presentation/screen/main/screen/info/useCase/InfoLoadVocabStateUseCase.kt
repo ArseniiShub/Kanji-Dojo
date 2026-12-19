@@ -6,13 +6,12 @@ import io.github.arseniishub.kanjidojo.core.appData.data.DetailedVocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.VULGAR_MISCELLANEOUS_TAG
 import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
-import io.github.arseniishub.kanjidojo.core.appData.loadVocabExampleSentences
+import io.github.arseniishub.kanjidojo.core.appData.paginateableVocabExampleSentences
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardRepository
 import io.github.arseniishub.kanjidojo.core.srs.VocabSrsManager
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
-import io.github.arseniishub.kanjidojo.presentation.common.paginateable
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
@@ -55,19 +54,10 @@ class InfoLoadVocabStateUseCase(
                 )
             }
 
-        val sentenceSurface = reading.kanjiReading ?: reading.kanaReading
-        // Best VOCAB_EXAMPLES_LIMIT sentences (curated, then lemma, then surface,
-        // deduplicated); the header count shows what's actually listed.
-        val sentences = appDataRepository.loadVocabExampleSentences(
+        val sentencePaginateable = appDataRepository.paginateableVocabExampleSentences(
             dictionaryId = targetWord.id,
-            surface = sentenceSurface,
-            limit = InfoScreenContract.VOCAB_EXAMPLES_LIMIT,
-        )
-        val sentencePaginateable = paginateable(
             coroutineScope = coroutineScope,
-            limit = sentences.size,
-            initial = sentences,
-            load = { emptyList() },
+            pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
         )
 
         val vocabInfoData = VocabInfoData(
@@ -113,17 +103,9 @@ class InfoLoadVocabStateUseCase(
             glossary = listOf(meaning),
             partOfSpeechList = emptyList(),
         )
-        // Manually added words go through the same loader: when the typed
-        // reading resolves to a dictionary entry they get its curated/lemma/
-        // surface sentences, otherwise surface matching on the reading is the
-        // only source, gated by the same minimum length as gloss search to
-        // keep one-character junk out.
-        val manualSurface = data.kanjiReading ?: data.kanaReading
-        val manualSentences = appDataRepository.loadVocabExampleSentences(
-            dictionaryId = null,
-            surface = manualSurface,
-            limit = InfoScreenContract.VOCAB_EXAMPLES_LIMIT,
-        )
+        // Manually added words go through the same loader, but they carry no
+        // dictionary entry, so they get no example sentences by design —
+        // backfill-word-ids makes them first-class when sentences matter.
         val vocabInfoData = VocabInfoData(
             word = word,
             senseList = listOf(
@@ -137,11 +119,10 @@ class InfoLoadVocabStateUseCase(
                 id = data.id ?: 0,
                 senseList = emptyList(),
             ),
-            sentences = paginateable(
+            sentences = appDataRepository.paginateableVocabExampleSentences(
+                dictionaryId = null,
                 coroutineScope = coroutineScope,
-                limit = manualSentences.size,
-                initial = manualSentences,
-                load = { emptyList() },
+                pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
             ),
             manuallyAdded = true,
             decks = loadDeckStates(

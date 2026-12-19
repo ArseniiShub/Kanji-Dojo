@@ -99,7 +99,10 @@ google-services.json
 .DS_Store
 __pycache__/
 
-# Local data workspace (build inputs — regenerable or personal, never commit)
+# Local data workspace (build inputs — regenerable or personal, never commit).
+# Exception: data/dict/ is the dictionary's text source of truth — committed.
 data/*
 !data/README.md
+!data/dict/
+!data/dict/*.sql
 
