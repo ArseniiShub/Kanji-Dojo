@@ -14,22 +14,18 @@ object AppAssets {
 
     val kanaVoiceOpus = Asset(
         fileName = "ja-JP-Neural2-B.opus",
-        url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.opus"
+        url = "https://github.com/ArseniiShub/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.opus"
     )
 
     val kanaVoiceWav = Asset(
         fileName = "ja-JP-Neural2-B.wav",
-        url = "https://github.com/syt0r/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.wav"
+        url = "https://github.com/ArseniiShub/Kanji-Dojo-Data/releases/download/voice-v1/ja-JP-Neural2-B.wav"
     )
 
     val CommonAssetsLocation = AssetLocation(
         expectedAssets = listOf(
             Asset(
                 fileName = AppDataAssetFileName,
-                url = null
-            ),
-            Asset(
-                fileName = "text_analysis_preview.json",
                 url = null
             )
         )

@@ -26,7 +26,7 @@ kotlin {
 
 }
 
-val mainClassKt = "ua.syt0r.kanji.desktopApp.MainKt"
+val mainClassKt = "io.github.arseniishub.kanjidojo.desktopApp.MainKt"
 
 compose.desktop {
     application {
@@ -36,19 +36,19 @@ compose.desktop {
 
             packageName = "Kanji Dojo"
             packageVersion = AppVersion.desktopAppVersion
-            vendor = "syt0r"
+            vendor = "arseniishub"
 
             modules("jdk.unsupported", "java.sql", "jdk.httpserver")
 
             windows {
-                upgradeUuid = "12c852a8-6e21-41a7-bd47-3bec9ff5c5df"
+                upgradeUuid = "21080a5f-9bdb-46cc-a583-895b56bcc5b7"
                 iconFile.set(File("windows_icon.ico"))
                 menu = true
                 shortcut = true
             }
 
             macOS {
-                bundleID = "ua.syt0r.kanji-dojo"
+                bundleID = "io.github.arseniishub.kanjidojo"
                 iconFile.set(File("mac_icon.icns"))
             }
 
@@ -63,7 +63,7 @@ compose.desktop {
 
 compose.resources {
     generateResClass = always
-    packageOfResClass = "ua.syt0r.kanji.desktopApp"
+    packageOfResClass = "io.github.arseniishub.kanjidojo.desktopApp"
 }
 
 aboutLibraries {

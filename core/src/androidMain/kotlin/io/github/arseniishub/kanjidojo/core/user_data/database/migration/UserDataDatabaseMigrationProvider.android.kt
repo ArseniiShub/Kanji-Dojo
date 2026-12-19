@@ -1,0 +1,8 @@
+package io.github.arseniishub.kanjidojo.core.user_data.database.migration
+
+import app.cash.sqldelight.db.SqlDriver
+import kotlinx.coroutines.runBlocking
+
+actual fun SqlDriver.migrationScope(block: suspend () -> Unit) {
+    runBlocking { block() }
+}

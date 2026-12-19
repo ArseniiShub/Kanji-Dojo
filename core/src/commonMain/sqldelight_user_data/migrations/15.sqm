@@ -1,0 +1,4 @@
+-- Text Analysis feature removed: drop its table.
+DROP TABLE IF EXISTS text_analysis;
+
+PRAGMA user_version = 16;

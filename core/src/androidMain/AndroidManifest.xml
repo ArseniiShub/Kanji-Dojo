@@ -9,7 +9,7 @@
     <application>
 
         <activity
-            android:name="ua.syt0r.kanji.core.sync.drive.DriveOAuthRedirectActivity"
+            android:name="io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthRedirectActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@android:style/Theme.Translucent.NoTitleBar">

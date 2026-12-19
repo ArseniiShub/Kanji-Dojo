@@ -4,7 +4,7 @@
     <application>
 
         <activity
-            android:name="ua.syt0r.kanji.presentation.screen.main.FdroidMainActivity"
+            android:name="io.github.arseniishub.kanjidojo.presentation.screen.main.FdroidMainActivity"
             android:exported="true"
             android:launchMode="singleInstance"
             android:theme="@style/KanjiDojoBaseTheme.AppTheme">
@@ -12,16 +12,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data android:scheme="kanji-dojo" />
             </intent-filter>
 
         </activity>

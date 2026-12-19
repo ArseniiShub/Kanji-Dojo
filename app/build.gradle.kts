@@ -11,7 +11,7 @@ kotlin {
 
 android {
 
-    namespace = "ua.syt0r.kanji"
+    namespace = "io.github.arseniishub.kanjidojo"
 
     compileSdk = 37
     // Compose 1.13 Android artifacts require the 37.1+ minor SDK release.

@@ -23,7 +23,7 @@ kotlin {
     if (!androidOnly) jvm()
 
     android {
-        namespace = "ua.syt0r.kanji.core"
+        namespace = "io.github.arseniishub.kanjidojo.core"
         // Compose 1.13 Android artifacts require the 37.1+ minor SDK release.
         compileSdk {
             version = release(37) {
@@ -118,7 +118,7 @@ kotlin {
 
 compose.resources {
     generateResClass = always
-    packageOfResClass = "ua.syt0r.kanji"
+    packageOfResClass = "io.github.arseniishub.kanjidojo"
     publicResClass = true
 }
 
@@ -128,11 +128,11 @@ sqldelight {
     linkSqlite = true
     databases {
         create("AppDataDatabase") {
-            packageName.set("ua.syt0r.kanji.core.app_data.db")
+            packageName.set("io.github.arseniishub.kanjidojo.core.app_data.db")
             srcDirs("src/commonMain/sqldelight_app_data")
         }
         create("UserDataDatabase") {
-            packageName.set("ua.syt0r.kanji.core.user_data.db")
+            packageName.set("io.github.arseniishub.kanjidojo.core.user_data.db")
             srcDirs("src/commonMain/sqldelight_user_data")
         }
     }
@@ -140,7 +140,7 @@ sqldelight {
 
 buildConfig {
 
-    packageName = "ua.syt0r.kanji"
+    packageName = "io.github.arseniishub.kanjidojo"
 
     buildConfigField("versionCode", AppVersion.versionCode.toLong())
     buildConfigField("versionName", AppVersion.versionName)

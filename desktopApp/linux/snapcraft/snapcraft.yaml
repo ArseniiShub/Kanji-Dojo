@@ -13,9 +13,9 @@ description: |
 
 license: GPL-3.0+
 
-source-code: https://github.com/syt0r/Kanji-Dojo
-issues: [https://github.com/syt0r/Kanji-Dojo/issues]
-contact: [shuliak.yaroslav@gmail.com]
+source-code: https://github.com/ArseniiShub/Kanji-Dojo
+issues: [https://github.com/ArseniiShub/Kanji-Dojo/issues]
+contact: [arseniishub@gmail.com]
 
 base: core22
 version: '1.7'
