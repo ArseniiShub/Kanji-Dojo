@@ -1,4 +1,4 @@
--- vocab_sense_kanji_restriction (1143 rows), columns: sense_id, reading
+-- vocab_sense_kanji_restriction (1143 rows), columns: sense_id, kanji
 INSERT INTO vocab_sense_kanji_restriction VALUES (19218, '留める');
 INSERT INTO vocab_sense_kanji_restriction VALUES (19219, '留める');
 INSERT INTO vocab_sense_kanji_restriction VALUES (19220, '留める');

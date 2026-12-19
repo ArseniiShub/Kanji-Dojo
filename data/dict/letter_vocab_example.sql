@@ -1,4 +1,4 @@
--- letter_vocab_example (18564 rows), columns: letter, vocab_id, kanji, kana
+-- letter_vocab_example (18564 rows), columns: letter, entry_id, kanji, kana
 INSERT INTO letter_vocab_example VALUES ('い', 1191730, '家', 'いえ');
 INSERT INTO letter_vocab_example VALUES ('う', 1390930, '洗う', 'あらう');
 INSERT INTO letter_vocab_example VALUES ('う', 1524590, '妹', 'いもうと');

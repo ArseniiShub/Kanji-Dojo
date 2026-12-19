@@ -31,8 +31,9 @@ data class DetailedVocabSense(
     val partOfSpeechList: List<String>,
     val readings: List<DetailedVocabReading>,
     /**
-     * JMdict miscellaneous tags carried by the sense (e.g. "sl", "vulg");
-     * read for the vulgar register badge.
+     * Miscellaneous tags carried by the sense; only "vulg" survives in the
+     * asset — the other JMdict register tags were never read and were pruned.
+     * Read for the vulgar register badge.
      */
     val miscellaneous: Set<String> = emptySet(),
 )

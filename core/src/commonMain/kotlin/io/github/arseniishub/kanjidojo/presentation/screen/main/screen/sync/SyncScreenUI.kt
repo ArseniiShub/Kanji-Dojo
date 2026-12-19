@@ -25,7 +25,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -54,6 +53,7 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCl
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCloudConflict
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCloudDownload
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCloudError
+import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCloudOff
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.SyncCloudUpload
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.theme.errorColors
@@ -220,8 +220,12 @@ private fun ConnectedListItem(onDisconnect: () -> Unit) {
         },
         content = { Text(strings.connectedTitle) },
         trailingContent = {
-            TextButton(onClick = onDisconnect) {
-                Text(strings.disconnectButton)
+            IconButton(onClick = onDisconnect) {
+                Icon(
+                    ExtraIcons.SyncCloudOff,
+                    strings.disconnectButton,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
             }
         },
     )

@@ -1,18 +1,13 @@
 package io.github.arseniishub.kanjidojo.core.appData.data
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-@kotlinx.serialization.Serializable
-data class FuriganaDBEntity(
-    @SerialName("t") val text: String,
-    @SerialName("a") val annotation: String? = null,
-)
+data class FuriganaDBEntity(val text: String, val annotation: String? = null)
 
 object FuriganaDBEntityCreator {
-    fun fromJsonString(string: String): List<FuriganaDBEntity> = Json.decodeFromString(string)
+    // stored format: [["text", "reading"], ["plain"]] — a segment is a
+    // [text] pair, or a [text, reading] pair
+    fun fromJsonString(string: String): List<FuriganaDBEntity> = Json.decodeFromString<List<List<String>>>(string)
+        .map { FuriganaDBEntity(text = it[0], annotation = it.getOrNull(1)) }
 }
-
-fun List<FuriganaDBEntity>.asJsonString(): String = Json.encodeToString(this)

@@ -1,4 +1,3 @@
-PRAGMA user_version = 62;
 CREATE TABLE character_stroke(
     character       TEXT NOT NULL,
     stroke_number   INTEGER  NOT NULL,
@@ -12,10 +11,10 @@ CREATE TABLE kanji_classification(
     PRIMARY KEY (kanji, class)
 );
 
-CREATE TABLE kanji_data(
+CREATE TABLE kanji_metadata(
     kanji TEXT NOT NULL PRIMARY KEY,
     frequency  INTEGER,
-    variantFamily TEXT
+    variant_family TEXT
 );
 
 CREATE TABLE kanji_meaning(
@@ -42,16 +41,16 @@ CREATE TABLE kanji_reading(
 
 CREATE TABLE letter_vocab_example(
     letter      TEXT NOT NULL,
-    vocab_id    INTEGER NOT NULL,
+    entry_id    INTEGER NOT NULL,
     kanji       TEXT,
     kana        TEXT NOT NULL,
-    PRIMARY KEY (letter, vocab_id, kanji, kana)
+    PRIMARY KEY (letter, entry_id, kanji, kana)
 );
 
 CREATE TABLE radical(
-    radical      TEXT NOT NULL,
-    strokesCount INTEGER  NOT NULL,
-    PRIMARY KEY (radical, strokesCount)
+    radical       TEXT NOT NULL,
+    strokes_count INTEGER NOT NULL,
+    PRIMARY KEY (radical, strokes_count)
 );
 
 CREATE TABLE sense_note (
@@ -62,10 +61,9 @@ CREATE TABLE sense_note (
 );
 
 CREATE TABLE sentence(
-    tatoeba_id INTEGER PRIMARY KEY NOT NULL,
+    id INTEGER PRIMARY KEY NOT NULL,
     sentence TEXT NOT NULL,
     translation TEXT NOT NULL,
-    score REAL NOT NULL,
     furigana TEXT NOT NULL
 );
 
@@ -78,16 +76,15 @@ CREATE TABLE similar_sense (
 );
 
 CREATE TABLE vocab_deck_card(
-    jmdict_seq INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
     kanji TEXT,
     kana TEXT NOT NULL,
     definition TEXT,
-    priority INTEGER,
     deck TEXT NOT NULL,
-    PRIMARY KEY (jmdict_seq, kanji, kana, deck)
+    PRIMARY KEY (entry_id, kanji, kana, deck)
 );
 
-CREATE TABLE vocab_entity(
+CREATE TABLE part_of_speech_explanation(
     name TEXT NOT NULL,
     explanation TEXT NOT NULL,
     PRIMARY KEY(name, explanation)
@@ -120,13 +117,6 @@ CREATE TABLE vocab_kana_information (
     FOREIGN KEY (element_id) REFERENCES vocab_kana_element(element_id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_kana_priority (
-    element_id INTEGER NOT NULL,
-    priority TEXT NOT NULL,
-    PRIMARY KEY(element_id, priority),
-    FOREIGN KEY (element_id) REFERENCES vocab_kana_element(element_id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_kana_restriction (
     element_id INTEGER NOT NULL,
     restricted_kanji TEXT NOT NULL,
@@ -149,60 +139,16 @@ CREATE TABLE vocab_kanji_information (
     FOREIGN KEY (element_id) REFERENCES vocab_kanji_element(element_id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_kanji_priority (
-    element_id INTEGER NOT NULL,
-    priority TEXT NOT NULL,
-    PRIMARY KEY(element_id, priority),
-    FOREIGN KEY (element_id) REFERENCES vocab_kanji_element(element_id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_sense (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL, sense_order INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (entry_id) REFERENCES vocab_entry(id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_sense_antonym (
-    sense_id INTEGER NOT NULL,
-    antonym TEXT NOT NULL,
-    PRIMARY KEY(sense_id, antonym),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_cross_reference (
-    sense_id INTEGER NOT NULL,
-    reading TEXT NOT NULL,
-    PRIMARY KEY(sense_id, reading),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_dialect (
-    sense_id INTEGER NOT NULL,
-    dialect TEXT NOT NULL,
-    PRIMARY KEY(sense_id, dialect),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_field (
-    sense_id INTEGER NOT NULL,
-    field_name TEXT NOT NULL,
-    PRIMARY KEY(sense_id, field_name),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_sense_gloss (
     sense_id INTEGER NOT NULL,
     gloss_text TEXT NOT NULL,
-    language TEXT DEFAULT 'eng',
-    type TEXT DEFAULT NULL,
     PRIMARY KEY(sense_id, gloss_text),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_information (
-    sense_id INTEGER NOT NULL,
-    information TEXT NOT NULL,
-    PRIMARY KEY(sense_id, information),
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
@@ -215,8 +161,8 @@ CREATE TABLE vocab_sense_kana_restriction (
 
 CREATE TABLE vocab_sense_kanji_restriction (
     sense_id INTEGER NOT NULL,
-    reading TEXT NOT NULL,
-    PRIMARY KEY(sense_id, reading),
+    kanji TEXT NOT NULL,
+    PRIMARY KEY(sense_id, kanji),
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
@@ -237,7 +183,7 @@ CREATE TABLE vocab_sense_part_of_speech (
 CREATE TABLE vocab_word_example(
             entry_id INTEGER NOT NULL,
             rank INTEGER NOT NULL,
-            tatoeba_id INTEGER NOT NULL,
+            sentence_id INTEGER NOT NULL,
             PRIMARY KEY (entry_id, rank)
         );
 

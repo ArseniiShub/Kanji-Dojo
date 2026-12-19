@@ -82,6 +82,11 @@ private val GLYPH_CANCELED: PathBuilder.() -> Unit = {
     lineTo(9.4f, 15.1f)
 }
 
+private val GLYPH_DISCONNECT: PathBuilder.() -> Unit = {
+    moveTo(4.6f, 4.6f)
+    lineTo(19.4f, 19.4f)
+}
+
 private fun syncCloudIcon(name: String, glyph: (PathBuilder.() -> Unit)?): ImageVector = Builder(
     name = name,
     defaultWidth = 24.0.dp,
@@ -137,6 +142,10 @@ val ExtraIcons.SyncCloudConflict: ImageVector by lazy {
 
 val ExtraIcons.SyncCloudCanceled: ImageVector by lazy {
     syncCloudIcon("SyncCloudCanceled", GLYPH_CANCELED)
+}
+
+val ExtraIcons.SyncCloudOff: ImageVector by lazy {
+    syncCloudIcon("SyncCloudOff", GLYPH_DISCONNECT)
 }
 
 val ExtraIcons.SyncCloud: ImageVector by lazy {

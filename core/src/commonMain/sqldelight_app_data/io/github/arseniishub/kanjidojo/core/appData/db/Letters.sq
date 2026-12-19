@@ -6,15 +6,15 @@ CREATE TABLE character_stroke(
 );
 
 CREATE TABLE radical(
-    radical      TEXT NOT NULL,
-    strokesCount INTEGER  NOT NULL,
-    PRIMARY KEY (radical, strokesCount)
+    radical       TEXT NOT NULL,
+    strokes_count INTEGER NOT NULL,
+    PRIMARY KEY (radical, strokes_count)
 );
 
-CREATE TABLE kanji_data(
+CREATE TABLE kanji_metadata(
     kanji TEXT NOT NULL PRIMARY KEY,
     frequency  INTEGER,
-    variantFamily TEXT
+    variant_family TEXT
 );
 
 CREATE TABLE kanji_reading(
@@ -39,10 +39,10 @@ CREATE TABLE kanji_classification(
 
 CREATE TABLE letter_vocab_example(
     letter      TEXT NOT NULL,
-    vocab_id    INTEGER NOT NULL,
+    entry_id    INTEGER NOT NULL,
     kanji       TEXT,
     kana        TEXT NOT NULL,
-    PRIMARY KEY (letter, vocab_id, kanji, kana)
+    PRIMARY KEY (letter, entry_id, kanji, kana)
 );
 
 getVocabExamplesForLetter:
@@ -84,8 +84,8 @@ SELECT meaning FROM kanji_meaning WHERE kanji = ? ORDER BY priority;
 getKanjiReadings:
 SELECT * FROM kanji_reading WHERE kanji = ?;
 
-getKanjiData:
-SELECT * FROM kanji_data WHERE kanji = ?;
+getKanjiMetadata:
+SELECT * FROM kanji_metadata WHERE kanji = ?;
 
 getRadicals:
 SELECT * FROM radical;

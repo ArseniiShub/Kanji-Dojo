@@ -1,4 +1,4 @@
--- vocab_word_example (232299 rows), columns: entry_id, rank, tatoeba_id
+-- vocab_word_example (232299 rows), columns: entry_id, rank, sentence_id
 INSERT INTO vocab_word_example VALUES (1000110, 1, 121507);
 INSERT INTO vocab_word_example VALUES (1000110, 2, 162365);
 INSERT INTO vocab_word_example VALUES (1000110, 3, 161027);

@@ -1,4 +1,4 @@
--- radical (225 rows), columns: radical, strokesCount
+-- radical (225 rows), columns: radical, strokes_count
 INSERT INTO radical VALUES ('一', 1);
 INSERT INTO radical VALUES ('丶', 1);
 INSERT INTO radical VALUES ('乙', 1);

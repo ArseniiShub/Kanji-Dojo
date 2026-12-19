@@ -17,13 +17,6 @@ CREATE TABLE vocab_kanji_information (
     FOREIGN KEY (element_id) REFERENCES vocab_kanji_element(element_id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_kanji_priority (
-    element_id INTEGER NOT NULL,
-    priority TEXT NOT NULL,
-    PRIMARY KEY(element_id, priority),
-    FOREIGN KEY (element_id) REFERENCES vocab_kanji_element(element_id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_kana_element (
     element_id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL,
@@ -47,13 +40,6 @@ CREATE TABLE vocab_kana_information (
     FOREIGN KEY (element_id) REFERENCES vocab_kana_element(element_id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_kana_priority (
-    element_id INTEGER NOT NULL,
-    priority TEXT NOT NULL,
-    PRIMARY KEY(element_id, priority),
-    FOREIGN KEY (element_id) REFERENCES vocab_kana_element(element_id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_sense (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL,
@@ -67,8 +53,8 @@ CREATE TABLE vocab_sense (
 
 CREATE TABLE vocab_sense_kanji_restriction (
     sense_id INTEGER NOT NULL,
-    reading TEXT NOT NULL,
-    PRIMARY KEY(sense_id, reading),
+    kanji TEXT NOT NULL,
+    PRIMARY KEY(sense_id, kanji),
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
@@ -86,27 +72,6 @@ CREATE TABLE vocab_sense_part_of_speech (
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_sense_cross_reference (
-    sense_id INTEGER NOT NULL,
-    reading TEXT NOT NULL,
-    PRIMARY KEY(sense_id, reading),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_antonym (
-    sense_id INTEGER NOT NULL,
-    antonym TEXT NOT NULL,
-    PRIMARY KEY(sense_id, antonym),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
-CREATE TABLE vocab_sense_field (
-    sense_id INTEGER NOT NULL,
-    field_name TEXT NOT NULL,
-    PRIMARY KEY(sense_id, field_name),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_sense_miscellaneous (
     sense_id INTEGER NOT NULL,
     miscellaneous_info TEXT NOT NULL,
@@ -114,38 +79,21 @@ CREATE TABLE vocab_sense_miscellaneous (
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_sense_dialect (
-    sense_id INTEGER NOT NULL,
-    dialect TEXT NOT NULL,
-    PRIMARY KEY(sense_id, dialect),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
 CREATE TABLE vocab_sense_gloss (
     sense_id INTEGER NOT NULL,
     gloss_text TEXT NOT NULL,
-    language TEXT DEFAULT 'eng',
-    type TEXT DEFAULT NULL,
     PRIMARY KEY(sense_id, gloss_text),
     FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
 );
 
-CREATE TABLE vocab_sense_information (
-    sense_id INTEGER NOT NULL,
-    information TEXT NOT NULL,
-    PRIMARY KEY(sense_id, information),
-    FOREIGN KEY (sense_id) REFERENCES vocab_sense(id) ON DELETE CASCADE
-);
-
 CREATE TABLE sentence(
-    tatoeba_id INTEGER PRIMARY KEY NOT NULL,
+    id INTEGER PRIMARY KEY NOT NULL,
     sentence TEXT NOT NULL,
     translation TEXT NOT NULL,
-    score REAL NOT NULL,
     furigana TEXT NOT NULL
 );
 
-CREATE TABLE vocab_entity(
+CREATE TABLE part_of_speech_explanation(
     name TEXT NOT NULL,
     explanation TEXT NOT NULL,
     PRIMARY KEY(name, explanation)
@@ -159,13 +107,12 @@ CREATE TABLE vocab_furigana(
 );
 
 CREATE TABLE vocab_deck_card(
-    jmdict_seq INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
     kanji TEXT,
     kana TEXT NOT NULL,
     definition TEXT,
-    priority INTEGER,
     deck TEXT NOT NULL,
-    PRIMARY KEY (jmdict_seq, kanji, kana, deck)
+    PRIMARY KEY (entry_id, kanji, kana, deck)
 );
 
 getVocabDeckCardsCount:
@@ -189,15 +136,12 @@ getVocabKanjiElementsWithDetails:
 WITH
     KanjiReadings AS (SELECT * FROM vocab_kanji_element WHERE entry_id = :wordId),
     KanjiElements AS (SELECT element_id FROM KanjiReadings),
-    KanjiInformations AS (SELECT * FROM vocab_kanji_information WHERE element_id IN KanjiElements),
-    KanjiPriorities AS (SELECT * FROM vocab_kanji_priority WHERE element_id IN KanjiElements)
+    KanjiInformations AS (SELECT * FROM vocab_kanji_information WHERE element_id IN KanjiElements)
 SELECT KanjiReadings.element_id,
        KanjiReadings.reading,
-       group_concat(KanjiInformations.information, :delimiter) AS informations,
-       group_concat(KanjiPriorities.priority, :delimiter)      AS priorities
+       group_concat(KanjiInformations.information, :delimiter) AS informations
 FROM KanjiReadings
          LEFT JOIN KanjiInformations ON KanjiReadings.element_id = KanjiInformations.element_id
-         LEFT JOIN KanjiPriorities ON KanjiReadings.element_id = KanjiPriorities.priority
 GROUP BY KanjiReadings.element_id;
 
 getVocabKanaElementsWithDetails:
@@ -205,17 +149,14 @@ WITH
     KanaReadings AS (SELECT * FROM vocab_kana_element WHERE entry_id = :wordId),
     KanaElements AS (SELECT element_id FROM KanaReadings),
     KanaRestrictions AS (SELECT * FROM vocab_kana_restriction WHERE element_id IN KanaElements),
-    KanaInformations AS (SELECT * FROM vocab_kana_information WHERE element_id IN KanaElements),
-    KanaPriorities AS (SELECT * FROM vocab_kana_priority WHERE element_id IN KanaElements)
+    KanaInformations AS (SELECT * FROM vocab_kana_information WHERE element_id IN KanaElements)
 SELECT KanaReadings.element_id,
        KanaReadings.reading,
        group_concat(KanaInformations.information, :delimiter)      AS informations,
-       group_concat(KanaPriorities.priority, :delimiter)           AS priorities,
        KanaReadings.no_kanji,
        group_concat(KanaRestrictions.restricted_kanji, :delimiter) AS restricted_kanji
 FROM KanaReadings
          LEFT JOIN KanaInformations ON KanaReadings.element_id = KanaInformations.element_id
-         LEFT JOIN KanaPriorities ON KanaReadings.element_id = KanaPriorities.element_id
          LEFT JOIN KanaRestrictions ON KanaReadings.element_id = KanaRestrictions.element_id
 WHERE KanaReadings.element_id IN KanaElements
 GROUP BY KanaReadings.element_id;
@@ -274,13 +215,14 @@ GROUP BY entry_id;
 -- Senses come back in curated display order (vocab_sense.sense_order, a 1..N
 -- per-entry position curated in curation/); the id tiebreaker keeps the order
 -- deterministic for entries that were never curated. The Miscellaneous CTE
--- carries the JMdict register tags (sl/net-sl/vulg/...) the info screen renders
--- as badges — previously stored in the asset but never read by the app.
+-- carries the vulgar tag only — the info screen reads nothing else from it
+-- (the other JMdict register tags were never read and were pruned from the
+-- asset).
 getVocabSensesWithDetails:
 WITH
     Senses AS (SELECT id, entry_id, sense_order FROM vocab_sense WHERE entry_id IN :words),
     SenseIds AS (SELECT id FROM Senses),
-    KanjiRestrictions AS (SELECT sense_id, GROUP_CONCAT(reading, :delimiter) AS kanji_restrictions
+    KanjiRestrictions AS (SELECT sense_id, GROUP_CONCAT(kanji, :delimiter) AS kanji_restrictions
                           FROM vocab_sense_kanji_restriction
                           WHERE sense_id IN SenseIds
                           GROUP BY sense_id),
@@ -297,16 +239,12 @@ WITH
                        GROUP BY sense_id),
     UngroupedPos AS (SELECT sense_id, part_of_speech, explanation
                      FROM vocab_sense_part_of_speech
-                              INNER JOIN vocab_entity ON part_of_speech = name
+                              INNER JOIN part_of_speech_explanation ON part_of_speech = name
                      WHERE sense_id IN SenseIds
                      ORDER BY vocab_sense_part_of_speech.rowid),
     GroupedPos AS (SELECT sense_id, GROUP_CONCAT(explanation, :delimiter) AS explanations
                    FROM UngroupedPos
                    GROUP BY sense_id),
-    Informations AS (SELECT sense_id, GROUP_CONCAT(information, :delimiter) AS info
-                     FROM vocab_sense_information
-                     WHERE sense_id IN SenseIds
-                     GROUP BY sense_id),
     Miscellaneous AS (SELECT sense_id, GROUP_CONCAT(miscellaneous_info, :delimiter) AS misc
                       FROM vocab_sense_miscellaneous
                       WHERE sense_id IN SenseIds
@@ -317,14 +255,12 @@ SELECT Senses.entry_id,
        KanaRestrictions.kana_restrictions,
        GroupedGlosses.glosses,
        GroupedPos.explanations,
-       Informations.info,
        Miscellaneous.misc
 FROM Senses
          LEFT JOIN KanjiRestrictions ON Senses.id = KanjiRestrictions.sense_id
          LEFT JOIN KanaRestrictions ON Senses.id = KanaRestrictions.sense_id
          LEFT JOIN GroupedGlosses ON Senses.id = GroupedGlosses.sense_id
          LEFT JOIN GroupedPos ON Senses.id = GroupedPos.sense_id
-         LEFT JOIN Informations ON Senses.id = Informations.sense_id
          LEFT JOIN Miscellaneous ON Senses.id = Miscellaneous.sense_id
 ORDER BY Senses.entry_id, Senses.sense_order, Senses.id;
 
@@ -341,7 +277,7 @@ getSentencesWithText:
 SELECT sentence, translation, furigana
 FROM sentence
 WHERE sentence LIKE '%' || :text || '%'
-ORDER BY score
+ORDER BY id
 LIMIT :offset, :limit;
 
 -- Frozen example sentences: per entry, the first 30 sentences as of the
@@ -352,14 +288,14 @@ LIMIT :offset, :limit;
 CREATE TABLE vocab_word_example(
     entry_id INTEGER NOT NULL,
     rank INTEGER NOT NULL,
-    tatoeba_id INTEGER NOT NULL,
+    sentence_id INTEGER NOT NULL,
     PRIMARY KEY (entry_id, rank)
 );
 
 getVocabWordExamples:
 SELECT sentence, translation, furigana
 FROM vocab_word_example w
-JOIN sentence s ON s.tatoeba_id = w.tatoeba_id
+JOIN sentence s ON s.id = w.sentence_id
 WHERE w.entry_id = :entry
 ORDER BY w.rank
 LIMIT :offset, :cap;
@@ -424,7 +360,7 @@ WHERE sense_id IN :senseIds;
 -- Per-sense kanji restrictions, for member spelling resolution: a sense with
 -- exactly one restriction shows that spelling, not the entry's first one.
 getSenseKanjiRestrictions:
-SELECT sense_id, reading
+SELECT sense_id, kanji
 FROM vocab_sense_kanji_restriction
 WHERE sense_id IN :senseIds;
 

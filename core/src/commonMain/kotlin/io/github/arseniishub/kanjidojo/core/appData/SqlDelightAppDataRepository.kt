@@ -82,17 +82,17 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
     }
 
     override suspend fun getData(kanji: String): KanjiData? = lettersQuery {
-        getKanjiData(kanji).executeAsOneOrNull()?.run {
+        getKanjiMetadata(kanji).executeAsOneOrNull()?.run {
             KanjiData(
                 kanji = kanji,
                 frequency = frequency?.toInt(),
-                variantFamily = variantFamily,
+                variantFamily = variant_family,
             )
         }
     }
 
     override suspend fun getRadicals(): List<RadicalData> = lettersQuery {
-        getRadicals().executeAsList().map { RadicalData(it.radical, it.strokesCount.toInt()) }
+        getRadicals().executeAsList().map { RadicalData(it.radical, it.strokes_count.toInt()) }
     }
 
     override suspend fun getCharactersWithRadicals(radicals: List<String>): List<String> = lettersQuery {
@@ -127,16 +127,16 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
     override suspend fun getWordExamples(letter: String): List<JapaneseWord> {
         val entries = lettersQuery { getVocabExamplesForLetter(letter).executeAsList() }
 
-        val wordIdList = entries.map { it.vocab_id }.toSet()
+        val wordIdList = entries.map { it.entry_id }.toSet()
         val vocabSenses = getWordSenses(wordIdList).associateBy { it.wordId }
 
         return vocabQuery {
             entries.map { entry ->
-                val sense = vocabSenses.getValue(entry.vocab_id)
+                val sense = vocabSenses.getValue(entry.entry_id)
                     .senseList.first()
 
                 JapaneseWord(
-                    id = entry.vocab_id,
+                    id = entry.entry_id,
                     reading = VocabReading(
                         kanjiReading = entry.kanji,
                         kanaReading = entry.kana,
@@ -333,7 +333,7 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
         }.groupBy { it.entry_id }.mapValues { (_, rows) -> rows.first().reading }
 
         suspend fun memberWord(entryId: Long, senseId: Long): JapaneseWord? {
-            val kanji = restrictions[senseId]?.singleOrNull()?.reading ?: firstKanji[entryId]
+            val kanji = restrictions[senseId]?.singleOrNull()?.kanji ?: firstKanji[entryId]
             return if (kanji != null) {
                 vocabQuery { getWord(id = entryId, kanaReading = null, kanjiReading = kanji) }
             } else {
@@ -412,7 +412,7 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
             .executeAsList()
             .map {
                 ImportDeckWord(
-                    id = it.jmdict_seq,
+                    id = it.entry_id,
                     kanji = it.kanji,
                     kana = it.kana,
                     meaning = it.definition,

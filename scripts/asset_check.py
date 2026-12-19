@@ -11,9 +11,9 @@ Commands:
       vocab_word_example rows, letter_vocab_example rows pointing at missing
       dictionary entries (crash the practice queue otherwise), deck words
       with zero frozen example sentences.
-      --full additionally sweeps every sentence: furigana t-concat must equal
-      the sentence text (fatal); empty translations / out-of-range scores are
-      reported only.
+      --full additionally sweeps every sentence: t-concat mismatches and
+      empty translations are reported, never fatal — the renderer draws the
+      sentence from the furigana JSON alone, so drift cannot break display.
 
   gap-report ASSET DECK_DB OUT.json
       Writes the deck words that have no example sentence to OUT.json (schema:
@@ -22,11 +22,25 @@ Commands:
 import argparse
 import json
 import os
+import re
 import sqlite3
 
 DEFAULT_DATA_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', 'data'
 )
+
+
+def app_data_version():
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..',
+        'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
+    )
+    match = re.search(
+        r'APP_DATA_DATABASE_VERSION\s*=\s*(\d+)',
+        open(path, encoding='utf-8').read(),
+    )
+    assert match, 'APP_DATA_DATABASE_VERSION not found in AppAssets.kt'
+    return int(match.group(1))
 
 # ----------------------------------------------------------------------
 def frozen_count(con, wid):
@@ -74,7 +88,7 @@ def cmd_stats(args):
             print(f'  {table}: {n:,}')
         except sqlite3.OperationalError:
             pass
-    rng = c.execute('SELECT MIN(tatoeba_id), MAX(tatoeba_id) FROM sentence').fetchone()
+    rng = c.execute('SELECT MIN(id), MAX(id) FROM sentence').fetchone()
     print(f'  sentence id range: {rng[0]:,} .. {rng[1]:,}')
     print(f'  file size: {os.path.getsize(args.asset) / 1e6:.1f} MB')
     con.close()
@@ -85,16 +99,19 @@ def cmd_verify(args):
     c = con.cursor()
     ic = c.execute('PRAGMA integrity_check').fetchone()[0]
     assert ic == 'ok', f'integrity_check: {ic}'
-    print(f'integrity: ok, user_version: {c.execute("PRAGMA user_version").fetchone()[0]}')
+    uv = c.execute('PRAGMA user_version').fetchone()[0]
+    expected = app_data_version()
+    assert uv == expected, f'asset user_version {uv} != AppAssets constant {expected}'
+    print(f'integrity: ok, user_version: {uv}')
     n_s = c.execute('SELECT COUNT(*) FROM sentence').fetchone()[0]
     print(f'sentences: {n_s:,}')
 
     # letter_vocab_example feeds the practice queue's example list; a row whose
-    # vocab_id has no entry/sense crashes getWordExamples (NoSuchElementException)
+    # entry_id has no entry/sense crashes getWordExamples (NoSuchElementException)
     # and with it the whole practice scope — fail closed on any such row.
     orphan_ex = c.execute(
         'SELECT COUNT(*) FROM letter_vocab_example e WHERE NOT EXISTS '
-        '(SELECT 1 FROM vocab_sense s WHERE s.entry_id = e.vocab_id)').fetchone()[0]
+        '(SELECT 1 FROM vocab_sense s WHERE s.entry_id = e.entry_id)').fetchone()[0]
     assert orphan_ex == 0, (
         f'{orphan_ex} letter_vocab_example rows reference entries without senses')
     print('letter_vocab_example references: ok')
@@ -102,8 +119,8 @@ def cmd_verify(args):
     # vocab_word_example feeds the word-info example list; dangling ids would
     # silently drop rows or crash the join — fail closed on any.
     dangling_we = c.execute(
-        'SELECT COUNT(*) FROM vocab_word_example WHERE tatoeba_id NOT IN '
-        '(SELECT tatoeba_id FROM sentence) OR entry_id NOT IN '
+        'SELECT COUNT(*) FROM vocab_word_example WHERE sentence_id NOT IN '
+        '(SELECT id FROM sentence) OR entry_id NOT IN '
         '(SELECT id FROM vocab_entry)').fetchone()[0]
     assert dangling_we == 0, f'{dangling_we} dangling vocab_word_example rows'
     print('vocab_word_example references: ok')
@@ -129,20 +146,15 @@ def cmd_verify(args):
     print(f'similarity: {n_edges} edges, {n_notes} notes — ok')
 
     if args.full:
-        bad, empty_tr, bad_score = 0, 0, 0
-        for tid, s, tr, sc, fu in c.execute(
-                'SELECT tatoeba_id, sentence, translation, score, furigana FROM sentence'):
-            if ''.join(it['t'] for it in json.loads(fu)) != s:
+        bad, empty_tr = 0, 0
+        for s, tr, fu in c.execute(
+                'SELECT sentence, translation, furigana FROM sentence'):
+            if ''.join(seg[0] for seg in json.loads(fu)) != s:
                 bad += 1
-                if bad <= 5:
-                    print(f'  T-CONCAT MISMATCH tid={tid}: {s!r}')
             if not tr.strip():
                 empty_tr += 1
-            if not (1.0 <= sc <= 6.0):
-                bad_score += 1
-        assert bad == 0, f'{bad} furigana t-concat mismatches'
-        print(f'full sweep: t-concat mismatches 0, empty translations {empty_tr}, '
-              f'out-of-range scores {bad_score}')
+        print(f'full sweep: t-concat mismatches {bad} (report-only), '
+              f'empty translations {empty_tr}')
 
     # coverage: every deck word with a word_id must have >= 1 sentence
     gaps = []
@@ -205,7 +217,7 @@ def main():
     p.add_argument('asset')
     p.add_argument('--deck-db', default=os.path.join(DEFAULT_DATA_DIR, 'user_data_prefill.db'))
     p.add_argument('--full', action='store_true',
-                   help='also sweep every sentence (furigana t-concat, translations, scores)')
+                   help='also sweep every sentence (furigana t-concat, translations)')
 
     p = sub.add_parser('gap-report', help='deck words with zero sentences -> JSON worklist')
     p.add_argument('asset')

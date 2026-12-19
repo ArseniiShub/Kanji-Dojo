@@ -10,6 +10,7 @@ and moved into place only after validation passes.
 """
 import argparse
 import os
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -17,6 +18,24 @@ import tempfile
 DICT_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'dict'
 )
+
+
+def app_data_version():
+    # The Kotlin constant is the single source of truth for the data version.
+    # The app compares the asset file's user_version against it on every
+    # launch and re-copies the whole asset on mismatch — so the built asset
+    # must carry exactly this version, or every launch re-copies it.
+    path = os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..',
+        'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
+    )
+    match = re.search(
+        r'APP_DATA_DATABASE_VERSION\s*=\s*(\d+)',
+        open(path, encoding='utf-8').read(),
+    )
+    if not match:
+        raise SystemExit('APP_DATA_DATABASE_VERSION not found in AppAssets.kt')
+    return int(match.group(1))
 
 
 def main():
@@ -38,6 +57,7 @@ def main():
     try:
         con = sqlite3.connect(tmp)
         con.executescript(schema)
+        con.execute(f'PRAGMA user_version = {app_data_version()}')
         total = 0
         for name in table_files:
             sql = open(os.path.join(args.dict_dir, name), encoding='utf-8').read()
