@@ -128,11 +128,11 @@ sqldelight {
     linkSqlite = true
     databases {
         create("AppDataDatabase") {
-            packageName.set("io.github.arseniishub.kanjidojo.core.app_data.db")
+            packageName.set("io.github.arseniishub.kanjidojo.core.appData.db")
             srcDirs("src/commonMain/sqldelight_app_data")
         }
         create("UserDataDatabase") {
-            packageName.set("io.github.arseniishub.kanjidojo.core.user_data.db")
+            packageName.set("io.github.arseniishub.kanjidojo.core.userData.db")
             srcDirs("src/commonMain/sqldelight_user_data")
         }
     }
@@ -145,7 +145,7 @@ buildConfig {
     buildConfigField("versionCode", AppVersion.versionCode.toLong())
     buildConfigField("versionName", AppVersion.versionName)
     buildConfigField("appDataAssetName", AppAssets.AppDataAssetFileName)
-    buildConfigField("appDataDatabaseVersion", AppAssets.AppDataDatabaseVersion)
+    buildConfigField("appDataDatabaseVersion", AppAssets.APP_DATA_DATABASE_VERSION)
 
     val kanaVoiceFieldName = "kanaVoiceAssetName"
 

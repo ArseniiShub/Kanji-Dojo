@@ -27,7 +27,7 @@ fun AnimatedKanji(
     strokes: List<Path>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    strokeWidth: Float = StrokeWidth
+    strokeWidth: Float = STROKE_WIDTH
 ) {
 
     val strokesToDraw = remember { mutableStateOf(strokes) }
@@ -99,7 +99,7 @@ fun AnimatedStroke(
     drawProgress: () -> Float,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    strokeWidth: Float = StrokeWidth,
+    strokeWidth: Float = STROKE_WIDTH,
     strokeAlpha: () -> Float = { 1f }
 ) {
 

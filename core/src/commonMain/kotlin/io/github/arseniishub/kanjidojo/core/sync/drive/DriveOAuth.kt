@@ -20,7 +20,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import io.github.arseniishub.kanjidojo.core.NetworkClients
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlin.random.Random
 import kotlin.time.Clock
 

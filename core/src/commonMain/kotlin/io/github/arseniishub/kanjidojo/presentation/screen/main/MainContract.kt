@@ -3,7 +3,7 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.sync.SyncConflictResolveStrategy
-import io.github.arseniishub.kanjidojo.core.user_data.database.DatabaseMigrationState
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
 
 interface MainContract {
 

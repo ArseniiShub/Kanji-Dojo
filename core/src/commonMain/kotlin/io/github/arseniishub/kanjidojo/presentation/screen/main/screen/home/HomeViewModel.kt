@@ -15,8 +15,8 @@ import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
 import io.github.arseniishub.kanjidojo.core.sync.SyncManager
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesDefaultHomeTab
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesDefaultHomeTab
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(

@@ -2,10 +2,10 @@ package io.github.arseniishub.kanjidojo.presentation.common
 
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
 import io.github.arseniishub.kanjidojo.core.srs.VocabPracticeType
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesLetterPracticeType
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesVocabPracticeType
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesLetterPracticeType
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesVocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_common.DisplayableEnum
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
 
 interface ScreenPracticeType : DisplayableEnum
 

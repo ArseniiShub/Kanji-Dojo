@@ -4,7 +4,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import io.github.arseniishub.kanjidojo.core.user_data.database.ReviewHistoryItem
+import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryItem
 import kotlin.time.Duration
 
 

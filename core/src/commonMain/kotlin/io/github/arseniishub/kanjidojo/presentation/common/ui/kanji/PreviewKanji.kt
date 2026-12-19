@@ -1,10 +1,10 @@
 package io.github.arseniishub.kanjidojo.presentation.common.ui.kanji
 
 import androidx.compose.ui.graphics.Path
-import io.github.arseniishub.kanjidojo.core.app_data.data.CharacterRadical
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
-import io.github.arseniishub.kanjidojo.core.app_data.data.VocabReading
-import io.github.arseniishub.kanjidojo.core.app_data.data.buildFuriganaString
+import io.github.arseniishub.kanjidojo.core.appData.data.CharacterRadical
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
+import io.github.arseniishub.kanjidojo.core.appData.data.buildFuriganaString
 import io.github.arseniishub.kanjidojo.core.svg.SvgCommandParser
 import io.github.arseniishub.kanjidojo.core.svg.SvgPathCreator
 import kotlin.random.Random

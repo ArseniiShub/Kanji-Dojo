@@ -7,11 +7,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 
-private const val ColorsInPalette = 10
-private val StrokeColorPalette: List<Color> = (0 until ColorsInPalette)
+private const val COLORS_IN_PALETTE = 10
+private val StrokeColorPalette: List<Color> = (0 until COLORS_IN_PALETTE)
     .asSequence()
     .map {
-        val hue = 360f / ColorsInPalette * it
+        val hue = 360f / COLORS_IN_PALETTE * it
         Color.hsv(hue, 0.67f, 0.9f)
     }
     .toList()

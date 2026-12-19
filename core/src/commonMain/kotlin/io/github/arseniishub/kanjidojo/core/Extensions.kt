@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlin.math.PI
@@ -90,4 +90,4 @@ fun <T> MutableSharedFlow<T>.launchWhenHasSubscribers(
         .launchIn(coroutineScope)
 }
 
-fun Instant.toLocalDateTime() = toLocalDateTime(TimeZone.currentSystemDefault())
+fun Instant.toLocalDateTime() = toLocalDateTime(TimeZoneContext.System.currentTimeZone())

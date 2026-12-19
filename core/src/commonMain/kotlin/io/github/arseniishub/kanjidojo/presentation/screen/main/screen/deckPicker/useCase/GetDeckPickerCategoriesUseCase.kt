@@ -1,0 +1,77 @@
+package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.useCase
+
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.WordClassification
+import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerCategory
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerLetterCategories
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.VocabDeckPickerDeck
+
+interface GetDeckPickerCategoriesUseCase {
+    suspend operator fun invoke(configuration: DeckPickerScreenConfiguration): List<DeckPickerCategory>
+}
+
+class DefaultGetDeckPickerCategoriesUseCase(
+    private val appDataRepository: AppDataRepository
+) : GetDeckPickerCategoriesUseCase {
+
+    override suspend fun invoke(
+        configuration: DeckPickerScreenConfiguration
+    ): List<DeckPickerCategory> {
+        return when (configuration) {
+            DeckPickerScreenConfiguration.Letters -> getLetterCategories()
+            DeckPickerScreenConfiguration.Vocab -> getVocabCategories()
+        }
+    }
+
+    private fun getLetterCategories(): List<DeckPickerCategory> {
+        return DeckPickerLetterCategories
+    }
+
+    private suspend fun getVocabCategories(): List<DeckPickerCategory> {
+        return listOf(
+            DeckPickerCategory(
+                title = { deckPicker.jltpTitle },
+                description = { deckPicker.jlptDescription(this) },
+                items = WordClassification.JLPT.all.map { jlpt ->
+                    VocabDeckPickerDeck(
+                        title = { deckPicker.jlptItem(jlpt.level) },
+                        classification = jlpt,
+                        wordsCount = appDataRepository.getImportDeckWordsCount(jlpt.dbValue)
+                    )
+                }
+            ),
+            DeckPickerCategory(
+                title = { deckPicker.vocabOtherTitle },
+                description = { deckPicker.vocabOtherDescription },
+                items = WordClassification.Other.all.zip(vocabOtherTitles).map { (clazz, title) ->
+                    VocabDeckPickerDeck(
+                        title = title,
+                        classification = clazz,
+                        wordsCount = appDataRepository.getImportDeckWordsCount(clazz.dbValue)
+                    )
+                }
+            )
+        )
+    }
+
+    companion object {
+        private val vocabOtherTitles = listOf<StringResolveScope<String>>(
+            { deckPicker.vocabDeckTitleTime },
+            { deckPicker.vocabDeckTitleWeek },
+            { deckPicker.vocabDeckTitleCommonVerbs },
+            { deckPicker.vocabDeckTitleColors },
+            { deckPicker.vocabDeckTitleRegularFood },
+            { deckPicker.vocabDeckTitleJapaneseFood },
+            { deckPicker.vocabDeckTitleGrammarTerms },
+            { deckPicker.vocabDeckTitleAnimals },
+            { deckPicker.vocabDeckTitleBody },
+            { deckPicker.vocabDeckTitleCommonPlaces },
+            { deckPicker.vocabDeckTitleCities },
+            { deckPicker.vocabDeckTitleTransport }
+        )
+
+    }
+
+}

@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
-import io.github.arseniishub.kanjidojo.core.sync.use_case.HandleSyncIntentUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.HandleSyncIntentUseCase
 
 interface SyncManager {
     val state: StateFlow<SyncFeatureState>

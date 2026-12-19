@@ -51,7 +51,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainerState
 import io.github.arseniishub.kanjidojo.presentation.common.JapaneseWordUI

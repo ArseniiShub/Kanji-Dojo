@@ -11,7 +11,7 @@ object DefaultTimeUtils : TimeUtils {
     }
 
     override fun getCurrentTime(): LocalDateTime {
-        return Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        return Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
     }
 
     override fun now(): Instant {

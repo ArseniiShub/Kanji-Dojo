@@ -8,7 +8,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.koin.compose.koinInject
-import io.github.arseniishub.kanjidojo.core.theme_manager.ThemeManager
+import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainScreen

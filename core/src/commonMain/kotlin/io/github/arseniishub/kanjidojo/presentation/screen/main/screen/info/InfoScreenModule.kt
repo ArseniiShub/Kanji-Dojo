@@ -2,9 +2,9 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
 import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.use_case.InfoLoadLetterStateUseCase
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.use_case.InfoLoadVocabStateUseCase
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.use_case.InfoMakeDeckEntryDueUseCase
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoLoadLetterStateUseCase
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoLoadVocabStateUseCase
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoMakeDeckEntryDueUseCase
 
 val infoScreenModule = module {
 

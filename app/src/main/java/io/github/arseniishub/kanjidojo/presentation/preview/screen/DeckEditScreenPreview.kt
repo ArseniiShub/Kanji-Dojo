@@ -7,12 +7,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.PreviewKanji
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditItemAction
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditScreenUI
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.LetterDeckEditListItem
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.MutableLetterDeckEditingState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditItemAction
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenContract.ScreenState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenUI
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.LetterDeckEditListItem
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.MutableLetterDeckEditingState
 
 
 @Composable

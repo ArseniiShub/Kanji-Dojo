@@ -3,24 +3,24 @@ package io.github.arseniishub.kanjidojo.di
 import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.coreModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.mainScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.daily_limit.dailyLimitScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_details.deckDetailsScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.deckEditScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.deckPickerScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit.dailyLimitScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.deckDetailsScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.deckEditScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.deckPickerScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.homeScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.commonDashboardComponentModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.generalDashboardScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.letters_dashboard.lettersDashboardScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.commonDashboardComponentModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.generalDashboardScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.lettersDashboardScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.searchScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.settingsScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.statsScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocab_dashboard.vocabDashboardScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.vocabDashboardScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.infoScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_letter.letterPracticeScreenModule
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_vocab.vocabPracticeScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.letterPracticeScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.vocabPracticeScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.syncScreenModule
 
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocab_card.vocabCardScreenModule
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.vocabCardScreenModule
 
 private val screenModules = listOf(
     mainScreenModule,

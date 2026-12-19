@@ -28,7 +28,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
 import io.github.arseniishub.kanjidojo.presentation.common.textDp
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.IndicatorCircle
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.RefreshableStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.YearMonth

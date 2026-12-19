@@ -43,7 +43,7 @@ import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.format
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
 import io.github.arseniishub.kanjidojo.core.toLocalDateTime
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesSyncDataInfo
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 import io.github.arseniishub.kanjidojo.presentation.common.CommonDateTimeFormat
 import io.github.arseniishub.kanjidojo.presentation.common.InvertedButton
 import io.github.arseniishub.kanjidojo.presentation.common.ScrollableScreenContainer
@@ -356,7 +356,7 @@ private fun SyncErrorListItem(
 
         is ApiRequestIssue.Other -> {
             title = strings.errorOtherTitle
-            message = (issue as? ApiRequestIssue.Other)?.throwable?.message
+            message = issue.throwable.message
                 ?: strings.errorOtherMessageFallback
             trailingIcon = null
             onClick = null

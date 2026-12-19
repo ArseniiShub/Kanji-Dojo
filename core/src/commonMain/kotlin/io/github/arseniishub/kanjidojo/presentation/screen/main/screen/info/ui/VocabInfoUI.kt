@@ -49,11 +49,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.baseline_open_in_new_24
-import io.github.arseniishub.kanjidojo.core.app_data.VocabSimilarGroup
-import io.github.arseniishub.kanjidojo.core.app_data.VocabSimilarMember
-import io.github.arseniishub.kanjidojo.core.app_data.VocabSimilarWords
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
-import io.github.arseniishub.kanjidojo.core.app_data.data.VocabReading
+import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarGroup
+import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarMember
+import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarWords
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
 import io.github.arseniishub.kanjidojo.core.japanese.isKanji
 import io.github.arseniishub.kanjidojo.info_manual_word_note
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem

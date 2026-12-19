@@ -159,7 +159,7 @@ fun SyncDialog(
 
                     is ApiRequestIssue.Other -> {
                         title = strings.errorUnexpectedErrorTitle
-                        message = (issue as? ApiRequestIssue.Other)?.throwable?.message
+                        message = issue.throwable.message
                             ?: strings.errorUnexpectedErrorMessage
                     }
                 }

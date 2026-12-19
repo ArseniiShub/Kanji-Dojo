@@ -16,9 +16,9 @@ import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.backup.BackupManager
 import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.github.arseniishub.kanjidojo.core.toLocalDateTime
-import io.github.arseniishub.kanjidojo.core.user_data.db.UserDataDatabase
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupMimeType
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BACKUP_MIME_TYPE
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenUI
@@ -71,7 +71,7 @@ object AndroidBackupScreenContent : BackupScreenContract.Content {
     ): AndroidBackupFilePicker {
         val fileCreateLauncher = onFileCreateCallback?.let { callback ->
             rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.CreateDocument(BackupMimeType)
+                contract = ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE)
             ) { callback.invoke(it.toFilePickResult()) }
         }
 
@@ -160,7 +160,7 @@ private class AndroidBackupFilePicker(
     }
 
     fun startSelectFileFlow() {
-        select!!.launch(arrayOf(BackupMimeType))
+        select!!.launch(arrayOf(BACKUP_MIME_TYPE))
     }
 
 }

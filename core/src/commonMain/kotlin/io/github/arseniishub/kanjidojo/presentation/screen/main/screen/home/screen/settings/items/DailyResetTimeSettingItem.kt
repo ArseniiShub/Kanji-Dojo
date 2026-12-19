@@ -28,7 +28,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.format
 import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.presentation.common.CommonTimeFormat
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString

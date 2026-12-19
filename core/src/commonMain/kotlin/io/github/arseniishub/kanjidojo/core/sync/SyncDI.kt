@@ -3,18 +3,18 @@ package io.github.arseniishub.kanjidojo.core.sync
 import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveSyncApi
-import io.github.arseniishub.kanjidojo.core.sync.use_case.ApplyRemoteSyncDataUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.CreateTrackingChangesSyncStateUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultApplyRemoteSyncDataUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultCreateTrackingChangesSyncStateUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultGetLocalSyncDataInfoUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultHandleSyncIntentUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultRefreshSyncStateUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.DefaultUploadSyncDataUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.GetLocalSyncDataInfoUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.HandleSyncIntentUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.RefreshSyncStateUseCase
-import io.github.arseniishub.kanjidojo.core.sync.use_case.UploadSyncDataUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.ApplyRemoteSyncDataUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.CreateTrackingChangesSyncStateUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultApplyRemoteSyncDataUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultCreateTrackingChangesSyncStateUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultGetLocalSyncDataInfoUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultHandleSyncIntentUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultRefreshSyncStateUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.DefaultUploadSyncDataUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.GetLocalSyncDataInfoUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.HandleSyncIntentUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.RefreshSyncStateUseCase
+import io.github.arseniishub.kanjidojo.core.sync.useCase.UploadSyncDataUseCase
 
 fun Module.addSyncDefinitions() {
 

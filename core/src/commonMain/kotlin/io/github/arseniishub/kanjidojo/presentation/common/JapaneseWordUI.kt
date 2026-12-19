@@ -9,9 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
-import io.github.arseniishub.kanjidojo.core.app_data.data.VocabReading
-import io.github.arseniishub.kanjidojo.core.app_data.data.formattedVocabDefinition
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
+import io.github.arseniishub.kanjidojo.core.appData.data.formattedVocabDefinition
 import io.github.arseniishub.kanjidojo.presentation.common.ui.ClickableFuriganaText
 import io.github.arseniishub.kanjidojo.presentation.common.ui.FuriganaText
 

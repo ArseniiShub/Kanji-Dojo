@@ -5,7 +5,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -32,8 +33,9 @@ class ReminderNotificationScheduler(
 
         Logger.d("Desired time [$desiredScheduleTime]")
 
-        val timeZone = TimeZone.currentSystemDefault()
-        val delay = desiredScheduleTime.toInstant(timeZone) - now.toInstant(timeZone)
+        val timeZone = TimeZoneContext.System.currentTimeZone()
+        val handler = TransitionHandler.USE_OFFSET_BEFORE
+        val delay = desiredScheduleTime.toInstant(timeZone, handler) - now.toInstant(timeZone, handler)
 
         workManger.enqueueUniqueWork(
             WORK_NAME,

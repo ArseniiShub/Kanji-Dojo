@@ -1,0 +1,55 @@
+package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.CharacterWriter
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.CharacterWriterDecorations
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeReviewState
+
+@Composable
+fun LetterPracticeWritingInputSection(
+    state: State<LetterPracticeReviewState.Writing>,
+    modifier: Modifier = Modifier
+) {
+
+    val writerState = remember { derivedStateOf { state.value.writerState.value } }
+
+    CharacterWriterDecorations(
+        modifier = modifier,
+        state = writerState
+    ) {
+
+        val transition = updateTransition(
+            targetState = writerState.value,
+            label = "Different Characters Transition"
+        )
+
+        transition.AnimatedContent(
+            modifier = Modifier.fillMaxSize(),
+            transitionSpec = {
+                ContentTransform(
+                    targetContentEnter = fadeIn(),
+                    initialContentExit = fadeOut()
+                )
+            }
+        ) { currentWriterState ->
+
+            CharacterWriter(
+                state = currentWriterState,
+                modifier = Modifier.fillMaxSize()
+            )
+
+        }
+
+    }
+
+}

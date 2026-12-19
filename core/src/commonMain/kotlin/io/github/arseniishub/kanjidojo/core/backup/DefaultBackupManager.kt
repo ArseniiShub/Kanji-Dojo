@@ -7,8 +7,8 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.user_data.database.UserDataDatabaseContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesBackupManager
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesBackupManager
 
 class DefaultBackupManager(
     private val userDataDatabaseManager: UserDataDatabaseContract.Manager,

@@ -4,9 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.DeckPickerScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.DeckPickerScreenUI
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.data.DeckPickerLetterCategories
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreenContract.ScreenState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreenUI
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerLetterCategories
 
 @Preview
 @Composable

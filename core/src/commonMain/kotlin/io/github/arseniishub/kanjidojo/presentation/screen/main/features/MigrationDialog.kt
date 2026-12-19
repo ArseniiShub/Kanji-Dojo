@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.user_data.database.DatabaseMigrationState
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
 import io.github.arseniishub.kanjidojo.migration_dialog_title
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 

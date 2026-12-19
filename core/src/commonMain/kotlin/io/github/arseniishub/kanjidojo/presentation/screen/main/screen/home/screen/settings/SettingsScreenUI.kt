@@ -42,7 +42,7 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.reso
 import io.github.arseniishub.kanjidojo.presentation.common.ui.LocalOrientation
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_common.DisplayableEnum
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
 import kotlin.enums.EnumEntries
 
 @Composable

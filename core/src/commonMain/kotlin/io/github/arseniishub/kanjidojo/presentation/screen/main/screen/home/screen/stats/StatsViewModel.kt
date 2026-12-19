@@ -10,7 +10,7 @@ import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.presentation.LifecycleAwareViewModel
 import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.use_case.SubscribeOnStatsDataUseCase
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.useCase.SubscribeOnStatsDataUseCase
 
 class StatsViewModel(
     viewModelScope: CoroutineScope,

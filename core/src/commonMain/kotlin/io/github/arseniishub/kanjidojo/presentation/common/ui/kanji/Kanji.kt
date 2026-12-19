@@ -20,8 +20,8 @@ import io.github.arseniishub.kanjidojo.core.svg.SvgCommandParser
 import io.github.arseniishub.kanjidojo.core.svg.SvgPathCreator
 import io.github.arseniishub.kanjidojo.presentation.common.ExcludeNavigationGesturesModifier
 
-const val KanjiSize = 109
-const val StrokeWidth = 3f
+const val KANJI_SIZE = 109
+const val STROKE_WIDTH = 3f
 
 @Composable
 fun defaultStrokeColor(): Color {
@@ -33,7 +33,7 @@ fun Kanji(
     strokes: List<Path>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = StrokeWidth
+    stokeWidth: Float = STROKE_WIDTH
 ) {
     Canvas(modifier) {
         strokes.forEach { drawKanjiStroke(it, strokeColor, stokeWidth) }
@@ -45,7 +45,7 @@ fun Kanji(
     strokes: State<List<Path>>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = StrokeWidth
+    stokeWidth: Float = STROKE_WIDTH
 ) {
     Canvas(modifier) {
         strokes.value.forEach { drawKanjiStroke(it, strokeColor, stokeWidth) }
@@ -57,7 +57,7 @@ fun Stroke(
     path: Path,
     modifier: Modifier = Modifier,
     color: Color = defaultStrokeColor(),
-    stokeWidth: Float = StrokeWidth
+    stokeWidth: Float = STROKE_WIDTH
 ) {
     Canvas(modifier) {
         clipRect { drawKanjiStroke(path, color, stokeWidth) }
@@ -91,7 +91,7 @@ fun StrokeInput(
     state: StrokeInputState = rememberStrokeInputState(),
     modifier: Modifier = Modifier,
     color: Color = defaultStrokeColor(),
-    stokeWidth: Float = StrokeWidth
+    stokeWidth: Float = STROKE_WIDTH
 ) {
 
     Canvas(
@@ -104,8 +104,8 @@ fun StrokeInput(
                         val areaSize = state.internalDrawAreaSize.value
                         state.internalPath.value = Path().apply {
                             moveTo(
-                                it.x / areaSize * KanjiSize,
-                                it.y / areaSize * KanjiSize
+                                it.x / areaSize * KANJI_SIZE,
+                                it.y / areaSize * KANJI_SIZE
                             )
                         }
                         state.internalShowStroke.value = true
@@ -114,8 +114,8 @@ fun StrokeInput(
                         val areaSize = state.internalDrawAreaSize.value
                         state.internalPath.value = state.internalPath.value.apply {
                             relativeLineTo(
-                                dragAmount.x / areaSize * KanjiSize,
-                                dragAmount.y / areaSize * KanjiSize
+                                dragAmount.x / areaSize * KANJI_SIZE,
+                                dragAmount.y / areaSize * KANJI_SIZE
                             )
                         }
                     },
@@ -148,7 +148,7 @@ fun AnimatedStroke(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = StrokeWidth
+    stokeWidth: Float = STROKE_WIDTH
 ) {
     Canvas(modifier) {
         val path = fromPath.lerpTo(toPath, progress())

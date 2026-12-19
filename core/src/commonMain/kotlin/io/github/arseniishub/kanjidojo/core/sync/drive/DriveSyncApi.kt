@@ -22,8 +22,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import io.github.arseniishub.kanjidojo.core.HttpResponseException
 import io.github.arseniishub.kanjidojo.core.NetworkClients
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesSyncDataInfo
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 import kotlin.time.Clock
 
 private const val DRIVE_API = "https://www.googleapis.com/drive/v3"
@@ -257,10 +257,11 @@ class DriveSyncApi(
 
     private suspend fun deleteQuietly(fileId: String) {
         val token = runCatching { token() }.getOrNull() ?: return
-        runCatching {
+        try {
             networkClients.unauthenticatedClient.delete("$DRIVE_API/files/$fileId") {
                 header("Authorization", "Bearer $token")
             }
+        } catch (_: Exception) {
         }
     }
 

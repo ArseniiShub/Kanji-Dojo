@@ -13,12 +13,12 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.HomeOu
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
 import io.github.arseniishub.kanjidojo.presentation.common.textDp
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.GeneralDashboardScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.StatsScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.VocabDashboardScreen
 
 enum class HomeScreenTab(
     val iconContent: @Composable () -> Unit,

@@ -210,7 +210,7 @@ private fun AnimatableCharacter(strokes: List<Path>) {
 
 }
 
-private const val CopyAnimationDuration = 800L
+private const val COPY_ANIMATION_DURATION = 800L
 
 @Composable
 private fun CopyButton(
@@ -226,7 +226,7 @@ private fun CopyButton(
         snapshotFlow { copying }
             .filter { it }
             .collect {
-                delay(CopyAnimationDuration)
+                delay(COPY_ANIMATION_DURATION)
                 copying = false
             }
     }

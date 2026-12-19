@@ -18,8 +18,8 @@ import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
 import io.github.arseniishub.kanjidojo.core.sync.SyncManager
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
-import io.github.arseniishub.kanjidojo.core.sync.use_case.GetLocalSyncDataInfoUseCase
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.sync.useCase.GetLocalSyncDataInfoUseCase
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
 
 

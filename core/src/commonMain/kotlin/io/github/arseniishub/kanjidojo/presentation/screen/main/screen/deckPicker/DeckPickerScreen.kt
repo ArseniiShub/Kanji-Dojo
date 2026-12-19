@@ -1,0 +1,56 @@
+package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+
+import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
+import io.github.arseniishub.kanjidojo.presentation.screen.main.MainDestination
+import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
+
+
+@Composable
+fun DeckPickerScreen(
+    configuration: DeckPickerScreenConfiguration,
+    mainNavigationState: MainNavigationState,
+    viewModel: DeckPickerScreenContract.ViewModel = getMultiplatformViewModel()
+) {
+
+    LaunchedEffect(Unit) {
+        viewModel.loadData(configuration)
+    }
+
+    DeckPickerScreenUI(
+        state = viewModel.state.collectAsState(),
+        onUpButtonClick = { mainNavigationState.navigateBack() },
+        createEmpty = {
+            val deckEditConfiguration = when (configuration) {
+                DeckPickerScreenConfiguration.Letters -> DeckEditScreenConfiguration.LetterDeck.CreateNew
+                DeckPickerScreenConfiguration.Vocab -> DeckEditScreenConfiguration.VocabDeck.CreateNew
+            }
+            val destination = MainDestination.DeckEdit(deckEditConfiguration)
+            mainNavigationState.navigate(destination)
+        },
+        onLetterDeckClick = { classification, title ->
+            val destination = MainDestination.DeckEdit(
+                DeckEditScreenConfiguration.LetterDeck.CreateDerived(
+                    title = title,
+                    classification = classification
+                )
+            )
+            mainNavigationState.navigate(destination)
+        },
+        onVocabDeckClick = { classification, title ->
+            val destination = MainDestination.DeckEdit(
+                DeckEditScreenConfiguration.VocabDeck.CreateDerived(
+                    title = title,
+                    classification = classification
+                )
+            )
+            mainNavigationState.navigate(destination)
+        }
+    )
+
+}

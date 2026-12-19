@@ -64,7 +64,7 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.reso
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.LocalOrientation
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.IndicatorCircle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

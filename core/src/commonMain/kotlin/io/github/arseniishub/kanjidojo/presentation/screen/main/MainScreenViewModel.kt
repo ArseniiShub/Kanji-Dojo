@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.emitWhenWithSubscribers
@@ -24,8 +24,8 @@ import io.github.arseniishub.kanjidojo.core.sync.SyncDataDiffType
 import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
 import io.github.arseniishub.kanjidojo.core.sync.SyncManager
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
-import io.github.arseniishub.kanjidojo.core.user_data.database.DatabaseMigrationState
-import io.github.arseniishub.kanjidojo.core.user_data.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.getStrings
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -109,10 +109,10 @@ class MainScreenViewModel(
                         diffType = syncState.diffType,
                         remoteDataTime = syncState.remoteDataInfo.dataTimestamp
                             ?.let { Instant.fromEpochMilliseconds(it) }
-                            ?.toLocalDateTime(TimeZone.currentSystemDefault()),
+                            ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
                         lastSyncTime = syncState.cachedDataInfo?.dataTimestamp
                             ?.let { Instant.fromEpochMilliseconds(it) }
-                            ?.toLocalDateTime(TimeZone.currentSystemDefault())
+                            ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                     )
                 }
             }

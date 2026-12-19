@@ -12,7 +12,7 @@ import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.backup.BackupManager
 import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.github.arseniishub.kanjidojo.core.toLocalDateTime
-import io.github.arseniishub.kanjidojo.core.user_data.db.UserDataDatabase
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract.ScreenState

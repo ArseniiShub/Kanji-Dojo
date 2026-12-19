@@ -4,8 +4,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
-import io.github.arseniishub.kanjidojo.core.user_data.db.UserDataDatabase
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesSyncDataInfo
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 
 sealed interface SyncFeatureState {
 

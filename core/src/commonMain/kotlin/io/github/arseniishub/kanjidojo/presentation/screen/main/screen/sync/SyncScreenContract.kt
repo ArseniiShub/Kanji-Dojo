@@ -2,7 +2,7 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync
 
 import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesSyncDataInfo
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 
 interface SyncScreenContract {
 

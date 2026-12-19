@@ -1,0 +1,85 @@
+package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase
+
+import io.github.arseniishub.kanjidojo.core.VocabCardResolver
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
+import io.github.arseniishub.kanjidojo.core.appData.data.formattedVocabReading
+import io.github.arseniishub.kanjidojo.core.appData.data.toFurigana
+import io.github.arseniishub.kanjidojo.core.appData.data.withoutAnnotations
+import io.github.arseniishub.kanjidojo.core.strokeEvaluator.DefaultKanjiStrokeEvaluator
+import io.github.arseniishub.kanjidojo.core.toInfoScreenData
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.parseKanjiStrokes
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.CharacterWriterConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.CharacterWriterData
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeItemData
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeQueueItemDescriptor
+
+interface GetVocabPracticeWritingDataUseCase {
+    suspend operator fun invoke(
+        descriptor: VocabPracticeQueueItemDescriptor.Writing
+    ): VocabPracticeItemData.Writing
+}
+
+class DefaultGetVocabPracticeWritingDataUseCase(
+    private val vocabCardResolver: VocabCardResolver,
+    private val appDataRepository: AppDataRepository
+) : GetVocabPracticeWritingDataUseCase {
+
+    override suspend fun invoke(
+        descriptor: VocabPracticeQueueItemDescriptor.Writing
+    ): VocabPracticeItemData.Writing {
+        val card = vocabCardResolver.resolveUserCard(descriptor.cardId)
+        val strokeEvaluator = DefaultKanjiStrokeEvaluator()
+
+        val letters: String
+        val summaryReading: FuriganaString
+
+        when {
+            card.furigana != null -> {
+                letters = card.furigana.withoutAnnotations()
+                summaryReading = card.furigana
+            }
+
+            card.kanjiReading != null -> {
+                letters = card.kanjiReading
+                summaryReading = formattedVocabReading(
+                    kanaReading = card.kanaReading,
+                    kanjiReading = card.kanjiReading
+                )
+            }
+
+            else -> {
+                letters = card.kanaReading
+                summaryReading = card.kanaReading.toFurigana()
+            }
+        }
+
+        val writerData = letters
+            .map { it.toString() }
+            .map { character ->
+                val strokes = appDataRepository.getStrokes(character)
+
+                val characterWriterData = when {
+                    strokes.isEmpty() -> null
+                    else -> CharacterWriterData(
+                        character = character,
+                        strokeEvaluator = strokeEvaluator,
+                        strokes = parseKanjiStrokes(strokes),
+                        configuration = CharacterWriterConfiguration.CharacterInput
+                    )
+                }
+                character to characterWriterData
+            }
+
+        return VocabPracticeItemData.Writing(
+            meaning = card.meaning,
+            summaryReading = summaryReading,
+            writerData = writerData,
+            vocabReference = card.toInfoScreenData(),
+            showKanaReading = descriptor.showKanaReading,
+            kanaReading = card.kanaReading,
+            savedCard = card.card
+        )
+    }
+
+}

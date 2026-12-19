@@ -4,7 +4,7 @@ import android.app.ActivityManager
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.srs.LetterSrsManager
 import io.github.arseniishub.kanjidojo.core.srs.VocabSrsManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 
 class ReminderNotificationHandleScheduledActionUseCase(
     private val activityManager: ActivityManager,

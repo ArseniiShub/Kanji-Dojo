@@ -5,8 +5,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.JvmMainBuildConfig
-import io.github.arseniishub.kanjidojo.core.app_data.AppDataDatabaseProvider
-import io.github.arseniishub.kanjidojo.core.app_data.JvmAppDataDatabaseProvider
+import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
+import io.github.arseniishub.kanjidojo.core.appData.JvmAppDataDatabaseProvider
 import io.github.arseniishub.kanjidojo.core.backup.BackupArchiveHandler
 import io.github.arseniishub.kanjidojo.core.backup.JvmBackupArchiveHandler
 import io.github.arseniishub.kanjidojo.core.file.JvmPlatformFileHandler
@@ -18,9 +18,9 @@ import io.github.arseniishub.kanjidojo.core.sync.SyncBackupFileProvider
 import io.github.arseniishub.kanjidojo.core.tts.JavaKanaTtsManager
 import io.github.arseniishub.kanjidojo.core.tts.KanaTtsManager
 import io.github.arseniishub.kanjidojo.core.tts.Neural2BKanaVoiceData
-import io.github.arseniishub.kanjidojo.core.user_data.JvmUserDataDatabasePlatformHandler
-import io.github.arseniishub.kanjidojo.core.user_data.database.UserDataDatabaseContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.DefaultUserPreferencesMigrationManager
+import io.github.arseniishub.kanjidojo.core.userData.JvmUserDataDatabasePlatformHandler
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.DefaultUserPreferencesMigrationManager
 import io.github.arseniishub.kanjidojo.presentation.backupScreenComponents
 
 

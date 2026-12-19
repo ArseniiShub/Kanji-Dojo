@@ -9,25 +9,25 @@ import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.about.AboutScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.credits.CreditsScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.daily_limit.DailyLimitScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_details.DeckDetailsScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_details.data.DeckDetailsScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_edit.DeckEditScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.DeckPickerScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit.DailyLimitScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.DeckDetailsScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.HomeScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_letter.LetterPracticeScreenContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_letter.data.LetterPracticeScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_vocab.VocabPracticeScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_vocab.data.VocabPracticeScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.LetterPracticeScreenContract
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.VocabPracticeScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreen
 
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocab_card.SuggestedVocabCardData
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocab_card.VocabCardScreen
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocab_card.VocabCardScreenMode
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.SuggestedVocabCardData
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreen
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreenMode
 import kotlin.reflect.KClass
 
 interface MainNavigationState {

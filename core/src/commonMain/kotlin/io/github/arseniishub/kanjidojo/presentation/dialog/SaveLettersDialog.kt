@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.user_data.database.LetterPracticeRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.LetterPracticeRepository
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme

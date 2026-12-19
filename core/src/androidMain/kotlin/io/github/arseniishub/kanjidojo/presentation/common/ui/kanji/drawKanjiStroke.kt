@@ -18,7 +18,7 @@ actual fun DrawScope.drawKanjiStroke(
     drawProgress: Float?
 ) {
 
-    val kanjiScale = size.maxDimension / KanjiSize
+    val kanjiScale = size.maxDimension / KANJI_SIZE
 
     val matrix = Matrix()
     matrix.setScale(kanjiScale, kanjiScale)

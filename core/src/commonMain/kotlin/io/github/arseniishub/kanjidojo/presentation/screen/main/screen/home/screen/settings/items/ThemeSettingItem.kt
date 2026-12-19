@@ -14,14 +14,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.theme_manager.ThemeManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesTheme
+import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesTheme
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsPreferencePickerDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_common.DisplayableEnum
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
 
 enum class DisplayableTheme(
     val prefType: PreferencesTheme,

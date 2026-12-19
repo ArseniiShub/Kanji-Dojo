@@ -2,11 +2,11 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
 import androidx.compose.ui.graphics.Path
 import kotlinx.serialization.Serializable
-import io.github.arseniishub.kanjidojo.core.app_data.Sentence
-import io.github.arseniishub.kanjidojo.core.app_data.VocabSimilarWords
-import io.github.arseniishub.kanjidojo.core.app_data.data.DetailedJapaneseWord
-import io.github.arseniishub.kanjidojo.core.app_data.data.DetailedVocabReading
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.Sentence
+import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarWords
+import io.github.arseniishub.kanjidojo.core.appData.data.DetailedJapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.DetailedVocabReading
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
 import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.core.japanese.KanaReading

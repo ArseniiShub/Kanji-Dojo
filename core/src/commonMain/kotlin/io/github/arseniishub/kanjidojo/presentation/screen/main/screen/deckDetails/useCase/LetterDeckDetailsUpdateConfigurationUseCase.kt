@@ -1,0 +1,40 @@
+package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase
+
+
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsConfiguration
+
+interface UpdateDeckDetailsConfigurationUseCase {
+
+    suspend operator fun invoke(
+        configuration: DeckDetailsConfiguration.LetterDeckConfiguration
+    )
+
+    suspend operator fun invoke(
+        configuration: DeckDetailsConfiguration.VocabDeckConfiguration
+    )
+
+}
+
+class DefaultUpdateDeckDetailsConfigurationUseCase(
+    private val appPreferences: PreferencesContract.AppPreferences
+) : UpdateDeckDetailsConfigurationUseCase {
+
+    override suspend fun invoke(configuration: DeckDetailsConfiguration.LetterDeckConfiguration) {
+        appPreferences.apply {
+            practiceType.set(configuration.practiceType.preferencesType)
+            filterNew.set(configuration.filterConfiguration.showNew)
+            filterDue.set(configuration.filterConfiguration.showDue)
+            filterDone.set(configuration.filterConfiguration.showDone)
+            sortOption.set(configuration.sortOption.preferencesType)
+            isSortDescending.set(configuration.isDescending)
+            practicePreviewLayout.set(configuration.layout.correspondingRepoType)
+            kanaGroupsEnabled.set(configuration.kanaGroups)
+        }
+    }
+
+    override suspend fun invoke(configuration: DeckDetailsConfiguration.VocabDeckConfiguration) {
+
+    }
+
+}

@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
-import io.github.arseniishub.kanjidojo.core.user_data.database.ReviewHistoryRepository
-import io.github.arseniishub.kanjidojo.core.user_data.database.VocabPracticeRepository
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 
 interface VocabSrsManager {
     val dataChangeFlow: SharedFlow<Unit>

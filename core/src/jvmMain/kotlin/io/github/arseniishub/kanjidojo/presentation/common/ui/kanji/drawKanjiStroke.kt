@@ -11,7 +11,7 @@ actual fun DrawScope.drawKanjiStroke(
     width: Float,
     drawProgress: Float?
 ) {
-    val scale = size.maxDimension / KanjiSize
+    val scale = size.maxDimension / KANJI_SIZE
     scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero) {
         drawPath(
             path = path,

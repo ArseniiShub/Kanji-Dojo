@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.PaginationLoadLaunchedEffect

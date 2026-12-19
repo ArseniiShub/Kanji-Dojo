@@ -29,7 +29,7 @@ adb shell am start -n io.github.arseniishub.kanjidojo.dev/io.github.arseniishub.
 ```
 core/                                    the shared module (93% of code)
   src/commonMain/kotlin/io/github/arseniishub/kanjidojo/
-    core/                                domain: app_data (dictionary repo), user_data, srs, sync/drive, logger
+    core/                                domain: appData (dictionary repo), userData, srs, sync/drive, logger
     presentation/                        UI: screen/main/screen/<feature>/ + common/ (shared composables, resources)
     di/                                  Koin modules (AppModule aggregates per-screen modules)
   src/androidMain/                       Android actuals (DB provider, platform bits)
@@ -50,11 +50,11 @@ presentation/screen/main/screen/<name>/
   <Name>ScreenUI.kt        composables (omit for trivial screens)
   <Name>ScreenContract.kt  state + ViewModel interface
   <Name>ViewModel.kt       only for stateful screens (about/backup/credits have none)
-  use_case/                complex screens only (deck_edit, info, practice_*); credits keeps use cases flat
+  useCase/                complex screens only (deckEdit, info, practice_*); credits keeps use cases flat
   <name>ScreenModule       Koin module when DI is needed — register in di/AppModule.kt
 ```
-- `home/` nests its sub-screens (general_dashboard, settings, stats, search, …) under its own `screen/` subdirectory.
-- `practice_common/` is shared practice UI components, not a screen — no module, no contract.
+- `home/` nests its sub-screens (generalDashboard, settings, stats, search, …) under its own `screen/` subdirectory.
+- `practiceCommon/` is shared practice UI components, not a screen — no module, no contract.
 
 ## Hard rules
 

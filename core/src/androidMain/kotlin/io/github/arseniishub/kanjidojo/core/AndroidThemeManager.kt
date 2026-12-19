@@ -3,9 +3,9 @@ package io.github.arseniishub.kanjidojo.core
 import androidx.appcompat.app.AppCompatDelegate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import io.github.arseniishub.kanjidojo.core.theme_manager.ThemeManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract.AppPreferences
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesTheme
+import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract.AppPreferences
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesTheme
 
 class AndroidThemeManager(
     appPreferences: AppPreferences,

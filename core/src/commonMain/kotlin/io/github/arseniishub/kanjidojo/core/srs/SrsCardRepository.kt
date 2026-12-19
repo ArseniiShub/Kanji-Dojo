@@ -1,7 +1,7 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
-import io.github.arseniishub.kanjidojo.core.user_data.database.FsrsCardRepository
-import io.github.arseniishub.kanjidojo.core.user_data.database.ObservableRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.FsrsCardRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.ObservableRepository
 
 interface SrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): SrsCard?

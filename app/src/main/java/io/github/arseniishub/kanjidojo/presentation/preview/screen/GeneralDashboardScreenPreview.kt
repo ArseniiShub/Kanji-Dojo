@@ -8,12 +8,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenUI
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardStats
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.StudyTarget
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.StudyTargetProgress
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.general_dashboard.StudyTargetState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.GeneralDashboardScreenContract
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.GeneralDashboardScreenUI
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.GeneralDashboardStats
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTarget
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTargetProgress
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTargetState
 
 @SuppressLint("UnrememberedMutableState")
 @Preview(device = Devices.PIXEL_TABLET)

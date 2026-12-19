@@ -1,6 +1,6 @@
 package io.github.arseniishub.kanjidojo.presentation.common
 
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 
 data class PaginatableJapaneseWordList(
     val totalCount: Int,

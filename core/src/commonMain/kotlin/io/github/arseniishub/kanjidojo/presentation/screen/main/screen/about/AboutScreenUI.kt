@@ -76,7 +76,7 @@ fun AboutScreenUI(
             AboutTextRow(
                 title = resolveString { about.githubTitle },
                 subtitle = resolveString { about.githubDescription },
-                onClick = { openLink(KanjiDojoGithubLink) }
+                onClick = { openLink(KANJI_DOJO_GITHUB_LINK) }
             )
 
             AboutTextRow(

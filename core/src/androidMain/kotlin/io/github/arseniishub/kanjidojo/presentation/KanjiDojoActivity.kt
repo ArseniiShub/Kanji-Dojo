@@ -7,7 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import org.koin.android.ext.android.inject
-import io.github.arseniishub.kanjidojo.core.theme_manager.ThemeManager
+import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
 
 open class KanjiDojoActivity : AppCompatActivity() {
 

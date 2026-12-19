@@ -7,10 +7,10 @@ import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.DefaultFsrsScheduler
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.Fsrs5
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsScheduler
-import io.github.arseniishub.kanjidojo.core.srs.use_case.DefaultGetSrsStatusUseCase
-import io.github.arseniishub.kanjidojo.core.srs.use_case.DefaultMakeSrsCardDueUseCase
-import io.github.arseniishub.kanjidojo.core.srs.use_case.GetSrsStatusUseCase
-import io.github.arseniishub.kanjidojo.core.srs.use_case.MakeSrsCardDueUseCase
+import io.github.arseniishub.kanjidojo.core.srs.useCase.DefaultGetSrsStatusUseCase
+import io.github.arseniishub.kanjidojo.core.srs.useCase.DefaultMakeSrsCardDueUseCase
+import io.github.arseniishub.kanjidojo.core.srs.useCase.GetSrsStatusUseCase
+import io.github.arseniishub.kanjidojo.core.srs.useCase.MakeSrsCardDueUseCase
 
 fun Module.applySrsDefinitions() {
 

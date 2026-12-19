@@ -1,6 +1,6 @@
 package io.github.arseniishub.kanjidojo.core.japanese
 
-import io.github.arseniishub.kanjidojo.core.app_data.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 
 interface CharacterClassifier {
     suspend fun get(character: String): List<CharacterClassification>

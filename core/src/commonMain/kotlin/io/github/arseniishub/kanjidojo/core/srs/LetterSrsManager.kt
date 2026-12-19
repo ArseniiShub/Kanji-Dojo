@@ -5,10 +5,10 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
-import io.github.arseniishub.kanjidojo.core.user_data.database.LetterDeck
-import io.github.arseniishub.kanjidojo.core.user_data.database.LetterPracticeRepository
-import io.github.arseniishub.kanjidojo.core.user_data.database.ReviewHistoryRepository
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.database.LetterDeck
+import io.github.arseniishub.kanjidojo.core.userData.database.LetterPracticeRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryRepository
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 
 interface LetterSrsManager {
     val dataChangeFlow: SharedFlow<Unit>

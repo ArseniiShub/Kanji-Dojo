@@ -14,7 +14,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.collectLatest
-import io.github.arseniishub.kanjidojo.core.user_data.database.DatabaseMigrationState
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
 import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.features.MigrationDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.features.SyncDialog

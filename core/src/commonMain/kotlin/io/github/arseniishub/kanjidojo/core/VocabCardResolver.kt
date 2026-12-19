@@ -2,11 +2,11 @@ package io.github.arseniishub.kanjidojo.core
 
 import org.jetbrains.compose.resources.getString
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.app_data.AppDataRepository
-import io.github.arseniishub.kanjidojo.core.app_data.data.FuriganaString
-import io.github.arseniishub.kanjidojo.core.user_data.database.CachedUserDataState
-import io.github.arseniishub.kanjidojo.core.user_data.database.SavedVocabCard
-import io.github.arseniishub.kanjidojo.core.user_data.database.VocabPracticeRepository
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
+import io.github.arseniishub.kanjidojo.core.userData.database.CachedUserDataState
+import io.github.arseniishub.kanjidojo.core.userData.database.SavedVocabCard
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
 import io.github.arseniishub.kanjidojo.vocab_card_missing_meaning
 

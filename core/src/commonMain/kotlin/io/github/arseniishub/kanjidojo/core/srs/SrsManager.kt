@@ -10,12 +10,12 @@ import kotlinx.datetime.DateTimeUnit
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlin.time.measureTime
 
 abstract class SrsManager<ItemType, PracticeType, Deck>(
@@ -156,7 +156,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     }
 
     protected fun Instant.toSrsDate(): LocalDate {
-        val localDateTime = toLocalDateTime(TimeZone.currentSystemDefault())
+        val localDateTime = toLocalDateTime(TimeZoneContext.System.currentTimeZone())
         return if (localDateTime.time < cachedResetTime) {
             localDateTime.date.minus(1, DateTimeUnit.DAY)
         } else {

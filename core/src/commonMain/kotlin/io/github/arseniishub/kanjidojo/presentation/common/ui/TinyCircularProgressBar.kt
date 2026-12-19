@@ -17,14 +17,14 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 
-private const val RotationsPerCycle = 5
-private const val RotationDuration = 1332
-private const val BaseRotationAngle = 286f
-private const val JumpRotationAngle = 290f
-private const val StartAngleOffset = -90f
-private const val RotationAngleOffset = (BaseRotationAngle + JumpRotationAngle) % 360f
-private const val HeadAndTailAnimationDuration = (RotationDuration * 0.5).toInt()
-private const val HeadAndTailDelayDuration = HeadAndTailAnimationDuration
+private const val ROTATIONS_PER_CYCLE = 5
+private const val ROTATION_DURATION = 1332
+private const val BASE_ROTATION_ANGLE = 286f
+private const val JUMP_ROTATION_ANGLE = 290f
+private const val START_ANGLE_OFFSET = -90f
+private const val ROTATION_ANGLE_OFFSET = (BASE_ROTATION_ANGLE + JUMP_ROTATION_ANGLE) % 360f
+private const val HEAD_AND_TAIL_ANIMATION_DURATION = (ROTATION_DURATION * 0.5).toInt()
+private const val HEAD_AND_TAIL_DELAY_DURATION = HEAD_AND_TAIL_ANIMATION_DURATION
 private val CircularEasing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
 
 @Composable
@@ -41,11 +41,11 @@ fun TinyCircularProgressBar(
     // The current rotation around the circle, so we know where to start the rotation from
     val currentRotation = transition.animateValue(
         0,
-        RotationsPerCycle,
+        ROTATIONS_PER_CYCLE,
         Int.VectorConverter,
         infiniteRepeatable(
             animation = tween(
-                durationMillis = RotationDuration * RotationsPerCycle,
+                durationMillis = ROTATION_DURATION * ROTATIONS_PER_CYCLE,
                 easing = LinearEasing
             )
         )
@@ -53,10 +53,10 @@ fun TinyCircularProgressBar(
     // How far forward (degrees) the base point should be from the start point
     val baseRotation = transition.animateFloat(
         0f,
-        BaseRotationAngle,
+        BASE_ROTATION_ANGLE,
         infiniteRepeatable(
             animation = tween(
-                durationMillis = RotationDuration,
+                durationMillis = ROTATION_DURATION,
                 easing = LinearEasing
             )
         )
@@ -64,34 +64,34 @@ fun TinyCircularProgressBar(
     // How far forward (degrees) both the head and tail should be from the base point
     val endAngle = transition.animateFloat(
         0f,
-        JumpRotationAngle,
+        JUMP_ROTATION_ANGLE,
         infiniteRepeatable(
             animation = keyframes {
-                durationMillis = HeadAndTailAnimationDuration + HeadAndTailDelayDuration
+                durationMillis = HEAD_AND_TAIL_ANIMATION_DURATION + HEAD_AND_TAIL_DELAY_DURATION
                 0f at 0 using CircularEasing
-                JumpRotationAngle at HeadAndTailAnimationDuration
+                JUMP_ROTATION_ANGLE at HEAD_AND_TAIL_ANIMATION_DURATION
             }
         )
     )
     val startAngle = transition.animateFloat(
         0f,
-        JumpRotationAngle,
+        JUMP_ROTATION_ANGLE,
         infiniteRepeatable(
             animation = keyframes {
-                durationMillis = HeadAndTailAnimationDuration + HeadAndTailDelayDuration
-                0f at HeadAndTailDelayDuration using CircularEasing
-                JumpRotationAngle at durationMillis
+                durationMillis = HEAD_AND_TAIL_ANIMATION_DURATION + HEAD_AND_TAIL_DELAY_DURATION
+                0f at HEAD_AND_TAIL_DELAY_DURATION using CircularEasing
+                JUMP_ROTATION_ANGLE at durationMillis
             }
         )
     )
     Canvas(modifier) {
-        val currentRotationAngleOffset = (currentRotation.value * RotationAngleOffset) % 360f
+        val currentRotationAngleOffset = (currentRotation.value * ROTATION_ANGLE_OFFSET) % 360f
 
         // How long a line to draw using the start angle as a reference point
         val sweep = abs(endAngle.value - startAngle.value)
 
         // Offset by the constant offset and the per rotation offset
-        val offset = StartAngleOffset + currentRotationAngleOffset + baseRotation.value
+        val offset = START_ANGLE_OFFSET + currentRotationAngleOffset + baseRotation.value
         drawIndeterminateCircularIndicator(
             startAngle.value + offset,
             strokeWidth.toPx(),

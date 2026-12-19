@@ -3,9 +3,9 @@ package io.github.arseniishub.kanjidojo.core
 import kotlinx.serialization.json.Json
 import org.koin.dsl.binds
 import org.koin.dsl.module
-import io.github.arseniishub.kanjidojo.core.app_data.AppDataDatabaseProvider
-import io.github.arseniishub.kanjidojo.core.app_data.AppDataRepository
-import io.github.arseniishub.kanjidojo.core.app_data.SqlDelightAppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.appData.SqlDelightAppDataRepository
 import io.github.arseniishub.kanjidojo.core.backup.BackupManager
 import io.github.arseniishub.kanjidojo.core.backup.BackupRestoreCompletionNotifier
 import io.github.arseniishub.kanjidojo.core.backup.BackupRestoreEventsProvider
@@ -15,18 +15,18 @@ import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassifier
 import io.github.arseniishub.kanjidojo.core.japanese.DefaultCharacterClassifier
 import io.github.arseniishub.kanjidojo.core.srs.applySrsDefinitions
 import io.github.arseniishub.kanjidojo.core.sync.addSyncDefinitions
-import io.github.arseniishub.kanjidojo.core.theme_manager.ThemeManager
+import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
 import io.github.arseniishub.kanjidojo.core.time.DefaultTimeUtils
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
-import io.github.arseniishub.kanjidojo.core.user_data.database.addUserDataDatabaseDefinitions
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.BackupPropertiesHolder
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.DataStorePreferencesManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.DefaultPreferencesBackupManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.DefaultUserPreferencesMigrationManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesBackupManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesManager
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.UserPreferencesMigrationManager
+import io.github.arseniishub.kanjidojo.core.userData.database.addUserDataDatabaseDefinitions
+import io.github.arseniishub.kanjidojo.core.userData.preferences.BackupPropertiesHolder
+import io.github.arseniishub.kanjidojo.core.userData.preferences.DataStorePreferencesManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.DefaultPreferencesBackupManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.DefaultUserPreferencesMigrationManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesBackupManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesManager
+import io.github.arseniishub.kanjidojo.core.userData.preferences.UserPreferencesMigrationManager
 
 val coreModule = module {
 

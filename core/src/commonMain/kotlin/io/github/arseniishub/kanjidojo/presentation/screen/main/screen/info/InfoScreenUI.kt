@@ -54,8 +54,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.app_data.Sentence
-import io.github.arseniishub.kanjidojo.core.app_data.data.JapaneseWord
+import io.github.arseniishub.kanjidojo.core.appData.Sentence
+import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.info_no_data_copy
 import io.github.arseniishub.kanjidojo.info_no_data_jisho
 import io.github.arseniishub.kanjidojo.info_no_data_letter

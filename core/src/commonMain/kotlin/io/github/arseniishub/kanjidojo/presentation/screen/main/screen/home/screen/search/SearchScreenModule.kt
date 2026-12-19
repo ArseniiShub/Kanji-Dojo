@@ -2,7 +2,7 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.use_case.*
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.useCase.*
 
 val searchScreenModule = module {
 

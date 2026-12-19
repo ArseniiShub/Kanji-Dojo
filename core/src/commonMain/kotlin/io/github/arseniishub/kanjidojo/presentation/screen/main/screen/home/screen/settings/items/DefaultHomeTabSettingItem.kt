@@ -19,14 +19,14 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesDefaultHomeTab
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesDefaultHomeTab
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsPreferencePickerDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice_common.DisplayableEnum
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
 
 enum class DisplayableDefaultHomeTab(
     val prefType: PreferencesDefaultHomeTab,

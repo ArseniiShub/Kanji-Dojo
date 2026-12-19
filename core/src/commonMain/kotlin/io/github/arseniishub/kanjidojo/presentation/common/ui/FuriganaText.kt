@@ -25,7 +25,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import io.github.arseniishub.kanjidojo.core.app_data.data.FuriganaString
+import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
 import kotlin.math.max
 
@@ -95,7 +95,7 @@ fun ClickableFuriganaText(
 
 }
 
-private const val ZeroWidthSpace = "\u200B"
+private const val ZERO_WIDTH_SPACE = "\u200B"
 
 private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): AnnotatedString {
     return buildAnnotatedString {
@@ -107,7 +107,7 @@ private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): Annotate
                  * Adding invisible character to fix alignment issues when there's nothing except
                  * for inline content in the text
                  */
-                append(ZeroWidthSpace)
+                append(ZERO_WIDTH_SPACE)
                 appendInlineContent(index.toString(), furigana.text)
             }
         }

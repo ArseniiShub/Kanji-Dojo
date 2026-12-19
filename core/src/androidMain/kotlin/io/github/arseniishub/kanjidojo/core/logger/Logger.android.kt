@@ -2,11 +2,11 @@ package io.github.arseniishub.kanjidojo.core.logger
 
 import android.util.Log
 
-private const val LogTag = "KanjiDojo"
+private const val LOG_TAG = "KanjiDojo"
 
 actual fun platformLogMessage(message: String) {
     Log.d(
-        LogTag,
+        LOG_TAG,
         buildString {
             append(createBaseMessage())
             append(" ")
@@ -16,7 +16,7 @@ actual fun platformLogMessage(message: String) {
 }
 
 actual fun platformLogMethod() {
-    Log.d(LogTag, createBaseMessage())
+    Log.d(LOG_TAG, createBaseMessage())
 }
 
 private fun createBaseMessage() = buildString {
@@ -34,7 +34,7 @@ private fun createBaseMessage() = buildString {
 
 actual fun platformLogError(message: String) {
     Log.e(
-        LogTag,
+        LOG_TAG,
         buildString {
             append(createBaseMessage())
             append(" ")

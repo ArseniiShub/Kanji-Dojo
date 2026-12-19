@@ -9,13 +9,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.PreviewKanji
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardItem
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardPracticeTypeItem
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckStudyProgress
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenUI
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DeckDashboardListMode
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DeckDashboardListState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckDashboardItem
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckDashboardPracticeTypeItem
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckStudyProgress
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenContract.ScreenState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenUI
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
 

@@ -5,7 +5,7 @@ pluginManagement {
         mavenCentral()
     }
 
-    val kotlinVersion = "2.4.21"
+    val kotlinVersion = "2.5.0"
     val agpVersion = "9.5.3"
 
     plugins {

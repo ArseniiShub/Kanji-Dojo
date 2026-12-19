@@ -46,7 +46,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.LocalTime
 import io.github.arseniishub.kanjidojo.core.notification.ReminderNotificationConfiguration
 import io.github.arseniishub.kanjidojo.core.notification.ReminderNotificationContract
-import io.github.arseniishub.kanjidojo.core.user_data.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.theme.errorColors
