@@ -16,18 +16,6 @@ personal and must never be committed or pushed.
 ## The shipped asset
 
 The dictionary asset is NOT duplicated here — its single source of truth is
-`core/src/commonMain/composeResources/files/kanji-dojo-data-base-vN.sql`
-(`*.sql` is git-ignored), and `PrepareAssetsTask` prunes any file that does
-not match `AppDataDatabaseVersion`.
-
-Current: **v61** — sense-level similarity. The old denormalized similarity
-tables were replaced by two overlay tables merged from
-`curation/similarity_data.sql`: `similar_sense` (cross-entry sense-pair
-edges) + `sense_note` (per-sense description + example). The app computes
-the Similar meanings groups at runtime (connected components); see
-`curation/SIMILAR_WORDS_RULES.md`.
-
-Version history lives in the git history — this file tracks only the
-current version.
-
-Tooling lives in `scripts/` — see `scripts/README.md` for the ship workflow.
+`core/src/commonMain/composeResources/files/` (`*.sql` is git-ignored); see
+`scripts/README.md` for the ship workflow and the similarity-data design
+(`curation/SIMILAR_WORDS_RULES.md`).

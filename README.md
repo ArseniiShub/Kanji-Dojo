@@ -3,7 +3,6 @@
   <img src="preview_assets/inkscape_icon.svg" height=120 style="border-radius: 20px;">
 
   # Kanji Dojo
-  ![Version Badge](https://img.shields.io/badge/version-v2.2.12-blue?style=for-the-badge&labelColor=ffffff&color=ff5555)
 
 </div>
 
@@ -14,6 +13,7 @@
 - [Contributions](#contributions)
 - [Technical Details](#technical-details)
 - [Credits](#credits)
+- [License](#license)
 
 ## About this app
 Practice writing Japanese letters, learn their meanings and related words
@@ -28,18 +28,19 @@ This is a personal fork of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo), ke
 - Search letters and words with built-in dictionary
 - Study words with flashcards
 - Available modes to write words and pick correct letter readings
+- Sync progress and backups through your own Google Drive (no third-party servers)
 - Works offline
 
 Dictionary-data curation and the asset build pipeline live in this repo (`curation/`, `scripts/`, `data/`); the upstream data and parser repository is [Kanji-Dojo-Data](https://github.com/syt0r/Kanji-Dojo-Data).
 
 ## Screenshots
 <p float="left">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" height="400"/>
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" height="400"/>
+<img src="preview_assets/screenshots/1.png" height="400"/>
+<img src="preview_assets/screenshots/2.png" height="400"/>
+<img src="preview_assets/screenshots/3.png" height="400"/>
+<img src="preview_assets/screenshots/4.png" height="400"/>
+<img src="preview_assets/screenshots/5.png" height="400"/>
+<img src="preview_assets/screenshots/6.png" height="400"/>
 </p>
 
 ## Downloads
@@ -69,10 +70,10 @@ The desktop app keeps the phone-style portrait layout (Compact window size class
 - Before making PR create and discuss your issue
 - Use proper code formatting
 
-### Technical details
+## Technical details
 Used Libraries: `Compose Multiplatform`, `Kotlin Coroutines`, `Koin`, `SqlDelight`
 
-### Credits
+## Credits
 * **KanjiVG**</br>
   Provides writing strokes, radicals information </br>
   License: Creative Commons Attribution-Share Alike 3.0</br>
@@ -102,7 +103,7 @@ Used Libraries: `Compose Multiplatform`, `Kotlin Coroutines`, `Koin`, `SqlDeligh
   License: Creative Commons Attribution-Share Alike 4.0</br>
   Link: https://github.com/stephenmk/yomichan-jlpt-vocab</br>
 
-### License
+## License
 > (c) 2022-2023 Yaroslav Shuliak
 > 
 > (c) 2026 ArseniiShub (fork modifications)

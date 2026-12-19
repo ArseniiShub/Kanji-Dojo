@@ -1,6 +1,6 @@
 # Similar words — instruction file
 
-**State: shipped (v61+).** Curated data lives in `curation/similarity_data.sql`
+**State: shipped.** Curated data lives in `curation/similarity_data.sql`
 (force-added to git — `*.sql` is otherwise ignored; the only copy of the
 curated content) and is merged into the dictionary asset at build time. The
 app reads the tables from the asset; the standalone file is the curation

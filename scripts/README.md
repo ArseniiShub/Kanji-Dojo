@@ -36,13 +36,9 @@ asset at bake time.
 5. `./gradlew assembleFdroidRelease`; verify the APK's asset hash against
    the baked file; copy the APK to `publish/`; commit.
 
-## Build speed
+## Build notes
 
-Minification (R8 + resource shrinking) is removed project-wide — every
-release build skips it, so a warm build with a code change is ~20 s and the
-APK is ~60 MB (functionally identical to a minified one). lintVital still
-runs as the release gate; skip it with `-x lintVitalFdroidRelease` if ever
-needed.
+- lintVital runs as the release gate; skip it with `-x lintVitalFdroidRelease` if ever needed.
 
 - `-PkanjiDojoAndroidOnly` — drops the `:desktopApp` module and core's jvm
   target from the build entirely; use when iterating Android-only.

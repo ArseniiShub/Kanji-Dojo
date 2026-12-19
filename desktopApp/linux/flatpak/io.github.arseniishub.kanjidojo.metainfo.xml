@@ -56,18 +56,5 @@
       <image>https://raw.githubusercontent.com/ArseniiShub/Kanji-Dojo/develop/desktopApp/linux/flatpak/screenshots/4.png</image>
     </screenshot>
   </screenshots>
-  
-  <releases>
-    <release date="2025-01-31" version="2.1.5">
-      <url type="details">https://raw.githubusercontent.com/syt0r/Kanji-Dojo/refs/heads/develop/fastlane/metadata/android/en-US/changelog/2150.txt</url>
-      <description>
-        <ul>
-          <li>Updated installers for Windows and Linux, now it's not required to have Java installed</li>
-          <li>Renamed executable for MacOS, please manually delete the old `kanji-dojo` app, tha app name is `Kanji Dojo` now</li>
-          <li>Fixed a sync issue with incorrectly applied timestamp after downloading data from the cloud</li>
-        </ul>
-      </description>
-    </release>
-  </releases>
 
 </component>
