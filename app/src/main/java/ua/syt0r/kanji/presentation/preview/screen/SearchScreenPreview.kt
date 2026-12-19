@@ -7,7 +7,6 @@ import ua.syt0r.kanji.presentation.common.PaginatableJapaneseWordList
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.common.ui.kanji.PreviewKanji
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.ui.SearchScreenUI
 
 @Composable
@@ -17,10 +16,7 @@ private fun GenericPreview(
     AppTheme {
         SearchScreenUI(
             state = rememberUpdatedState(screenState),
-            radicalsState = rememberUpdatedState(RadicalSearchState.random()),
             onSubmitInput = {},
-            onRadicalsSectionExpanded = {},
-            onRadicalsSelected = {},
             onCharacterClick = {},
             onWordClick = {},
             onScrolledToEnd = {},

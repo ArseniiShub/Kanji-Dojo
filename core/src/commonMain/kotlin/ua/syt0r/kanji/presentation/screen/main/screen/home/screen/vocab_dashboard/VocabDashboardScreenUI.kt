@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,14 +17,10 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
@@ -35,27 +30,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collect
 import ua.syt0r.kanji.core.app_data.data.formattedVocabStringReading
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
@@ -63,7 +52,9 @@ import ua.syt0r.kanji.presentation.common.clickable
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
+import ua.syt0r.kanji.presentation.common.ui.AppSearchField
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckActionsMenu
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardEmptyState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
@@ -71,10 +62,11 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_comm
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardLoadedStateContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksMergeRequestData
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.MergeConfirmationDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.VocabDeckDashboardItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addMergeItems
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addSortItems
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.deckDashboardListModeButtons
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.rememberDeckSortReorderableState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.VocabDashboardScreenContract.VocabDashboardSearchState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboard.ui.VocabDashboardBottomBarUI
@@ -105,6 +97,8 @@ fun VocabDashboardScreenUI(
 ) {
 
     val extraListSpacerState = rememberExtraListSpacerState()
+
+    var showMergeConfirmation by remember { mutableStateOf(false) }
 
     var wordRemoveRequest by remember { mutableStateOf<WordRemoveRequest?>(null) }
     if (wordRemoveRequest != null) {
@@ -138,26 +132,27 @@ fun VocabDashboardScreenUI(
                         val practiceType = remember {
                             derivedStateOf { screenState.selectedPracticeTypeItem.value.practiceType }
                         }
-                        DeckDashboardLoadedStateContainer(extraListSpacerState) {
+                        val lazyListState = rememberLazyListState()
+                        val reorderableState = rememberDeckSortReorderableState(
+                            lazyListState = lazyListState,
+                            listState = screenState.listState
+                        )
+                        DeckDashboardLoadedStateContainer(extraListSpacerState, lazyListState) {
 
-                            if (screenState.listState.items.size > 1) {
-                                deckDashboardListModeButtons(
-                                    listState = screenState.listState,
-                                    mergeDecks = mergeDecks,
-                                    sortDecks = sortDecks,
-                                    // merge and sort operate on the whole deck list, so they are
-                                    // disabled while a search query filters the deck contents
-                                    mergeSortEnabled = searchState.value.query.trim().isEmpty()
-                                )
-                            }
-
+                            // sort and merge modes are entered from the long-press
+                            // deck menu; their cancel/apply buttons live in the bottom bar
                             when (val currentMode = screenState.listState.mode.value) {
                                 is DeckDashboardListMode.Browsing -> {
 
                                     item(key = "search_field") {
-                                        VocabDashboardSearchField(
+                                        val softwareKeyboardController = LocalSoftwareKeyboardController.current
+                                        AppSearchField(
                                             query = searchState.value.query,
-                                            onQueryChange = onSearchQueryChange
+                                            onQueryChange = onSearchQueryChange,
+                                            hint = resolveString { deckEdit.vocabSearchHint },
+                                            modifier = Modifier.padding(horizontal = 20.dp),
+                                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                                            keyboardActions = KeyboardActionHandler { softwareKeyboardController?.hide() }
                                         )
                                     }
 
@@ -169,7 +164,18 @@ fun VocabDashboardScreenUI(
                                             showNewIndicator = screenState.listState.showDailyNewIndicator,
                                             navigateToDetails = navigateToDeckDetails,
                                             navigateToEdit = navigateToDeckEdit,
-                                            navigateToPractice = startQuickPractice
+                                            navigateToPractice = startQuickPractice,
+                                            onSortDeck = {
+                                                screenState.listState.mode.value = DeckDashboardListMode.SortMode(
+                                                    reorderedList = mutableStateOf(screenState.listState.items)
+                                                )
+                                            },
+                                            onMergeDeck = {
+                                                screenState.listState.mode.value = DeckDashboardListMode.MergeMode(
+                                                    selected = mutableStateOf(emptySet()),
+                                                    title = mutableStateOf("")
+                                                )
+                                            }
                                         )
                                     } else {
                                         addSearchItems(
@@ -194,10 +200,28 @@ fun VocabDashboardScreenUI(
                                 is DeckDashboardListMode.SortMode -> {
                                     screenState.listState.addSortItems(
                                         scope = this,
-                                        listMode = currentMode
+                                        listMode = currentMode,
+                                        reorderableState = reorderableState,
+                                        showNewIndicator = screenState.listState.showDailyNewIndicator,
+                                        studyProgressOf = { it.studyProgress.getValue(practiceType.value) },
+                                        showSortTitle = true
                                     )
                                 }
                             }
+                        }
+
+                        val mergeMode = screenState.listState.mode.value as? DeckDashboardListMode.MergeMode
+                        if (mergeMode != null && showMergeConfirmation) {
+                            MergeConfirmationDialog(
+                                decks = screenState.listState.items,
+                                listMode = mergeMode,
+                                onDismissRequest = { showMergeConfirmation = false },
+                                onConfirmed = { data ->
+                                    showMergeConfirmation = false
+                                    screenState.listState.mode.value = DeckDashboardListMode.Browsing
+                                    mergeDecks(data)
+                                }
+                            )
                         }
                     }
                 }
@@ -208,6 +232,8 @@ fun VocabDashboardScreenUI(
         VocabDashboardBottomBarUI(
             state = screenState,
             navigateToDeckPicker = createDeck,
+            sortDecks = sortDecks,
+            onMergeApply = { showMergeConfirmation = true },
             modifier = Modifier.align(Alignment.BottomCenter)
                 .onGloballyPositioned { extraListSpacerState.updateOverlay(it) }
         )
@@ -224,7 +250,11 @@ private fun DeckDashboardListState.addBrowseItems(
     navigateToDetails: (VocabDeckDashboardItem) -> Unit,
     navigateToEdit: (VocabDeckDashboardItem) -> Unit,
     navigateToPractice: (VocabDeckDashboardItem, ScreenVocabPracticeType, List<Long>) -> Unit,
+    onSortDeck: () -> Unit,
+    onMergeDeck: () -> Unit,
 ) = scope.apply {
+
+    val canSort = items.size > 1
 
     items(
         items = items,
@@ -237,6 +267,10 @@ private fun DeckDashboardListState.addBrowseItems(
             derivedStateOf { item.studyProgress.getValue(practiceType.value) }
         }
 
+        // long-press opens the deck actions menu (sort / merge) instead of
+        // entering a mode directly
+        var showDeckActionsMenu by remember(item.deckId) { mutableStateOf(false) }
+
         DeckDashboardListItem(
             itemKey = item.deckId,
             title = item.title,
@@ -245,7 +279,23 @@ private fun DeckDashboardListState.addBrowseItems(
             studyProgress = studyProgress.value,
             onDetailsClick = { navigateToDetails(item) },
             onEditClick = { navigateToEdit(item) },
-            navigateToPractice = { navigateToPractice(item, practiceType.value, it) }
+            navigateToPractice = { navigateToPractice(item, practiceType.value, it) },
+            onLongClick = if (canSort) { { showDeckActionsMenu = true } } else null,
+            rowMenuContent = if (showDeckActionsMenu) {
+                {
+                    DeckActionsMenu(
+                        onDismiss = { showDeckActionsMenu = false },
+                        onSortClick = {
+                            showDeckActionsMenu = false
+                            onSortDeck()
+                        },
+                        onMergeClick = {
+                            showDeckActionsMenu = false
+                            onMergeDeck()
+                        }
+                    )
+                }
+            } else null
         )
 
     }
@@ -412,81 +462,4 @@ private fun VocabSearchRemoveWordDialog(
     )
 }
 
-@Composable
-private fun VocabDashboardSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
 
-    val softwareKeyboardController = LocalSoftwareKeyboardController.current
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    val interactionSource = remember { MutableInteractionSource() }
-
-    // Two-way sync between the TextFieldState and the external value.
-    val queryState = rememberTextFieldState(initialText = query)
-    val currentQuery by rememberUpdatedState(query)
-    val currentOnQueryChange by rememberUpdatedState(onQueryChange)
-    LaunchedEffect(currentQuery) {
-        if (queryState.text.toString() != currentQuery) {
-            queryState.setTextAndPlaceCursorAtEnd(currentQuery)
-        }
-    }
-    LaunchedEffect(queryState) {
-        snapshotFlow { queryState.text.toString() }
-            .collect { if (it != currentQuery) currentOnQueryChange(it) }
-    }
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.small
-            ),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        IconButton(
-            onClick = { onQueryChange("") }
-        ) {
-            Icon(
-                Icons.Default.Close,
-                contentDescription = resolveString { vocabDashboard.searchClearButton }
-            )
-        }
-
-        Box(modifier = Modifier.weight(1f)) {
-
-            var isInputFocused by remember { mutableStateOf(false) }
-
-            BasicTextField(
-                state = queryState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused = it.isFocused },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                onKeyboardAction = KeyboardActionHandler { softwareKeyboardController?.hide() }
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !isInputFocused && query.isEmpty(),
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Text(
-                    text = resolveString { deckEdit.vocabSearchHint },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
-            }
-
-        }
-
-    }
-
-}

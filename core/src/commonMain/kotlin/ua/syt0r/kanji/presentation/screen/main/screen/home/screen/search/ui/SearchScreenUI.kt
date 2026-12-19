@@ -8,11 +8,9 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,24 +23,14 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,14 +40,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.filter
@@ -75,104 +59,69 @@ import ua.syt0r.kanji.presentation.common.isNearListEnd
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.trackItemPosition
+import ua.syt0r.kanji.presentation.common.ui.AppSearchField
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract.ScreenState
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
 
 @Composable
 fun SearchScreenUI(
     state: State<ScreenState>,
-    radicalsState: State<RadicalSearchState>,
     onSubmitInput: (String) -> Unit,
-    onRadicalsSectionExpanded: () -> Unit,
-    onRadicalsSelected: (Set<String>) -> Unit,
     onCharacterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
     onScrolledToEnd: () -> Unit,
     onWordFeedback: (JapaneseWord) -> Unit
 ) {
 
-    val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
-
     val inputState = rememberTextFieldState()
-    val selectedRadicalsState = rememberSaveable() {
-        mutableStateOf(emptySet<String>())
-    }
 
     LaunchedEffect(Unit) {
         snapshotFlow { inputState.text.toString() }
             .onEach { onSubmitInput(it) }
             .launchIn(this)
-        snapshotFlow { selectedRadicalsState.value }
-            .onEach { onRadicalsSelected(it) }
-            .launchIn(this)
     }
 
-    ModalBottomSheetLayout(
-        sheetState = sheetState,
-        sheetContent = {
-            Surface {
-                RadicalSearch(
-                    state = radicalsState,
-                    selectedRadicals = selectedRadicalsState,
-                    onCharacterClick = {
-                        inputState.setTextAndPlaceCursorAtEnd(inputState.text.toString() + it)
-                    }
-                )
-            }
-        }
+    Column(
+        modifier = Modifier.fillMaxSize()
     ) {
 
-        Column(
-            modifier = Modifier.fillMaxSize()
+        val searchContainerState = rememberCollapsibleContainerState()
+
+        CollapsibleContainer(searchContainerState) {
+            InputSection(
+                inputState = inputState,
+                modifier = Modifier.fillMaxWidth()
+                    .align(Alignment.CenterHorizontally)
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(2.dp)
         ) {
-
-            val searchContainerState = rememberCollapsibleContainerState()
-
-            CollapsibleContainer(searchContainerState) {
-                InputSection(
-                    inputState = inputState,
-                    onOpenRadicalSearch = {
-                        coroutineScope.launch {
-                            sheetState.show()
-                            onRadicalsSectionExpanded()
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                        .align(Alignment.CenterHorizontally)
+            val isProgressVisible = remember { derivedStateOf { state.value.isLoading } }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = isProgressVisible.value,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxSize(),
+                    trackColor = MaterialTheme.colorScheme.background
                 )
             }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-            ) {
-                val isProgressVisible = remember { derivedStateOf { state.value.isLoading } }
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = isProgressVisible.value,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxSize(),
-                        trackColor = MaterialTheme.colorScheme.background
-                    )
-                }
-            }
-
-            ListContent(
-                screenState = state.value,
-                searchContainerState = searchContainerState,
-                onCharacterClick = onCharacterClick,
-                onWordClick = onWordClick,
-                onScrolledToEnd = onScrolledToEnd
-            )
-
         }
+
+        ListContent(
+            screenState = state.value,
+            searchContainerState = searchContainerState,
+            onCharacterClick = onCharacterClick,
+            onWordClick = onWordClick,
+            onScrolledToEnd = onScrolledToEnd
+        )
 
     }
 
@@ -181,62 +130,14 @@ fun SearchScreenUI(
 @Composable
 private fun InputSection(
     inputState: TextFieldState,
-    onOpenRadicalSearch: () -> Unit,
     modifier: Modifier
 ) {
 
-    val interactionSource = remember { MutableInteractionSource() }
-    val isInputFocused = remember { mutableStateOf(false) }
-
-    val isHintVisible = remember {
-        derivedStateOf { !isInputFocused.value && inputState.text.isEmpty() }
-    }
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp, horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(
-            onClick = onOpenRadicalSearch
-        ) {
-            Text(text = "部")
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            BasicTextField(
-                state = inputState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused.value = it.isFocused },
-                lineLimits = TextFieldLineLimits.SingleLine,
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color)
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isHintVisible.value,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Text(
-                    text = resolveString { search.inputHint },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = color.copy(alpha = 0.7f)
-                )
-            }
-        }
-        IconButton(
-            onClick = { inputState.clearText() }
-        ) {
-            Icon(Icons.Default.Close, null)
-        }
-
-    }
+    AppSearchField(
+        state = inputState,
+        hint = resolveString { search.inputHint },
+        modifier = modifier.padding(horizontal = 20.dp)
+    )
 
 }
 

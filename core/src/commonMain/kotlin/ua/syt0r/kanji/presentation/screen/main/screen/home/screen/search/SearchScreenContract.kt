@@ -3,7 +3,6 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search
 import androidx.compose.runtime.State
 import ua.syt0r.kanji.presentation.common.PaginatableJapaneseWordList
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchListItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.SearchByRadicalsResult
 
 interface SearchScreenContract {
@@ -17,14 +16,9 @@ interface SearchScreenContract {
     interface ViewModel {
 
         val state: State<ScreenState>
-        val radicalsState: State<RadicalSearchState>
 
         fun search(input: String)
         fun loadMoreWords()
-
-        // Added for performance issues, loaded list makes switching to screen junky
-        fun loadRadicalsData()
-        fun radicalsSearch(radicals: Set<String>)
 
     }
 

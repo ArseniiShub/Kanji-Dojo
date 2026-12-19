@@ -1,12 +1,14 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.ReadMore
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.DragIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -84,7 +87,9 @@ fun <T> DeckDashboardListItem(
     studyProgress: DeckStudyProgress<T>,
     onDetailsClick: () -> Unit,
     onEditClick: () -> Unit,
-    navigateToPractice: (List<T>) -> Unit
+    navigateToPractice: (List<T>) -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    rowMenuContent: (@Composable () -> Unit)? = null,
 ) {
 
     var expanded by rememberSaveable(itemKey) { mutableStateOf(false) }
@@ -97,7 +102,16 @@ fun <T> DeckDashboardListItem(
         Row(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = { expanded = !expanded })
+                .then(
+                    if (onLongClick != null) {
+                        Modifier.combinedClickable(
+                            onClick = { expanded = !expanded },
+                            onLongClick = onLongClick
+                        )
+                    } else {
+                        Modifier.clickable(onClick = { expanded = !expanded })
+                    }
+                )
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
                 .testTag(DeckDashboardListItemHeaderButtonTestTag),
@@ -119,6 +133,11 @@ fun <T> DeckDashboardListItem(
                     )
                 },
             )
+
+            // composed inside the row so dropdown menus anchored here appear
+            // next to the row (a sibling of the row has no anchor position)
+            rowMenuContent?.invoke()
+
         }
 
         AnimatedVisibility(
@@ -130,6 +149,80 @@ fun <T> DeckDashboardListItem(
                 studyProgress = studyProgress,
                 navigateToPractice = navigateToPractice
             )
+        }
+
+    }
+
+}
+
+/**
+ * A deck row for the sort mode: the same layout as the browsing [DeckDashboardListItem]
+ * header, but without expansion and the deck menu; the drag indicator replaces the
+ * expand chevron on the left and the whole row is the drag handle (applied via [modifier]).
+ */
+@Composable
+fun DeckDashboardSortListItem(
+    title: String,
+    elapsedSinceLastReview: Duration?,
+    showNewIndicator: Boolean,
+    studyProgress: DeckStudyProgress<*>,
+    isDragging: Boolean,
+    modifier: Modifier = Modifier,
+) {
+
+    val backgroundColor by animateColorAsState(
+        targetValue = if (isDragging) MaterialTheme.colorScheme.surfaceVariant
+        else Color.Transparent
+    )
+
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .background(backgroundColor, MaterialTheme.shapes.large)
+            .padding(horizontal = 20.dp)
+    ) {
+
+        Row(
+            modifier = Modifier
+                .clip(MaterialTheme.shapes.large)
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+
+            Icon(
+                imageVector = Icons.Outlined.DragIndicator,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp)
+            )
+
+            Column(
+                modifier = Modifier.weight(1f)
+                    .padding(vertical = 10.dp),
+            ) {
+
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Text(
+                    text = resolveString {
+                        commonDashboard.itemTimeMessage(elapsedSinceLastReview)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+
+            }
+
+            PendingReviewsCountIndicator(
+                showNewIndicator = showNewIndicator,
+                new = studyProgress.dailyNew.size,
+                due = studyProgress.dailyDue.size
+            )
+
         }
 
     }

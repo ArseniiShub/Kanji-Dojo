@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -20,6 +24,7 @@ import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckActionsMenu
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardEmptyState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardListMode
@@ -28,9 +33,10 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_comm
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksMergeRequestData
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DecksSortRequestData
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.LetterDeckDashboardItem
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.MergeConfirmationDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addMergeItems
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.addSortItems
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.deckDashboardListModeButtons
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.rememberDeckSortReorderableState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.ui.LetterDashboardBottomBarUI
 
@@ -49,6 +55,8 @@ fun LettersDashboardScreenUI(
 
         val extraListSpacerState = rememberExtraListSpacerState()
 
+        var showMergeConfirmation by remember { mutableStateOf(false) }
+
         AnimatedContent(
             targetState = state.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
@@ -65,16 +73,15 @@ fun LettersDashboardScreenUI(
                         val practiceType = remember {
                             derivedStateOf { screenState.selectedPracticeTypeItem.value.practiceType }
                         }
-                        DeckDashboardLoadedStateContainer(extraListSpacerState) {
+                        val lazyListState = rememberLazyListState()
+                        val reorderableState = rememberDeckSortReorderableState(
+                            lazyListState = lazyListState,
+                            listState = screenState.listState
+                        )
+                        DeckDashboardLoadedStateContainer(extraListSpacerState, lazyListState) {
 
-                            if (screenState.listState.items.size > 1) {
-                                deckDashboardListModeButtons(
-                                    listState = screenState.listState,
-                                    mergeDecks = mergeDecks,
-                                    sortDecks = sortDecks
-                                )
-                            }
-
+                            // sort and merge modes are entered from the long-press
+                            // deck menu; their cancel/apply buttons live in the bottom bar
                             when (val currentMode = screenState.listState.mode.value) {
                                 is DeckDashboardListMode.Browsing -> {
                                     screenState.listState.addBrowseItems(
@@ -83,7 +90,18 @@ fun LettersDashboardScreenUI(
                                         showPendingNewIndicator = screenState.listState.showDailyNewIndicator,
                                         navigateToDetails = navigateToDeckDetails,
                                         navigateToEdit = navigateToDeckEdit,
-                                        navigateToPractice = startQuickPractice
+                                        navigateToPractice = startQuickPractice,
+                                        onSortDeck = {
+                                            screenState.listState.mode.value = DeckDashboardListMode.SortMode(
+                                                reorderedList = mutableStateOf(screenState.listState.items)
+                                            )
+                                        },
+                                        onMergeDeck = {
+                                            screenState.listState.mode.value = DeckDashboardListMode.MergeMode(
+                                                selected = mutableStateOf(emptySet()),
+                                                title = mutableStateOf("")
+                                            )
+                                        }
                                     )
                                 }
 
@@ -97,10 +115,30 @@ fun LettersDashboardScreenUI(
                                 is DeckDashboardListMode.SortMode -> {
                                     screenState.listState.addSortItems(
                                         scope = this,
-                                        listMode = currentMode
+                                        listMode = currentMode,
+                                        reorderableState = reorderableState,
+                                        showNewIndicator = screenState.listState.showDailyNewIndicator,
+                                        studyProgressOf = { it.studyProgress.getValue(practiceType.value) },
+                                        // no header item in browsing mode, so the decks stay in place
+                                        showSortTitle = false
                                     )
                                 }
                             }
+
+                        }
+
+                        val mergeMode = screenState.listState.mode.value as? DeckDashboardListMode.MergeMode
+                        if (mergeMode != null && showMergeConfirmation) {
+                            MergeConfirmationDialog(
+                                decks = screenState.listState.items,
+                                listMode = mergeMode,
+                                onDismissRequest = { showMergeConfirmation = false },
+                                onConfirmed = { data ->
+                                    showMergeConfirmation = false
+                                    screenState.listState.mode.value = DeckDashboardListMode.Browsing
+                                    mergeDecks(data)
+                                }
+                            )
                         }
                     }
                 }
@@ -110,6 +148,8 @@ fun LettersDashboardScreenUI(
         LetterDashboardBottomBarUI(
             state = state,
             navigateToDeckPicker = navigateToDeckPicker,
+            sortDecks = sortDecks,
+            onMergeApply = { showMergeConfirmation = true },
             modifier = Modifier.align(Alignment.BottomCenter)
                 .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         )
@@ -130,7 +170,11 @@ private fun DeckDashboardListState.addBrowseItems(
     navigateToDetails: (LetterDeckDashboardItem) -> Unit,
     navigateToEdit: (LetterDeckDashboardItem) -> Unit,
     navigateToPractice: (LetterDeckDashboardItem, ScreenLetterPracticeType, List<String>) -> Unit,
+    onSortDeck: () -> Unit,
+    onMergeDeck: () -> Unit,
 ) = scope.apply {
+
+    val canSort = items.size > 1
 
     items(
         items = items,
@@ -143,6 +187,10 @@ private fun DeckDashboardListState.addBrowseItems(
             derivedStateOf { item.studyProgress.getValue(practiceType.value) }
         }
 
+        // long-press opens the deck actions menu (sort / merge) instead of
+        // entering a mode directly
+        var showDeckActionsMenu by remember(item.deckId) { mutableStateOf(false) }
+
         DeckDashboardListItem(
             itemKey = item.deckId,
             title = item.title,
@@ -151,8 +199,25 @@ private fun DeckDashboardListState.addBrowseItems(
             studyProgress = studyProgress.value,
             onDetailsClick = { navigateToDetails(item) },
             onEditClick = { navigateToEdit(item) },
-            navigateToPractice = { navigateToPractice(item, practiceType.value, it) }
+            navigateToPractice = { navigateToPractice(item, practiceType.value, it) },
+            onLongClick = if (canSort) { { showDeckActionsMenu = true } } else null,
+            rowMenuContent = if (showDeckActionsMenu) {
+                {
+                    DeckActionsMenu(
+                        onDismiss = { showDeckActionsMenu = false },
+                        onSortClick = {
+                            showDeckActionsMenu = false
+                            onSortDeck()
+                        },
+                        onMergeClick = {
+                            showDeckActionsMenu = false
+                            onMergeDeck()
+                        }
+                    )
+                }
+            } else null
         )
+
     }
 
 }

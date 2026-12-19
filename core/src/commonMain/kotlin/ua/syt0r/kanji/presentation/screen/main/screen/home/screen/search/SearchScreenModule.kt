@@ -40,10 +40,7 @@ val searchScreenModule = module {
         SearchViewModel(
             viewModelScope = it.component1(),
             processInputUseCase = get(),
-            loadMoreWordsUseCase = get(),
-            loadRadicalsUseCase = get(),
-            searchByRadicalsUseCase = get(),
-            updateEnabledRadicalsUseCase = get()
+            loadMoreWordsUseCase = get()
         )
     }
 

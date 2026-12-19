@@ -1,18 +1,11 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,33 +17,23 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Mediation
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +41,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
@@ -73,17 +55,22 @@ import ua.syt0r.kanji.presentation.common.textDp
 import ua.syt0r.kanji.presentation.common.ui.FilledTextField
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.ReorderableLazyListState
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 
 @Composable
 fun DeckDashboardLoadedStateContainer(
     extraListSpacerState: ExtraListSpacerState,
+    lazyListState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit
 ) {
 
     val orientation = LocalOrientation.current
 
     LazyColumn(
+        state = lazyListState,
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier
             .fillMaxSize()
@@ -103,6 +90,34 @@ fun DeckDashboardLoadedStateContainer(
     }
 
 }
+
+/**
+ * Drag-and-drop reordering state for the deck list in [DeckDashboardListMode.SortMode].
+ *
+ * Deck rows are keyed as `modeName to deckId` (see [addSortItems]), so the deck ids
+ * are extracted from the lazy item keys when the order changes.
+ */
+@Composable
+fun rememberDeckSortReorderableState(
+    lazyListState: LazyListState,
+    listState: DeckDashboardListState,
+): ReorderableLazyListState = rememberReorderableLazyListState(lazyListState) { from, to ->
+    val sortMode = listState.mode.value as? DeckDashboardListMode.SortMode
+        ?: return@rememberReorderableLazyListState
+    val fromDeckId = from.key.deckIdFromSortItemKey()
+    val toDeckId = to.key.deckIdFromSortItemKey()
+    if (fromDeckId == null || toDeckId == null) return@rememberReorderableLazyListState
+    val currentList = sortMode.reorderedList.value
+    val fromIndex = currentList.indexOfFirst { it.deckId == fromDeckId }
+    val toIndex = currentList.indexOfFirst { it.deckId == toDeckId }
+    if (fromIndex < 0 || toIndex < 0) return@rememberReorderableLazyListState
+    sortMode.reorderedList.value = currentList.toMutableList().apply {
+        add(toIndex, removeAt(fromIndex))
+    }
+}
+
+private fun Any.deckIdFromSortItemKey(): Long? =
+    (this as? Pair<*, *>)?.second as? Long
 
 fun DeckDashboardListState.addMergeItems(
     scope: LazyListScope,
@@ -196,268 +211,57 @@ fun DeckDashboardListState.addMergeItems(
 
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 fun DeckDashboardListState.addSortItems(
     scope: LazyListScope,
-    listMode: DeckDashboardListMode.SortMode
+    listMode: DeckDashboardListMode.SortMode,
+    reorderableState: ReorderableLazyListState,
+    showNewIndicator: Boolean,
+    studyProgressOf: (DeckDashboardItem) -> DeckStudyProgress<*>,
+    showSortTitle: Boolean,
 ) = scope.apply {
 
     var reorderedList by listMode.reorderedList
-    var sortByReviewTime by listMode.sortByReviewTime
 
-    item {
-        Text(
-            text = resolveString { commonDashboard.sortTitle },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 36.dp)
-                .wrapContentSize()
-        )
-    }
-
-    item {
-        val toggleSwitchValue = { sortByReviewTime = !sortByReviewTime }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = toggleSwitchValue)
-                .padding(start = 16.dp, end = 8.dp)
-        ) {
-            Text(
-                text = resolveString { commonDashboard.sortByTimeTitle },
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f)
-            )
-            Switch(
-                checked = sortByReviewTime,
-                onCheckedChange = { toggleSwitchValue() }
-            )
+    if (showSortTitle) {
+        // same height as the search field item in browsing mode
+        // (48dp field + 2x16dp vertical margins), so the decks don't jump
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(80.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = resolveString { commonDashboard.sortTitle },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 
-    val sortEnabled = !sortByReviewTime
     val listModeKey = DeckDashboardListMode.SortMode::class.simpleName
 
     itemsIndexed(
         items = reorderedList,
         key = { _, item -> listModeKey to item.deckId }
-    ) { index, item ->
-        Row(
-            modifier = Modifier
-                .animateItem()
-                .clip(MaterialTheme.shapes.large)
-                .fillMaxWidth()
-                .padding(start = 36.dp, end = 18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
+    ) { _, item ->
+        ReorderableItem(
+            state = reorderableState,
+            key = listModeKey to item.deckId,
+        ) { isDragging ->
+            DeckDashboardSortListItem(
+                title = item.title,
+                elapsedSinceLastReview = item.elapsedSinceLastReview,
+                showNewIndicator = showNewIndicator,
+                studyProgress = studyProgressOf(item),
+                isDragging = isDragging,
+                modifier = Modifier.draggableHandle()
             )
-            Row {
-                IconButton(
-                    onClick = {
-                        val currentList = reorderedList
-                        if (index == currentList.size - 1) return@IconButton
-                        reorderedList = currentList.withSwappedItems(
-                            index1 = index,
-                            index2 = index + 1
-                        )
-                    },
-                    enabled = sortEnabled
-                ) {
-                    Icon(Icons.Default.KeyboardArrowDown, null)
-                }
-                IconButton(
-                    onClick = {
-                        if (index == 0) return@IconButton
-                        val currentList = reorderedList
-                        reorderedList = currentList.withSwappedItems(
-                            index1 = index,
-                            index2 = index - 1
-                        )
-                    },
-                    enabled = sortEnabled
-                ) {
-                    Icon(Icons.Default.KeyboardArrowUp, null)
-                }
-            }
         }
     }
 
-}
-
-fun <T> List<T>.withSwappedItems(index1: Int, index2: Int): List<T> {
-    val item1 = get(index1)
-    val item2 = get(index2)
-    return mapIndexed { index, item ->
-        when (index) {
-            index1 -> item2
-            index2 -> item1
-            else -> item
-        }
-    }
-}
-
-fun LazyListScope.deckDashboardListModeButtons(
-    listState: DeckDashboardListState,
-    mergeDecks: (DecksMergeRequestData) -> Unit,
-    sortDecks: (DecksSortRequestData) -> Unit,
-    mergeSortEnabled: Boolean = true,
-) = item {
-
-    Row(
-        modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
-    ) {
-        AnimatedContent(
-            targetState = listState.mode.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() }
-        ) {
-
-            val strings = resolveString { commonDashboard }
-
-            Row(
-                modifier = Modifier.height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                when (it) {
-                    is DeckDashboardListMode.Browsing -> {
-                        OptionButton(
-                            title = strings.mergeButton,
-                            icon = Icons.Default.Mediation,
-                            onClick = {
-                                listState.mode.value = DeckDashboardListMode.MergeMode(
-                                    selected = mutableStateOf(emptySet()),
-                                    title = mutableStateOf("")
-                                )
-                            },
-                            alignment = Alignment.Start,
-                            enabled = mergeSortEnabled
-                        )
-                        OptionButton(
-                            title = strings.sortButton,
-                            icon = Icons.AutoMirrored.Filled.Sort,
-                            onClick = {
-                                listState.mode.value = DeckDashboardListMode.SortMode(
-                                    reorderedList = mutableStateOf(listState.items),
-                                    sortByReviewTime = mutableStateOf(listState.sortByReviewTime)
-                                )
-                            },
-                            alignment = Alignment.End,
-                            enabled = mergeSortEnabled
-                        )
-                    }
-
-                    is DeckDashboardListMode.MergeMode -> {
-                        val showConfirmationDialog = remember { mutableStateOf(false) }
-                        if (showConfirmationDialog.value) {
-                            MergeConfirmationDialog(
-                                decks = listState.items,
-                                listMode = it,
-                                onDismissRequest = { showConfirmationDialog.value = false },
-                                onConfirmed = mergeDecks
-                            )
-                        }
-                        OptionButton(
-                            title = strings.mergeCancelButton,
-                            icon = Icons.Default.Clear,
-                            onClick = { listState.mode.value = DeckDashboardListMode.Browsing },
-                            alignment = Alignment.Start
-                        )
-                        val mergeButtonEnabled = remember {
-                            derivedStateOf {
-                                it.title.value.isNotEmpty() &&
-                                        it.selected.value.size > 1
-                            }
-                        }
-                        OptionButton(
-                            title = strings.mergeAcceptButton,
-                            icon = Icons.Default.Check,
-                            onClick = { showConfirmationDialog.value = true },
-                            alignment = Alignment.End,
-                            enabled = mergeButtonEnabled.value
-                        )
-                    }
-
-                    is DeckDashboardListMode.SortMode -> {
-                        OptionButton(
-                            title = strings.sortCancelButton,
-                            icon = Icons.Default.Clear,
-                            onClick = { listState.mode.value = DeckDashboardListMode.Browsing },
-                            alignment = Alignment.Start
-                        )
-                        OptionButton(
-                            title = strings.sortAcceptButton,
-                            icon = Icons.Default.Check,
-                            onClick = {
-                                sortDecks(
-                                    DecksSortRequestData(
-                                        reorderedList = it.reorderedList.value,
-                                        sortByTime = it.sortByReviewTime.value
-                                    )
-                                )
-                            },
-                            alignment = Alignment.End
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val modeButtonCornerRadius = 12.dp
-
-@Composable
-private fun RowScope.OptionButton(
-    title: String,
-    icon: ImageVector,
-    onClick: () -> Unit,
-    alignment: Alignment.Horizontal,
-    enabled: Boolean = true
-) {
-    val buttonShape = when (alignment) {
-        Alignment.End -> RoundedCornerShape(
-            topEnd = modeButtonCornerRadius,
-            bottomEnd = modeButtonCornerRadius
-        )
-
-        Alignment.Start -> RoundedCornerShape(
-            topStart = modeButtonCornerRadius,
-            bottomStart = modeButtonCornerRadius
-        )
-
-        else -> throw IllegalStateException("Unsupported alignment")
-    }
-    Button(
-        onClick = onClick,
-        modifier = Modifier.weight(1f),
-        shape = buttonShape,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        enabled = enabled
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.align(Alignment.CenterVertically)
-                .padding(end = 8.dp)
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.align(Alignment.CenterVertically)
-        )
-    }
 }
 
 private const val InlineIconId = "icon"

@@ -74,8 +74,7 @@ sealed interface DeckDashboardListMode {
     ) : DeckDashboardListMode
 
     data class SortMode(
-        val reorderedList: MutableState<List<DeckDashboardItem>>,
-        val sortByReviewTime: MutableState<Boolean>
+        val reorderedList: MutableState<List<DeckDashboardItem>>
     ) : DeckDashboardListMode
 
 }

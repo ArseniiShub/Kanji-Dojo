@@ -5,19 +5,26 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -186,5 +194,164 @@ private fun DeckDashboardBottomBarLayout(
             )
 
         }
+    }
+}
+
+/**
+ * Bottom bar shown in [DeckDashboardListMode.SortMode] instead of the practice type
+ * selector: cancel/apply buttons for the pending deck order.
+ *
+ * Rendered through the same [DeckDashboardBottomBarLayout] as the practice type bar,
+ * so both modes take up exactly the same space and nothing jumps when switching.
+ */
+@Composable
+fun DeckDashboardSortBottomBar(
+    onCancel: () -> Unit,
+    onApply: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+
+    val strings = resolveString { commonDashboard }
+
+    DeckDashboardBottomBarLayout(
+        modifier = modifier.fillMaxWidth(),
+        centralContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+
+                SortModeButton(
+                    title = strings.sortCancelButton,
+                    icon = Icons.Default.Clear,
+                    onClick = onCancel,
+                    roundedStart = true,
+                    modifier = Modifier.weight(1f)
+                )
+                SortModeButton(
+                    title = strings.sortAcceptButton,
+                    icon = Icons.Default.Check,
+                    onClick = onApply,
+                    roundedStart = false,
+                    modifier = Modifier.weight(1f)
+                )
+
+            }
+        },
+        fabContent = {
+            // invisible placeholder: keeps the bar geometry identical to the
+            // practice type bottom bar, which has a floating action button here
+            Box(Modifier.size(56.dp))
+        }
+    )
+
+}
+
+/**
+ * Bottom bar shown in [DeckDashboardListMode.MergeMode] instead of the practice type
+ * selector: a cancel button and a merge button that stays disabled until at least two
+ * decks are selected and a title is entered.
+ *
+ * Rendered through the same [DeckDashboardBottomBarLayout] as the practice type bar,
+ * so both modes take up exactly the same space and nothing jumps when switching.
+ */
+@Composable
+fun DeckDashboardMergeBottomBar(
+    onCancel: () -> Unit,
+    onApply: () -> Unit,
+    applyEnabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+
+    val strings = resolveString { commonDashboard }
+
+    DeckDashboardBottomBarLayout(
+        modifier = modifier.fillMaxWidth(),
+        centralContent = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+
+                SortModeButton(
+                    title = strings.mergeCancelButton,
+                    icon = Icons.Default.Clear,
+                    onClick = onCancel,
+                    roundedStart = true,
+                    modifier = Modifier.weight(1f)
+                )
+                SortModeButton(
+                    title = strings.mergeAcceptButton,
+                    icon = Icons.Default.Check,
+                    onClick = onApply,
+                    enabled = applyEnabled,
+                    roundedStart = false,
+                    modifier = Modifier.weight(1f)
+                )
+
+            }
+        },
+        fabContent = {
+            // invisible placeholder: keeps the bar geometry identical to the
+            // practice type bottom bar, which has a floating action button here
+            Box(Modifier.size(56.dp))
+        }
+    )
+
+}
+
+private val sortModeButtonCornerRadius = 12.dp
+
+@Composable
+private fun RowScope.SortModeButton(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    roundedStart: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val buttonShape = if (roundedStart) {
+        RoundedCornerShape(
+            topStart = sortModeButtonCornerRadius,
+            bottomStart = sortModeButtonCornerRadius
+        )
+    } else {
+        RoundedCornerShape(
+            topEnd = sortModeButtonCornerRadius,
+            bottomEnd = sortModeButtonCornerRadius
+        )
+    }
+    // disabled buttons keep the chip geometry but fade their content
+    // (0.38f is the Material disabled content alpha)
+    val contentColor = if (enabled) LocalContentColor.current
+    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+    // same structure as the practice type selector chip, so the buttons have
+    // exactly the same size as the element they replace
+    Row(
+        modifier = modifier
+            .clip(buttonShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant, buttonShape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(ButtonDefaults.TextButtonContentPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.padding(end = 8.dp)
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Light,
+            color = contentColor
+        )
     }
 }

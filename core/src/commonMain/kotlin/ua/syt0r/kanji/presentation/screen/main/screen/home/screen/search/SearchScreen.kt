@@ -18,10 +18,7 @@ fun SearchScreen(
 
     SearchScreenUI(
         state = viewModel.state,
-        radicalsState = viewModel.radicalsState,
         onSubmitInput = { viewModel.search(it) },
-        onRadicalsSectionExpanded = { viewModel.loadRadicalsData() },
-        onRadicalsSelected = { viewModel.radicalsSearch(it) },
         onCharacterClick = {
             val screenData = InfoScreenData.Letter(it)
             mainNavigationState.navigate(MainDestination.Info(screenData))
