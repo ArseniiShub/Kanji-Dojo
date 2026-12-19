@@ -52,20 +52,18 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.FilterConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.LettersSortOption
 
-
 private data class FilterCheckboxRowData(
     val valueState: MutableState<Boolean>,
     val titleResolver: StringResolveScope<String>,
-    val dotColor: Color
+    val dotColor: Color,
 )
 
 @Composable
 fun DeckDetailsFilterDialog(
     filter: FilterConfiguration,
     onDismissRequest: () -> Unit,
-    onApplyConfiguration: (FilterConfiguration) -> Unit
+    onApplyConfiguration: (FilterConfiguration) -> Unit,
 ) {
-
     val new = remember { mutableStateOf(filter.showNew) }
     val due = remember { mutableStateOf(filter.showDue) }
     val done = remember { mutableStateOf(filter.showDone) }
@@ -74,18 +72,18 @@ fun DeckDetailsFilterDialog(
         FilterCheckboxRowData(
             valueState = new,
             titleResolver = { reviewStateNew },
-            dotColor = MaterialTheme.extraColorScheme.new
+            dotColor = MaterialTheme.extraColorScheme.new,
         ),
         FilterCheckboxRowData(
             valueState = due,
             titleResolver = { reviewStateDue },
-            dotColor = MaterialTheme.extraColorScheme.due
+            dotColor = MaterialTheme.extraColorScheme.due,
         ),
         FilterCheckboxRowData(
             valueState = done,
             titleResolver = { reviewStateDone },
-            dotColor = MaterialTheme.extraColorScheme.success
-        )
+            dotColor = MaterialTheme.extraColorScheme.success,
+        ),
     )
 
     BaseDialog(
@@ -96,14 +94,13 @@ fun DeckDetailsFilterDialog(
                 FilterConfiguration(
                     showNew = new.value,
                     showDue = due.value,
-                    showDone = done.value
-                )
+                    showDone = done.value,
+                ),
             )
-        }
+        },
     ) {
         filterRowsData.forEach { FilterRow(it) }
     }
-
 }
 
 @Composable
@@ -113,20 +110,19 @@ private fun FilterRow(data: FilterCheckboxRowData) {
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = { data.valueState.value = !data.valueState.value })
             .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Box(
             modifier = Modifier
                 .alignBy { it.measuredHeight }
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(data.dotColor)
+                .background(data.dotColor),
         )
 
         Text(
             text = resolveString(data.titleResolver),
-            modifier = Modifier.weight(1f).alignByBaseline()
+            modifier = Modifier.weight(1f).alignByBaseline(),
         )
 
         Icon(
@@ -134,9 +130,8 @@ private fun FilterRow(data: FilterCheckboxRowData) {
                 true -> Icons.Default.Visibility
                 false -> Icons.Default.VisibilityOff
             },
-            contentDescription = null
+            contentDescription = null,
         )
-
     }
 }
 
@@ -145,31 +140,30 @@ fun DeckDetailsSortDialog(
     onDismissRequest: () -> Unit,
     onApplyClick: (sortOption: LettersSortOption, isDescending: Boolean) -> Unit,
     sortOption: LettersSortOption,
-    isDesc: Boolean
+    isDesc: Boolean,
 ) {
-
     var selectedSortOption by rememberSaveable { mutableStateOf(sortOption) }
     var isDescending by rememberSaveable { mutableStateOf(isDesc) }
 
     BaseDialog(
         title = resolveString { deckDetails.sortDialog.title },
         onDismissRequest = onDismissRequest,
-        onApplyClick = { onApplyClick(selectedSortOption, isDescending) }
+        onApplyClick = { onApplyClick(selectedSortOption, isDescending) },
     ) {
-
         LettersSortOption.entries.forEach {
-
             SelectableRow(
                 isSelected = it == selectedSortOption,
                 onClick = {
-                    if (selectedSortOption == it) isDescending = !isDescending
-                    else selectedSortOption = it
-                }
+                    if (selectedSortOption == it) {
+                        isDescending = !isDescending
+                    } else {
+                        selectedSortOption = it
+                    }
+                },
             ) {
-
                 Text(
                     text = resolveString(it.titleResolver),
-                    modifier = Modifier.padding(start = 14.dp)
+                    modifier = Modifier.padding(start = 14.dp),
                 )
 
                 var showHint by remember { mutableStateOf(false) }
@@ -186,7 +180,7 @@ fun DeckDetailsSortDialog(
                         text = resolveString(it.hintResolver),
                         modifier = Modifier
                             .padding(vertical = 8.dp, horizontal = 12.dp)
-                            .widthIn(max = 200.dp)
+                            .widthIn(max = 200.dp),
                     )
                 }
 
@@ -194,42 +188,36 @@ fun DeckDetailsSortDialog(
 
                 if (it == selectedSortOption) {
                     val rotation by animateFloatAsState(
-                        targetValue = if (isDescending) 90f else 270f
+                        targetValue = if (isDescending) 90f else 270f,
                     )
                     IconButton(onClick = { isDescending = !isDescending }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
                             contentDescription = null,
-                            modifier = Modifier.graphicsLayer(rotationZ = rotation)
+                            modifier = Modifier.graphicsLayer(rotationZ = rotation),
                         )
                     }
                 }
-
             }
-
         }
     }
-
 }
-
 
 @Composable
 fun DeckDetailsLayoutDialog(
     layout: DeckDetailsLayout,
     kanaGroups: Boolean,
     onDismissRequest: () -> Unit,
-    onApplyConfiguration: (layout: DeckDetailsLayout, kanaMode: Boolean) -> Unit
+    onApplyConfiguration: (layout: DeckDetailsLayout, kanaMode: Boolean) -> Unit,
 ) {
-
     var selectedLayout by remember { mutableStateOf(layout) }
     var selectedKanaGroups by remember { mutableStateOf(kanaGroups) }
 
     BaseDialog(
         title = resolveString { deckDetails.layoutDialog.title },
         onDismissRequest = onDismissRequest,
-        onApplyClick = { onApplyConfiguration(selectedLayout, selectedKanaGroups) }
+        onApplyClick = { onApplyConfiguration(selectedLayout, selectedKanaGroups) },
     ) {
-
         DeckDetailsLayout.entries.forEach {
             Row(
                 modifier = Modifier.fillMaxWidth()
@@ -237,7 +225,7 @@ fun DeckDetailsLayoutDialog(
                     .clip(MaterialTheme.shapes.large)
                     .clickable { selectedLayout = it }
                     .padding(horizontal = 10.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = { selectedLayout = it }) {
                     Icon(
@@ -245,7 +233,7 @@ fun DeckDetailsLayoutDialog(
                             it -> Icons.Default.RadioButtonChecked
                             else -> Icons.Default.RadioButtonUnchecked
                         },
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
                 Text(resolveString(it.titleResolver))
@@ -260,31 +248,27 @@ fun DeckDetailsLayoutDialog(
                 .padding(start = 20.dp, end = 10.dp)
                 .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.weight(1f)) {
                 Text(text = resolveString { deckDetails.layoutDialog.kanaGroupsTitle })
                 Text(
                     text = resolveString { deckDetails.layoutDialog.kanaGroupsSubtitle },
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
             Switch(checked = selectedKanaGroups, onCheckedChange = { selectedKanaGroups = it })
         }
-
     }
-
 }
-
 
 @Composable
 private fun BaseDialog(
     title: String,
     onDismissRequest: () -> Unit,
     onApplyClick: () -> Unit,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(title) },
@@ -296,23 +280,17 @@ private fun BaseDialog(
             TextButton(onClick = onApplyClick) {
                 Text(text = resolveString { deckDetails.dialogCommon.buttonApply })
             }
-        }
+        },
     )
-
 }
 
 @Composable
-private fun SelectableRow(
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    content: @Composable RowScope.() -> Unit
-) {
-
+private fun SelectableRow(isSelected: Boolean, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     val rowColor by animateColorAsState(
         targetValue = when (isSelected) {
             true -> MaterialTheme.colorScheme.surfaceVariant
             false -> MaterialTheme.colorScheme.surface
-        }
+        },
     )
 
     Row(
@@ -323,7 +301,6 @@ private fun SelectableRow(
             .background(rowColor)
             .clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
-        content = content
+        content = content,
     )
-
 }

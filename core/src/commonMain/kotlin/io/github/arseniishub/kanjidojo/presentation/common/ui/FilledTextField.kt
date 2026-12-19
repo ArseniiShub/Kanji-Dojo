@@ -49,7 +49,7 @@ fun FilledTextField(
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActionHandler? = null,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     // Keep the TextFieldState in sync with the controlled value/onValueChange in both directions.
     val state = rememberTextFieldState(initialText = value)
@@ -86,7 +86,7 @@ fun FilledTextField(
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactionSource,
             cursorBrush = SolidColor(color),
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color)
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color),
         )
     }
 }
@@ -98,31 +98,28 @@ private fun FilledTextFieldDecorations(
     leadingContent: (@Composable () -> Unit)?,
     trailingContent: (@Composable () -> Unit)?,
     hintContent: (@Composable () -> Unit)?,
-    content: @Composable (isInputFocused: MutableState<Boolean>) -> Unit
+    content: @Composable (isInputFocused: MutableState<Boolean>) -> Unit,
 ) {
-
     Row(
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(vertical = 16.dp, horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         leadingContent?.invoke()
 
         val isInputFocused = remember { mutableStateOf(false) }
         val isHintVisible = remember { derivedStateOf { isEmpty.value && !isInputFocused.value } }
 
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
-
             CompositionLocalProvider(
                 LocalTextSelectionColors provides TextSelectionColors(
                     handleColor = MaterialTheme.colorScheme.onSurface,
-                    backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                )
+                    backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+                ),
             ) {
                 content(isInputFocused)
             }
@@ -131,16 +128,13 @@ private fun FilledTextFieldDecorations(
                 androidx.compose.animation.AnimatedVisibility(
                     visible = isHintVisible.value,
                     enter = fadeIn(),
-                    exit = fadeOut()
+                    exit = fadeOut(),
                 ) {
                     it.invoke()
                 }
             }
-
         }
 
         trailingContent?.invoke()
-
     }
-
 }

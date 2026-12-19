@@ -6,14 +6,10 @@ import io.github.arseniishub.kanjidojo.core.japanese.isKana
 import io.github.arseniishub.kanjidojo.presentation.common.PaginatableJapaneseWordList
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreenContract
 
-class SearchScreenProcessInputUseCase(
-    private val appDataRepository: AppDataRepository
-) : SearchScreenContract.ProcessInputUseCase {
+class SearchScreenProcessInputUseCase(private val appDataRepository: AppDataRepository) :
+    SearchScreenContract.ProcessInputUseCase {
 
-    override suspend fun process(
-        input: String
-    ): SearchScreenContract.ScreenState {
-
+    override suspend fun process(input: String): SearchScreenContract.ScreenState {
         val knownCharacters = input.mapNotNull {
             val charString = it.toString()
             val areStrokesAvailable = appDataRepository.getStrokes(charString).isNotEmpty()
@@ -26,13 +22,12 @@ class SearchScreenProcessInputUseCase(
             if (isKnown) charString else null
         }
 
-
         val (wordsCount, words) = input.takeIf { it.isNotEmpty() }
             ?.let {
                 val wordsCount = appDataRepository.getWordsWithTextCount(input)
                 val words = appDataRepository.getWordsWithText(
                     text = it,
-                    limit = SearchScreenContract.InitialWordsCount
+                    limit = SearchScreenContract.INITIAL_WORDS_COUNT,
                 )
                 wordsCount to words
             }
@@ -42,8 +37,7 @@ class SearchScreenProcessInputUseCase(
             isLoading = false,
             characters = knownCharacters,
             words = mutableStateOf(PaginatableJapaneseWordList(wordsCount, words)),
-            query = input
+            query = input,
         )
     }
-
 }

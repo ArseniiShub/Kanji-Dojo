@@ -1,8 +1,5 @@
 package io.github.arseniishub.kanjidojo.core
 
-import kotlinx.serialization.json.Json
-import org.koin.dsl.binds
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.appData.SqlDelightAppDataRepository
@@ -27,6 +24,9 @@ import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesBack
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesManager
 import io.github.arseniishub.kanjidojo.core.userData.preferences.UserPreferencesMigrationManager
+import kotlinx.serialization.json.Json
+import org.koin.dsl.binds
+import org.koin.dsl.module
 
 val coreModule = module {
 
@@ -44,13 +44,13 @@ val coreModule = module {
         DefaultPreferencesBackupManager(
             preferencesManager = get(),
             backupPropertiesHolder = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
     single<UserPreferencesMigrationManager> {
         DefaultUserPreferencesMigrationManager(
-            dataStore = get()
+            dataStore = get(),
         )
     }
 
@@ -58,11 +58,11 @@ val coreModule = module {
         DataStorePreferencesManager(
             dataStore = get(),
             migrationManager = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     } binds arrayOf(
         PreferencesManager::class,
-        BackupPropertiesHolder::class
+        BackupPropertiesHolder::class,
     )
 
     single<PreferencesContract.AppPreferences> { get<PreferencesManager>().appPreferences }
@@ -71,7 +71,7 @@ val coreModule = module {
 
     single { BackupRestoreObservable() } binds arrayOf(
         BackupRestoreCompletionNotifier::class,
-        BackupRestoreEventsProvider::class
+        BackupRestoreEventsProvider::class,
     )
 
     factory<BackupManager> {
@@ -79,7 +79,7 @@ val coreModule = module {
             userDataDatabaseManager = get(),
             preferencesBackupManager = get(),
             archiveHandler = get(),
-            restoreCompletionNotifier = get()
+            restoreCompletionNotifier = get(),
         )
     }
 
@@ -96,8 +96,7 @@ val coreModule = module {
     single {
         VocabCardResolver(
             vocabPracticeRepository = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
-
 }

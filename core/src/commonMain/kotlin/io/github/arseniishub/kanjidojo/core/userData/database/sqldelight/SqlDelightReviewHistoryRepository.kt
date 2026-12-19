@@ -1,8 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.userData.database.sqldelight
 
-import kotlin.time.Instant
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryItem
 import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryRepository
@@ -10,17 +7,16 @@ import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryStatI
 import io.github.arseniishub.kanjidojo.core.userData.database.StreakData
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 import io.github.arseniishub.kanjidojo.core.userData.db.Review_history
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
+class SqlDelightReviewHistoryRepository(private val userDataDatabaseManager: UserDataDatabaseContract.Manager) :
+    ReviewHistoryRepository {
 
-class SqlDelightReviewHistoryRepository(
-    private val userDataDatabaseManager: UserDataDatabaseContract.Manager
-) : ReviewHistoryRepository {
-
-    override suspend fun addReview(
-        item: ReviewHistoryItem
-    ) = userDataDatabaseManager.writeTransaction<Unit> {
+    override suspend fun addReview(item: ReviewHistoryItem) = userDataDatabaseManager.writeTransaction<Unit> {
         item.run {
             upsertReview(
                 key = key,
@@ -29,66 +25,54 @@ class SqlDelightReviewHistoryRepository(
                 duration = duration.inWholeMilliseconds,
                 grade = grade.toLong(),
                 mistakes = mistakes.toLong(),
-                deck_id = deckId
+                deck_id = deckId,
             )
         }
     }
 
-    override suspend fun getReviews(
-        start: Instant,
-        end: Instant
-    ): List<ReviewHistoryItem> = userDataDatabaseManager.readTransaction {
-        getReviewHistory(start.toEpochMilliseconds(), end.toEpochMilliseconds())
-            .executeAsList()
-            .map { it.converted() }
-    }
+    override suspend fun getReviews(start: Instant, end: Instant): List<ReviewHistoryItem> =
+        userDataDatabaseManager.readTransaction {
+            getReviewHistory(start.toEpochMilliseconds(), end.toEpochMilliseconds())
+                .executeAsList()
+                .map { it.converted() }
+        }
 
-    override suspend fun getFirstReviewTime(
-        key: String,
-        practiceType: Long
-    ): Instant? = userDataDatabaseManager.readTransaction {
-        getFirstReview(key, practiceType)
-            .executeAsOneOrNull()
-            ?.converted()
-            ?.timestamp
-    }
+    override suspend fun getFirstReviewTime(key: String, practiceType: Long): Instant? =
+        userDataDatabaseManager.readTransaction {
+            getFirstReview(key, practiceType)
+                .executeAsOneOrNull()
+                ?.converted()
+                ?.timestamp
+        }
 
-    override suspend fun getDeckLastReview(
-        deckId: Long,
-        practiceTypes: List<Long>
-    ): Instant? = userDataDatabaseManager.readTransaction {
-        getLastDeckReview(deckId, practiceTypes).executeAsOneOrNull()?.MAX
-            ?.let { Instant.fromEpochMilliseconds(it) }
-    }
+    override suspend fun getDeckLastReview(deckId: Long, practiceTypes: List<Long>): Instant? =
+        userDataDatabaseManager.readTransaction {
+            getLastDeckReview(deckId, practiceTypes).executeAsOneOrNull()?.MAX
+                ?.let { Instant.fromEpochMilliseconds(it) }
+        }
 
     override suspend fun getTotalReviewsCount(): Long = userDataDatabaseManager
         .readTransaction { getTotalReviewsCount().executeAsOne() }
 
-    override suspend fun getTotalReviewCount(
-        key: String,
-        practiceType: Long
-    ): Long = userDataDatabaseManager.readTransaction {
-        getTotalReviewsCountOfType(key, practiceType).executeAsOne()
-    }
+    override suspend fun getTotalReviewCount(key: String, practiceType: Long): Long =
+        userDataDatabaseManager.readTransaction {
+            getTotalReviewsCountOfType(key, practiceType).executeAsOne()
+        }
 
-    override suspend fun getUniqueReviewItemsCount(
-        practiceTypes: List<Long>
-    ): Long = userDataDatabaseManager.readTransaction {
-        getUniqueReviewItemsCountForPracticeTypes(practiceTypes).executeAsOne()
-    }
+    override suspend fun getUniqueReviewItemsCount(practiceTypes: List<Long>): Long =
+        userDataDatabaseManager.readTransaction {
+            getUniqueReviewItemsCountForPracticeTypes(practiceTypes).executeAsOne()
+        }
 
-    override suspend fun getTotalPracticeTime(
-        singleReviewDurationLimit: Long
-    ): Duration = userDataDatabaseManager.readTransaction {
-        getTotalReviewsDuration(singleReviewDurationLimit).executeAsOneOrNull()
-            ?.SUM
-            ?.milliseconds
-            ?: Duration.ZERO
-    }
+    override suspend fun getTotalPracticeTime(singleReviewDurationLimit: Long): Duration =
+        userDataDatabaseManager.readTransaction {
+            getTotalReviewsDuration(singleReviewDurationLimit).executeAsOneOrNull()
+                ?.SUM
+                ?.milliseconds
+                ?: Duration.ZERO
+        }
 
-    override suspend fun getStreaks(
-        timeOffset: LocalTime
-    ) = userDataDatabaseManager.readTransaction {
+    override suspend fun getStreaks(timeOffset: LocalTime) = userDataDatabaseManager.readTransaction {
         val offsetMillis = timeOffset.toMillisecondOfDay().toLong()
         getReviewStreaks(offsetMillis).executeAsList()
             .mapNotNull {
@@ -96,40 +80,38 @@ class SqlDelightReviewHistoryRepository(
                     StreakData(
                         start = LocalDate.parse(it.start_date!!),
                         end = LocalDate.parse(it.end_date!!),
-                        length = it.sequence_length.toInt()
+                        length = it.sequence_length.toInt(),
                     )
                 }.getOrElse { error ->
                     Logger.d("error")
                     null
                 }
-
             }
     }
 
-    override suspend fun getReviewHistoryStatsForKeys(
-        keys: List<String>
-    ): Map<String, ReviewHistoryStatItem> = userDataDatabaseManager.readTransaction {
-        val timeDelimiter = "|"
-        val practiceTypeDelimiter = ";"
-        keys.chunked(500)
-            .flatMap { getReviewHistoryStatsForKeys(it).executeAsList() }
-            .associate {
-                it.key to ReviewHistoryStatItem(
-                    key = it.key,
-                    practiceTypeToDataMap = it.ReviewData
-                        ?.split(practiceTypeDelimiter)
-                        ?.associate {
-                            val values = it.split(timeDelimiter)
-                            val practiceType = values[0].toLong()
-                            practiceType to ReviewHistoryStatItem.PracticeTypeData(
-                                firstReview = Instant.fromEpochMilliseconds(values[1].toLong()),
-                                lastReview = Instant.fromEpochMilliseconds(values[2].toLong())
-                            )
-                        }
-                        ?: emptyMap()
-                )
-            }
-    }
+    override suspend fun getReviewHistoryStatsForKeys(keys: List<String>): Map<String, ReviewHistoryStatItem> =
+        userDataDatabaseManager.readTransaction {
+            val timeDelimiter = "|"
+            val practiceTypeDelimiter = ";"
+            keys.chunked(500)
+                .flatMap { getReviewHistoryStatsForKeys(it).executeAsList() }
+                .associate {
+                    it.key to ReviewHistoryStatItem(
+                        key = it.key,
+                        practiceTypeToDataMap = it.ReviewData
+                            ?.split(practiceTypeDelimiter)
+                            ?.associate {
+                                val values = it.split(timeDelimiter)
+                                val practiceType = values[0].toLong()
+                                practiceType to ReviewHistoryStatItem.PracticeTypeData(
+                                    firstReview = Instant.fromEpochMilliseconds(values[1].toLong()),
+                                    lastReview = Instant.fromEpochMilliseconds(values[2].toLong()),
+                                )
+                            }
+                            ?: emptyMap(),
+                    )
+                }
+        }
 
     private fun Review_history.converted(): ReviewHistoryItem = ReviewHistoryItem(
         key = key,
@@ -138,7 +120,6 @@ class SqlDelightReviewHistoryRepository(
         duration = duration.milliseconds,
         grade = grade.toInt(),
         mistakes = mistakes.toInt(),
-        deckId = deck_id
+        deckId = deck_id,
     )
-
 }

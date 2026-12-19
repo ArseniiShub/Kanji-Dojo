@@ -22,6 +22,4 @@ fun getUserDataDirectory(): File {
     }
 }
 
-fun getUserPreferencesFile(): File {
-    return File(getUserDataDirectory(), "user.preferences_pb")
-}
+fun getUserPreferencesFile(): File = File(getUserDataDirectory(), "user.preferences_pb")

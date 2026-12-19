@@ -1,9 +1,9 @@
 package io.github.arseniishub.kanjidojo.core.backup
 
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.json.JsonObject
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 
 interface BackupManager {
     suspend fun backupTo(location: PlatformFile)
@@ -17,16 +17,12 @@ interface BackupArchiveHandler {
         backupInfo: BackupInfo,
         preferences: JsonObject,
         database: PlatformFile,
-        output: PlatformFile
+        output: PlatformFile,
     )
 
     suspend fun readZipBackupInfo(file: PlatformFile): BackupInfo
 
-    suspend fun readBackupZip(
-        file: PlatformFile,
-        action: suspend (BackupArchiveData) -> Unit
-    )
-
+    suspend fun readBackupZip(file: PlatformFile, action: suspend (BackupArchiveData) -> Unit)
 }
 
 data class BackupArchiveData(
@@ -47,4 +43,3 @@ interface BackupRestoreCompletionNotifier {
 interface BackupRestoreEventsProvider {
     val onRestoreEventsFlow: SharedFlow<Unit>
 }
-

@@ -51,9 +51,8 @@ fun BackupScreenUI(
     onUpButtonClick: () -> Unit,
     createBackup: () -> Unit,
     readBackup: () -> Unit,
-    restoreFromBackup: () -> Unit
+    restoreFromBackup: () -> Unit,
 ) {
-
     val strings = resolveString { backup }
 
     Scaffold(
@@ -64,9 +63,9 @@ fun BackupScreenUI(
                     IconButton(onClick = onUpButtonClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
 
         Column(
@@ -76,9 +75,8 @@ fun BackupScreenUI(
                 .widthIn(max = 400.dp)
                 .padding(horizontal = 20.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-
             val currentState = state.value
             val buttonsEnabled = when (currentState) {
                 ScreenState.Loading, ScreenState.UninterruptibleLoading -> false
@@ -87,34 +85,35 @@ fun BackupScreenUI(
 
             Row(
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 BackupButton(
                     onClick = createBackup,
                     enabled = buttonsEnabled,
                     icon = Icons.Default.SaveAlt,
-                    text = strings.backupButton
+                    text = strings.backupButton,
                 )
                 BackupButton(
                     onClick = readBackup,
                     enabled = buttonsEnabled,
                     icon = Icons.Default.Restore,
-                    text = strings.restoreButton
+                    text = strings.restoreButton,
                 )
             }
 
             when (currentState) {
                 ScreenState.Idle -> {}
+
                 ScreenState.Loading -> {
                     CircularProgressIndicator(
-                        Modifier.align(Alignment.CenterHorizontally).padding(vertical = 20.dp)
+                        Modifier.align(Alignment.CenterHorizontally).padding(vertical = 20.dp),
                     )
                 }
 
                 is ScreenState.UninterruptibleLoading -> {
                     MultiplatformDialog(onDismissRequest = {}) {
                         CircularProgressIndicator(
-                            modifier = Modifier.fillMaxWidth().height(300.dp).wrapContentSize()
+                            modifier = Modifier.fillMaxWidth().height(300.dp).wrapContentSize(),
                         )
                     }
                 }
@@ -122,7 +121,7 @@ fun BackupScreenUI(
                 is ScreenState.Error -> {
                     Text(
                         text = currentState.message ?: strings.unknownError,
-                        color = MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
 
@@ -130,21 +129,21 @@ fun BackupScreenUI(
                     Text(
                         text = strings.restoreVersionMessage(
                             currentState.backupDbVersion,
-                            currentState.currentDbVersion
-                        )
+                            currentState.currentDbVersion,
+                        ),
                     )
                     Text(
-                        text = strings.restoreTimeMessage(currentState.backupCreateTimestamp)
+                        text = strings.restoreTimeMessage(currentState.backupCreateTimestamp),
                     )
                     Text(text = strings.restoreNote)
                     Row(
-                        modifier = Modifier.height(IntrinsicSize.Min)
+                        modifier = Modifier.height(IntrinsicSize.Min),
                     ) {
                         BackupButton(
                             onClick = restoreFromBackup,
                             enabled = true,
                             icon = Icons.Default.SettingsBackupRestore,
-                            text = strings.restoreApplyButton
+                            text = strings.restoreApplyButton,
                         )
                     }
                 }
@@ -152,30 +151,22 @@ fun BackupScreenUI(
                 is ScreenState.ActionCompleted -> {
                     Text(
                         text = strings.completeMessage,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
                     )
                 }
             }
-
         }
-
     }
-
 }
 
 @Composable
-private fun RowScope.BackupButton(
-    onClick: () -> Unit,
-    enabled: Boolean,
-    icon: ImageVector,
-    text: String
-) {
+private fun RowScope.BackupButton(onClick: () -> Unit, enabled: Boolean, icon: ImageVector, text: String) {
     Button(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.weight(1f).fillMaxHeight(),
         colors = ButtonDefaults.neutralButtonColors(),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium,
     ) {
         Icon(imageVector = icon, contentDescription = null)
         Spacer(Modifier.width(8.dp))

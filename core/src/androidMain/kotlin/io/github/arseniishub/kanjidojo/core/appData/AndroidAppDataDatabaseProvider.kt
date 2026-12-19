@@ -3,6 +3,11 @@ package io.github.arseniishub.kanjidojo.core.appData
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import io.github.arseniishub.kanjidojo.Res
+import io.github.arseniishub.kanjidojo.core.CustomVersionSqlSchema
+import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.readUserVersion
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -10,20 +15,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.CustomVersionSqlSchema
-import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.readUserVersion
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 private const val APP_DATA_DATABASE_NAME = "kanji_data"
 
-class AndroidAppDataDatabaseProvider(
-    private val context: Context
-) : AppDataDatabaseProvider {
+class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataDatabaseProvider {
 
     private val coroutineScope = CoroutineScope(context = Dispatchers.IO)
 
@@ -64,10 +62,7 @@ class AndroidAppDataDatabaseProvider(
         return AppDataDatabase(result.driver)
     }
 
-    private data class DriverCreationResult(
-        val driver: AndroidSqliteDriver,
-        val wasUpgraded: Boolean
-    )
+    private data class DriverCreationResult(val driver: AndroidSqliteDriver, val wasUpgraded: Boolean)
 
     private suspend fun createDriver(dbFile: File): DriverCreationResult {
         val schema = CustomVersionSqlSchema(APP_DATA_DATABASE_VERSION, AppDataDatabase.Schema)
@@ -78,11 +73,7 @@ class AndroidAppDataDatabaseProvider(
             context = context,
             name = dbFile.name,
             callback = object : AndroidSqliteDriver.Callback(schema) {
-                override fun onUpgrade(
-                    db: SupportSQLiteDatabase,
-                    oldVersion: Int,
-                    newVersion: Int
-                ) {
+                override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
                     super.onUpgrade(db, oldVersion, newVersion)
                     Logger.d("oldVersion[$oldVersion] newVersion[$newVersion]")
                     wasUpgraded = true

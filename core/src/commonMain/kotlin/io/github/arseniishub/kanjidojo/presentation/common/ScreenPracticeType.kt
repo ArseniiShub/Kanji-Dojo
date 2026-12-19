@@ -18,58 +18,54 @@ enum class ScreenLetterPracticeType(
     Writing(
         dataType = LetterPracticeType.Writing,
         preferencesType = PreferencesLetterPracticeType.Writing,
-        titleResolver = { letterPracticeTypeWriting }
+        titleResolver = { letterPracticeTypeWriting },
     ),
     Reading(
         dataType = LetterPracticeType.Reading,
         preferencesType = PreferencesLetterPracticeType.Reading,
-        titleResolver = { letterPracticeTypeReading }
-    );
+        titleResolver = { letterPracticeTypeReading },
+    ),
+    ;
 
     companion object {
-        fun from(practiceType: LetterPracticeType): ScreenLetterPracticeType {
-            return values().first { it.dataType == practiceType }
-        }
+        fun from(practiceType: LetterPracticeType): ScreenLetterPracticeType =
+            values().first { it.dataType == practiceType }
 
-        fun from(practiceType: PreferencesLetterPracticeType): ScreenLetterPracticeType {
-            return values().first { it.preferencesType == practiceType }
-        }
+        fun from(practiceType: PreferencesLetterPracticeType): ScreenLetterPracticeType =
+            values().first { it.preferencesType == practiceType }
     }
-
 }
 
 enum class ScreenVocabPracticeType(
     val dataType: VocabPracticeType,
     val preferencesType: PreferencesVocabPracticeType,
-    override val titleResolver: StringResolveScope<String>
-) : ScreenPracticeType, DisplayableEnum {
+    override val titleResolver: StringResolveScope<String>,
+) : ScreenPracticeType,
+    DisplayableEnum {
 
     Flashcard(
         dataType = VocabPracticeType.Flashcard,
         preferencesType = PreferencesVocabPracticeType.Flashcard,
-        titleResolver = { vocabPracticeTypeFlashcard }
+        titleResolver = { vocabPracticeTypeFlashcard },
     ),
     ReadingPicker(
         dataType = VocabPracticeType.ReadingPicker,
         preferencesType = PreferencesVocabPracticeType.ReadingPicker,
-        titleResolver = { vocabPracticeTypeReadingPicker }
+        titleResolver = { vocabPracticeTypeReadingPicker },
     ),
     Writing(
         dataType = VocabPracticeType.Writing,
         preferencesType = PreferencesVocabPracticeType.Writing,
-        titleResolver = { vocabPracticeTypeWriting }
-    );
+        titleResolver = { vocabPracticeTypeWriting },
+    ),
+    ;
 
     companion object {
 
-        fun from(practiceType: VocabPracticeType): ScreenVocabPracticeType {
-            return values().first { it.dataType == practiceType }
-        }
+        fun from(practiceType: VocabPracticeType): ScreenVocabPracticeType =
+            values().first { it.dataType == practiceType }
 
-        fun from(practiceType: PreferencesVocabPracticeType): ScreenVocabPracticeType {
-            return values().first { it.preferencesType == practiceType }
-        }
-
+        fun from(practiceType: PreferencesVocabPracticeType): ScreenVocabPracticeType =
+            values().first { it.preferencesType == practiceType }
     }
-
 }

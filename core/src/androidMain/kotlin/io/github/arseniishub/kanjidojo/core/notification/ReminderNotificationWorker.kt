@@ -3,14 +3,13 @@ package io.github.arseniishub.kanjidojo.core.notification
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import io.github.arseniishub.kanjidojo.core.logger.Logger
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 
-class ReminderNotificationWorker(
-    appContext: Context,
-    params: WorkerParameters
-) : CoroutineWorker(appContext, params), KoinComponent {
+class ReminderNotificationWorker(appContext: Context, params: WorkerParameters) :
+    CoroutineWorker(appContext, params),
+    KoinComponent {
 
     private val useCase: ReminderNotificationContract.HandleScheduledActionUseCase by inject()
 
@@ -19,5 +18,4 @@ class ReminderNotificationWorker(
         useCase.handle()
         return Result.success()
     }
-
 }

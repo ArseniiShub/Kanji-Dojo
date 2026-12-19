@@ -1,17 +1,17 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.useCase.LettersDashboardLoadDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.useCase.LettersDashboardUpdateSortUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.useCase.MergeLettersDecksUseCase
+import org.koin.dsl.module
 
 val lettersDashboardScreenModule = module {
 
     factory<LettersDashboardScreenContract.LoadDataUseCase> {
         LettersDashboardLoadDataUseCase(
             srsManager = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
@@ -22,7 +22,7 @@ val lettersDashboardScreenModule = module {
     factory<LettersDashboardScreenContract.UpdateSortUseCase> {
         LettersDashboardUpdateSortUseCase(
             appPreferences = get(),
-            practiceRepository = get()
+            practiceRepository = get(),
         )
     }
 
@@ -32,8 +32,7 @@ val lettersDashboardScreenModule = module {
             loadDataUseCase = get(),
             mergeDecksUseCase = get(),
             updateSortUseCase = get(),
-            appPreferences = get()
+            appPreferences = get(),
         )
     }
-
 }

@@ -19,7 +19,6 @@ interface DeckDetailsApplyFilterUseCase {
         practiceType: ScreenVocabPracticeType,
         filterConfiguration: FilterConfiguration,
     ): List<DeckDetailsItemData.VocabData>
-
 }
 
 class DefaultDeckDetailsApplyFilterUseCase : DeckDetailsApplyFilterUseCase {
@@ -28,30 +27,25 @@ class DefaultDeckDetailsApplyFilterUseCase : DeckDetailsApplyFilterUseCase {
         items: List<DeckDetailsItemData.LetterData>,
         practiceType: ScreenLetterPracticeType,
         filterConfiguration: FilterConfiguration,
-    ): List<DeckDetailsItemData.LetterData> {
-        return items.filter {
-            val srsStatus = it.summaryMap.getValue(practiceType).srsItemStatus
-            when (srsStatus) {
-                SrsItemStatus.New -> filterConfiguration.showNew
-                SrsItemStatus.Review -> filterConfiguration.showDue
-                SrsItemStatus.Done -> filterConfiguration.showDone
-            }
+    ): List<DeckDetailsItemData.LetterData> = items.filter {
+        val srsStatus = it.summaryMap.getValue(practiceType).srsItemStatus
+        when (srsStatus) {
+            SrsItemStatus.New -> filterConfiguration.showNew
+            SrsItemStatus.Review -> filterConfiguration.showDue
+            SrsItemStatus.Done -> filterConfiguration.showDone
         }
     }
 
     override fun invoke(
         items: List<DeckDetailsItemData.VocabData>,
         practiceType: ScreenVocabPracticeType,
-        filterConfiguration: FilterConfiguration
-    ): List<DeckDetailsItemData.VocabData> {
-        return items.filter {
-            val reviewState = it.srsStatus.getValue(practiceType)
-            when (reviewState) {
-                SrsItemStatus.New -> filterConfiguration.showNew
-                SrsItemStatus.Review -> filterConfiguration.showDue
-                SrsItemStatus.Done -> filterConfiguration.showDone
-            }
+        filterConfiguration: FilterConfiguration,
+    ): List<DeckDetailsItemData.VocabData> = items.filter {
+        val reviewState = it.srsStatus.getValue(practiceType)
+        when (reviewState) {
+            SrsItemStatus.New -> filterConfiguration.showNew
+            SrsItemStatus.Review -> filterConfiguration.showDue
+            SrsItemStatus.Done -> filterConfiguration.showDone
         }
     }
-
 }

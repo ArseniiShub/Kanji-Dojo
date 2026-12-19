@@ -19,14 +19,12 @@ import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
 
-
 @Composable
 fun DeleteDeckDialog(
     configuration: DeckEditScreenConfiguration.EditExisting,
     onDismissRequest: () -> Unit,
-    onDeleteConfirmed: () -> Unit
+    onDeleteConfirmed: () -> Unit,
 ) {
-
     val strings = resolveString { deckEdit }
 
     MultiplatformDialog(
@@ -35,22 +33,16 @@ fun DeleteDeckDialog(
         content = { Text(text = strings.deleteMessage(configuration.title)) },
         buttons = {
             TextButton(
-                onClick = onDeleteConfirmed
+                onClick = onDeleteConfirmed,
             ) {
                 Text(text = strings.deleteButtonDefault)
             }
-        }
+        },
     )
-
 }
 
 @Composable
-fun SaveDeckDialog(
-    title: MutableState<String>,
-    onConfirm: () -> Unit,
-    onDismissRequest: () -> Unit
-) {
-
+fun SaveDeckDialog(title: MutableState<String>, onConfirm: () -> Unit, onDismissRequest: () -> Unit) {
     val strings = resolveString { deckEdit }
 
     MultiplatformDialog(
@@ -66,7 +58,7 @@ fun SaveDeckDialog(
                 isError = title.value.isEmpty(),
                 trailingIcon = {
                     IconButton(
-                        onClick = { title.value = "" }
+                        onClick = { title.value = "" },
                     ) {
                         Icon(Icons.Default.Close, null)
                     }
@@ -83,29 +75,24 @@ fun SaveDeckDialog(
                     unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceVariant,
                     disabledIndicatorColor = MaterialTheme.colorScheme.surfaceVariant,
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                ),
             )
         },
         buttons = {
             TextButton(
                 enabled = title.value.isNotEmpty(),
                 onClick = onConfirm,
-                modifier = Modifier.animateContentSize()
+                modifier = Modifier.animateContentSize(),
             ) {
                 Text(text = strings.saveButtonDefault)
             }
-        }
+        },
     )
-
 }
 
 @Composable
-fun DeckEditLeaveConfirmationDialog(
-    onDismissRequest: () -> Unit,
-    onConfirmation: () -> Unit
-) {
-
+fun DeckEditLeaveConfirmationDialog(onDismissRequest: () -> Unit, onConfirmation: () -> Unit) {
     val strings = resolveString { deckEdit }
 
     MultiplatformDialog(
@@ -119,18 +106,13 @@ fun DeckEditLeaveConfirmationDialog(
             TextButton(onConfirmation) {
                 Text(strings.leaveConfirmationAccept)
             }
-        }
+        },
     )
-
 }
 
 // Test with 丌
 @Composable
-fun DeckEditUnknownCharactersDialog(
-    characters: List<String>,
-    onDismissRequest: () -> Unit
-) {
-
+fun DeckEditUnknownCharactersDialog(characters: List<String>, onDismissRequest: () -> Unit) {
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,
         title = {
@@ -141,11 +123,10 @@ fun DeckEditUnknownCharactersDialog(
         },
         buttons = {
             TextButton(
-                onClick = onDismissRequest
+                onClick = onDismissRequest,
             ) {
                 Text(text = resolveString { deckEdit.unknownButton })
             }
-        }
+        },
     )
-
 }

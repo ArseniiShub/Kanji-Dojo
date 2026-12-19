@@ -14,7 +14,7 @@ import kotlin.random.Random
  */
 object PreviewKanji {
 
-    const val kanji = "間"
+    const val KANJI = "間"
     val meanings = listOf("interval", "space")
     val kun = listOf("あい", "あいだ", "ま")
     val on = listOf("カン", "ケン")
@@ -31,7 +31,7 @@ object PreviewKanji {
         "M40.56,50.95c0.74,0.74,1.04,1.93,1.04,2.99c0,0.83-0.08,20.84-0.05,29.06c0.01,2.25,0.02,2.77,0.05,3",
         "M42.26,52.09c5.56-0.48,19.71-1.98,21.3-2.1c1.68-0.13,2.76,1.46,2.63,2.24c-0.21,1.24-0.41,20.66-0.48,29.02c-0.02,2.29-0.03,3.8-0.03,3.97",
         "M42.64,66.6c5.11-0.48,17.36-1.73,21.88-2.07",
-        "M42.25,82.8c5.13-0.3,17-1.55,22.26-2.05"
+        "M42.25,82.8c5.13-0.3,17-1.55,22.26-2.05",
     )
         .map { SvgCommandParser.parse(it) }
         .map { SvgPathCreator.convert(it) }
@@ -50,11 +50,12 @@ object PreviewKanji {
             kanjiReading = "人間",
             kanaReading = "",
             furigana = buildFuriganaString {
-                append("人", "にん"); append("間", "げん")
-            }
+                append("人", "にん")
+                append("間", "げん")
+            },
         ),
         listOf("test"),
-        emptyList()
+        emptyList(),
     )
 
     private val SampleWordsPool = listOf<JapaneseWord>(
@@ -64,17 +65,17 @@ object PreviewKanji {
                 kanjiReading = "期間",
                 kanaReading = "",
                 furigana = buildFuriganaString {
-                    append("期", "き"); append("間", "かん")
-                }
+                    append("期", "き")
+                    append("間", "かん")
+                },
             ),
             listOf("test"),
-            emptyList()
+            emptyList(),
         ),
-        WordWithAlternativesSample
+        WordWithAlternativesSample,
     )
 
     fun randomWords(number: Int = 10) = (0 until number).map {
         SampleWordsPool[it % SampleWordsPool.size]
     }
-
 }

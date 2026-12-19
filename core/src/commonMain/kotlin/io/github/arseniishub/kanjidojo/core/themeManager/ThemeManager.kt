@@ -5,20 +5,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesTheme
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesTheme
-
 
 open class ThemeManager(
     private val appPreferences: PreferencesContract.AppPreferences,
-    dispatcher: CoroutineDispatcher = Dispatchers.Unconfined
+    dispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
 ) {
 
     protected val coroutineScope = CoroutineScope(dispatcher)
@@ -62,7 +61,6 @@ open class ThemeManager(
 
     val isAmoledTheme: Boolean
         get() = currentTheme.value == PreferencesTheme.Amoled
-
 }
 
 val LocalThemeManager = compositionLocalOf<ThemeManager> {

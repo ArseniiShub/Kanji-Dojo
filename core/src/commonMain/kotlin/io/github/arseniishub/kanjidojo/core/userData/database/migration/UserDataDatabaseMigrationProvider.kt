@@ -10,7 +10,7 @@ import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseCo
 class UserDataDatabaseMigrationProvider(
     private val preferences: DataStore<Preferences>,
     val appDataRepository: AppDataRepository,
-    private val observable: UserDataDatabaseContract.MigrationObservable
+    private val observable: UserDataDatabaseContract.MigrationObservable,
 ) : UserDataDatabaseContract.MigrationProvider {
 
     override fun invoke(): Array<AfterVersion> = listOf(
@@ -25,8 +25,6 @@ class UserDataDatabaseMigrationProvider(
             it.migrationScope { migration.execute(it) }
         }
     }.toTypedArray()
-
-
 }
 
 expect fun SqlDriver.migrationScope(block: suspend () -> Unit)

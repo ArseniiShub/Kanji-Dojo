@@ -15,19 +15,15 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceV
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeQueueItemDescriptor
 
 interface GetVocabPracticeWritingDataUseCase {
-    suspend operator fun invoke(
-        descriptor: VocabPracticeQueueItemDescriptor.Writing
-    ): VocabPracticeItemData.Writing
+    suspend operator fun invoke(descriptor: VocabPracticeQueueItemDescriptor.Writing): VocabPracticeItemData.Writing
 }
 
 class DefaultGetVocabPracticeWritingDataUseCase(
     private val vocabCardResolver: VocabCardResolver,
-    private val appDataRepository: AppDataRepository
+    private val appDataRepository: AppDataRepository,
 ) : GetVocabPracticeWritingDataUseCase {
 
-    override suspend fun invoke(
-        descriptor: VocabPracticeQueueItemDescriptor.Writing
-    ): VocabPracticeItemData.Writing {
+    override suspend fun invoke(descriptor: VocabPracticeQueueItemDescriptor.Writing): VocabPracticeItemData.Writing {
         val card = vocabCardResolver.resolveUserCard(descriptor.cardId)
         val strokeEvaluator = DefaultKanjiStrokeEvaluator()
 
@@ -44,7 +40,7 @@ class DefaultGetVocabPracticeWritingDataUseCase(
                 letters = card.kanjiReading
                 summaryReading = formattedVocabReading(
                     kanaReading = card.kanaReading,
-                    kanjiReading = card.kanjiReading
+                    kanjiReading = card.kanjiReading,
                 )
             }
 
@@ -61,11 +57,12 @@ class DefaultGetVocabPracticeWritingDataUseCase(
 
                 val characterWriterData = when {
                     strokes.isEmpty() -> null
+
                     else -> CharacterWriterData(
                         character = character,
                         strokeEvaluator = strokeEvaluator,
                         strokes = parseKanjiStrokes(strokes),
-                        configuration = CharacterWriterConfiguration.CharacterInput
+                        configuration = CharacterWriterConfiguration.CharacterInput,
                     )
                 }
                 character to characterWriterData
@@ -78,8 +75,7 @@ class DefaultGetVocabPracticeWritingDataUseCase(
             vocabReference = card.toInfoScreenData(),
             showKanaReading = descriptor.showKanaReading,
             kanaReading = card.kanaReading,
-            savedCard = card.card
+            savedCard = card.card,
         )
     }
-
 }

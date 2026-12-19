@@ -27,9 +27,8 @@ fun AnimatedKanji(
     strokes: List<Path>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    strokeWidth: Float = STROKE_WIDTH
+    strokeWidth: Float = STROKE_WIDTH,
 ) {
-
     val strokesToDraw = remember { mutableStateOf(strokes) }
     val lastStrokeAnimationProgress = remember { Animatable(1f) }
 
@@ -37,8 +36,9 @@ fun AnimatedKanji(
     val strokeAlpha = if (clicksCount == 0) 0.5f else strokeColor.alpha
 
     LaunchedEffect(clicksCount) {
-        if (clicksCount == 0)
+        if (clicksCount == 0) {
             return@LaunchedEffect
+        }
 
         for (strokesCount in 1..strokes.size) {
             val paths = strokes.subList(0, strokesCount)
@@ -50,22 +50,19 @@ fun AnimatedKanji(
     }
 
     Box(
-        modifier = modifier.clickable { clicksCount++ }
+        modifier = modifier.clickable { clicksCount++ },
     ) {
-
         Canvas(
-            modifier = modifier
+            modifier = modifier,
         ) {
-
             clipRect {
-
                 val strokesList = strokesToDraw.value
 
                 strokesList.dropLast(1).forEach {
                     drawKanjiStroke(
                         path = it,
                         color = strokeColor.copy(strokeAlpha),
-                        width = strokeWidth
+                        width = strokeWidth,
                     )
                 }
 
@@ -74,23 +71,22 @@ fun AnimatedKanji(
                         path = it,
                         color = strokeColor.copy(strokeAlpha),
                         width = strokeWidth,
-                        drawProgress = lastStrokeAnimationProgress.value
+                        drawProgress = lastStrokeAnimationProgress.value,
                     )
                 }
-
             }
         }
 
-        if (clicksCount == 0)
+        if (clicksCount == 0) {
             Icon(
-                Icons.Default.PlayArrow, null,
+                Icons.Default.PlayArrow,
+                null,
                 Modifier
                     .size(60.dp)
-                    .align(Alignment.Center)
+                    .align(Alignment.Center),
             )
-
+        }
     }
-
 }
 
 @Composable
@@ -100,20 +96,16 @@ fun AnimatedStroke(
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
     strokeWidth: Float = STROKE_WIDTH,
-    strokeAlpha: () -> Float = { 1f }
+    strokeAlpha: () -> Float = { 1f },
 ) {
-
     Canvas(
-        modifier = modifier
+        modifier = modifier,
     ) {
-
         drawKanjiStroke(
             path = stroke,
             width = strokeWidth,
             color = strokeColor.copy(alpha = strokeAlpha()),
-            drawProgress = drawProgress()
+            drawProgress = drawProgress(),
         )
-
     }
-
 }

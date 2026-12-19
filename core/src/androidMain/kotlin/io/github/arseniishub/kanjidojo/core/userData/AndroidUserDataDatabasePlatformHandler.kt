@@ -3,20 +3,20 @@ package io.github.arseniishub.kanjidojo.core.userData
 import android.content.Context
 import androidx.core.net.toUri
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseConnection
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.streams.asByteWriteChannel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
-import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseConnection
-import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
-import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
 import java.io.File
 
 class AndroidUserDataDatabasePlatformHandler(
     private val context: Context,
-    private val migrationProvider: UserDataDatabaseContract.MigrationProvider
+    private val migrationProvider: UserDataDatabaseContract.MigrationProvider,
 ) : UserDataDatabaseContract.PlatformHandler {
 
     companion object {
@@ -30,18 +30,16 @@ class AndroidUserDataDatabasePlatformHandler(
             name = DEFAULT_DB_NAME,
             callback = AndroidSqliteDriver.Callback(
                 UserDataDatabase.Schema,
-                *migrationProvider()
-            )
+                *migrationProvider(),
+            ),
         )
         DatabaseConnection(
             sqlDriver = driver,
-            database = UserDataDatabase(driver)
+            database = UserDataDatabase(driver),
         )
     }
 
-    override fun getDatabaseAsFile(): PlatformFile {
-        return PlatformFile(getDBFile().toUri())
-    }
+    override fun getDatabaseAsFile(): PlatformFile = PlatformFile(getDBFile().toUri())
 
     override suspend fun replaceDatabaseFile(content: ByteReadChannel) {
         getDBFile().outputStream().use {
@@ -51,8 +49,5 @@ class AndroidUserDataDatabasePlatformHandler(
         }
     }
 
-    private fun getDBFile(): File {
-        return context.getDatabasePath(DEFAULT_DB_NAME)!!
-    }
-
+    private fun getDBFile(): File = context.getDatabasePath(DEFAULT_DB_NAME)!!
 }

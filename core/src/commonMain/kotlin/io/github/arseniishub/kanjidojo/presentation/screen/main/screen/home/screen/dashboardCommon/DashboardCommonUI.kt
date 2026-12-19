@@ -59,14 +59,12 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-
 @Composable
 fun DeckDashboardLoadedStateContainer(
     extraListSpacerState: ExtraListSpacerState,
     lazyListState: LazyListState = rememberLazyListState(),
-    content: LazyListScope.() -> Unit
+    content: LazyListScope.() -> Unit,
 ) {
-
     val orientation = LocalOrientation.current
 
     LazyColumn(
@@ -76,9 +74,8 @@ fun DeckDashboardLoadedStateContainer(
             .fillMaxSize()
             .wrapContentWidth()
             .widthIn(max = 400.dp)
-            .onGloballyPositioned { extraListSpacerState.updateList(it) }
+            .onGloballyPositioned { extraListSpacerState.updateList(it) },
     ) {
-
         if (orientation == Orientation.Landscape) {
             item { Spacer(Modifier.height(20.dp)) }
         }
@@ -86,9 +83,7 @@ fun DeckDashboardLoadedStateContainer(
         content()
 
         item { extraListSpacerState.ExtraSpacer() }
-
     }
-
 }
 
 /**
@@ -116,100 +111,92 @@ fun rememberDeckSortReorderableState(
     }
 }
 
-private fun Any.deckIdFromSortItemKey(): Long? =
-    (this as? Pair<*, *>)?.second as? Long
+private fun Any.deckIdFromSortItemKey(): Long? = (this as? Pair<*, *>)?.second as? Long
 
-fun DeckDashboardListState.addMergeItems(
-    scope: LazyListScope,
-    listMode: DeckDashboardListMode.MergeMode,
-) = scope.apply {
+fun DeckDashboardListState.addMergeItems(scope: LazyListScope, listMode: DeckDashboardListMode.MergeMode) =
+    scope.apply {
+        var title by listMode.title
+        var selected by listMode.selected
 
-    var title by listMode.title
-    var selected by listMode.selected
-
-    item {
-
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            val strings = resolveString { commonDashboard }
-            Text(
-                text = strings.mergeTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-
-            FilledTextField(
-                value = title,
-                onValueChange = { title = it },
-                modifier = Modifier.fillMaxWidth(),
-                hintContent = {
-                    Text(
-                        text = strings.mergeTitleHint,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                },
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+        item {
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
+                val strings = resolveString { commonDashboard }
                 Text(
-                    text = strings.mergeSelectedCount(selected.size),
-                    fontWeight = FontWeight.Light,
-                    modifier = Modifier.weight(1f)
+                    text = strings.mergeTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
-                TextButton(
-                    onClick = { selected = emptySet() },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
+
+                FilledTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    hintContent = {
+                        Text(
+                            text = strings.mergeTitleHint,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        )
+                    },
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(strings.mergeClearSelectionButton)
-                    Icon(Icons.Default.Clear, null)
+                    Text(
+                        text = strings.mergeSelectedCount(selected.size),
+                        fontWeight = FontWeight.Light,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = { selected = emptySet() },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ),
+                    ) {
+                        Text(strings.mergeClearSelectionButton)
+                        Icon(Icons.Default.Clear, null)
+                    }
                 }
             }
-
         }
 
-    }
+        val listModeKey = DeckDashboardListMode.MergeMode::class.simpleName
 
-    val listModeKey = DeckDashboardListMode.MergeMode::class.simpleName
-
-    items(
-        items = items,
-        key = { listModeKey to it.deckId }
-    ) {
-        val isSelected = selected.contains(it.deckId)
-        val onClick = {
-            selected = selected.run { if (isSelected) minus(it.deckId) else plus(it.deckId) }
-        }
-        Row(
-            modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = onClick)
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        items(
+            items = items,
+            key = { listModeKey to it.deckId },
         ) {
-            Text(
-                text = it.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            RadioButton(
-                selected = isSelected,
-                onClick = onClick
-            )
+            val isSelected = selected.contains(it.deckId)
+            val onClick = {
+                selected = selected.run { if (isSelected) minus(it.deckId) else plus(it.deckId) }
+            }
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable(onClick = onClick)
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = it.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                RadioButton(
+                    selected = isSelected,
+                    onClick = onClick,
+                )
+            }
         }
     }
-
-}
 
 fun DeckDashboardListState.addSortItems(
     scope: LazyListScope,
@@ -219,7 +206,6 @@ fun DeckDashboardListState.addSortItems(
     studyProgressOf: (DeckDashboardItem) -> DeckStudyProgress<*>,
     showSortTitle: Boolean,
 ) = scope.apply {
-
     var reorderedList by listMode.reorderedList
 
     if (showSortTitle) {
@@ -230,12 +216,12 @@ fun DeckDashboardListState.addSortItems(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(80.dp),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = resolveString { commonDashboard.sortTitle },
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
@@ -245,7 +231,7 @@ fun DeckDashboardListState.addSortItems(
 
     itemsIndexed(
         items = reorderedList,
-        key = { _, item -> listModeKey to item.deckId }
+        key = { _, item -> listModeKey to item.deckId },
     ) { _, item ->
         ReorderableItem(
             state = reorderableState,
@@ -257,11 +243,10 @@ fun DeckDashboardListState.addSortItems(
                 showNewIndicator = showNewIndicator,
                 studyProgress = studyProgressOf(item),
                 isDragging = isDragging,
-                modifier = Modifier.draggableHandle()
+                modifier = Modifier.draggableHandle(),
             )
         }
     }
-
 }
 
 private const val INLINE_ICON_ID = "icon"
@@ -275,7 +260,7 @@ fun DeckDashboardEmptyState() {
                 placeholder = Placeholder(
                     width = 24.textDp,
                     height = 24.textDp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center,
                 ),
                 children = {
                     Icon(
@@ -285,40 +270,36 @@ fun DeckDashboardEmptyState() {
                         modifier = Modifier.fillMaxSize()
                             .background(
                                 MaterialTheme.colorScheme.primary,
-                                MaterialTheme.shapes.small
+                                MaterialTheme.shapes.small,
                             )
-                            .padding(4.dp)
+                            .padding(4.dp),
                     )
-                }
-            )
+                },
+            ),
         ),
         modifier = Modifier
             .fillMaxSize()
             .wrapContentSize()
             .widthIn(max = 400.dp)
             .padding(horizontal = 20.dp),
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
 }
 
 @Composable
-fun PracticeTypeDropdownItem(
-    practiceType: ScreenPracticeType,
-    showIndicator: Boolean,
-    onClick: () -> Unit
-) {
+fun PracticeTypeDropdownItem(practiceType: ScreenPracticeType, showIndicator: Boolean, onClick: () -> Unit) {
     AppDropdownMenuItem(
         content = {
             Text(
                 text = resolveString(practiceType.titleResolver),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
             IndicatorCircle(
                 shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.alpha(if (showIndicator) 1f else 0f)
+                modifier = Modifier.alpha(if (showIndicator) 1f else 0f),
             )
         },
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
@@ -328,12 +309,10 @@ private val SrsIndicatorCircleMinSize = 8.dp
 fun IndicatorCircle(
     color: Color = MaterialTheme.colorScheme.primary,
     shape: Shape = CircleShape,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     Box(
         modifier = modifier.sizeIn(SrsIndicatorCircleMinSize, SrsIndicatorCircleMinSize)
-            .background(color, shape)
+            .background(color, shape),
     )
-
 }

@@ -2,9 +2,9 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SearchResult
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
+import kotlinx.coroutines.flow.StateFlow
 
 interface DeckEditScreenContract {
 
@@ -33,9 +33,7 @@ interface DeckEditScreenContract {
             val searching: State<Boolean>
             val listState: State<List<LetterDeckEditListItem>>
             val lastSearchResult: State<SearchResult?>
-            override fun getCurrentList(): List<LetterDeckEditListItem> {
-                return listState.value
-            }
+            override fun getCurrentList(): List<LetterDeckEditListItem> = listState.value
         }
 
         interface VocabDeckEditing : Loaded {
@@ -47,8 +45,5 @@ interface DeckEditScreenContract {
         data object Deleting : ScreenState
 
         data class Completed(val wasDeleted: Boolean) : ScreenState
-
     }
-
 }
-

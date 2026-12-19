@@ -3,18 +3,14 @@ package io.github.arseniishub.kanjidojo.core.tts
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
+import io.github.arseniishub.kanjidojo.Res
+import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
 import kotlin.math.roundToLong
 
-
-class AndroidKanaTtsManager(
-    private val player: ExoPlayer,
-    private val voiceData: KanaVoiceData
-) : KanaTtsManager {
+class AndroidKanaTtsManager(private val player: ExoPlayer, private val voiceData: KanaVoiceData) : KanaTtsManager {
 
     private lateinit var romajiToMediaItem: Map<String, MediaItem>
 
@@ -36,8 +32,9 @@ class AndroidKanaTtsManager(
 
             clippingConfigurationBuilder.setStartPositionMs(it.clipStartSec.secondsToMillis())
 
-            if (it.clipEndSec != null)
+            if (it.clipEndSec != null) {
                 clippingConfigurationBuilder.setEndPositionMs(it.clipEndSec.secondsToMillis())
+            }
 
             it.romaji to completeVoiceMediaItem.buildUpon()
                 .setClippingConfiguration(clippingConfigurationBuilder.build())
@@ -46,5 +43,4 @@ class AndroidKanaTtsManager(
     }
 
     private fun Double.secondsToMillis(): Long = (this * 1000).roundToLong()
-
 }

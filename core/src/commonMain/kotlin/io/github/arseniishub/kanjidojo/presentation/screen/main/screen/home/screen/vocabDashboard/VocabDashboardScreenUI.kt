@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.material.icons.Icons
@@ -73,11 +73,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.VocabDeckSearchGroupData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.VocabDeckSearchWordData
 
-
-private data class WordRemoveRequest(
-    val deckId: Long,
-    val word: VocabDeckSearchWordData
-)
+private data class WordRemoveRequest(val deckId: Long, val word: VocabDeckSearchWordData)
 
 @Composable
 fun VocabDashboardScreenUI(
@@ -93,9 +89,8 @@ fun VocabDashboardScreenUI(
     navigateToDeckDetails: (VocabDeckDashboardItem) -> Unit,
     navigateToDeckEdit: (VocabDeckDashboardItem) -> Unit,
     startQuickPractice: (VocabDeckDashboardItem, ScreenVocabPracticeType, List<Long>) -> Unit,
-    createDeck: () -> Unit
+    createDeck: () -> Unit,
 ) {
-
     val extraListSpacerState = rememberExtraListSpacerState()
 
     var showMergeConfirmation by remember { mutableStateOf(false) }
@@ -109,22 +104,22 @@ fun VocabDashboardScreenUI(
             onConfirm = {
                 wordRemoveRequest = null
                 onSearchWordRemoveClick(request.deckId, request.word)
-            }
+            },
         )
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         AnimatedContent(
             targetState = screenState.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) { screenState ->
 
             when (screenState) {
                 ScreenState.Loading -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
+
                 is ScreenState.Loaded -> {
                     if (screenState.listState.items.isEmpty()) {
                         DeckDashboardEmptyState()
@@ -135,15 +130,13 @@ fun VocabDashboardScreenUI(
                         val lazyListState = rememberLazyListState()
                         val reorderableState = rememberDeckSortReorderableState(
                             lazyListState = lazyListState,
-                            listState = screenState.listState
+                            listState = screenState.listState,
                         )
                         DeckDashboardLoadedStateContainer(extraListSpacerState, lazyListState) {
-
                             // sort and merge modes are entered from the long-press
                             // deck menu; their cancel/apply buttons live in the bottom bar
                             when (val currentMode = screenState.listState.mode.value) {
                                 is DeckDashboardListMode.Browsing -> {
-
                                     item(key = "search_field") {
                                         val softwareKeyboardController = LocalSoftwareKeyboardController.current
                                         AppSearchField(
@@ -152,7 +145,9 @@ fun VocabDashboardScreenUI(
                                             hint = resolveString { deckEdit.vocabSearchHint },
                                             modifier = Modifier.padding(horizontal = 20.dp),
                                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                                            keyboardActions = KeyboardActionHandler { softwareKeyboardController?.hide() }
+                                            keyboardActions = KeyboardActionHandler {
+                                                softwareKeyboardController?.hide()
+                                            },
                                         )
                                     }
 
@@ -167,15 +162,15 @@ fun VocabDashboardScreenUI(
                                             navigateToPractice = startQuickPractice,
                                             onSortDeck = {
                                                 screenState.listState.mode.value = DeckDashboardListMode.SortMode(
-                                                    reorderedList = mutableStateOf(screenState.listState.items)
+                                                    reorderedList = mutableStateOf(screenState.listState.items),
                                                 )
                                             },
                                             onMergeDeck = {
                                                 screenState.listState.mode.value = DeckDashboardListMode.MergeMode(
                                                     selected = mutableStateOf(emptySet()),
-                                                    title = mutableStateOf("")
+                                                    title = mutableStateOf(""),
                                                 )
-                                            }
+                                            },
                                         )
                                     } else {
                                         addSearchItems(
@@ -185,7 +180,7 @@ fun VocabDashboardScreenUI(
                                             onWordEditClick = onSearchWordEditClick,
                                             onWordRemoveClick = { deckId, word ->
                                                 wordRemoveRequest = WordRemoveRequest(deckId, word)
-                                            }
+                                            },
                                         )
                                     }
                                 }
@@ -193,7 +188,7 @@ fun VocabDashboardScreenUI(
                                 is DeckDashboardListMode.MergeMode -> {
                                     screenState.listState.addMergeItems(
                                         scope = this,
-                                        listMode = currentMode
+                                        listMode = currentMode,
                                     )
                                 }
 
@@ -204,7 +199,7 @@ fun VocabDashboardScreenUI(
                                         reorderableState = reorderableState,
                                         showNewIndicator = screenState.listState.showDailyNewIndicator,
                                         studyProgressOf = { it.studyProgress.getValue(practiceType.value) },
-                                        showSortTitle = true
+                                        showSortTitle = true,
                                     )
                                 }
                             }
@@ -220,13 +215,12 @@ fun VocabDashboardScreenUI(
                                     showMergeConfirmation = false
                                     screenState.listState.mode.value = DeckDashboardListMode.Browsing
                                     mergeDecks(data)
-                                }
+                                },
                             )
                         }
                     }
                 }
             }
-
         }
 
         VocabDashboardBottomBarUI(
@@ -235,13 +229,10 @@ fun VocabDashboardScreenUI(
             sortDecks = sortDecks,
             onMergeApply = { showMergeConfirmation = true },
             modifier = Modifier.align(Alignment.BottomCenter)
-                .onGloballyPositioned { extraListSpacerState.updateOverlay(it) }
+                .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         )
-
     }
-
 }
-
 
 private fun DeckDashboardListState.addBrowseItems(
     scope: LazyListScope,
@@ -253,12 +244,11 @@ private fun DeckDashboardListState.addBrowseItems(
     onSortDeck: () -> Unit,
     onMergeDeck: () -> Unit,
 ) = scope.apply {
-
     val canSort = items.size > 1
 
     items(
         items = items,
-        key = { DeckDashboardListMode.Browsing::class.simpleName to it.deckId }
+        key = { DeckDashboardListMode.Browsing::class.simpleName to it.deckId },
     ) { item ->
 
         item as VocabDeckDashboardItem
@@ -280,7 +270,11 @@ private fun DeckDashboardListState.addBrowseItems(
             onDetailsClick = { navigateToDetails(item) },
             onEditClick = { navigateToEdit(item) },
             navigateToPractice = { navigateToPractice(item, practiceType.value, it) },
-            onLongClick = if (canSort) { { showDeckActionsMenu = true } } else null,
+            onLongClick = if (canSort) {
+                { showDeckActionsMenu = true }
+            } else {
+                null
+            },
             rowMenuContent = if (showDeckActionsMenu) {
                 {
                     DeckActionsMenu(
@@ -292,14 +286,14 @@ private fun DeckDashboardListState.addBrowseItems(
                         onMergeClick = {
                             showDeckActionsMenu = false
                             onMergeDeck()
-                        }
+                        },
                     )
                 }
-            } else null
+            } else {
+                null
+            },
         )
-
     }
-
 }
 
 private fun LazyListScope.addSearchItems(
@@ -307,25 +301,24 @@ private fun LazyListScope.addSearchItems(
     onWordClick: (VocabDeckSearchWordData) -> Unit,
     onDeckClick: (Long) -> Unit,
     onWordEditClick: (Long, VocabDeckSearchWordData) -> Unit,
-    onWordRemoveClick: (Long, VocabDeckSearchWordData) -> Unit
+    onWordRemoveClick: (Long, VocabDeckSearchWordData) -> Unit,
 ) {
-
     val groups = searchState.groups
 
     if (groups.isEmpty()) {
         item(key = "search_placeholder") {
             if (searchState.isLoading) {
                 FancyLoading(
-                    modifier = Modifier.fillMaxWidth().wrapContentSize()
+                    modifier = Modifier.fillMaxWidth().wrapContentSize(),
                 )
             } else {
                 Box(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = resolveString { vocabDashboard.searchNoResults },
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
                     )
                 }
             }
@@ -335,44 +328,40 @@ private fun LazyListScope.addSearchItems(
             item(key = "search_deck_${group.deckId}") {
                 DeckSearchHeaderItem(
                     group = group,
-                    onClick = { onDeckClick(group.deckId) }
+                    onClick = { onDeckClick(group.deckId) },
                 )
             }
             items(
                 items = group.words,
-                key = { "search_word_${it.cardId}" }
+                key = { "search_word_${it.cardId}" },
             ) { word ->
                 WordSearchItem(
                     word = word,
                     onClick = { onWordClick(word) },
                     onEditClick = { onWordEditClick(group.deckId, word) },
-                    onRemoveClick = { onWordRemoveClick(group.deckId, word) }
+                    onRemoveClick = { onWordRemoveClick(group.deckId, word) },
                 )
             }
         }
     }
-
 }
 
 @Composable
-private fun DeckSearchHeaderItem(
-    group: VocabDeckSearchGroupData,
-    onClick: () -> Unit
-) {
+private fun DeckSearchHeaderItem(group: VocabDeckSearchGroupData, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick)
             .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
             modifier = Modifier
                 .width(4.dp)
                 .height(24.dp)
                 .clip(RoundedCornerShape(2.dp))
-                .background(MaterialTheme.colorScheme.primary)
+                .background(MaterialTheme.colorScheme.primary),
         )
         Text(
             text = group.title,
@@ -380,7 +369,7 @@ private fun DeckSearchHeaderItem(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -390,15 +379,15 @@ private fun WordSearchItem(
     word: VocabDeckSearchWordData,
     onClick: () -> Unit,
     onEditClick: () -> Unit,
-    onRemoveClick: () -> Unit
+    onRemoveClick: () -> Unit,
 ) {
     ListItem(
         content = {
             Text(
                 text = formattedVocabStringReading(
                     kanaReading = word.kanaReading,
-                    kanjiReading = word.kanjiReading
-                )
+                    kanjiReading = word.kanjiReading,
+                ),
             )
         },
         supportingContent = word.meaning?.let { meaning ->
@@ -411,20 +400,20 @@ private fun WordSearchItem(
                 IconButton(onClick = onEditClick) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = resolveString { vocabDashboard.searchEditButton }
+                        contentDescription = resolveString { vocabDashboard.searchEditButton },
                     )
                 }
                 IconButton(onClick = onRemoveClick) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = resolveString { vocabDashboard.searchRemoveButton }
+                        contentDescription = resolveString { vocabDashboard.searchRemoveButton },
                     )
                 }
             }
         },
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick)
+            .clickable(onClick),
     )
 }
 
@@ -432,7 +421,7 @@ private fun WordSearchItem(
 private fun VocabSearchRemoveWordDialog(
     word: VocabDeckSearchWordData,
     onDismissRequest: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
 ) {
     MultiplatformDialog(
         onDismissRequest = onDismissRequest,
@@ -445,10 +434,10 @@ private fun VocabSearchRemoveWordDialog(
                     vocabDashboard.searchRemoveMessage(
                         formattedVocabStringReading(
                             kanaReading = word.kanaReading,
-                            kanjiReading = word.kanjiReading
-                        )
+                            kanjiReading = word.kanjiReading,
+                        ),
                     )
-                }
+                },
             )
         },
         buttons = {
@@ -458,8 +447,6 @@ private fun VocabSearchRemoveWordDialog(
             TextButton(onConfirm) {
                 Text(resolveString { vocabDashboard.searchRemoveConfirm })
             }
-        }
+        },
     )
 }
-
-

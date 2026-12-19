@@ -2,6 +2,11 @@ package io.github.arseniishub.kanjidojo.core.appData
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import io.github.arseniishub.kanjidojo.Res
+import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
+import io.github.arseniishub.kanjidojo.core.getUserDataDirectory
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.readUserVersion
 import io.ktor.http.decodeURLPart
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -9,19 +14,12 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
-import io.github.arseniishub.kanjidojo.core.getUserDataDirectory
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.readUserVersion
 import java.io.File
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-class JvmAppDataDatabaseProvider(
-    dispatcher: CoroutineDispatcher = Dispatchers.IO
-) : AppDataDatabaseProvider {
+class JvmAppDataDatabaseProvider(dispatcher: CoroutineDispatcher = Dispatchers.IO) : AppDataDatabaseProvider {
 
     private val context = CoroutineScope(dispatcher)
 
@@ -48,9 +46,8 @@ class JvmAppDataDatabaseProvider(
         }
     }
 
-    private fun newDriverConnection(databaseFile: File): SqlDriver {
-        return JdbcSqliteDriver("jdbc:sqlite:${databaseFile.absolutePath}")
-    }
+    private fun newDriverConnection(databaseFile: File): SqlDriver =
+        JdbcSqliteDriver("jdbc:sqlite:${databaseFile.absolutePath}")
 
     @OptIn(ExperimentalResourceApi::class)
     private fun copyDatabaseFromResources(destination: File) {
@@ -73,5 +70,4 @@ class JvmAppDataDatabaseProvider(
             Files.copy(it, destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
-
 }

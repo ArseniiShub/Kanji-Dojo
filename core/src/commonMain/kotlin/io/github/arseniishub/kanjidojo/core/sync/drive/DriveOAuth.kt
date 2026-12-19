@@ -1,5 +1,7 @@
 package io.github.arseniishub.kanjidojo.core.sync.drive
 
+import io.github.arseniishub.kanjidojo.core.NetworkClients
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.forms.append
 import io.ktor.client.request.get
@@ -19,8 +21,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import io.github.arseniishub.kanjidojo.core.NetworkClients
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -36,16 +36,13 @@ private const val TOKEN_URL = "https://oauth2.googleapis.com/token"
 private const val DRIVE_PING_URL =
     "https://www.googleapis.com/drive/v3/files?pageSize=1&q=name%20%3D%20%27Kanji%20Dojo%27"
 
-private class TokenExchangeException(
-    val error: String?,
-    message: String
-) : IllegalStateException(message)
+private class TokenExchangeException(val error: String?, message: String) : IllegalStateException(message)
 
 class DriveOAuthClient(
     private val appPreferences: PreferencesContract.AppPreferences,
     private val networkClients: NetworkClients,
     private val externalUrlOpener: ExternalUrlOpener,
-    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
 ) {
 
     private val _connected = MutableStateFlow(false)
@@ -86,17 +83,12 @@ class DriveOAuthClient(
                     "&code_challenge=$challenge" +
                     "&code_challenge_method=S256" +
                     "&access_type=offline" +
-                    "&prompt=consent"
+                    "&prompt=consent",
             )
         }
     }
 
-    fun handleRedirect(
-        code: String?,
-        state: String?,
-        error: String?,
-        onResult: (Result<String>) -> Unit
-    ) {
+    fun handleRedirect(code: String?, state: String?, error: String?, onResult: (Result<String>) -> Unit) {
         coroutineScope.launch {
             val result = runCatching { exchangeAndPing(code, state, error) }
             _connectionError.value = if (error == "access_denied") {
@@ -119,7 +111,7 @@ class DriveOAuthClient(
                         append("grant_type", "refresh_token")
                         append("refresh_token", refresh)
                         append("client_id", CLIENT_ID)
-                    }
+                    },
                 )
             }
             val tokens = result.getOrNull()
@@ -152,8 +144,8 @@ class DriveOAuthClient(
                     append("redirect_uri", REDIRECT_URI)
                     append("client_id", CLIENT_ID)
                     append("code_verifier", verifier)
-                }
-            )
+                },
+            ),
         )
         appPreferences.driveOAuthState.set(null)
         appPreferences.driveOAuthVerifier.set(null)
@@ -194,7 +186,7 @@ class DriveOAuthClient(
         }
         json["expires_in"]?.jsonPrimitive?.content?.toLongOrNull()?.let { expiresIn ->
             appPreferences.driveTokenExpiryEpochSeconds.set(
-                Clock.System.now().epochSeconds + expiresIn
+                Clock.System.now().epochSeconds + expiresIn,
             )
         }
         _connected.value = appPreferences.driveRefreshToken.get() != null
@@ -227,5 +219,4 @@ class DriveOAuthClient(
         }
         return result.toString()
     }
-
 }

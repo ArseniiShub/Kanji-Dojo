@@ -7,18 +7,12 @@ import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import io.ktor.utils.io.streams.asByteWriteChannel
 
-class AndroidPlatformFileHandler(
-    private val contentResolver: ContentResolver
-) : PlatformFileHandler {
+class AndroidPlatformFileHandler(private val contentResolver: ContentResolver) : PlatformFileHandler {
 
-    override fun read(file: PlatformFile): ByteReadChannel {
-        return contentResolver.openInputStream(file.uri)!!.toByteReadChannel()
-    }
+    override fun read(file: PlatformFile): ByteReadChannel =
+        contentResolver.openInputStream(file.uri)!!.toByteReadChannel()
 
-    override suspend fun write(
-        file: PlatformFile,
-        channel: ByteReadChannel
-    ) {
+    override suspend fun write(file: PlatformFile, channel: ByteReadChannel) {
         contentResolver.openOutputStream(file.uri)!!.use {
             it.asByteWriteChannel().apply {
                 channel.copyTo(this)
@@ -28,8 +22,10 @@ class AndroidPlatformFileHandler(
     }
 
     override fun delete(file: PlatformFile) {
-        if (file.uri.scheme == "file") file.uri.toFile().deleteRecursively()
-        else contentResolver.delete(file.uri, null, null)
+        if (file.uri.scheme == "file") {
+            file.uri.toFile().deleteRecursively()
+        } else {
+            contentResolver.delete(file.uri, null, null)
+        }
     }
-
 }

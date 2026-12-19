@@ -18,6 +18,7 @@ object SvgPathCreator {
                 relativeMoveTo(command.point.x, command.point.y)
             }
         }
+
         is SvgCommand.CubicBezierCurve -> {
             if (command.isAbsoluteCoordinates) {
                 cubicTo(
@@ -26,7 +27,7 @@ object SvgPathCreator {
                     command.point2.x,
                     command.point2.y,
                     command.point3.x,
-                    command.point3.y
+                    command.point3.y,
                 )
             } else {
                 relativeCubicTo(
@@ -35,17 +36,18 @@ object SvgPathCreator {
                     command.point2.x,
                     command.point2.y,
                     command.point3.x,
-                    command.point3.y
+                    command.point3.y,
                 )
             }
         }
+
         is SvgCommand.QuadraticBezierCurve -> {
             if (command.isAbsoluteCoordinates) {
                 quadraticTo(
                     command.point1.x,
                     command.point1.y,
                     command.point2.x,
-                    command.point2.y
+                    command.point2.y,
                 )
             } else {
                 relativeQuadraticTo(
@@ -57,5 +59,4 @@ object SvgPathCreator {
             }
         }
     }
-
 }

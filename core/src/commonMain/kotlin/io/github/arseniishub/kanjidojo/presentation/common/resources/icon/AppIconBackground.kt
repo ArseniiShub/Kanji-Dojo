@@ -12,14 +12,22 @@ import androidx.compose.ui.unit.dp
 
 val ExtraIcons.AppIconBackground: ImageVector by lazy {
     Builder(
-        name = "AppIconBackground", defaultWidth = 108.0.dp,
-        defaultHeight = 108.0.dp, viewportWidth = 28.574999f, viewportHeight =
-        28.575f
+        name = "AppIconBackground",
+        defaultWidth = 108.0.dp,
+        defaultHeight = 108.0.dp,
+        viewportWidth = 28.574999f,
+        viewportHeight =
+        28.575f,
     ).apply {
         path(
-            fill = SolidColor(Color(0xFFff5555)), stroke = SolidColor(Color(0x00000000)),
-            strokeLineWidth = 0.132292f, strokeLineCap = Round, strokeLineJoin =
-            StrokeJoin.Companion.Round, strokeLineMiter = 4.0f, pathFillType = NonZero
+            fill = SolidColor(Color(0xFFff5555)),
+            stroke = SolidColor(Color(0x00000000)),
+            strokeLineWidth = 0.132292f,
+            strokeLineCap = Round,
+            strokeLineJoin =
+                StrokeJoin.Companion.Round,
+            strokeLineMiter = 4.0f,
+            pathFillType = NonZero,
         ) {
             moveTo(0.0f, 0.0f)
             horizontalLineToRelative(28.575f)
@@ -28,9 +36,14 @@ val ExtraIcons.AppIconBackground: ImageVector by lazy {
             close()
         }
         path(
-            fill = SolidColor(Color(0xFFff8080)), stroke = SolidColor(Color(0x00000000)),
-            strokeLineWidth = 0.132553f, strokeLineCap = Round, strokeLineJoin =
-            StrokeJoin.Companion.Round, strokeLineMiter = 4.0f, pathFillType = NonZero
+            fill = SolidColor(Color(0xFFff8080)),
+            stroke = SolidColor(Color(0x00000000)),
+            strokeLineWidth = 0.132553f,
+            strokeLineCap = Round,
+            strokeLineJoin =
+                StrokeJoin.Companion.Round,
+            strokeLineMiter = 4.0f,
+            pathFillType = NonZero,
         ) {
             moveTo(-0.3459f, 50.5332f)
             lineToRelative(-28.1642f, -39.3179f)

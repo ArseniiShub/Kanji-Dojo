@@ -48,11 +48,9 @@ fun LettersDashboardScreenUI(
     navigateToDeckDetails: (LetterDeckDashboardItem) -> Unit,
     navigateToDeckEdit: (LetterDeckDashboardItem) -> Unit,
     startQuickPractice: (LetterDeckDashboardItem, ScreenLetterPracticeType, List<String>) -> Unit,
-    navigateToDeckPicker: () -> Unit
+    navigateToDeckPicker: () -> Unit,
 ) {
-
     Box {
-
         val extraListSpacerState = rememberExtraListSpacerState()
 
         var showMergeConfirmation by remember { mutableStateOf(false) }
@@ -76,10 +74,9 @@ fun LettersDashboardScreenUI(
                         val lazyListState = rememberLazyListState()
                         val reorderableState = rememberDeckSortReorderableState(
                             lazyListState = lazyListState,
-                            listState = screenState.listState
+                            listState = screenState.listState,
                         )
                         DeckDashboardLoadedStateContainer(extraListSpacerState, lazyListState) {
-
                             // sort and merge modes are entered from the long-press
                             // deck menu; their cancel/apply buttons live in the bottom bar
                             when (val currentMode = screenState.listState.mode.value) {
@@ -93,22 +90,22 @@ fun LettersDashboardScreenUI(
                                         navigateToPractice = startQuickPractice,
                                         onSortDeck = {
                                             screenState.listState.mode.value = DeckDashboardListMode.SortMode(
-                                                reorderedList = mutableStateOf(screenState.listState.items)
+                                                reorderedList = mutableStateOf(screenState.listState.items),
                                             )
                                         },
                                         onMergeDeck = {
                                             screenState.listState.mode.value = DeckDashboardListMode.MergeMode(
                                                 selected = mutableStateOf(emptySet()),
-                                                title = mutableStateOf("")
+                                                title = mutableStateOf(""),
                                             )
-                                        }
+                                        },
                                     )
                                 }
 
                                 is DeckDashboardListMode.MergeMode -> {
                                     screenState.listState.addMergeItems(
                                         scope = this,
-                                        listMode = currentMode
+                                        listMode = currentMode,
                                     )
                                 }
 
@@ -120,11 +117,10 @@ fun LettersDashboardScreenUI(
                                         showNewIndicator = screenState.listState.showDailyNewIndicator,
                                         studyProgressOf = { it.studyProgress.getValue(practiceType.value) },
                                         // no header item in browsing mode, so the decks stay in place
-                                        showSortTitle = false
+                                        showSortTitle = false,
                                     )
                                 }
                             }
-
                         }
 
                         val mergeMode = screenState.listState.mode.value as? DeckDashboardListMode.MergeMode
@@ -137,7 +133,7 @@ fun LettersDashboardScreenUI(
                                     showMergeConfirmation = false
                                     screenState.listState.mode.value = DeckDashboardListMode.Browsing
                                     mergeDecks(data)
-                                }
+                                },
                             )
                         }
                     }
@@ -153,9 +149,7 @@ fun LettersDashboardScreenUI(
             modifier = Modifier.align(Alignment.BottomCenter)
                 .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         )
-
     }
-
 }
 
 @Composable
@@ -173,12 +167,11 @@ private fun DeckDashboardListState.addBrowseItems(
     onSortDeck: () -> Unit,
     onMergeDeck: () -> Unit,
 ) = scope.apply {
-
     val canSort = items.size > 1
 
     items(
         items = items,
-        key = { DeckDashboardListMode.Browsing::class.simpleName to it.deckId }
+        key = { DeckDashboardListMode.Browsing::class.simpleName to it.deckId },
     ) { item ->
 
         item as LetterDeckDashboardItem
@@ -200,7 +193,11 @@ private fun DeckDashboardListState.addBrowseItems(
             onDetailsClick = { navigateToDetails(item) },
             onEditClick = { navigateToEdit(item) },
             navigateToPractice = { navigateToPractice(item, practiceType.value, it) },
-            onLongClick = if (canSort) { { showDeckActionsMenu = true } } else null,
+            onLongClick = if (canSort) {
+                { showDeckActionsMenu = true }
+            } else {
+                null
+            },
             rowMenuContent = if (showDeckActionsMenu) {
                 {
                     DeckActionsMenu(
@@ -212,12 +209,12 @@ private fun DeckDashboardListState.addBrowseItems(
                         onMergeClick = {
                             showDeckActionsMenu = false
                             onMergeDeck()
-                        }
+                        },
                     )
                 }
-            } else null
+            } else {
+                null
+            },
         )
-
     }
-
 }

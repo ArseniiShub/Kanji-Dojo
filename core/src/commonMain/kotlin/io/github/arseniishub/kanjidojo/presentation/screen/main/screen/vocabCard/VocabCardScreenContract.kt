@@ -2,10 +2,10 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCar
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
-import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
 
 interface VocabCardScreenContract {
 
@@ -26,9 +26,8 @@ interface VocabCardScreenContract {
             val kanaOptions: List<VocabCardReadingSuggestion>,
             val meaningData: VocabCardMeaningData,
             val jmDictId: Long?,
-            val cardState: State<VocabCardEditState>
+            val cardState: State<VocabCardEditState>,
         ) : ScreenState
-
     }
 
     object VocabCardResultStorage {
@@ -48,9 +47,7 @@ interface VocabCardScreenContract {
         fun setResult(result: VocabCardEditResult) {
             this@VocabCardResultStorage.result = result
         }
-
     }
-
 }
 
 @Serializable
@@ -61,13 +58,13 @@ data class SuggestedVocabCardData(
     val alternativeMeanings: List<String> = emptyList(),
     val jmDictId: Long? = null,
     val useDictionaryMeaningByDefault: Boolean = false,
-    val cardId: Long? = null
+    val cardId: Long? = null,
 ) {
 
     constructor(
         cardId: Long?,
         cardData: VocabCardData,
-        useDictionaryMeaningByDefault: Boolean
+        useDictionaryMeaningByDefault: Boolean,
     ) : this(
         kanjiReading = cardData.kanjiReading,
         kanaReading = cardData.kanaReading,
@@ -75,9 +72,8 @@ data class SuggestedVocabCardData(
         alternativeMeanings = listOfNotNull(cardData.meaning),
         jmDictId = cardData.dictionaryId,
         useDictionaryMeaningByDefault = useDictionaryMeaningByDefault,
-        cardId = cardId
+        cardId = cardId,
     )
-
 }
 
 @Serializable
@@ -94,30 +90,21 @@ sealed interface VocabCardScreenMode {
 
     @Serializable
     object New : VocabCardScreenMode
-
 }
 
-data class VocabCardReadingSuggestion(
-    val reading: String,
-    val matchingReadings: List<String>
-)
+data class VocabCardReadingSuggestion(val reading: String, val matchingReadings: List<String>)
 
 data class VocabCardMeaningData(
     val selectedMeaning: MutableState<String>,
     val dictionaryMeaning: String?,
     val useDictionaryMeaning: MutableState<Boolean>,
-    val meaningOptions: List<String>
+    val meaningOptions: List<String>,
 )
 
 sealed interface VocabCardEditState {
-    data class Invalid(
-        val message: StringResource
-    ) : VocabCardEditState
+    data class Invalid(val message: StringResource) : VocabCardEditState
 
-    data class Valid(
-        val cardData: VocabCardData,
-        val dictionaryMeaning: String?
-    ) : VocabCardEditState
+    data class Valid(val cardData: VocabCardData, val dictionaryMeaning: String?) : VocabCardEditState
 }
 
 sealed interface VocabCardEditResult {
@@ -125,22 +112,15 @@ sealed interface VocabCardEditResult {
     val cardData: VocabCardData
     val dictionaryMeaning: String?
 
-    data class New(
-        override val cardData: VocabCardData,
-        override val dictionaryMeaning: String?
-    ) : VocabCardEditResult
+    data class New(override val cardData: VocabCardData, override val dictionaryMeaning: String?) : VocabCardEditResult
 
-    data class Existing(
-        override val cardData: VocabCardData,
-        override val dictionaryMeaning: String?,
-        val index: Int
-    ) : VocabCardEditResult
+    data class Existing(override val cardData: VocabCardData, override val dictionaryMeaning: String?, val index: Int) :
+        VocabCardEditResult
 
     data class CardEdit(
         override val cardData: VocabCardData,
         override val dictionaryMeaning: String?,
         val deckId: Long,
-        val cardId: Long
+        val cardId: Long,
     ) : VocabCardEditResult
-
 }

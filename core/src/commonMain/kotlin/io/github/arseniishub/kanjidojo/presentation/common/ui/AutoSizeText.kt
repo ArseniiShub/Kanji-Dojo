@@ -137,7 +137,8 @@ fun AutoSizeText(
     textAlign: TextAlign? = null,
     lineSpacingRatio: Float = 0.1F,
     maxLines: Int = 1,
-    inlineContent: ImmutableWrapper<Map<String, InlineTextContent>> = mapOf<String, InlineTextContent>().toImmutableWrapper(),
+    inlineContent: ImmutableWrapper<Map<String, InlineTextContent>> =
+        mapOf<String, InlineTextContent>().toImmutableWrapper(),
     onTextLayout: (TextLayoutResult) -> Unit = {},
     style: TextStyle = LocalTextStyle.current,
 ) {
@@ -157,25 +158,33 @@ fun AutoSizeText(
             // (1 / density).sp represents 1px when font scale equals 1
             val step = remember(stepGranularityTextSize) {
                 (1 / density).let {
-                    if (stepGranularityTextSize.isUnspecified) it.sp
-                    else stepGranularityTextSize.value.coerceAtLeast(it).sp
+                    if (stepGranularityTextSize.isUnspecified) {
+                        it.sp
+                    } else {
+                        stepGranularityTextSize.value.coerceAtLeast(it).sp
+                    }
                 }
             }
 
             val max = remember(maxWidth, maxHeight, maxTextSize) {
                 min(maxWidth, maxHeight).value.let {
-                    if (maxTextSize.isUnspecified) it.sp
-                    else maxTextSize.value.coerceAtMost(it).sp
+                    if (maxTextSize.isUnspecified) {
+                        it.sp
+                    } else {
+                        maxTextSize.value.coerceAtMost(it).sp
+                    }
                 }
             }
 
             val min = remember(minTextSize, step, max) {
-                if (minTextSize.isUnspecified) step
-                else
+                if (minTextSize.isUnspecified) {
+                    step
+                } else {
                     minTextSize.value.coerceIn(
                         minimumValue = step.value,
-                        maximumValue = max.value
+                        maximumValue = max.value,
                     ).sp
+                }
             }
 
             val possibleFontSizes = remember(suggestedFontSizes, min, max, step) {
@@ -218,8 +227,11 @@ fun AutoSizeText(
                         maxLines = maxLines,
                     )
 
-                    if (shouldShrink) low = mid + 1
-                    else high = mid - 1
+                    if (shouldShrink) {
+                        low = mid + 1
+                    } else {
+                        high = mid - 1
+                    }
                 }
                 val electedFontSize = possibleFontSizes[low.coerceIn(possibleFontSizes.indices)]
                 combinedTextStyle = combinedTextStyle.copy(

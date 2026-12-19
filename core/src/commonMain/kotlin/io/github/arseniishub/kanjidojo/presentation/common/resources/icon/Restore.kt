@@ -12,13 +12,20 @@ import androidx.compose.ui.unit.dp
 
 public val ExtraIcons.Restore: ImageVector by lazy {
     Builder(
-        name = "IcBaselineRestore24", defaultWidth = 24.0.dp,
-        defaultHeight = 24.0.dp, viewportWidth = 24.0f, viewportHeight = 24.0f
+        name = "IcBaselineRestore24",
+        defaultWidth = 24.0.dp,
+        defaultHeight = 24.0.dp,
+        viewportWidth = 24.0f,
+        viewportHeight = 24.0f,
     ).apply {
         path(
-            fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-            strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-            pathFillType = NonZero
+            fill = SolidColor(Color(0xFF000000)),
+            stroke = null,
+            strokeLineWidth = 0.0f,
+            strokeLineCap = Butt,
+            strokeLineJoin = Miter,
+            strokeLineMiter = 4.0f,
+            pathFillType = NonZero,
         ) {
             moveTo(13.0f, 3.0f)
             curveToRelative(-4.97f, 0.0f, -9.0f, 4.03f, -9.0f, 9.0f)

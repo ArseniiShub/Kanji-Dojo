@@ -21,6 +21,14 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipRect
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.AnimatedStroke
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.Kanji
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.STROKE_WIDTH
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.Stroke
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.StrokeInput
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.defaultStrokeColor
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.drawKanjiStroke
+import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.rememberStrokeInputState
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -29,33 +37,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.AnimatedStroke
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.Kanji
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.Stroke
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.StrokeInput
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.STROKE_WIDTH
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.defaultStrokeColor
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.drawKanjiStroke
-import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.rememberStrokeInputState
 import kotlin.math.max
 
 @Composable
-fun CharacterWriter(
-    state: CharacterWriterState,
-    modifier: Modifier = Modifier
-) {
-
+fun CharacterWriter(state: CharacterWriterState, modifier: Modifier = Modifier) {
     Box(modifier) {
         when (val writerContent = state.content.value) {
-
             is CharacterWriterContent.SingleStrokeInput -> {
-
                 SingleStrokeInputContent(
                     strokes = state.strokes,
                     inputState = writerContent,
-                    onStrokeDrawn = { state.submit(it) }
+                    onStrokeDrawn = { state.submit(it) },
                 )
-
             }
 
             is CharacterWriterContent.MultipleStrokeInput -> {
@@ -67,41 +60,35 @@ fun CharacterWriter(
             is CharacterWriterContent.Animation -> {
                 AnimatedCharacter(state.strokes) { state.toggleAnimationState() }
             }
-
         }
     }
-
 }
 
 @Composable
-private fun BoxScope.MultipleStrokeInputContent(
-    state: State<CharacterWriterContent.MultipleStrokeInput>
-) {
-
+private fun BoxScope.MultipleStrokeInputContent(state: State<CharacterWriterContent.MultipleStrokeInput>) {
     when (val currentState = state.value) {
         is CharacterWriterContent.MultipleStrokeInput.Writing -> {
             var strokes by currentState.strokes
 
             Kanji(
                 strokes = strokes,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
 
             StrokeInput(
                 onUserPathDrawn = { path -> strokes = strokes.plus(path) },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
         }
 
         is CharacterWriterContent.MultipleStrokeInput.Processing -> {
             Kanji(
                 strokes = currentState.strokes,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
         }
 
         is CharacterWriterContent.MultipleStrokeInput.Processed -> {
-
             val lerpProgress = remember {
                 Animatable(if (currentState.completedAnimation.value) 1f else 0f)
             }
@@ -118,7 +105,7 @@ private fun BoxScope.MultipleStrokeInputContent(
                             fromPath = strokeResult.userPath,
                             toPath = strokeResult.kanjiPath,
                             progress = { lerpProgress.value },
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
 
@@ -126,24 +113,21 @@ private fun BoxScope.MultipleStrokeInputContent(
                         Stroke(
                             path = strokeResult.hintStroke,
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
                 }
             }
         }
-
     }
-
 }
 
 @Composable
 private fun SingleStrokeInputContent(
     strokes: List<Path>,
     inputState: CharacterWriterContent.SingleStrokeInput,
-    onStrokeDrawn: (CharacterInputData.SingleStroke) -> Unit
+    onStrokeDrawn: (CharacterInputData.SingleStroke) -> Unit,
 ) {
-
     val isAnimatingCorrectStroke = remember { mutableStateOf(false) }
     val correctStrokeAnimations = remember { Channel<StrokeProcessingResult.Correct>() }
     val strokeInputState = rememberStrokeInputState(keepLastDrawnStroke = true)
@@ -154,14 +138,14 @@ private fun SingleStrokeInputContent(
         derivedStateOf {
             max(
                 a = 0,
-                b = inputState.drawnStrokesCount.value - if (isAnimatingCorrectStroke.value) 1 else 0
+                b = inputState.drawnStrokesCount.value - if (isAnimatingCorrectStroke.value) 1 else 0,
             )
         }
     }
 
     Kanji(
         strokes = strokes.take(adjustedDrawnStrokesCount.value),
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     )
 
     when (inputState.isStudyMode) {
@@ -169,7 +153,7 @@ private fun SingleStrokeInputContent(
             StudyStroke(
                 strokes = strokes,
                 drawnStrokesCount = adjustedDrawnStrokesCount,
-                hintClicksFlow = inputState.hintClicksSharedFlow
+                hintClicksFlow = inputState.hintClicksSharedFlow,
             )
         }
 
@@ -177,19 +161,19 @@ private fun SingleStrokeInputContent(
             HintStroke(
                 strokes = strokes,
                 inputState = inputState,
-                hintClicksFlow = inputState.hintClicksSharedFlow
+                hintClicksFlow = inputState.hintClicksSharedFlow,
             )
         }
     }
 
     ErrorFadeOutStroke(
         mistakeFlow = remember { mistakeStrokeAnimations.consumeAsFlow() },
-        onAnimationEnd = { }
+        onAnimationEnd = { },
     )
 
     CorrectMovingStroke(
         correctFlow = remember { correctStrokeAnimations.consumeAsFlow() },
-        onAnimationEnd = { isAnimatingCorrectStroke.value = false }
+        onAnimationEnd = { isAnimatingCorrectStroke.value = false },
     )
 
     val shouldShowStrokeInput by remember {
@@ -218,26 +202,18 @@ private fun SingleStrokeInputContent(
                 onStrokeDrawn(
                     CharacterInputData.SingleStroke(
                         userPath = drawnPath,
-                        kanjiPath = strokes[inputState.drawnStrokesCount.value]
-                    )
+                        kanjiPath = strokes[inputState.drawnStrokesCount.value],
+                    ),
                 )
-
             },
             state = strokeInputState,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
-
 }
 
-
 @Composable
-fun HintStroke(
-    strokes: List<Path>,
-    inputState: CharacterWriterContent.SingleStrokeInput,
-    hintClicksFlow: Flow<Unit>
-) {
-
+fun HintStroke(strokes: List<Path>, inputState: CharacterWriterContent.SingleStrokeInput, hintClicksFlow: Flow<Unit>) {
     val currentState by rememberUpdatedState(inputState)
 
     val stroke = remember { mutableStateOf<Path?>(null, neverEqualPolicy()) }
@@ -245,7 +221,6 @@ fun HintStroke(
     val strokeAlpha = remember { Animatable(initialValue = 0f) }
 
     LaunchedEffect(Unit) {
-
         hintClicksFlow.collectLatest {
             stroke.value = currentState.run {
                 strokes.getOrNull(drawnStrokesCount.value)
@@ -259,7 +234,6 @@ fun HintStroke(
 
             stroke.value = null
         }
-
     }
 
     stroke.value?.let {
@@ -268,18 +242,13 @@ fun HintStroke(
             modifier = Modifier.fillMaxSize(),
             strokeColor = MaterialTheme.colorScheme.error,
             drawProgress = { strokeDrawProgress.value },
-            strokeAlpha = { strokeAlpha.value }
+            strokeAlpha = { strokeAlpha.value },
         )
     }
-
 }
 
 @Composable
-fun ErrorFadeOutStroke(
-    mistakeFlow: Flow<StrokeProcessingResult.Mistake>,
-    onAnimationEnd: () -> Unit
-) {
-
+fun ErrorFadeOutStroke(mistakeFlow: Flow<StrokeProcessingResult.Mistake>, onAnimationEnd: () -> Unit) {
     val lastData = remember { mutableStateOf<StrokeProcessingResult.Mistake?>(null) }
     val strokeAlpha = remember { Animatable(initialValue = 0f) }
 
@@ -298,18 +267,13 @@ fun ErrorFadeOutStroke(
             modifier = Modifier.fillMaxSize(),
             strokeColor = MaterialTheme.colorScheme.error,
             drawProgress = { 1f },
-            strokeAlpha = { strokeAlpha.value }
+            strokeAlpha = { strokeAlpha.value },
         )
     }
-
 }
 
 @Composable
-fun CorrectMovingStroke(
-    correctFlow: Flow<StrokeProcessingResult.Correct>,
-    onAnimationEnd: () -> Unit
-) {
-
+fun CorrectMovingStroke(correctFlow: Flow<StrokeProcessingResult.Correct>, onAnimationEnd: () -> Unit) {
     val lastData = remember { mutableStateOf<StrokeProcessingResult.Correct?>(null) }
     val strokeLength = remember { Animatable(initialValue = 0f) }
 
@@ -328,19 +292,13 @@ fun CorrectMovingStroke(
             fromPath = it.userPath,
             toPath = it.kanjiPath,
             progress = { strokeLength.value },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
-
 }
 
 @Composable
-private fun StudyStroke(
-    strokes: List<Path>,
-    drawnStrokesCount: State<Int>,
-    hintClicksFlow: Flow<Unit>
-) {
-
+private fun StudyStroke(strokes: List<Path>, drawnStrokesCount: State<Int>, hintClicksFlow: Flow<Unit>) {
     val stroke = remember { mutableStateOf<Path?>(null) }
     val strokeDrawProgress = remember { Animatable(initialValue = 0f) }
 
@@ -355,7 +313,6 @@ private fun StudyStroke(
                 if (drawnStrokesCount == 0) delay(300)
                 strokeDrawProgress.animateTo(1f, tween(600))
             }
-
     }
 
     stroke.value?.let {
@@ -364,19 +321,13 @@ private fun StudyStroke(
             modifier = Modifier.fillMaxSize(),
             strokeColor = defaultStrokeColor(),
             drawProgress = { strokeDrawProgress.value },
-            strokeAlpha = { 0.5f }
+            strokeAlpha = { 0.5f },
         )
     }
-
 }
 
-
 @Composable
-private fun AnimatedCharacter(
-    strokes: List<Path>,
-    onAnimationCompleted: () -> Unit
-) {
-
+private fun AnimatedCharacter(strokes: List<Path>, onAnimationCompleted: () -> Unit) {
     val strokesToDraw = remember { mutableStateOf(strokes) }
     val lastStrokeAnimationProgress = remember { Animatable(0f) }
 
@@ -394,18 +345,16 @@ private fun AnimatedCharacter(
     val strokeColor = defaultStrokeColor()
 
     Canvas(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         clipRect {
-
             val strokesList = strokesToDraw.value
 
             strokesList.dropLast(1).forEach {
                 drawKanjiStroke(
                     path = it,
                     color = strokeColor,
-                    width = STROKE_WIDTH
+                    width = STROKE_WIDTH,
                 )
             }
 
@@ -414,11 +363,9 @@ private fun AnimatedCharacter(
                     path = it,
                     color = strokeColor,
                     width = STROKE_WIDTH,
-                    drawProgress = lastStrokeAnimationProgress.value
+                    drawProgress = lastStrokeAnimationProgress.value,
                 )
             }
-
         }
     }
-
 }

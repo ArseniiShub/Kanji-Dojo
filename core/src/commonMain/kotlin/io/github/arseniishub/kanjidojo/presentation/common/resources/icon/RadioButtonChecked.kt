@@ -12,15 +12,25 @@ import androidx.compose.ui.unit.dp
 
 public val ExtraIcons.RadioButtonChecked: ImageVector
     get() {
-        if (_icBaselineRadioButtonChecked24 != null) {
-            return _icBaselineRadioButtonChecked24!!
+        if (icBaselineRadioButtonChecked24 != null) {
+            return icBaselineRadioButtonChecked24!!
         }
-        _icBaselineRadioButtonChecked24 = Builder(name = "IcBaselineRadioButtonChecked24",
-                defaultWidth = 24.0.dp, defaultHeight = 24.0.dp, viewportWidth = 24.0f,
-                viewportHeight = 24.0f).apply {
-            path(fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-                    strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-                    pathFillType = NonZero) {
+        icBaselineRadioButtonChecked24 = Builder(
+            name = "IcBaselineRadioButtonChecked24",
+            defaultWidth = 24.0.dp,
+            defaultHeight = 24.0.dp,
+            viewportWidth = 24.0f,
+            viewportHeight = 24.0f,
+        ).apply {
+            path(
+                fill = SolidColor(Color(0xFF000000)),
+                stroke = null,
+                strokeLineWidth = 0.0f,
+                strokeLineCap = Butt,
+                strokeLineJoin = Miter,
+                strokeLineMiter = 4.0f,
+                pathFillType = NonZero,
+            ) {
                 moveTo(12.0f, 7.0f)
                 curveToRelative(-2.76f, 0.0f, -5.0f, 2.24f, -5.0f, 5.0f)
                 reflectiveCurveToRelative(2.24f, 5.0f, 5.0f, 5.0f)
@@ -41,8 +51,8 @@ public val ExtraIcons.RadioButtonChecked: ImageVector
                 close()
             }
         }
-        .build()
-        return _icBaselineRadioButtonChecked24!!
+            .build()
+        return icBaselineRadioButtonChecked24!!
     }
 
-private var _icBaselineRadioButtonChecked24: ImageVector? = null
+private var icBaselineRadioButtonChecked24: ImageVector? = null

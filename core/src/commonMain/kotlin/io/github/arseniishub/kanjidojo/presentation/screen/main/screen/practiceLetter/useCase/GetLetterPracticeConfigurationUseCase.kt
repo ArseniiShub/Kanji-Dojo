@@ -14,21 +14,19 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.toScreenType
 
 interface GetLetterPracticeConfigurationUseCase {
-    suspend operator fun invoke(
-        configuration: LetterPracticeScreenConfiguration
-    ): LetterPracticeConfiguration
+    suspend operator fun invoke(configuration: LetterPracticeScreenConfiguration): LetterPracticeConfiguration
 }
 
 data class LetterPracticeCardConfigurationData(
     val letter: String,
     val deckId: Long,
     val srsCardKey: SrsCardKey,
-    val isNew: Boolean
+    val isNew: Boolean,
 )
 
 class DefaultGetLetterPracticeConfigurationUseCase(
     private val practicePreferences: PreferencesContract.PracticePreferences,
-    private val srsCardRepository: SrsCardRepository
+    private val srsCardRepository: SrsCardRepository,
 ) : GetLetterPracticeConfigurationUseCase {
 
     override suspend fun invoke(configuration: LetterPracticeScreenConfiguration): LetterPracticeConfiguration {
@@ -40,7 +38,7 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                 letter = it.letter,
                 deckId = it.deckId,
                 srsCardKey = srsKey,
-                isNew = srsCardCache.contains(srsKey).not()
+                isNew = srsCardCache.contains(srsKey).not(),
             )
         }
 
@@ -50,15 +48,14 @@ class DefaultGetLetterPracticeConfigurationUseCase(
         val selectorState = PracticeConfigurationCardsSelectorState(
             cardsCount = configuration.cards.size,
             shuffle = mutableStateOf(practicePreferences.shuffle.get()),
-            newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
+            newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get()),
         )
 
         val unfilteredResultCardsList = derivedStateOf {
             val shuffle = selectorState.shuffle.value
             val newCardsOrder = selectorState.newCardsOrder.value
 
-            fun <T> List<T>.withShuffleApplied(): List<T> =
-                if (shuffle) shuffled() else this
+            fun <T> List<T>.withShuffleApplied(): List<T> = if (shuffle) shuffled() else this
 
             when (newCardsOrder) {
                 PreferencesNewCardsOrder.First -> newCards.withShuffleApplied()
@@ -80,10 +77,10 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                     leftHandedMode = mutableStateOf(practicePreferences.leftHandMode.get()),
                     useRomajiForKanaWords = mutableStateOf(practicePreferences.writingRomajiInsteadOfKanaWords.get()),
                     inputMode = mutableStateOf(
-                        practicePreferences.writingInputMethod.get().toScreenType()
+                        practicePreferences.writingInputMethod.get().toScreenType(),
                     ),
                     hintMode = mutableStateOf(WritingPracticeHintMode.OnlyNew),
-                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get())
+                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get()),
                 )
             }
 
@@ -91,10 +88,9 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                 LetterPracticeConfiguration.Reading(
                     selectorState = selectorState,
                     unfilteredResultCardsList = unfilteredResultCardsList,
-                    useRomajiForKanaWords = mutableStateOf(practicePreferences.readingRomajiFuriganaForKanaWords.get())
+                    useRomajiForKanaWords = mutableStateOf(practicePreferences.readingRomajiFuriganaForKanaWords.get()),
                 )
             }
         }
     }
-
 }

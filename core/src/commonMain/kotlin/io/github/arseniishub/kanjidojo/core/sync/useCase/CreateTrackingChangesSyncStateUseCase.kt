@@ -1,37 +1,32 @@
 package io.github.arseniishub.kanjidojo.core.sync.useCase
 
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.sync.SyncState
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.sync.SyncState
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 
 interface CreateTrackingChangesSyncStateUseCase {
 
-    suspend operator fun invoke(
-        coroutineScope: CoroutineScope
-    ): SyncState.TrackingChanges.WithRemoteData
-
+    suspend operator fun invoke(coroutineScope: CoroutineScope): SyncState.TrackingChanges.WithRemoteData
 }
 
 class DefaultCreateTrackingChangesSyncStateUseCase(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase
+    private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
 ) : CreateTrackingChangesSyncStateUseCase {
 
-    override suspend fun invoke(
-        coroutineScope: CoroutineScope
-    ): SyncState.TrackingChanges.WithRemoteData {
+    override suspend fun invoke(coroutineScope: CoroutineScope): SyncState.TrackingChanges.WithRemoteData {
         val lastSyncDataInfoFlow = appPreferences.lastSyncedDataInfo.onModified
             .onStart { emit(appPreferences.lastSyncedDataInfo.get()) }
 
         val localSyncDataInfoFlow = merge(
             appPreferences.localDataId.onModified,
-            appPreferences.localDataTimestamp.onModified
+            appPreferences.localDataTimestamp.onModified,
         )
             .map { Unit }
             .onStart { emit(Unit) }
@@ -40,15 +35,14 @@ class DefaultCreateTrackingChangesSyncStateUseCase(
 
         val uploadAvailable = combine(
             lastSyncDataInfoFlow,
-            localSyncDataInfoFlow
+            localSyncDataInfoFlow,
         ) { lastSyncDataInfo, currentSyncDataInfo ->
             Logger.d("data change, last[$lastSyncDataInfo] current[$currentSyncDataInfo]")
             lastSyncDataInfo != currentSyncDataInfo
         }.stateIn(coroutineScope)
 
         return SyncState.TrackingChanges.WithRemoteData(
-            uploadAvailable = uploadAvailable
+            uploadAvailable = uploadAvailable,
         )
     }
-
 }

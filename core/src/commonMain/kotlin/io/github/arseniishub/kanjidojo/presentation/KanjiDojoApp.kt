@@ -7,18 +7,14 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
 import io.github.arseniishub.kanjidojo.presentation.common.theme.AppTheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainScreen
+import org.koin.compose.koinInject
 
 @Composable
-fun KanjiDojoApp(
-    windowSizeClass: WindowSizeClass,
-    themeManager: ThemeManager = koinInject()
-) {
-
+fun KanjiDojoApp(windowSizeClass: WindowSizeClass, themeManager: ThemeManager = koinInject()) {
     val orientation = when (windowSizeClass.widthSizeClass) {
         WindowWidthSizeClass.Expanded -> Orientation.Landscape
         else -> Orientation.Portrait
@@ -27,15 +23,14 @@ fun KanjiDojoApp(
     AppTheme(
         useDarkTheme = themeManager.isDarkTheme,
         useAmoledTheme = themeManager.isAmoledTheme,
-        orientation = orientation
+        orientation = orientation,
     ) {
         Surface {
             Box(
-                modifier = Modifier.safeDrawingPadding()
+                modifier = Modifier.safeDrawingPadding(),
             ) {
                 MainScreen()
             }
         }
     }
-
 }

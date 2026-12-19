@@ -5,9 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalClipboard
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.presentation.common.plainTextClipEntry
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
+import kotlinx.coroutines.launch
 
 @Composable
 actual fun rememberPracticeSharer(snackbarHostState: SnackbarHostState): PracticeSharer {
@@ -21,7 +21,7 @@ actual fun rememberPracticeSharer(snackbarHostState: SnackbarHostState): Practic
                     clipboard.setClipEntry(plainTextClipEntry(data))
                     snackbarHostState.showSnackbar(
                         message = copyMessage,
-                        withDismissAction = true
+                        withDismissAction = true,
                     )
                 }
             }

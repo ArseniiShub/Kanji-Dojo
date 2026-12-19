@@ -12,23 +12,18 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.RefreshableStats
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.RefreshableStats
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import kotlin.math.ceil
 
-
 @Composable
-fun StatsYearCalendar(
-    today: LocalDate,
-    stats: RefreshableStats<Int, TimePeriodStats>
-) {
-
+fun StatsYearCalendar(today: LocalDate, stats: RefreshableStats<Int, TimePeriodStats>) {
     val selectedYear = stats.selectedTimePeriodState.value
     val reviewDates = stats.statsState.value.dateToReviewsMap
 
@@ -58,10 +53,9 @@ fun StatsYearCalendar(
         modifier = Modifier.horizontalScroll(rememberScrollState(initialScrollPx))
             .size(
                 width = calendarWidth,
-                height = boxSize * 7 + margins * 6
-            )
+                height = boxSize * 7 + margins * 6,
+            ),
     ) {
-
         val size = Size(boxSize.toPx(), boxSize.toPx())
         var weekStart = yearStartDate
 
@@ -74,27 +68,25 @@ fun StatsYearCalendar(
                 val dayIndex = day.dayOfWeek.isoDayNumber - 1
                 val dayOffset = Offset(
                     x = boxSize.toPx() * weekIndex + margins.toPx() * weekIndex,
-                    y = boxSize.toPx() * dayIndex + margins.toPx() * dayIndex
+                    y = boxSize.toPx() * dayIndex + margins.toPx() * dayIndex,
                 )
                 drawRoundRect(
                     color = if (reviewDates.contains(day)) practicedColor else defaultColor,
                     topLeft = dayOffset,
                     size = size,
-                    cornerRadius = CornerRadius(2.dp.toPx())
+                    cornerRadius = CornerRadius(2.dp.toPx()),
                 )
                 if (day == today) {
                     val centerOffset = boxSize.toPx() / 2
                     drawCircle(
                         color = todayColor,
                         radius = size.minDimension / 4,
-                        center = dayOffset.plus(Offset(centerOffset, centerOffset))
+                        center = dayOffset.plus(Offset(centerOffset, centerOffset)),
                     )
                 }
             }
 
             weekStart = weekStart.plus(weekDays.size, DateTimeUnit.DAY)
         } while (weekStart.year == selectedYear)
-
     }
-
 }

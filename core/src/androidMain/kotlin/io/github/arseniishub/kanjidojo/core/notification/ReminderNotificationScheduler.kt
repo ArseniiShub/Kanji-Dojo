@@ -3,6 +3,8 @@ package io.github.arseniishub.kanjidojo.core.notification
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.time.TimeUtils
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZoneContext
@@ -10,14 +12,10 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.time.TimeUtils
 import java.util.concurrent.TimeUnit
 
-class ReminderNotificationScheduler(
-    private val workManger: WorkManager,
-    private val timeUtils: TimeUtils
-) : ReminderNotificationContract.Scheduler {
+class ReminderNotificationScheduler(private val workManger: WorkManager, private val timeUtils: TimeUtils) :
+    ReminderNotificationContract.Scheduler {
 
     companion object {
         private const val WORK_NAME = "handle_reminder"
@@ -42,12 +40,11 @@ class ReminderNotificationScheduler(
             ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<ReminderNotificationWorker>()
                 .setInitialDelay(delay.inWholeMilliseconds, TimeUnit.MILLISECONDS)
-                .build()
+                .build(),
         )
     }
 
     override fun unscheduleNotification() {
         workManger.cancelUniqueWork(WORK_NAME)
     }
-
 }

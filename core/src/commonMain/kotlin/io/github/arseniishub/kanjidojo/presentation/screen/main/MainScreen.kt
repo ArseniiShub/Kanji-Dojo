@@ -12,16 +12,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.collectLatest
 import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
 import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.features.MigrationDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.features.SyncDialog
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun MainScreen() {
-
     val viewModel = getMultiplatformViewModel<MainContract.ViewModel>()
     val navigationState = rememberMainNavigationState()
     val migrationState = viewModel.migrationState.collectAsState()
@@ -31,9 +30,9 @@ fun MainScreen() {
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
-                snackbar = { NotificationSnackbar(it) }
+                snackbar = { NotificationSnackbar(it) },
             )
-        }
+        },
     ) {
         CompositionLocalProvider(LocalShowSnackbar provides viewModel::showSnackbar) {
             MainNavigation(navigationState)
@@ -43,7 +42,7 @@ fun MainScreen() {
     val currentMigrationState = migrationState.value
     if (currentMigrationState is DatabaseMigrationState.Running) {
         MigrationDialog(
-            currentState = currentMigrationState
+            currentState = currentMigrationState,
         )
         return
     }
@@ -51,22 +50,21 @@ fun MainScreen() {
     HandleSnackbarNotificationsLaunchedEffect(
         notifications = viewModel.notifications,
         snackbarHostState = snackbarHostState,
-        navigationState = navigationState
+        navigationState = navigationState,
     )
 
     SyncDialog(
         state = viewModel.syncDialogState.collectAsState(),
         cancelSync = viewModel::cancelSync,
-        resolveConflict = viewModel::resolveSyncConflict
+        resolveConflict = viewModel::resolveSyncConflict,
     )
-
 }
 
 @Composable
 private fun HandleSnackbarNotificationsLaunchedEffect(
     notifications: SharedFlow<MainSnackbarNotification>,
     snackbarHostState: SnackbarHostState,
-    navigationState: MainNavigationState
+    navigationState: MainNavigationState,
 ) {
     LaunchedEffect(Unit) {
         notifications.collectLatest { notification ->
@@ -92,7 +90,7 @@ private fun NotificationSnackbar(snackbarData: SnackbarData) {
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 actionColor = MaterialTheme.colorScheme.onErrorContainer,
                 actionContentColor = MaterialTheme.colorScheme.onErrorContainer,
-                dismissActionContentColor = MaterialTheme.colorScheme.onErrorContainer
+                dismissActionContentColor = MaterialTheme.colorScheme.onErrorContainer,
             )
         }
 
@@ -103,7 +101,7 @@ private fun NotificationSnackbar(snackbarData: SnackbarData) {
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 actionColor = MaterialTheme.colorScheme.primary,
                 actionContentColor = MaterialTheme.colorScheme.primary,
-                dismissActionContentColor = MaterialTheme.colorScheme.onSurface
+                dismissActionContentColor = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

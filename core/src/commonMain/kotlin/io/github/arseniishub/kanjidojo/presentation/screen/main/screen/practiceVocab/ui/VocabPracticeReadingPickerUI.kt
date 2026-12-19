@@ -47,14 +47,12 @@ fun VocabPracticeReadingPickerUI(
     answers: PracticeAnswers,
     onInfoClick: () -> Unit,
     onAnswerSelected: (String) -> Unit,
-    onNextClick: (PracticeAnswer) -> Unit
+    onNextClick: (PracticeAnswer) -> Unit,
 ) {
-
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
     ) {
-
         val selectedAnswer by reviewState.selectedAnswer
 
         FuriganaText(
@@ -73,17 +71,17 @@ fun VocabPracticeReadingPickerUI(
                         style = MaterialTheme.typography.displaySmall,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
                     )
                 },
                 sideContent = {
                     IconButton(
                         enabled = selectedAnswer != null,
-                        onClick = onInfoClick
+                        onClick = onInfoClick,
                     ) {
                         Icon(Icons.Default.ArrowOutward, null)
                     }
-                }
+                },
             )
         }
 
@@ -96,30 +94,28 @@ fun VocabPracticeReadingPickerUI(
         val answerRows = reviewState.answers.chunked(maxItemsInEachRow)
 
         Column(
-            modifier = Modifier.width(IntrinsicSize.Max)
+            modifier = Modifier.width(IntrinsicSize.Max),
         ) {
             answerRows.forEach { rowAnswers ->
 
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-
                     rowAnswers.forEach { answer ->
                         ReadingAnswerButton(
                             answer = answer,
                             selectedAnswer = selectedAnswer,
                             enabled = selectedAnswer == null,
                             onClick = { onAnswerSelected(answer) },
-                            modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
+                            modifier = Modifier.weight(1f).padding(horizontal = 2.dp),
                         )
                     }
 
                     val missingSpots = maxItemsInEachRow - rowAnswers.size
-                    if (missingSpots != 0)
+                    if (missingSpots != 0) {
                         Spacer(Modifier.weight(missingSpots.toFloat()))
-
+                    }
                 }
-
             }
         }
 
@@ -131,21 +127,20 @@ fun VocabPracticeReadingPickerUI(
                     val (state, updatedAnswers) = updatedState.value
                     ExpandableVocabPracticeAnswersRowState(
                         answers = updatedAnswers,
-                        showButton = state.selectedAnswer.value != null
+                        showButton = state.selectedAnswer.value != null,
                     )
                 }
             },
             onClick = {
                 val updatedAnswer = it.copy(
-                    mistakes = if (selectedAnswer!!.isCorrect) 0 else 1
+                    mistakes = if (selectedAnswer!!.isCorrect) 0 else 1,
                 )
                 onNextClick(updatedAnswer)
             },
-            modifier = Modifier.width(IntrinsicSize.Max)
+            modifier = Modifier.width(IntrinsicSize.Max),
         )
     }
 }
-
 
 @Composable
 private fun ReadingAnswerButton(
@@ -153,9 +148,8 @@ private fun ReadingAnswerButton(
     selectedAnswer: SelectedReadingAnswer?,
     enabled: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val (textColor, containerColor) = MaterialTheme.run {
         when {
             answer == selectedAnswer?.correct -> {
@@ -178,10 +172,10 @@ private fun ReadingAnswerButton(
             contentColor = textColor,
             disabledContentColor = textColor,
             containerColor = containerColor,
-            disabledContainerColor = containerColor
+            disabledContainerColor = containerColor,
         ),
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier,
     ) {
         Text(text = answer, style = MaterialTheme.typography.titleMedium)
     }

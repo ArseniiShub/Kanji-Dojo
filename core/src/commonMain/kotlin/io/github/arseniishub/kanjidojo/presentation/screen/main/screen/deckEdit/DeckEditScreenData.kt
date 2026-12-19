@@ -4,8 +4,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.serialization.Serializable
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.appData.WordClassification
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
@@ -14,6 +12,8 @@ import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SearchResult
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface DeckEditScreenConfiguration {
@@ -29,17 +29,12 @@ sealed interface DeckEditScreenConfiguration {
         data object CreateNew : LetterDeck
 
         @Serializable
-        data class CreateDerived(
-            val title: String,
-            val classification: CharacterClassification
-        ) : LetterDeck
+        data class CreateDerived(val title: String, val classification: CharacterClassification) : LetterDeck
 
         @Serializable
-        data class Edit(
-            override val title: String,
-            val letterDeckId: Long
-        ) : LetterDeck, EditExisting
-
+        data class Edit(override val title: String, val letterDeckId: Long) :
+            LetterDeck,
+            EditExisting
     }
 
     @Serializable
@@ -49,19 +44,13 @@ sealed interface DeckEditScreenConfiguration {
         data object CreateNew : VocabDeck
 
         @Serializable
-        data class CreateDerived(
-            val title: String,
-            val classification: WordClassification
-        ) : VocabDeck
+        data class CreateDerived(val title: String, val classification: WordClassification) : VocabDeck
 
         @Serializable
-        data class Edit(
-            override val title: String,
-            val vocabDeckId: Long
-        ) : VocabDeck, EditExisting
-
+        data class Edit(override val title: String, val vocabDeckId: Long) :
+            VocabDeck,
+            EditExisting
     }
-
 }
 
 sealed interface DeckEditListItem {
@@ -72,14 +61,14 @@ sealed interface DeckEditListItem {
 data class LetterDeckEditListItem(
     val character: String,
     override val initialAction: DeckEditItemAction,
-    override val action: MutableState<DeckEditItemAction>
+    override val action: MutableState<DeckEditItemAction>,
 ) : DeckEditListItem
 
 data class VocabDeckEditListItem(
     val index: Int,
     val cardData: VocabCardData,
     val savedVocabCard: SavedVocabCard?,
-    override val initialAction: DeckEditItemAction
+    override val initialAction: DeckEditItemAction,
 ) : DeckEditListItem {
 
     override val action: MutableState<DeckEditItemAction> = mutableStateOf(initialAction)
@@ -90,7 +79,6 @@ data class VocabDeckEditListItem(
     }
 
     val meaning = MutableStateFlow<RefreshableData<String>>(RefreshableData.Loading())
-
 }
 
 enum class DeckEditItemAction { Nothing, Add, Remove }
@@ -100,11 +88,11 @@ data class MutableLetterDeckEditingState(
     override val confirmExit: MutableState<Boolean>,
     override val searching: MutableState<Boolean>,
     override val listState: MutableState<List<LetterDeckEditListItem>>,
-    override val lastSearchResult: MutableState<SearchResult?>
+    override val lastSearchResult: MutableState<SearchResult?>,
 ) : ScreenState.LetterDeckEditing
 
 data class MutableVocabDeckEditingState(
     override val title: MutableState<String>,
     override val confirmExit: MutableState<Boolean>,
-    override val list: MutableState<List<VocabDeckEditListItem>>
+    override val list: MutableState<List<VocabDeckEditListItem>>,
 ) : ScreenState.VocabDeckEditing

@@ -16,36 +16,23 @@ import androidx.compose.ui.unit.Dp
 import io.github.arseniishub.kanjidojo.presentation.common.theme.Dimens
 
 @Composable
-fun VerticalScrollbar(
-    scrollState: ScrollState,
-    modifier: Modifier,
-    scrollBarWidth: Dp = Dimens.SpacingSmall,
-) {
-
+fun VerticalScrollbar(scrollState: ScrollState, modifier: Modifier, scrollBarWidth: Dp = Dimens.SpacingSmall) {
     val scrollBarColor: Color = MaterialTheme.colorScheme.surfaceVariant
 
     Canvas(
         modifier = modifier
             .padding(horizontal = Dimens.SpacingSmall)
-            .width(scrollBarWidth)
+            .width(scrollBarWidth),
     ) {
         drawScrollbar(scrollState, scrollBarColor, scrollBarWidth)
     }
-
 }
 
-fun DrawScope.drawScrollbar(
-    scrollState: ScrollState,
-    color: Color,
-    scrollBarWidth: Dp,
-    alpha: Float = 1f
-) {
-
-    val needDrawScrollbar = scrollState.maxValue != Int.MAX_VALUE
-            && scrollState.maxValue > 0
+fun DrawScope.drawScrollbar(scrollState: ScrollState, color: Color, scrollBarWidth: Dp, alpha: Float = 1f) {
+    val needDrawScrollbar = scrollState.maxValue != Int.MAX_VALUE &&
+        scrollState.maxValue > 0
 
     if (needDrawScrollbar) {
-
         val totalContentHeightPx = scrollState.maxValue + scrollState.viewportSize
         val visibleAreaEndPx = scrollState.value.toFloat() + scrollState.viewportSize
         val startHeightFraction = scrollState.value.toFloat() / totalContentHeightPx
@@ -55,15 +42,14 @@ fun DrawScope.drawScrollbar(
             color = color,
             topLeft = Offset(
                 x = size.width - scrollBarWidth.toPx(),
-                y = startHeightFraction * size.height
+                y = startHeightFraction * size.height,
             ),
             size = Size(
                 width = scrollBarWidth.toPx(),
-                height = (endHeightFraction - startHeightFraction) * size.height
+                height = (endHeightFraction - startHeightFraction) * size.height,
             ),
             alpha = alpha,
-            cornerRadius = CornerRadius(Dimens.SpacingTiny.toPx())
+            cornerRadius = CornerRadius(Dimens.SpacingTiny.toPx()),
         )
     }
-
 }

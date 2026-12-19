@@ -1,11 +1,11 @@
 package io.github.arseniishub.kanjidojo.core.userData.database
 
-import kotlinx.coroutines.flow.SharedFlow
-import kotlin.time.Instant
-import kotlinx.datetime.LocalTime
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardKey
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsCard
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 interface ObservableRepository {
     val changesFlow: SharedFlow<Unit>
@@ -16,24 +16,20 @@ interface LetterPracticeRepository : ObservableRepository {
     suspend fun createDeckAndMerge(title: String, deckIdToMerge: List<Long>)
     suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>)
     suspend fun deleteDeck(id: Long)
-    suspend fun updateDeck(
-        id: Long,
-        title: String,
-        charactersToAdd: List<String>,
-        charactersToRemove: List<String>,
-    )
+    suspend fun updateDeck(id: Long, title: String, charactersToAdd: List<String>, charactersToRemove: List<String>)
 
     suspend fun getDecks(): List<LetterDeck>
     suspend fun getDeck(id: Long): LetterDeck
     suspend fun getDeckCharacters(id: Long): List<String>
 }
 
-interface VocabPracticeRepository : ObservableRepository {
+interface VocabDeckRepository : ObservableRepository {
     suspend fun createDeck(title: String, words: List<VocabCardData>)
     suspend fun mergeDecks(newDeckTitle: String, deckIdToMerge: List<Long>)
     suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>)
     suspend fun deleteDeck(id: Long)
     suspend fun getDecks(): List<VocabDeck>
+
     /**
      * Decks that contain the word. [wordId] is the word's dictionary entry id, or
      * null for a manually added word — which is identified by its displayed form
@@ -52,9 +48,11 @@ interface VocabPracticeRepository : ObservableRepository {
         title: String,
         cardsToAdd: List<VocabCardData>,
         cardsToUpdate: List<SavedVocabCard>,
-        cardsToRemove: List<Long>
+        cardsToRemove: List<Long>,
     )
+}
 
+interface VocabCardRepository : ObservableRepository {
     suspend fun addCard(deckId: Long, data: VocabCardData)
     suspend fun updateCard(cardId: Long, data: VocabCardData)
     suspend fun deleteCard(id: Long)
@@ -62,6 +60,10 @@ interface VocabPracticeRepository : ObservableRepository {
     suspend fun getCardIdList(deckId: Long): List<Long>
     suspend fun getAllCards(): List<SavedVocabCard>
 }
+
+interface VocabPracticeRepository :
+    VocabDeckRepository,
+    VocabCardRepository
 
 interface FsrsCardRepository : ObservableRepository {
     suspend fun get(key: SrsCardKey): FsrsCard?
@@ -79,7 +81,5 @@ interface ReviewHistoryRepository {
     suspend fun getUniqueReviewItemsCount(practiceTypes: List<Long>): Long
     suspend fun getTotalPracticeTime(singleReviewDurationLimit: Long): Duration
     suspend fun getStreaks(timeOffset: LocalTime): List<StreakData>
-    suspend fun getReviewHistoryStatsForKeys(
-        keys: List<String>
-    ): Map<String, ReviewHistoryStatItem>
+    suspend fun getReviewHistoryStatsForKeys(keys: List<String>): Map<String, ReviewHistoryStatItem>
 }

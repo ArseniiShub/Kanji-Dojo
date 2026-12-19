@@ -15,19 +15,18 @@ fun CenteredBoxWithSide(
     placeSideContentAtStart: Boolean = true,
     sideContentVerticalAlignment: Alignment.Vertical = Alignment.Top,
     sideContent: @Composable () -> Unit,
-    centerContent: @Composable () -> Unit
+    centerContent: @Composable () -> Unit,
 ) {
-
     Layout(
         content = {
             Box { sideContent() }
             Box { centerContent() }
         },
-        modifier = modifier
+        modifier = modifier,
     ) { measurables: List<Measurable>, constraints: Constraints ->
 
         val sideContentPlaceable = measurables[0].measure(
-            constraints = constraints.copy(minWidth = 0, minHeight = 0)
+            constraints = constraints.copy(minWidth = 0, minHeight = 0),
         )
 
         val centralContentWidthLimit = (constraints.maxWidth - sideContentPlaceable.width * 2)
@@ -37,16 +36,15 @@ fun CenteredBoxWithSide(
             constraints = constraints.copy(
                 minWidth = 0,
                 minHeight = 0,
-                maxWidth = centralContentWidthLimit
-            )
+                maxWidth = centralContentWidthLimit,
+            ),
         )
 
         val height = max(sideContentPlaceable.height, centerContentPlaceable.height)
         layout(
             width = constraints.maxWidth,
-            height = height
+            height = height,
         ) {
-
             val centerContentX = constraints.maxWidth / 2 - centerContentPlaceable.width / 2
 
             val sideContentX: Int = when {
@@ -56,26 +54,27 @@ fun CenteredBoxWithSide(
 
             // When centering is requested, both contents share the same
             // center line: the shorter one is centered around the taller.
-            val sideContentY = if (sideContentVerticalAlignment == Alignment.CenterVertically)
+            val sideContentY = if (sideContentVerticalAlignment == Alignment.CenterVertically) {
                 (height - sideContentPlaceable.height) / 2
-            else 0
+            } else {
+                0
+            }
 
-            val centerY = if (sideContentVerticalAlignment == Alignment.CenterVertically)
+            val centerY = if (sideContentVerticalAlignment == Alignment.CenterVertically) {
                 (height - centerContentPlaceable.height) / 2
-            else 0
+            } else {
+                0
+            }
 
             sideContentPlaceable.place(
                 x = sideContentX,
-                y = sideContentY
+                y = sideContentY,
             )
 
             centerContentPlaceable.place(
                 x = centerContentX,
-                y = centerY
+                y = centerY,
             )
-
         }
-
     }
-
 }

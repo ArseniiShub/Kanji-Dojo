@@ -11,12 +11,11 @@ class DefaultMigrationObservable : UserDataDatabaseContract.MigrationObservable 
     override fun updateState(updatedState: DatabaseMigrationState) {
         _state.value = updatedState
     }
-
 }
 
 fun UserDataDatabaseContract.MigrationObservable.updateState(
     message: String,
-    progress: DatabaseMigrationState.Running.Progress? = null
+    progress: DatabaseMigrationState.Running.Progress? = null,
 ) = updateState(
-    DatabaseMigrationState.Running(message, progress)
+    DatabaseMigrationState.Running(message, progress),
 )

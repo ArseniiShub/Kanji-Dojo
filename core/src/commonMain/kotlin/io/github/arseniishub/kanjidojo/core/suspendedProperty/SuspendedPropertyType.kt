@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlin.time.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
@@ -14,6 +13,7 @@ import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.long
 import kotlinx.serialization.serializer
+import kotlin.time.Instant
 
 sealed interface SuspendedPropertyType<ExposedType, BackingType> {
 
@@ -34,18 +34,12 @@ sealed interface SuspendedPropertyType<ExposedType, BackingType> {
 
         val backingPropertyType: Raw<BackingType>
 
-        override fun createKey(
-            key: String
-        ): Preferences.Key<BackingType> = backingPropertyType.createKey(key)
+        override fun createKey(key: String): Preferences.Key<BackingType> = backingPropertyType.createKey(key)
 
-        override fun backup(value: ExposedType): JsonPrimitive =
-            backingPropertyType.backup(convertToBacking(value))
+        override fun backup(value: ExposedType): JsonPrimitive = backingPropertyType.backup(convertToBacking(value))
 
-        override fun restore(value: JsonPrimitive): ExposedType =
-            convertToExposed(backingPropertyType.restore(value))
-
+        override fun restore(value: JsonPrimitive): ExposedType = convertToExposed(backingPropertyType.restore(value))
     }
-
 }
 
 object BooleanSuspendedPropertyType : SuspendedPropertyType.Raw<Boolean> {
@@ -72,10 +66,8 @@ object StringSuspendedPropertyType : SuspendedPropertyType.Raw<String> {
     override fun restore(value: JsonPrimitive): String = value.content
 }
 
-
-class EnumSuspendedPropertyType<T : Enum<T>>(
-    private val enumValues: Array<T>
-) : SuspendedPropertyType.Wrapper<T, String> {
+class EnumSuspendedPropertyType<T : Enum<T>>(private val enumValues: Array<T>) :
+    SuspendedPropertyType.Wrapper<T, String> {
 
     override val backingPropertyType = StringSuspendedPropertyType
 
@@ -83,11 +75,9 @@ class EnumSuspendedPropertyType<T : Enum<T>>(
     override fun convertToExposed(value: String): T = enumValues.first { it.name == value }
 
     companion object {
-        inline fun <reified T : Enum<T>> enumSuspendedPropertyType(): EnumSuspendedPropertyType<T> {
-            return EnumSuspendedPropertyType(enumValues<T>())
-        }
+        inline fun <reified T : Enum<T>> enumSuspendedPropertyType(): EnumSuspendedPropertyType<T> =
+            EnumSuspendedPropertyType(enumValues<T>())
     }
-
 }
 
 object LocalTimeSuspendedPropertyType : SuspendedPropertyType.Wrapper<LocalTime, Int> {
@@ -102,24 +92,19 @@ object InstantSuspendedPropertyType : SuspendedPropertyType.Wrapper<Instant, Lon
     override fun convertToExposed(value: Long): Instant = Instant.fromEpochMilliseconds(value)
 }
 
-
 inline fun <reified T> jsonPojoSuspendedPropertyType(): JsonPojoSuspendedPropertyType<T> {
     val json = Json.Default
     return JsonPojoSuspendedPropertyType(
         serializer = json.serializersModule.serializer<T>(),
-        json = json
+        json = json,
     )
 }
 
-
-class JsonPojoSuspendedPropertyType<T>(
-    private val serializer: KSerializer<T>,
-    private val json: Json
-) : SuspendedPropertyType.Wrapper<T, String> {
+class JsonPojoSuspendedPropertyType<T>(private val serializer: KSerializer<T>, private val json: Json) :
+    SuspendedPropertyType.Wrapper<T, String> {
     override val backingPropertyType: SuspendedPropertyType.Raw<String> =
         StringSuspendedPropertyType
 
     override fun convertToBacking(value: T): String = json.encodeToString(serializer, value)
     override fun convertToExposed(value: String): T = json.decodeFromString(serializer, value)
 }
-

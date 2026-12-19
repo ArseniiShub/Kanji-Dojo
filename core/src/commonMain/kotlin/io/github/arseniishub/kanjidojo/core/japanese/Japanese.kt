@@ -1,15 +1,8 @@
 package io.github.arseniishub.kanjidojo.core.japanese
 
-data class KanaInfo(
-    val kana: Char,
-    val classification: CharacterClassification.Kana,
-    val reading: KanaReading
-)
+data class KanaInfo(val kana: Char, val classification: CharacterClassification.Kana, val reading: KanaReading)
 
-data class KanaReading(
-    val nihonShiki: String,
-    val alternative: List<String>? = null
-)
+data class KanaReading(val nihonShiki: String, val alternative: List<String>? = null)
 
 val hiraganaReadings = mapOf(
     'あ' to KanaReading("a"),
@@ -102,39 +95,29 @@ val smallHiraganaReadings = mapOf(
 
 val allHiraganaReadings = hiraganaReadings + dakutenHiraganaReadings + smallHiraganaReadings
 
-fun hiraganaToKatakana(hiragana: Char): Char {
-    return (hiragana.code + 0x60).toChar()
-}
+fun hiraganaToKatakana(hiragana: Char): Char = (hiragana.code + 0x60).toChar()
 
-fun katakanaToHiragana(katakana: Char): Char {
-    return (katakana.code - 0x60).toChar()
-}
+fun katakanaToHiragana(katakana: Char): Char = (katakana.code - 0x60).toChar()
 
-fun getHiraganaReading(hiragana: Char): KanaReading {
-    return allHiraganaReadings.getValue(hiragana)
-}
+fun getHiraganaReading(hiragana: Char): KanaReading = allHiraganaReadings.getValue(hiragana)
 
-fun getKatakanaReading(katakana: Char): KanaReading {
-    return getHiraganaReading(katakanaToHiragana(katakana))
-}
+fun getKatakanaReading(katakana: Char): KanaReading = getHiraganaReading(katakanaToHiragana(katakana))
 
-fun getKanaInfo(kana: Char): KanaInfo {
-    return when {
-        kana.isHiragana() -> {
-            KanaInfo(
-                kana = kana,
-                classification = CharacterClassification.Kana.Hiragana,
-                reading = getHiraganaReading(kana)
-            )
-        }
+fun getKanaInfo(kana: Char): KanaInfo = when {
+    kana.isHiragana() -> {
+        KanaInfo(
+            kana = kana,
+            classification = CharacterClassification.Kana.Hiragana,
+            reading = getHiraganaReading(kana),
+        )
+    }
 
-        else -> {
-            KanaInfo(
-                kana = kana,
-                classification = CharacterClassification.Kana.Katakana,
-                reading = getKatakanaReading(kana)
-            )
-        }
+    else -> {
+        KanaInfo(
+            kana = kana,
+            classification = CharacterClassification.Kana.Katakana,
+            reading = getKatakanaReading(kana),
+        )
     }
 }
 

@@ -1,9 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.DefaultFsrsScheduler
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.Fsrs5
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsScheduler
@@ -11,12 +7,15 @@ import io.github.arseniishub.kanjidojo.core.srs.useCase.DefaultGetSrsStatusUseCa
 import io.github.arseniishub.kanjidojo.core.srs.useCase.DefaultMakeSrsCardDueUseCase
 import io.github.arseniishub.kanjidojo.core.srs.useCase.GetSrsStatusUseCase
 import io.github.arseniishub.kanjidojo.core.srs.useCase.MakeSrsCardDueUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import org.koin.core.module.Module
 
 fun Module.applySrsDefinitions() {
-
     single<DailyLimitManager> {
         DefaultDailyLimitManager(
-            appPreferences = get()
+            appPreferences = get(),
         )
     }
 
@@ -28,7 +27,7 @@ fun Module.applySrsDefinitions() {
             reviewHistoryRepository = get(),
             timeUtils = get(),
             appPreferences = get(),
-            coroutineScope = CoroutineScope(Dispatchers.IO)
+            coroutineScope = CoroutineScope(Dispatchers.IO),
         )
     }
 
@@ -40,7 +39,7 @@ fun Module.applySrsDefinitions() {
         DefaultMakeSrsCardDueUseCase(
             srsCardRepository = get(),
             fsrsScheduler = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
@@ -59,8 +58,7 @@ fun Module.applySrsDefinitions() {
             timeUtils = get(),
             appPreferences = get(),
             reviewHistoryRepository = get(),
-            coroutineScope = CoroutineScope(Dispatchers.IO)
+            coroutineScope = CoroutineScope(Dispatchers.IO),
         )
     }
-
 }

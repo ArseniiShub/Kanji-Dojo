@@ -33,11 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.formattedVocabStringReading
@@ -64,7 +59,11 @@ import io.github.arseniishub.kanjidojo.save_word_dialog_removing_state_message
 import io.github.arseniishub.kanjidojo.save_word_dialog_save_with_kanji
 import io.github.arseniishub.kanjidojo.save_word_dialog_saving_state_message
 import io.github.arseniishub.kanjidojo.save_word_dialog_title
-
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 private fun JapaneseWord.toCardData() = VocabCardData(
     kanjiReading = reading.kanjiReading,
@@ -73,27 +72,19 @@ private fun JapaneseWord.toCardData() = VocabCardData(
     // resolved from the dictionary at display time — the same mode the edit
     // screen's "use dictionary meaning" option produces
     meaning = null,
-    dictionaryId = id
+    dictionaryId = id,
 )
 
 @Composable
-fun SaveWordDialog(
-    word: JapaneseWord,
-    onDismissRequest: () -> Unit
-) {
+fun SaveWordDialog(word: JapaneseWord, onDismissRequest: () -> Unit) {
     SaveWordDialog(
         cardData = word.toCardData(),
-        onDismissRequest = onDismissRequest
+        onDismissRequest = onDismissRequest,
     )
 }
 
 @Composable
-fun SaveWordDialog(
-    cardData: VocabCardData,
-    onDismissRequest: () -> Unit,
-    onSaved: () -> Unit = {}
-) {
-
+fun SaveWordDialog(cardData: VocabCardData, onDismissRequest: () -> Unit, onSaved: () -> Unit = {}) {
     val dialogState = rememberDialogState(cardData)
 
     MultiplatformDialog(
@@ -104,14 +95,14 @@ fun SaveWordDialog(
             val effective = dialogState.effectiveCardData
             val label = effective.run { formattedVocabStringReading(kanaReading, kanjiReading) }
             Text(
-                text = stringResource(Res.string.save_word_dialog_title, label)
+                text = stringResource(Res.string.save_word_dialog_title, label),
             )
         },
         paddedContent = false,
         content = {
             AnimatedContent(
                 targetState = dialogState.state.value,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 DialogContent(
                     state = it,
@@ -119,7 +110,7 @@ fun SaveWordDialog(
                         onDismissRequest()
                         onSaved()
                     },
-                    createNewDeck = { dialogState.createNewDeck() }
+                    createNewDeck = { dialogState.createNewDeck() },
                 )
             }
         },
@@ -130,7 +121,7 @@ fun SaveWordDialog(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (dialogState.canToggleKanji) {
                     Row(
@@ -138,12 +129,12 @@ fun SaveWordDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
                             .clickable(onClick = { dialogState.toggleKanji() })
-                            .padding(vertical = 8.dp)
+                            .padding(vertical = 8.dp),
                     ) {
                         AppCheckBox(checked = dialogState.saveWithKanji.value)
                         Text(
                             text = stringResource(Res.string.save_word_dialog_save_with_kanji),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelMedium,
                         )
                     }
                     Spacer(Modifier.weight(1f))
@@ -152,14 +143,14 @@ fun SaveWordDialog(
                 }
                 TextButton(onDismissRequest) {
                     Text(
-                        text = stringResource(Res.string.save_word_dialog_button_cancel)
+                        text = stringResource(Res.string.save_word_dialog_button_cancel),
                     )
                 }
                 val isAddButtonEnabled = remember {
                     derivedStateOf {
                         dialogState.state.value.let {
                             (it is AddingState.SelectingDeck && it.selectedDeck.value != null) ||
-                                    (it is AddingState.CreateNewDeck && it.title.value.isNotEmpty())
+                                (it is AddingState.CreateNewDeck && it.title.value.isNotEmpty())
                         }
                     }
                 }
@@ -167,32 +158,30 @@ fun SaveWordDialog(
                     derivedStateOf {
                         val state = dialogState.state.value
                         state is AddingState.SelectingDeck &&
-                                state.decks.firstOrNull { it.id == state.selectedDeck.value }?.srsStatus != null
+                            state.decks.firstOrNull { it.id == state.selectedDeck.value }?.srsStatus != null
                     }
                 }
                 TextButton(
                     onClick = { dialogState.save() },
-                    enabled = isAddButtonEnabled.value
+                    enabled = isAddButtonEnabled.value,
                 ) {
                     Text(
                         text = stringResource(
-                            if (isRemovingSelectedDeck.value) Res.string.save_word_dialog_button_remove
-                            else Res.string.save_word_dialog_button_add
-                        )
+                            if (isRemovingSelectedDeck.value) {
+                                Res.string.save_word_dialog_button_remove
+                            } else {
+                                Res.string.save_word_dialog_button_add
+                            },
+                        ),
                     )
                 }
             }
-        }
+        },
     )
-
 }
 
 @Composable
-private fun DialogContent(
-    state: AddingState,
-    onSaved: () -> Unit,
-    createNewDeck: () -> Unit
-) {
+private fun DialogContent(state: AddingState, onSaved: () -> Unit, createNewDeck: () -> Unit) {
     when (state) {
         AddingState.Loading -> {
             CircularProgressIndicator(Modifier.fillMaxWidth().wrapContentWidth())
@@ -215,11 +204,12 @@ private fun DialogContent(
                             { SrsStatusDot(status) }
                         },
                         trailingContent = {
-                            if (deck.id == state.selectedDeck.value)
+                            if (deck.id == state.selectedDeck.value) {
                                 Icon(Icons.Default.Check, null)
+                            }
                         },
                         onClick = { state.selectedDeck.value = deck.id },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -235,21 +225,24 @@ private fun DialogContent(
                         hintContent = {
                             Text(
                                 text = stringResource(Res.string.save_word_dialog_create_deck_title_hint),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             )
-                        }
+                        },
                     )
-                }
+                },
             )
         }
 
         is AddingState.Saving -> {
             Text(
                 text = stringResource(
-                    if (state.removing) Res.string.save_word_dialog_removing_state_message
-                    else Res.string.save_word_dialog_saving_state_message
+                    if (state.removing) {
+                        Res.string.save_word_dialog_removing_state_message
+                    } else {
+                        Res.string.save_word_dialog_saving_state_message
+                    },
                 ),
-                modifier = Modifier.fillMaxWidth().wrapContentWidth()
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(),
             )
         }
 
@@ -257,13 +250,16 @@ private fun DialogContent(
             Row(
                 modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
                     text = stringResource(
-                        if (state.removed) Res.string.save_word_dialog_completed_removed_message
-                        else Res.string.save_word_dialog_completed_state_message
-                    )
+                        if (state.removed) {
+                            Res.string.save_word_dialog_completed_removed_message
+                        } else {
+                            Res.string.save_word_dialog_completed_state_message
+                        },
+                    ),
                 )
                 Icon(
                     imageVector = Icons.Default.Check,
@@ -272,7 +268,7 @@ private fun DialogContent(
                     modifier = Modifier
                         .background(MaterialTheme.extraColorScheme.success, CircleShape)
                         .size(24.dp)
-                        .padding(2.dp)
+                        .padding(2.dp),
                 )
             }
             LaunchedEffect(Unit) {
@@ -286,14 +282,9 @@ private fun DialogContent(
 private sealed interface AddingState {
     data object Loading : AddingState
 
-    data class SelectingDeck(
-        val decks: List<AddingDeckInfo>,
-        val selectedDeck: MutableState<Long?>
-    ) : AddingState
+    data class SelectingDeck(val decks: List<AddingDeckInfo>, val selectedDeck: MutableState<Long?>) : AddingState
 
-    data class CreateNewDeck(
-        val title: MutableState<String>
-    ) : AddingState
+    data class CreateNewDeck(val title: MutableState<String>) : AddingState
 
     data class Saving(val removing: Boolean) : AddingState
     data class Completed(val removed: Boolean) : AddingState
@@ -307,7 +298,7 @@ private data class AddingDeckInfo(
      * Vocab tab (the same state the dashboard shows), or null when the deck does
      * not contain the word.
      */
-    val srsStatus: SrsItemStatus?
+    val srsStatus: SrsItemStatus?,
 )
 
 @Composable
@@ -324,7 +315,7 @@ private fun rememberDialogState(vocabCardData: VocabCardData): SaveWordDialogSta
             srsCardRepository = srsCardRepository,
             vocabSrsManager = vocabSrsManager,
             appPreferences = appPreferences,
-            coroutineScope = coroutineScope
+            coroutineScope = coroutineScope,
         )
     }
 }
@@ -351,8 +342,11 @@ private class SaveWordDialogState(
     val canToggleKanji: Boolean = vocabCardData.kanjiReading != null
 
     val effectiveCardData: VocabCardData
-        get() = if (saveWithKanji.value) vocabCardData
-        else vocabCardData.copy(kanjiReading = null)
+        get() = if (saveWithKanji.value) {
+            vocabCardData
+        } else {
+            vocabCardData.copy(kanjiReading = null)
+        }
 
     init {
         coroutineScope.launch {
@@ -371,10 +365,10 @@ private class SaveWordDialogState(
                         AddingDeckInfo(
                             id = it.id,
                             title = it.title,
-                            srsStatus = decksContainingWord[it.id]
+                            srsStatus = decksContainingWord[it.id],
                         )
                     },
-                selectedDeck = mutableStateOf(null)
+                selectedDeck = mutableStateOf(null),
             )
         }
     }
@@ -391,11 +385,11 @@ private class SaveWordDialogState(
             .getDecksContainingEntry(
                 kanji = effectiveCardData.kanjiReading,
                 kana = effectiveCardData.kanaReading,
-                wordId = effectiveCardData.dictionaryId
+                wordId = effectiveCardData.dictionaryId,
             )
             .associate { entry ->
                 entry.deckId to vocabSrsManager.getSrsStatus(
-                    srsCardRepository.get(practiceType.toSrsKey(entry.entryId))
+                    srsCardRepository.get(practiceType.toSrsKey(entry.entryId)),
                 )
             }
     }
@@ -414,7 +408,7 @@ private class SaveWordDialogState(
                 _state.value = current.copy(
                     decks = current.decks.map {
                         it.copy(srsStatus = decksContainingWord[it.id])
-                    }
+                    },
                 )
             }
         }
@@ -422,7 +416,7 @@ private class SaveWordDialogState(
 
     fun createNewDeck() {
         _state.value = AddingState.CreateNewDeck(
-            title = mutableStateOf("")
+            title = mutableStateOf(""),
         )
     }
 
@@ -435,7 +429,7 @@ private class SaveWordDialogState(
                     _state.value = AddingState.Saving(removing = false)
                     repository.createDeck(
                         title = currentState.title.value,
-                        words = listOf(effectiveCardData)
+                        words = listOf(effectiveCardData),
                     )
                 }
 
@@ -450,7 +444,7 @@ private class SaveWordDialogState(
                             deckId = deckId,
                             kanji = effectiveCardData.kanjiReading,
                             kana = effectiveCardData.kanaReading,
-                            wordId = effectiveCardData.dictionaryId
+                            wordId = effectiveCardData.dictionaryId,
                         )
                     } else {
                         repository.addCard(deckId, effectiveCardData)
@@ -462,7 +456,6 @@ private class SaveWordDialogState(
             _state.value = AddingState.Completed(removed = removed)
         }
     }
-
 }
 
 /**
@@ -479,6 +472,6 @@ private fun SrsStatusDot(status: SrsItemStatus) {
     Box(
         modifier = Modifier
             .size(10.dp)
-            .background(color, CircleShape)
+            .background(color, CircleShape),
     )
 }

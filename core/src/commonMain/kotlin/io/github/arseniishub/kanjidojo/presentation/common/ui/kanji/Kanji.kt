@@ -24,16 +24,14 @@ const val KANJI_SIZE = 109
 const val STROKE_WIDTH = 3f
 
 @Composable
-fun defaultStrokeColor(): Color {
-    return MaterialTheme.colorScheme.onSurface
-}
+fun defaultStrokeColor(): Color = MaterialTheme.colorScheme.onSurface
 
 @Composable
 fun Kanji(
     strokes: List<Path>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = STROKE_WIDTH
+    stokeWidth: Float = STROKE_WIDTH,
 ) {
     Canvas(modifier) {
         strokes.forEach { drawKanjiStroke(it, strokeColor, stokeWidth) }
@@ -45,7 +43,7 @@ fun Kanji(
     strokes: State<List<Path>>,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = STROKE_WIDTH
+    stokeWidth: Float = STROKE_WIDTH,
 ) {
     Canvas(modifier) {
         strokes.value.forEach { drawKanjiStroke(it, strokeColor, stokeWidth) }
@@ -57,16 +55,14 @@ fun Stroke(
     path: Path,
     modifier: Modifier = Modifier,
     color: Color = defaultStrokeColor(),
-    stokeWidth: Float = STROKE_WIDTH
+    stokeWidth: Float = STROKE_WIDTH,
 ) {
     Canvas(modifier) {
         clipRect { drawKanjiStroke(path, color, stokeWidth) }
     }
 }
 
-class StrokeInputState(
-    val keepLastDrawnStroke: Boolean
-) {
+class StrokeInputState(val keepLastDrawnStroke: Boolean) {
 
     val internalShowStroke = mutableStateOf(keepLastDrawnStroke)
     val internalPath = mutableStateOf(Path(), neverEqualPolicy())
@@ -75,15 +71,11 @@ class StrokeInputState(
     fun hideStroke() {
         internalShowStroke.value = false
     }
-
 }
 
 @Composable
-fun rememberStrokeInputState(
-    keepLastDrawnStroke: Boolean = false
-): StrokeInputState {
-    return remember { StrokeInputState(keepLastDrawnStroke) }
-}
+fun rememberStrokeInputState(keepLastDrawnStroke: Boolean = false): StrokeInputState =
+    remember { StrokeInputState(keepLastDrawnStroke) }
 
 @Composable
 fun StrokeInput(
@@ -91,9 +83,8 @@ fun StrokeInput(
     state: StrokeInputState = rememberStrokeInputState(),
     modifier: Modifier = Modifier,
     color: Color = defaultStrokeColor(),
-    stokeWidth: Float = STROKE_WIDTH
+    stokeWidth: Float = STROKE_WIDTH,
 ) {
-
     Canvas(
         modifier = modifier
             .then(ExcludeNavigationGesturesModifier)
@@ -105,7 +96,7 @@ fun StrokeInput(
                         state.internalPath.value = Path().apply {
                             moveTo(
                                 it.x / areaSize * KANJI_SIZE,
-                                it.y / areaSize * KANJI_SIZE
+                                it.y / areaSize * KANJI_SIZE,
                             )
                         }
                         state.internalShowStroke.value = true
@@ -115,7 +106,7 @@ fun StrokeInput(
                         state.internalPath.value = state.internalPath.value.apply {
                             relativeLineTo(
                                 dragAmount.x / areaSize * KANJI_SIZE,
-                                dragAmount.y / areaSize * KANJI_SIZE
+                                dragAmount.y / areaSize * KANJI_SIZE,
                             )
                         }
                     },
@@ -124,21 +115,20 @@ fun StrokeInput(
                         if (!state.keepLastDrawnStroke) {
                             state.internalShowStroke.value = false
                         }
-                    }
+                    },
                 )
-            }
+            },
     ) {
         if (state.internalShowStroke.value) {
             clipRect {
                 drawKanjiStroke(
                     path = state.internalPath.value,
                     color = color,
-                    width = stokeWidth
+                    width = stokeWidth,
                 )
             }
         }
     }
-
 }
 
 @Composable
@@ -148,7 +138,7 @@ fun AnimatedStroke(
     progress: () -> Float,
     modifier: Modifier = Modifier,
     strokeColor: Color = defaultStrokeColor(),
-    stokeWidth: Float = STROKE_WIDTH
+    stokeWidth: Float = STROKE_WIDTH,
 ) {
     Canvas(modifier) {
         val path = fromPath.lerpTo(toPath, progress())
@@ -156,14 +146,7 @@ fun AnimatedStroke(
     }
 }
 
-expect fun DrawScope.drawKanjiStroke(
-    path: Path,
-    color: Color,
-    width: Float,
-    drawProgress: Float? = null
-)
+expect fun DrawScope.drawKanjiStroke(path: Path, color: Color, width: Float, drawProgress: Float? = null)
 
-fun parseKanjiStrokes(strokes: List<String>): List<Path> {
-    return strokes.map { SvgCommandParser.parse(it) }
-        .map { SvgPathCreator.convert(it) }
-}
+fun parseKanjiStrokes(strokes: List<String>): List<Path> = strokes.map { SvgCommandParser.parse(it) }
+    .map { SvgPathCreator.convert(it) }

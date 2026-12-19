@@ -39,11 +39,6 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.datetime.LocalTime
 import io.github.arseniishub.kanjidojo.core.notification.ReminderNotificationConfiguration
 import io.github.arseniishub.kanjidojo.core.notification.ReminderNotificationContract
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
@@ -51,11 +46,15 @@ import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.theme.errorColors
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
-
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.datetime.LocalTime
 
 class AndroidReminderSettingListItem(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val reminderScheduler: ReminderNotificationContract.Scheduler
+    private val reminderScheduler: ReminderNotificationContract.Scheduler,
 ) : SettingsScreenContract.ConfigurableListItem {
 
     private lateinit var configuration: MutableState<ReminderNotificationConfiguration>
@@ -63,7 +62,7 @@ class AndroidReminderSettingListItem(
     override suspend fun prepare(coroutineScope: CoroutineScope) {
         val initialValue = ReminderNotificationConfiguration(
             enabled = appPreferences.reminderEnabled.get(),
-            time = appPreferences.reminderTime.get()
+            time = appPreferences.reminderTime.get(),
         )
         configuration = mutableStateOf(initialValue)
 
@@ -84,18 +83,16 @@ class AndroidReminderSettingListItem(
     override fun content(mainNavigationState: MainNavigationState) {
         SettingsReminderNotification(
             configuration = configuration.value,
-            onChanged = { configuration.value = it }
+            onChanged = { configuration.value = it },
         )
     }
-
 }
 
 @Composable
 fun SettingsReminderNotification(
     configuration: ReminderNotificationConfiguration,
-    onChanged: (ReminderNotificationConfiguration) -> Unit
+    onChanged: (ReminderNotificationConfiguration) -> Unit,
 ) {
-
     var shouldShowReminderDialog by remember { mutableStateOf(false) }
     if (shouldShowReminderDialog) {
         ReminderDialog(
@@ -104,15 +101,17 @@ fun SettingsReminderNotification(
             onChanged = {
                 onChanged(it)
                 shouldShowReminderDialog = false
-            }
+            },
         )
     }
 
     val strings = resolveString { settings }
     val message = configuration.run {
-        val statusMessage = if (enabled)
+        val statusMessage = if (enabled) {
             strings.reminderEnabled
-        else strings.reminderDisabled
+        } else {
+            strings.reminderDisabled
+        }
         val timeMessage = time.prettyFormatted()
         listOf(statusMessage, timeMessage).joinToString()
     }
@@ -120,9 +119,8 @@ fun SettingsReminderNotification(
     SettingsTextButton(
         title = strings.reminderTitle,
         subtitle = message,
-        onClick = { shouldShowReminderDialog = true }
+        onClick = { shouldShowReminderDialog = true },
     )
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -130,9 +128,8 @@ fun SettingsReminderNotification(
 private fun ReminderDialog(
     configuration: ReminderNotificationConfiguration,
     onDismissRequest: () -> Unit,
-    onChanged: (ReminderNotificationConfiguration) -> Unit
+    onChanged: (ReminderNotificationConfiguration) -> Unit,
 ) {
-
     val strings = resolveString { reminderDialog }
     var notificationEnabled by remember {
         mutableStateOf(configuration.enabled)
@@ -147,24 +144,22 @@ private fun ReminderDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(strings.title) },
         content = {
-
             if (!hasNotificationPermission) {
                 NoNotificationPermissionCard()
             }
 
             Row(
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(strings.enabledLabel, Modifier.weight(1f))
                 Switch(
                     enabled = hasNotificationPermission,
                     checked = notificationEnabled,
-                    onCheckedChange = { notificationEnabled = !notificationEnabled }
+                    onCheckedChange = { notificationEnabled = !notificationEnabled },
                 )
             }
 
             TimeInput(state = timePickerState)
-
         },
         buttons = {
             TextButton(onDismissRequest) { Text(strings.cancelButton) }
@@ -172,23 +167,22 @@ private fun ReminderDialog(
                 onClick = {
                     val updatedConfiguration = ReminderNotificationConfiguration(
                         enabled = notificationEnabled,
-                        time = LocalTime(timePickerState.hour, timePickerState.minute)
+                        time = LocalTime(timePickerState.hour, timePickerState.minute),
                     )
                     onChanged(updatedConfiguration)
-                }
+                },
             ) {
                 Text(strings.applyButton)
             }
-        }
+        },
     )
 }
 
 @Composable
 private fun NoNotificationPermissionCard() {
-
     val permissionActivityLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = {}
+        onResult = {},
     )
 
     val context = LocalContext.current
@@ -210,14 +204,14 @@ private fun NoNotificationPermissionCard() {
                     }
                 },
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onError
-                )
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
             ) {
                 Text(strings.noPermissionButton)
             }
         },
         colors = ListItemDefaults.errorColors(),
-        modifier = Modifier.clip(MaterialTheme.shapes.medium)
+        modifier = Modifier.clip(MaterialTheme.shapes.medium),
     ) {
         Text(strings.noPermissionLabel)
     }
@@ -225,8 +219,9 @@ private fun NoNotificationPermissionCard() {
 
 @Composable
 private fun Context.isNotificationPermissionGranted(): State<Boolean> {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         return remember { mutableStateOf(true) }
+    }
 
     val isGranted = remember {
         mutableStateOf(checkSelfPermission(POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
@@ -237,7 +232,7 @@ private fun Context.isNotificationPermissionGranted(): State<Boolean> {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 isGranted.value = checkSelfPermission(POST_NOTIFICATIONS) ==
-                        PackageManager.PERMISSION_GRANTED
+                    PackageManager.PERMISSION_GRANTED
             }
         }
         val lifecycle = lifecycleOwner.value.lifecycle
@@ -248,9 +243,7 @@ private fun Context.isNotificationPermissionGranted(): State<Boolean> {
     return isGranted
 }
 
-private fun LocalTime.prettyFormatted(): String {
-    return "%02d:%02d".format(hour, minute)
-}
+private fun LocalTime.prettyFormatted(): String = "%02d:%02d".format(hour, minute)
 
 private fun Context.findActivity(): AppCompatActivity? = when (this) {
     is AppCompatActivity -> this

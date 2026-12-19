@@ -4,10 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,29 +40,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.baseline_open_in_new_24
-import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarGroup
-import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarMember
-import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarWords
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
 import io.github.arseniishub.kanjidojo.core.japanese.isKanji
+import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.info_manual_word_note
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.FuriganaWordHeadline
 import io.github.arseniishub.kanjidojo.presentation.common.PaginationLoadLaunchedEffect
-import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.presentation.common.collectAsState
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.theme.Dimens
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 import io.github.arseniishub.kanjidojo.presentation.common.theme.neutralTextButtonColors
@@ -79,6 +72,9 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.Info
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.VocabInfoData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.infoScreenExpandableSection
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.infoScreenExpandableSentenceSection
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun VocabInfoUI(
@@ -87,9 +83,8 @@ fun VocabInfoUI(
     listSpacerState: ExtraListSpacerState,
     onLetterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onDeckEntryMakeDue: (Long) -> Unit
+    onDeckEntryMakeDue: (Long) -> Unit,
 ) {
-
     val senseExpanded = rememberSaveable { mutableStateOf(true) }
     val lettersExpanded = rememberSaveable { mutableStateOf(true) }
     val decksExpanded = rememberSaveable { mutableStateOf(true) }
@@ -104,11 +99,16 @@ fun VocabInfoUI(
     val onHomophonesHeaderClick: () -> Unit = {
         when {
             homophonesExpanded.value -> homophonesExpanded.value = false
+
             homophones?.isEmpty() == true -> showSnackbar("No homophones found")
+
             else -> scope.launch {
                 val list = homophones ?: vocabData.loadHomophones().also { homophones = it }
-                if (list.isEmpty()) showSnackbar("No homophones found")
-                else homophonesExpanded.value = true
+                if (list.isEmpty()) {
+                    showSnackbar("No homophones found")
+                } else {
+                    homophonesExpanded.value = true
+                }
             }
         }
     }
@@ -129,8 +129,8 @@ fun VocabInfoUI(
 
     PaginationLoadLaunchedEffect(
         listState = listState,
-        prefetchDistance = InfoScreenContract.ListPrefetchDistance,
-        loadMore = { vocabData.sentences.loadMore() }
+        prefetchDistance = InfoScreenContract.LIST_PREFETCH_DISTANCE,
+        loadMore = { vocabData.sentences.loadMore() },
     )
 
     when (LocalOrientation.current) {
@@ -139,27 +139,26 @@ fun VocabInfoUI(
                 state = listState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .trackList(listSpacerState)
+                    .trackList(listSpacerState),
             ) {
-
                 item { VocabReadingSection(vocabData.word, vocabData.manuallyAdded) }
 
                 expandableSenseSection(
                     senseList = vocabData.senseList,
-                    expanded = senseExpanded
+                    expanded = senseExpanded,
                 )
 
                 expandableVocabLettersSection(
                     reading = vocabData.word.reading,
                     onLetterClick = onLetterClick,
-                    expanded = lettersExpanded
+                    expanded = lettersExpanded,
                 )
 
                 expandableDecksSection(
                     decks = vocabData.decks,
                     wordReading = vocabData.word.reading,
                     expanded = decksExpanded,
-                    onMakeDue = onDeckEntryMakeDue
+                    onMakeDue = onDeckEntryMakeDue,
                 )
 
                 expandableHomophonesSection(
@@ -167,7 +166,7 @@ fun VocabInfoUI(
                     expanded = homophonesExpanded,
                     onHeaderClick = onHomophonesHeaderClick,
                     onWordClick = onWordClick,
-                    onFuriganaClick = onLetterClick
+                    onFuriganaClick = onLetterClick,
                 )
 
                 expandableSimilarMeaningsSection(
@@ -175,51 +174,48 @@ fun VocabInfoUI(
                     wordReading = vocabData.word.reading,
                     expanded = similarMeaningsExpanded,
                     onWordClick = onWordClick,
-                    onFuriganaClick = onLetterClick
+                    onFuriganaClick = onLetterClick,
                 )
 
                 infoScreenExpandableSentenceSection(
                     expanded = sentencesExpanded,
                     paginateable = sentences,
-                    onFuriganaClick = onLetterClick
+                    onFuriganaClick = onLetterClick,
                 )
 
-                listSpacerState.ExtraSpacer(this)
-
+                listSpacerState.extraSpacer(this)
             }
         }
 
         Orientation.Landscape -> {
-
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .trackList(listSpacerState)
+                    .trackList(listSpacerState),
             ) {
-
                 LazyColumn(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
+                        .fillMaxHeight(),
                 ) {
                     item { VocabReadingSection(vocabData.word, vocabData.manuallyAdded) }
 
                     expandableSenseSection(
                         senseList = vocabData.senseList,
-                        expanded = senseExpanded
+                        expanded = senseExpanded,
                     )
 
                     expandableVocabLettersSection(
                         reading = vocabData.word.reading,
                         onLetterClick = onLetterClick,
-                        expanded = lettersExpanded
+                        expanded = lettersExpanded,
                     )
 
                     expandableDecksSection(
                         decks = vocabData.decks,
                         wordReading = vocabData.word.reading,
                         expanded = decksExpanded,
-                        onMakeDue = onDeckEntryMakeDue
+                        onMakeDue = onDeckEntryMakeDue,
                     )
 
                     expandableHomophonesSection(
@@ -227,7 +223,7 @@ fun VocabInfoUI(
                         expanded = homophonesExpanded,
                         onHeaderClick = onHomophonesHeaderClick,
                         onWordClick = onWordClick,
-                        onFuriganaClick = onLetterClick
+                        onFuriganaClick = onLetterClick,
                     )
 
                     expandableSimilarMeaningsSection(
@@ -235,44 +231,39 @@ fun VocabInfoUI(
                         wordReading = vocabData.word.reading,
                         expanded = similarMeaningsExpanded,
                         onWordClick = onWordClick,
-                        onFuriganaClick = onLetterClick
+                        onFuriganaClick = onLetterClick,
                     )
 
-                    listSpacerState.ExtraSpacer(this)
+                    listSpacerState.extraSpacer(this)
                 }
 
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight()
+                        .fillMaxHeight(),
                 ) {
-
                     infoScreenExpandableSentenceSection(
                         expanded = sentencesExpanded,
                         paginateable = sentences,
-                        onFuriganaClick = onLetterClick
+                        onFuriganaClick = onLetterClick,
                     )
 
-                    listSpacerState.ExtraSpacer(this)
-
+                    listSpacerState.extraSpacer(this)
                 }
-
             }
         }
     }
-
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
-
     var showAddToDeckDialog by rememberSaveable { mutableStateOf(false) }
     if (showAddToDeckDialog) {
         SaveWordDialog(
             word = word,
-            onDismissRequest = { showAddToDeckDialog = false }
+            onDismissRequest = { showAddToDeckDialog = false },
         )
     }
 
@@ -286,37 +277,36 @@ private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .padding(bottom = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
         SelectionContainer {
             when {
                 reading.furigana != null -> {
                     FuriganaText(
                         furiganaString = reading.furigana,
-                        textStyle = readingStyle
+                        textStyle = readingStyle,
                     )
                 }
 
                 reading.kanjiReading != null -> Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text = reading.kanjiReading,
-                        style = readingStyle
+                        style = readingStyle,
                     )
                     Text(
                         text = reading.kanaReading,
                         style = MaterialTheme.typography.bodyLarge,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
 
                 else -> {
                     Text(
                         text = reading.kanaReading,
-                        style = readingStyle
+                        style = readingStyle,
                     )
                 }
             }
@@ -325,11 +315,11 @@ private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TextButton(
                 onClick = { showAddToDeckDialog = true },
-                colors = ButtonDefaults.neutralTextButtonColors()
+                colors = ButtonDefaults.neutralTextButtonColors(),
             ) {
                 Text("Add to deck", Modifier.padding(end = 8.dp))
                 Icon(Icons.Default.Add, null)
@@ -340,7 +330,7 @@ private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
                     val searchTerm = reading.kanjiReading ?: reading.kanaReading
                     uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
                 },
-                colors = ButtonDefaults.neutralTextButtonColors()
+                colors = ButtonDefaults.neutralTextButtonColors(),
             ) {
                 Text("Jisho", Modifier.padding(end = 8.dp))
                 Icon(painterResource(Res.drawable.baseline_open_in_new_24), null)
@@ -352,21 +342,18 @@ private fun VocabReadingSection(word: JapaneseWord, manuallyAdded: Boolean) {
                 text = stringResource(Res.string.info_manual_word_note),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
-
     }
 }
-
 
 @OptIn(ExperimentalLayoutApi::class)
 private fun LazyListScope.expandableVocabLettersSection(
     reading: VocabReading,
     onLetterClick: (String) -> Unit,
-    expanded: MutableState<Boolean>
+    expanded: MutableState<Boolean>,
 ) {
-
     val text = reading.kanjiReading ?: reading.kanaReading
     val letters = text.filter { it.isKanji() }.map { it.toString() }.distinct()
     if (letters.isEmpty()) return
@@ -382,17 +369,17 @@ private fun LazyListScope.expandableVocabLettersSection(
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     letters.forEach {
                         HighlightedLetter(
                             letter = it,
-                            onClick = onLetterClick
+                            onClick = onLetterClick,
                         )
                     }
                 }
             }
-        }
+        },
     )
 }
 
@@ -400,7 +387,7 @@ private fun LazyListScope.expandableDecksSection(
     decks: List<VocabInfoData.DeckState>,
     wordReading: VocabReading,
     expanded: MutableState<Boolean>,
-    onMakeDue: (Long) -> Unit
+    onMakeDue: (Long) -> Unit,
 ) {
     if (decks.isEmpty()) return
 
@@ -413,20 +400,15 @@ private fun LazyListScope.expandableDecksSection(
                 DeckStateRow(
                     deck = deck,
                     wordReading = wordReading,
-                    onMakeDue = onMakeDue
+                    onMakeDue = onMakeDue,
                 )
             }
-        }
+        },
     )
 }
 
 @Composable
-private fun DeckStateRow(
-    deck: VocabInfoData.DeckState,
-    wordReading: VocabReading,
-    onMakeDue: (Long) -> Unit
-) {
-
+private fun DeckStateRow(deck: VocabInfoData.DeckState, wordReading: VocabReading, onMakeDue: (Long) -> Unit) {
     val statusColor = when (deck.status) {
         SrsItemStatus.New -> MaterialTheme.extraColorScheme.new
         SrsItemStatus.Review -> MaterialTheme.extraColorScheme.due
@@ -435,11 +417,11 @@ private fun DeckStateRow(
 
     val entryForm = listOfNotNull(
         deck.entryKanji?.takeIf { it.isNotBlank() },
-        deck.entryKana
+        deck.entryKana,
     ).joinToString(" ")
     val wordForm = listOfNotNull(
         wordReading.kanjiReading?.takeIf { it.isNotBlank() },
-        wordReading.kanaReading
+        wordReading.kanaReading,
     ).joinToString(" ")
 
     AppListItem(
@@ -450,20 +432,20 @@ private fun DeckStateRow(
             Box(
                 modifier = Modifier
                     .size(10.dp)
-                    .background(statusColor, CircleShape)
+                    .background(statusColor, CircleShape),
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = deck.deckTitle,
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (entryForm != wordForm) {
                     Text(
                         text = entryForm,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -471,12 +453,12 @@ private fun DeckStateRow(
                 // smaller than the default icon button, so the row stays compact
                 IconButton(
                     onClick = { onMakeDue(deck.entryId) },
-                    modifier = Modifier.size(Dimens.IconButton)
+                    modifier = Modifier.size(Dimens.IconButton),
                 ) {
                     Icon(Icons.Default.AccessTime, contentDescription = null)
                 }
             }
-        }
+        },
     )
 }
 
@@ -485,7 +467,7 @@ private fun LazyListScope.expandableHomophonesSection(
     expanded: MutableState<Boolean>,
     onHeaderClick: () -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onFuriganaClick: (String) -> Unit
+    onFuriganaClick: (String) -> Unit,
 ) {
     infoScreenExpandableSection(
         headerText = "Homophones",
@@ -504,163 +486,21 @@ private fun LazyListScope.expandableHomophonesSection(
                                 FuriganaWordHeadline(
                                     reading = word.reading,
                                     glossary = glossary,
-                                    onFuriganaClick = onFuriganaClick
+                                    onFuriganaClick = onFuriganaClick,
                                 )
                             }
                         }
                     },
-                    onClick = { onWordClick(word) }
+                    onClick = { onWordClick(word) },
                 )
-            }
-        }
-    )
-}
-
-private fun LazyListScope.expandableSimilarMeaningsSection(
-    similarWords: VocabSimilarWords,
-    wordReading: VocabReading,
-    expanded: MutableState<Boolean>,
-    onWordClick: (JapaneseWord) -> Unit,
-    onFuriganaClick: (String) -> Unit
-) {
-    if (similarWords.groups.isEmpty()) return
-
-    infoScreenExpandableSection(
-        headerText = "Similar meanings",
-        headerCount = similarWords.groups.sumOf { it.members.size },
-        expanded = expanded,
-        expandedContent = {
-            // Member rows keep a continuous index across all groups.
-            var memberIndex = 0
-            similarWords.groups.forEach { group ->
-                item { SimilarMeaningGroupHeader(group, wordReading, onFuriganaClick) }
-                val members = group.members
-                for (i in members.indices) {
-                    val index = memberIndex
-                    memberIndex++
-                    item {
-                        SimilarWordMemberListItem(
-                            index = index,
-                            member = members[i],
-                            onWordClick = onWordClick,
-                            onFuriganaClick = onFuriganaClick
-                        )
-                    }
-                }
-            }
-        }
-    )
-}
-
-@Composable
-private fun SimilarMeaningGroupHeader(
-    group: VocabSimilarGroup,
-    wordReading: VocabReading,
-    onFuriganaClick: (String) -> Unit
-) {
-    // Card separates the group anchor (viewed word + sense + description) from member rows.
-    Column(
-        modifier = Modifier
-            .padding(
-                horizontal = Dimens.ContentPaddingSmall,
-                vertical = Dimens.SpacingMid
-            )
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.small
-            )
-            .padding(Dimens.SpacingBig)
-    ) {
-        SelectionContainer {
-            FuriganaWordHeadline(
-                reading = wordReading,
-                glossary = group.senseGloss.orEmpty(),
-                onFuriganaClick = onFuriganaClick
-            )
-        }
-        group.description?.let { description ->
-            SelectionContainer {
-                Text(
-                    text = description,
-                    modifier = Modifier.padding(top = Dimens.SpacingMid)
-                )
-            }
-        }
-        group.examples?.let { examples ->
-            SelectionContainer {
-                SimilarExampleText(examples)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SimilarWordMemberListItem(
-    index: Int,
-    member: VocabSimilarMember,
-    onWordClick: (JapaneseWord) -> Unit,
-    onFuriganaClick: (String) -> Unit
-) {
-    val word = member.word
-    // Curated sense gloss, falling back to the first gloss; ellipsized to one line.
-    val gloss = member.senseGloss
-        ?: word.glossary.firstOrNull()
-        .orEmpty()
-    AppListItem(
-        headlineContent = {
-            InfoScreenNumberedFuriganaRow(
-                index = index,
-                supporting = member.description?.let { description ->
-                    { SimilarWordMemberNoteText(description, member.examples) }
-                }
-            ) {
-                SelectionContainer {
-                    FuriganaWordHeadline(
-                        reading = word.reading,
-                        glossary = gloss,
-                        onFuriganaClick = onFuriganaClick,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         },
-        onClick = { onWordClick(word) }
     )
-}
-
-@Composable
-private fun SimilarWordMemberNoteText(description: String, examples: String?) {
-    SelectionContainer {
-        // Top padding keeps the note off the single-line headline.
-        Column(modifier = Modifier.padding(top = Dimens.SpacingMid)) {
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            SimilarExampleText(examples)
-        }
-    }
-}
-
-@Composable
-private fun SimilarExampleText(examples: String?) {
-    examples?.takeIf { it.isNotBlank() }?.let { examples ->
-        Text(
-            text = examples,
-            style = MaterialTheme.typography.bodySmall,
-            fontStyle = FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = Dimens.SpacingSmall)
-        )
-    }
 }
 
 private fun LazyListScope.expandableSenseSection(
     senseList: List<VocabInfoData.Sense>,
-    expanded: MutableState<Boolean>
+    expanded: MutableState<Boolean>,
 ) {
     infoScreenExpandableSection(
         headerText = "Sense",
@@ -678,7 +518,7 @@ private fun LazyListScope.expandableSenseSection(
                                     Text(
                                         text = "vulgar",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.error
+                                        color = MaterialTheme.colorScheme.error,
                                     )
                                 }
                             }
@@ -693,12 +533,9 @@ private fun LazyListScope.expandableSenseSection(
                 AppListItem(
                     leadingContent = { InfoScreenPaddedListIndex(i) },
                     headlineContent = { SelectionContainer { Text(sense.glossary) } },
-                    supportingContent = supportingContent
+                    supportingContent = supportingContent,
                 )
-
             }
-        }
+        },
     )
 }
-
-

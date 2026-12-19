@@ -12,11 +12,7 @@ private val urlSpanBuilder: (Color) -> SpanStyle = {
     SpanStyle(color = it, fontWeight = FontWeight.Bold)
 }
 
-fun AnnotatedString.Builder.withClickableUrl(
-    url: String,
-    color: Color,
-    block: AnnotatedString.Builder.() -> Unit
-) {
+fun AnnotatedString.Builder.withClickableUrl(url: String, color: Color, block: AnnotatedString.Builder.() -> Unit) {
     withLink(LinkAnnotation.Url(url)) {
         withStyle(urlSpanBuilder(color), block)
     }

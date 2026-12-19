@@ -4,26 +4,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
+import io.github.arseniishub.kanjidojo.core.currentSystemLocale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.number
-import io.github.arseniishub.kanjidojo.core.currentSystemLocale
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
-
-typealias StringResolveScope <T> = @Composable Strings.() -> T
+typealias StringResolveScope<T> = @Composable Strings.() -> T
 
 @Composable
-fun <T> resolveString(resolveScope: StringResolveScope<T>): T {
-    return LocalStrings.current.resolveScope()
-}
+fun <T> resolveString(resolveScope: StringResolveScope<T>): T = LocalStrings.current.resolveScope()
 
-fun getStrings(): Strings {
-    return when (currentSystemLocale().language) {
-        "ja" -> JapaneseStrings
-        else -> EnglishStrings
-    }
+fun getStrings(): Strings = when (currentSystemLocale().language) {
+    "ja" -> JapaneseStrings
+    else -> EnglishStrings
 }
 
 val LocalStrings = compositionLocalOf<Strings> { EnglishStrings }
@@ -80,7 +75,6 @@ interface Strings {
     val info: InfoScreenStrings
 
     val reminderNotification: ReminderNotificationStrings
-
 }
 
 interface SyncScreenStrings {
@@ -118,7 +112,6 @@ interface SyncScreenStrings {
     val errorSessionExpiredMessage: String
     val errorOtherTitle: String
     val errorOtherMessageFallback: String
-
 }
 
 interface SyncDialogStrings {
@@ -207,7 +200,6 @@ interface CommonDashboardStrings {
         get() = { " ${it.roundToInt()}%" }
 
     val selectedPracticeTypeTemplate: (practiceType: String) -> String
-
 }
 
 interface DailyLimitStrings {
@@ -285,7 +277,6 @@ interface AboutStrings {
     val creditsDescription: String
 }
 
-
 interface BackupStrings {
     val title: String
     val backupButton: String
@@ -315,14 +306,12 @@ interface DeckPickerStrings {
     val gradeTitle: String
     val gradeDescription: (urlColor: Color) -> AnnotatedString
 
-    fun getGradeItem(grade: Int): String {
-        return when {
-            grade <= 6 -> gradeItemNumbered(grade)
-            grade == 8 -> gradeItemSecondary
-            grade == 9 -> gradeItemNames
-            grade == 10 -> gradeItemNamesVariants
-            else -> throw IllegalStateException("Unexpected grade $grade")
-        }
+    fun getGradeItem(grade: Int): String = when {
+        grade <= 6 -> gradeItemNumbered(grade)
+        grade == 8 -> gradeItemSecondary
+        grade == 9 -> gradeItemNames
+        grade == 10 -> gradeItemNamesVariants
+        else -> throw IllegalStateException("Unexpected grade $grade")
     }
 
     val gradeItemNumbered: (Int) -> String
@@ -350,7 +339,6 @@ interface DeckPickerStrings {
     val vocabDeckTitleCommonPlaces: String
     val vocabDeckTitleCities: String
     val vocabDeckTitleTransport: String
-
 }
 
 interface DeckEditStrings {
@@ -410,7 +398,9 @@ interface DeckDetailsStrings {
 
     val groupDetailsDateTimeFormatter: (LocalDateTime) -> String
         get() = {
-            it.run { "${day.withLeading0}/${month.number.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}" }
+            it.run {
+                "${day.withLeading0}/${month.number.withLeading0}/$year ${hour.withLeading0}:${minute.withLeading0}"
+            }
         }
     val groupDetailsButton: String
 
@@ -432,7 +422,6 @@ interface DeckDetailsStrings {
     val layoutDialog: PracticePreviewLayoutDialogStrings
 
     val shareLetterDeckClipboardMessage: String
-
 }
 
 interface FilterDialogStrings {
@@ -531,7 +520,6 @@ interface VocabPracticeStrings {
 
     val writingKanaReadingConfigurationTitle: String
     val writingKanaReadingConfigurationMessage: String
-
 }
 
 interface InfoScreenStrings {
@@ -551,4 +539,3 @@ interface ReminderNotificationStrings {
     val dueOnlyMessage: (Int) -> String
     val message: (Int, Int) -> String
 }
-

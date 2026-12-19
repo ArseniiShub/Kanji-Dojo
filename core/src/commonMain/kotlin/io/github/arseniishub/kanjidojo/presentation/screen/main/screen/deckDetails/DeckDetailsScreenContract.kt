@@ -2,13 +2,13 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDeta
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainDestination
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsItemData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsVisibleData
+import kotlinx.coroutines.flow.StateFlow
 
 interface DeckDetailsScreenContract {
 
@@ -20,7 +20,6 @@ interface DeckDetailsScreenContract {
 
         fun getPracticeConfiguration(group: DeckDetailsListItem.Group): MainDestination.LetterPractice
         fun getMultiselectPracticeConfiguration(): MainDestination
-
     }
 
     sealed interface ScreenState {
@@ -41,7 +40,7 @@ interface DeckDetailsScreenContract {
                 override val configuration: MutableState<DeckDetailsConfiguration.LetterDeckConfiguration>,
                 override val isSelectionModeEnabled: MutableState<Boolean>,
                 override val visibleDataState: State<DeckDetailsVisibleData>,
-                val sharableDeckData: String
+                val sharableDeckData: String,
             ) : Loaded
 
             data class Vocab(
@@ -49,11 +48,8 @@ interface DeckDetailsScreenContract {
                 override val items: List<DeckDetailsItemData.VocabData>,
                 override val configuration: MutableState<DeckDetailsConfiguration.VocabDeckConfiguration>,
                 override val isSelectionModeEnabled: MutableState<Boolean>,
-                override val visibleDataState: State<DeckDetailsVisibleData>
+                override val visibleDataState: State<DeckDetailsVisibleData>,
             ) : Loaded
-
         }
-
     }
-
 }

@@ -28,12 +28,7 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.reso
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutScreenUI(
-    onUpButtonClick: () -> Unit,
-    openLink: (String) -> Unit,
-    navigateToCredits: () -> Unit
-) {
-
+fun AboutScreenUI(onUpButtonClick: () -> Unit, openLink: (String) -> Unit, navigateToCredits: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -44,11 +39,10 @@ fun AboutScreenUI(
                     IconButton(onClick = onUpButtonClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                }
+                },
             )
-        }
+        },
     ) {
-
         Column(
             modifier = Modifier.padding(it)
                 .fillMaxSize()
@@ -56,63 +50,53 @@ fun AboutScreenUI(
                 .wrapContentWidth()
                 .widthIn(max = 400.dp)
                 .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-
             Column(
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
             ) {
                 Text(
                     text = resolveString { appName },
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
                 )
 
                 Text(
                     text = resolveString { about.version(BuildConfig.versionName) },
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
 
             AboutTextRow(
                 title = resolveString { about.githubTitle },
                 subtitle = resolveString { about.githubDescription },
-                onClick = { openLink(KANJI_DOJO_GITHUB_LINK) }
+                onClick = { openLink(KANJI_DOJO_GITHUB_LINK) },
             )
 
             AboutTextRow(
                 title = resolveString { about.creditsTitle },
                 subtitle = resolveString { about.creditsDescription },
-                onClick = navigateToCredits
+                onClick = navigateToCredits,
             )
-
         }
-
     }
-
 }
 
 @Composable
-private fun AboutTextRow(
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-
+private fun AboutTextRow(title: String, subtitle: String, onClick: () -> Unit) {
     Column(
         Modifier
             .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick)
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyLarge
+            style = MaterialTheme.typography.bodyLarge,
         )
         Text(
             text = subtitle,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
         )
     }
-
 }

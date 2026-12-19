@@ -1,20 +1,19 @@
 package io.github.arseniishub.kanjidojo.core.userData
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import io.ktor.utils.io.ByteReadChannel
-import io.ktor.utils.io.copyTo
-import io.ktor.utils.io.streams.asByteWriteChannel
 import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.github.arseniishub.kanjidojo.core.getUserDataDirectory
 import io.github.arseniishub.kanjidojo.core.readUserVersion
 import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseConnection
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
+import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.copyTo
+import io.ktor.utils.io.streams.asByteWriteChannel
 import java.io.File
 
-class JvmUserDataDatabasePlatformHandler(
-    private val migrationProvider: UserDataDatabaseContract.MigrationProvider
-) : UserDataDatabaseContract.PlatformHandler {
+class JvmUserDataDatabasePlatformHandler(private val migrationProvider: UserDataDatabaseContract.MigrationProvider) :
+    UserDataDatabaseContract.PlatformHandler {
 
     companion object {
         private const val DEFAULT_DB_NAME = "user_data.sqlite"
@@ -32,18 +31,16 @@ class JvmUserDataDatabasePlatformHandler(
                 driver,
                 driver.readUserVersion(),
                 UserDataDatabase.Schema.version,
-                *migrationProvider()
+                *migrationProvider(),
             )
         }
         return DatabaseConnection(
             sqlDriver = driver,
-            database = UserDataDatabase(driver)
+            database = UserDataDatabase(driver),
         )
     }
 
-    override fun getDatabaseAsFile(): PlatformFile {
-        return PlatformFile(getDBFile())
-    }
+    override fun getDatabaseAsFile(): PlatformFile = PlatformFile(getDBFile())
 
     override suspend fun replaceDatabaseFile(content: ByteReadChannel) {
         getDBFile().outputStream().use {
@@ -57,5 +54,4 @@ class JvmUserDataDatabasePlatformHandler(
         val userDataDirectory = getUserDataDirectory()
         return File(userDataDirectory, DEFAULT_DB_NAME)
     }
-
 }

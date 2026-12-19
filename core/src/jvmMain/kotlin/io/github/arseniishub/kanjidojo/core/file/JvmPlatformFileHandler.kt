@@ -7,9 +7,7 @@ import io.ktor.utils.io.streams.asByteWriteChannel
 
 class JvmPlatformFileHandler : PlatformFileHandler {
 
-    override fun read(file: PlatformFile): ByteReadChannel {
-        return file.javaFile.inputStream().toByteReadChannel()
-    }
+    override fun read(file: PlatformFile): ByteReadChannel = file.javaFile.inputStream().toByteReadChannel()
 
     override suspend fun write(file: PlatformFile, channel: ByteReadChannel) {
         file.javaFile.outputStream().use {
@@ -22,5 +20,4 @@ class JvmPlatformFileHandler : PlatformFileHandler {
     override fun delete(file: PlatformFile) {
         file.javaFile.delete()
     }
-
 }

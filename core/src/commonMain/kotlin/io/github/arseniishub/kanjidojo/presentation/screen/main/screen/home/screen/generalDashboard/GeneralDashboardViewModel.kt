@@ -1,19 +1,19 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.presentation.LifecycleAwareViewModel
 import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.GeneralDashboardScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.useCase.SubscribeOnGeneralDashboardScreenDataUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 class GeneralDashboardViewModel(
     viewModelScope: CoroutineScope,
-    subscribeOnScreenDataUseCase: SubscribeOnGeneralDashboardScreenDataUseCase
+    subscribeOnScreenDataUseCase: SubscribeOnGeneralDashboardScreenDataUseCase,
 ) : GeneralDashboardScreenContract.ViewModel,
     LifecycleAwareViewModel {
 
@@ -32,5 +32,4 @@ class GeneralDashboardViewModel(
             }
             .launchIn(viewModelScope)
     }
-
 }

@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
-import kotlinx.coroutines.flow.collect
 import io.github.arseniishub.kanjidojo.presentation.common.theme.Dimens
+import kotlinx.coroutines.flow.collect
 
 private val PlaceholderOffset = Dimens.SpacingTiny
 
@@ -41,13 +41,12 @@ fun AppTextField(
     trailingContent: @Composable (() -> Unit)? = null,
     decorationPaddings: PaddingValues = PaddingValues(
         horizontal = Dimens.ContentPadding,
-        vertical = Dimens.SpacingMid
+        vertical = Dimens.SpacingMid,
     ),
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val inputTextStyle = textStyle.copyCentered().copy(
-        color = if (readOnly) disabledColor else textColor
+        color = if (readOnly) disabledColor else textColor,
     )
 
     // Keep the TextFieldState in sync with the controlled value/onValueChange in both directions.
@@ -85,9 +84,8 @@ fun AppTextField(
             Row(
                 modifier = Modifier
                     .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-
                 Box(
                     modifier = Modifier.weight(1f)
                         .padding(decorationPaddings)
@@ -97,19 +95,17 @@ fun AppTextField(
                         Text(
                             text = placeholderText,
                             style = inputTextStyle.copy(color = disabledColor),
-                            modifier = Modifier.offset(PlaceholderOffset)
+                            modifier = Modifier.offset(PlaceholderOffset),
                         )
                     }
                     content()
                 }
 
                 trailingContent?.let { Box { it() } }
-
             }
         },
         textStyle = inputTextStyle,
         cursorBrush = SolidColor(inputTextStyle.color),
-        modifier = modifier
+        modifier = modifier,
     )
-
 }

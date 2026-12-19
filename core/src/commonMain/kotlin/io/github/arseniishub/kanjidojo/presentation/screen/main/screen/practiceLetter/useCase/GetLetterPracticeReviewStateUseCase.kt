@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase
 
-import kotlinx.coroutines.CoroutineScope
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.CharacterWriterConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DefaultCharacterWriterState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeItemData
@@ -8,17 +7,17 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeQueueState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeReviewState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.WritingPracticeInputMode
+import kotlinx.coroutines.CoroutineScope
 
 interface GetLetterPracticeReviewStateUseCase {
     operator fun invoke(queueState: LetterPracticeQueueState.Review): LetterPracticeReviewState
 }
 
-class DefaultGetLetterPracticeReviewStateUseCase(
-    private val characterWriterCoroutineScope: CoroutineScope
-) : GetLetterPracticeReviewStateUseCase {
+class DefaultGetLetterPracticeReviewStateUseCase(private val characterWriterCoroutineScope: CoroutineScope) :
+    GetLetterPracticeReviewStateUseCase {
 
-    override fun invoke(queueState: LetterPracticeQueueState.Review): LetterPracticeReviewState {
-        return when (val descriptor = queueState.descriptor) {
+    override fun invoke(queueState: LetterPracticeQueueState.Review): LetterPracticeReviewState =
+        when (val descriptor = queueState.descriptor) {
             is LetterPracticeQueueItemDescriptor.Writing -> {
                 val data = queueState.data as LetterPracticeItemData.WritingData
                 LetterPracticeReviewState.Writing(
@@ -33,7 +32,7 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                             strokeEvaluator = descriptor.evaluator,
                             character = descriptor.character,
                             strokes = data.strokes,
-                            configuration = CharacterWriterConfiguration.StrokeInput(isStudyMode = true)
+                            configuration = CharacterWriterConfiguration.StrokeInput(isStudyMode = true),
                         )
 
                         false -> null
@@ -49,8 +48,8 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                             }
 
                             WritingPracticeInputMode.Character -> CharacterWriterConfiguration.CharacterInput
-                        }
-                    )
+                        },
+                    ),
                 )
             }
 
@@ -58,9 +57,8 @@ class DefaultGetLetterPracticeReviewStateUseCase(
                 LetterPracticeReviewState.Reading(
                     layout = descriptor.layoutConfiguration,
                     itemData = queueState.data as LetterPracticeItemData.ReadingData,
-                    answers = queueState.answers
+                    answers = queueState.answers,
                 )
             }
         }
-    }
 }

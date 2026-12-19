@@ -1,16 +1,16 @@
 package io.github.arseniishub.kanjidojo.presentation.common.ui.kanji
 
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.PathMeasure
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 
-actual fun DrawScope.drawKanjiStroke(
-    path: Path,
-    color: Color,
-    width: Float,
-    drawProgress: Float?
-) {
+actual fun DrawScope.drawKanjiStroke(path: Path, color: Color, width: Float, drawProgress: Float?) {
     val scale = size.maxDimension / KANJI_SIZE
     scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero) {
         drawPath(
@@ -24,8 +24,8 @@ actual fun DrawScope.drawKanjiStroke(
                 pathEffect = drawProgress?.let {
                     val pathLength = PathMeasure().apply { setPath(path, false) }.length
                     PathEffect.dashPathEffect(floatArrayOf(pathLength * it, Float.MAX_VALUE))
-                }
-            )
+                },
+            ),
         )
     }
 }

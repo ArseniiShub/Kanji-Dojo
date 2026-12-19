@@ -51,12 +51,11 @@ fun SettingsScreenUI(
     onBackupButtonClick: () -> Unit,
     onSyncButtonClick: () -> Unit,
     onAboutButtonClick: () -> Unit,
-    loadedContent: @Composable ColumnScope.(ScreenState.Loaded) -> Unit
+    loadedContent: @Composable ColumnScope.(ScreenState.Loaded) -> Unit,
 ) {
-
     AnimatedContent(
         state.value,
-        transitionSpec = { fadeIn() togetherWith fadeOut() }
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) { screenState ->
 
         when (screenState) {
@@ -66,54 +65,38 @@ fun SettingsScreenUI(
 
             is ScreenState.Loaded -> {
                 SettingsContent {
-
                     loadedContent(screenState)
 
                     SettingsBackupButton(onBackupButtonClick)
                     SettingsSyncButton(onSyncButtonClick)
                     SettingsAboutButton(onAboutButtonClick)
-
                 }
             }
         }
-
     }
-
 }
 
 @Composable
-fun SettingsContent(
-    content: @Composable ColumnScope.() -> Unit
-) {
-
+fun SettingsContent(content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .wrapContentWidth()
             .verticalScroll(rememberScrollState())
             .widthIn(max = 400.dp)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         val orientation = LocalOrientation.current
         if (orientation == Orientation.Landscape) {
             Spacer(Modifier.height(20.dp))
         }
 
         content()
-
     }
-
 }
 
 @Composable
-fun SettingsSwitchRow(
-    title: String,
-    message: String,
-    isEnabled: Boolean,
-    onToggled: () -> Unit
-) {
-
+fun SettingsSwitchRow(title: String, message: String, isEnabled: Boolean, onToggled: () -> Unit) {
     ListItem(
         content = { Text(text = title) },
         supportingContent = { Text(message) },
@@ -122,19 +105,18 @@ fun SettingsSwitchRow(
                 checked = isEnabled,
                 onCheckedChange = { onToggled() },
                 colors = SwitchDefaults.colors(
-                    uncheckedTrackColor = MaterialTheme.colorScheme.background
-                )
+                    uncheckedTrackColor = MaterialTheme.colorScheme.background,
+                ),
             )
-        }
+        },
     )
-
 }
 
 @Composable
 fun SettingsBackupButton(onClick: () -> Unit) {
     SettingsTextButton(
         title = resolveString { settings.backupTitle },
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
@@ -142,7 +124,7 @@ fun SettingsBackupButton(onClick: () -> Unit) {
 fun SettingsSyncButton(onClick: () -> Unit) {
     SettingsTextButton(
         title = resolveString { settings.sync },
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
@@ -150,16 +132,12 @@ fun SettingsSyncButton(onClick: () -> Unit) {
 fun SettingsAboutButton(onClick: () -> Unit) {
     SettingsTextButton(
         title = resolveString { settings.aboutTitle },
-        onClick = onClick
+        onClick = onClick,
     )
 }
 
 @Composable
-fun SettingsTextButton(
-    title: String,
-    subtitle: String? = null,
-    onClick: () -> Unit
-) {
+fun SettingsTextButton(title: String, subtitle: String? = null, onClick: () -> Unit) {
     ListItem(
         content = { Text(title) },
         supportingContent = when {
@@ -171,7 +149,7 @@ fun SettingsTextButton(
         },
         modifier = Modifier.clip(MaterialTheme.shapes.large)
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     )
 }
 
@@ -181,9 +159,8 @@ fun <T> SettingsPreferencePickerDialog(
     title: String,
     options: EnumEntries<T>,
     defaultSelected: T,
-    onSelected: (T) -> Unit
+    onSelected: (T) -> Unit,
 ) where T : DisplayableEnum, T : Enum<T> {
-
     var selected by remember { mutableStateOf(defaultSelected) }
 
     MultiplatformDialog(
@@ -203,11 +180,11 @@ fun <T> SettingsPreferencePickerDialog(
                         containerColor = when {
                             isOptionSelected -> MaterialTheme.colorScheme.surfaceVariant
                             else -> MaterialTheme.colorScheme.surface
-                        }
+                        },
                     ),
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.large)
-                        .clickable { selected = it }
+                        .clickable { selected = it },
                 )
             }
         },
@@ -219,9 +196,8 @@ fun <T> SettingsPreferencePickerDialog(
                 onClick = {
                     onSelected(selected)
                     onDismissRequest()
-                }
+                },
             ) { Text(resolveString { settings.pickerDialogApply }) }
-        }
+        },
     )
-
 }

@@ -1,0 +1,51 @@
+# Tuned on top of detekt 2.0 defaults (buildUponDefaultConfig = true).
+complexity:
+  CyclomaticComplexMethod:
+    # Large methods delegate to local helper functions; their branches are not attributed to the caller.
+    ignoreLocalFunctions: true
+  LongMethod:
+    # Policy: Compose UI needs headroom above the default 60; 60 would force artificial splits.
+    allowedLines: 150
+  TooManyFunctions:
+    # Interface implementations must not be penalized for implementing their contract.
+    ignoreOverridden: true
+
+empty-blocks:
+  EmptyFunctionBlock:
+    # No-op overrides are legitimate implementations of optional contract behavior.
+    ignoreOverridden: true
+
+ktlint:
+  code_style: ktlint_official
+  # Overlapping rules keep one owner; the ktlint side wins where it auto-corrects.
+  Filename:
+    active: false
+  NoEmptyClassBody:
+    active: false
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase per Kotlin convention; ignoreAnnotated exempts them so the
+    # camelCase pattern still catches misnamed regular functions.
+    functionPattern: '[a-z][a-zA-Z0-9]*'
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
+  ModifierOrder:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  # Guard clauses (early returns/throws for invalid or empty states) push past the default 2.
+  ReturnCount:
+    max: 4
+  ThrowsCount:
+    max: 4
+  UnusedPrivateFunction:
+    # @Preview functions are consumed by IDE tooling, never referenced from code.
+    excludes: ['**/presentation/preview/**']
+  WildcardImport:
+    active: false

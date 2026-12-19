@@ -45,16 +45,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterIsInstance
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import io.github.arseniishub.kanjidojo.presentation.common.AutopaddedScrollableColumn
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.CenteredBoxWithSide
@@ -69,15 +59,24 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeAnswers
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabCharacterWritingData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabReviewState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 @Composable
 fun VocabPracticeWritingUI(
     reviewState: VocabReviewState.Writing,
     answers: PracticeAnswers,
     answerSelected: (PracticeAnswer) -> Unit,
-    onInfoClick: () -> Unit
+    onInfoClick: () -> Unit,
 ) {
-
     AutoSwitchSelectedItemLaunchedEffect(reviewState)
 
     val handleAnswer = { answer: PracticeAnswer ->
@@ -86,7 +85,7 @@ fun VocabPracticeWritingUI(
                 .filterIsInstance<VocabCharacterWritingData.WithStrokes>()
                 .map { it.writerState.progress.value }
                 .filterIsInstance<CharacterWritingProgress.Completed>()
-                .sumOf { it.mistakes }
+                .sumOf { it.mistakes },
         )
         answerSelected(updatedAnswer)
     }
@@ -112,7 +111,7 @@ fun VocabPracticeWritingUI(
             val (updatedShowNextButtonState, updatedAnswers) = updatedState.value
             ExpandableVocabPracticeAnswersRowState(
                 answers = updatedAnswers,
-                showButton = updatedShowNextButtonState.value
+                showButton = updatedShowNextButtonState.value,
             )
         }
     }
@@ -120,9 +119,8 @@ fun VocabPracticeWritingUI(
     val selectedReviewState = rememberUpdatedState(reviewState.selected.value)
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         when (LocalOrientation.current) {
             Orientation.Portrait -> {
                 AutopaddedScrollableColumn(
@@ -134,24 +132,21 @@ fun VocabPracticeWritingUI(
                                 .padding(20.dp)
                                 .wrapContentSize()
                                 .widthIn(max = 400.dp)
-                                .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                                .aspectRatio(1f, matchHeightConstraintsFirst = true),
                         )
-                    }
+                    },
                 ) {
-
                     Progress(
                         reviewState = reviewState,
                         onInfoClick = onInfoClick,
                         revealAnswer = revealAnswer,
-                        modifier = Modifier.fillMaxSize().padding(20.dp)
+                        modifier = Modifier.fillMaxSize().padding(20.dp),
                     )
-
                 }
             }
 
             Orientation.Landscape -> {
                 Row {
-
                     Progress(
                         reviewState = reviewState,
                         onInfoClick = onInfoClick,
@@ -159,7 +154,7 @@ fun VocabPracticeWritingUI(
                         modifier = Modifier.weight(1f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
-                            .padding(20.dp)
+                            .padding(20.dp),
                     )
 
                     Input(
@@ -169,9 +164,8 @@ fun VocabPracticeWritingUI(
                             .padding(20.dp)
                             .wrapContentSize()
                             .widthIn(max = 400.dp)
-                            .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                            .aspectRatio(1f, matchHeightConstraintsFirst = true),
                     )
-
                 }
             }
         }
@@ -179,11 +173,9 @@ fun VocabPracticeWritingUI(
         ExpandablePracticeAnswerButtonsRow(
             state = answersRowState,
             onClick = handleAnswer,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter),
         )
-
     }
-
 }
 
 @Composable
@@ -193,13 +185,11 @@ private fun Progress(
     onInfoClick: () -> Unit,
     modifier: Modifier,
 ) {
-
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         CenteredBoxWithSide(
             modifier = Modifier,
             placeSideContentAtStart = false,
@@ -207,13 +197,13 @@ private fun Progress(
                 Text(
                     text = reviewState.meaning,
                     style = MaterialTheme.typography.displaySmall,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
             },
             sideContent = {
                 IconButton(
                     enabled = revealAnswer.value,
-                    onClick = onInfoClick
+                    onClick = onInfoClick,
                 ) {
                     Icon(Icons.Default.ArrowOutward, null)
                 }
@@ -224,7 +214,7 @@ private fun Progress(
             Text(
                 text = reviewState.kanaReading,
                 style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
 
@@ -234,52 +224,41 @@ private fun Progress(
         LazyRow(
             modifier = Modifier,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            state = lazyListState
+            state = lazyListState,
         ) {
-
             items(reviewState.charactersData) {
                 CharacterStateIndicator(
                     characterData = it,
-                    selectedState = reviewState.selected
+                    selectedState = reviewState.selected,
                 )
             }
-
         }
     }
-
 }
 
 @Composable
-private fun Input(
-    state: State<VocabCharacterWritingData>,
-    modifier: Modifier
-) {
-
+private fun Input(state: State<VocabCharacterWritingData>, modifier: Modifier) {
     CharacterWriterDecorations(
         modifier = modifier,
         state = remember {
             derivedStateOf {
                 state.value.let { it as? VocabCharacterWritingData.WithStrokes }?.writerState
             }
-        }
+        },
     ) {
-
         Crossfade(
-            targetState = state.value
+            targetState = state.value,
         ) {
-
             when (it) {
                 is VocabCharacterWritingData.NoStrokes -> {}
+
                 is VocabCharacterWritingData.WithStrokes -> CharacterWriter(
                     state = it.writerState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
-
         }
-
     }
-
 }
 
 private enum class CharacterWritingDisplayState { NoWritingData, Writing, Correct, Failed }
@@ -287,9 +266,8 @@ private enum class CharacterWritingDisplayState { NoWritingData, Writing, Correc
 @Composable
 private fun CharacterStateIndicator(
     characterData: VocabCharacterWritingData,
-    selectedState: MutableState<VocabCharacterWritingData>
+    selectedState: MutableState<VocabCharacterWritingData>,
 ) {
-
     val state = when (characterData) {
         is VocabCharacterWritingData.NoStrokes -> {
             CharacterWritingDisplayState.NoWritingData
@@ -302,36 +280,42 @@ private fun CharacterStateIndicator(
                 }
 
                 is CharacterWritingProgress.Completed -> {
-                    if (status.isCorrect) CharacterWritingDisplayState.Correct
-                    else CharacterWritingDisplayState.Failed
+                    if (status.isCorrect) {
+                        CharacterWritingDisplayState.Correct
+                    } else {
+                        CharacterWritingDisplayState.Failed
+                    }
                 }
-
             }
         }
     }
 
     val borderColor = when (state) {
         CharacterWritingDisplayState.NoWritingData,
-        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.Writing,
+        -> MaterialTheme.colorScheme.surfaceVariant
 
         CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.error
+
         CharacterWritingDisplayState.Correct -> MaterialTheme.extraColorScheme.success
     }
 
     val textColor = when (state) {
-        CharacterWritingDisplayState.NoWritingData -> MaterialTheme.colorScheme
-            .onSurface.copy(alpha = 0.6f)
+        CharacterWritingDisplayState.NoWritingData ->
+            MaterialTheme.colorScheme
+                .onSurface.copy(alpha = 0.6f)
 
         CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+
         CharacterWritingDisplayState.Correct,
-        CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.onSurface
+        CharacterWritingDisplayState.Failed,
+        -> MaterialTheme.colorScheme.onSurface
     }
 
     Column(
         modifier = Modifier.width(IntrinsicSize.Max),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-
         Text(
             text = characterData.character,
             color = textColor,
@@ -339,11 +323,11 @@ private fun CharacterStateIndicator(
                 .size(40.dp)
                 .clip(MaterialTheme.shapes.small)
                 .clickable(
-                    enabled = state != CharacterWritingDisplayState.NoWritingData
+                    enabled = state != CharacterWritingDisplayState.NoWritingData,
                 ) { selectedState.value = characterData }
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .border(2.dp, borderColor, MaterialTheme.shapes.small)
-                .wrapContentSize()
+                .wrapContentSize(),
         )
 
         Box(
@@ -355,10 +339,9 @@ private fun CharacterStateIndicator(
                     when (characterData == selectedState.value) {
                         true -> MaterialTheme.colorScheme.onSurface
                         false -> MaterialTheme.colorScheme.surface
-                    }
-                )
+                    },
+                ),
         )
-
     }
 }
 
@@ -376,8 +359,9 @@ private fun AutoSwitchSelectedItemLaunchedEffect(reviewState: VocabReviewState.W
         selectedStateToIndexFlow.filter { (state, index) -> !completedItemIndexes.contains(index) }
             // Filters selected data with completed statuses only
             .flatMapLatest { (state: VocabCharacterWritingData, index: Int) ->
-                if (state !is VocabCharacterWritingData.WithStrokes)
+                if (state !is VocabCharacterWritingData.WithStrokes) {
                     return@flatMapLatest flow<Int> { }
+                }
 
                 val writingStatusFlow = snapshotFlow { state.writerState.progress.value }
                 writingStatusFlow.filterIsInstance<CharacterWritingProgress.Completed>()
@@ -397,10 +381,7 @@ private fun AutoSwitchSelectedItemLaunchedEffect(reviewState: VocabReviewState.W
 }
 
 @Composable
-fun AutoscrollCharacterIndicatorRowLaunchedEffect(
-    reviewState: VocabReviewState.Writing,
-    lazyListState: LazyListState
-) {
+fun AutoscrollCharacterIndicatorRowLaunchedEffect(reviewState: VocabReviewState.Writing, lazyListState: LazyListState) {
     LaunchedEffect(reviewState) {
         snapshotFlow { reviewState.selected.value }
             .collectLatest {
@@ -410,12 +391,14 @@ fun AutoscrollCharacterIndicatorRowLaunchedEffect(
                     ?.size?.times(3) ?: return@collectLatest
 
                 val firstVisibleItemIndex = lazyListState.firstVisibleItemIndex
-                if (index < firstVisibleItemIndex + 3)
+                if (index < firstVisibleItemIndex + 3) {
                     lazyListState.animateScrollToItem(index, -offset)
+                }
 
                 val lastVisibleItemIndex = lazyListState.layoutInfo.visibleItemsInfo.last().index
-                if (index > lastVisibleItemIndex - 3)
+                if (index > lastVisibleItemIndex - 3) {
                     lazyListState.animateScrollToItem(index, offset)
+                }
             }
     }
 }

@@ -17,11 +17,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlinx.serialization.PolymorphicSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlin.reflect.KClass
 
 @Composable
@@ -30,7 +30,6 @@ actual fun rememberMainNavigationState(): MainNavigationState {
     return remember { AndroidMainNavigationState(navController, defaultMainDestinations) }
 }
 
-
 @Composable
 actual fun MainNavigation(state: MainNavigationState) {
     state as AndroidMainNavigationState
@@ -38,7 +37,7 @@ actual fun MainNavigation(state: MainNavigationState) {
     NavHost(
         navController = state.navHostController,
         startDestination = state.getRoute(state.defaultDestination::class),
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         state.applyDestinations(this)
     }
@@ -47,7 +46,7 @@ actual fun MainNavigation(state: MainNavigationState) {
 @Immutable
 private class AndroidMainNavigationState(
     val navHostController: NavHostController,
-    val configurations: List<MainDestinationConfiguration<*>>
+    val configurations: List<MainDestinationConfiguration<*>>,
 ) : MainNavigationState {
 
     private val json: Json = getJsonWithSerializableDestinationsSupport()
@@ -66,7 +65,7 @@ private class AndroidMainNavigationState(
     override fun popUpToHome() {
         navHostController.popBackStack(
             route = getRoute(MainDestination.Home::class),
-            inclusive = false
+            inclusive = false,
         )
     }
 
@@ -88,12 +87,10 @@ private class AndroidMainNavigationState(
         configurations.forEach { builder.registerDestination(it) }
     }
 
-    private fun getJsonWithSerializableDestinationsSupport(): Json {
-        return Json {
-            serializersModule = SerializersModule {
-                polymorphic(MainDestination::class) {
-                    configurations.forEach { it.subclassRegisterer.invoke(this) }
-                }
+    private fun getJsonWithSerializableDestinationsSupport(): Json = Json {
+        serializersModule = SerializersModule {
+            polymorphic(MainDestination::class) {
+                configurations.forEach { it.subclassRegisterer.invoke(this) }
             }
         }
     }
@@ -103,8 +100,9 @@ private class AndroidMainNavigationState(
             route = getRoute(configuration.clazz),
             arguments = when (configuration) {
                 is MainDestinationConfiguration.NoParams -> emptyList()
+
                 is MainDestinationConfiguration.WithArguments -> listOf(
-                    serializedDestinationArgument
+                    serializedDestinationArgument,
                 )
             },
             content = {
@@ -113,7 +111,7 @@ private class AndroidMainNavigationState(
                 Box(modifier = Modifier.fillMaxSize()) {
                     destination.Content(this@AndroidMainNavigationState)
                 }
-            }
+            },
         )
     }
 
@@ -127,11 +125,12 @@ private class AndroidMainNavigationState(
 
     private fun getActualRoute(destination: MainDestination): String {
         val configuration = clazzToConfiguration.getValue(destination::class)
-        if (configuration is MainDestinationConfiguration.NoParams)
+        if (configuration is MainDestinationConfiguration.NoParams) {
             return destination::class.simpleName!!
+        }
 
         val uri = Uri.encode(
-            json.encodeToString(PolymorphicSerializer(MainDestination::class), destination)
+            json.encodeToString(PolymorphicSerializer(MainDestination::class), destination),
         )
         return "${destination::class.simpleName}/$uri"
     }
@@ -145,7 +144,7 @@ private class AndroidMainNavigationState(
         }
 
         val serializedDestination = Uri.decode(
-            entry.arguments!!.getString(DESTINATION_ARGUMENT_KEY)!!
+            entry.arguments!!.getString(DESTINATION_ARGUMENT_KEY)!!,
         )
         return json.decodeFromString<MainDestination>(serializedDestination)
     }
@@ -155,8 +154,7 @@ private class AndroidMainNavigationState(
 
         private val serializedDestinationArgument = navArgument(
             name = DESTINATION_ARGUMENT_KEY,
-            builder = { type = NavType.StringType }
+            builder = { type = NavType.StringType },
         )
     }
-
 }

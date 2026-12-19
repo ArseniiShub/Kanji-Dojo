@@ -13,7 +13,6 @@ fun HomeScreen(
     mainNavigationState: MainNavigationState,
     viewModel: HomeScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     // Wait for the async default-tab load; the navigation state is created once.
     val defaultTab = viewModel.defaultTab.collectAsState().value
     if (defaultTab == null) return
@@ -32,11 +31,8 @@ fun HomeScreen(
         onSyncButtonClick = {
             val isSyncStarted = viewModel.trySync()
             if (!isSyncStarted) mainNavigationState.navigate(MainDestination.Sync)
-        }
+        },
     ) {
-
         tabContent()
-
     }
-
 }

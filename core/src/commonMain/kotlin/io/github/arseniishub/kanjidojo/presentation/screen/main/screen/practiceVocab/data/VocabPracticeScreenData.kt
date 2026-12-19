@@ -2,8 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
-import kotlinx.coroutines.Deferred
-import kotlinx.serialization.Serializable
 import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardKey
 import io.github.arseniishub.kanjidojo.core.userData.database.SavedVocabCard
@@ -14,43 +12,31 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeConfigurationCard
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeQueueProgress
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeSummaryItem
+import kotlinx.coroutines.Deferred
+import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 
 @Serializable
-data class VocabPracticeScreenConfiguration(
-    val cards: List<Card>,
-    val practiceType: ScreenVocabPracticeType
-) {
+data class VocabPracticeScreenConfiguration(val cards: List<Card>, val practiceType: ScreenVocabPracticeType) {
 
     @Serializable
-    data class Card(
-        val cardId: Long,
-        val deckId: Long
-    ) : PracticeConfigurationCard
-
+    data class Card(val cardId: Long, val deckId: Long) : PracticeConfigurationCard
 }
 
 data class VocabPracticeCardConfigurationData(
     val cardId: Long,
     val deckId: Long,
     val srsCardKey: SrsCardKey,
-    val isNew: Boolean
+    val isNew: Boolean,
 )
 
 sealed interface VocabPracticeConfiguration {
 
-    data class Flashcard(
-        val translationInFront: MutableState<Boolean>
-    ) : VocabPracticeConfiguration
+    data class Flashcard(val translationInFront: MutableState<Boolean>) : VocabPracticeConfiguration
 
-    data class ReadingPicker(
-        val showMeaning: MutableState<Boolean>
-    ) : VocabPracticeConfiguration
+    data class ReadingPicker(val showMeaning: MutableState<Boolean>) : VocabPracticeConfiguration
 
-    data class Writing(
-        val showKanaReading: MutableState<Boolean>
-    ) : VocabPracticeConfiguration
-
+    data class Writing(val showKanaReading: MutableState<Boolean>) : VocabPracticeConfiguration
 }
 
 sealed interface VocabReviewState {
@@ -83,46 +69,33 @@ sealed interface VocabReviewState {
         val kanaReading: String
         val showKanaReading: Boolean
     }
-
 }
 
 sealed interface VocabCharacterWritingData {
 
     val character: String
 
-    data class NoStrokes(
-        override val character: String
-    ) : VocabCharacterWritingData
+    data class NoStrokes(override val character: String) : VocabCharacterWritingData
 
-    data class WithStrokes(
-        override val character: String,
-        val writerState: CharacterWriterState
-    ) : VocabCharacterWritingData
-
+    data class WithStrokes(override val character: String, val writerState: CharacterWriterState) :
+        VocabCharacterWritingData
 }
 
-data class SelectedReadingAnswer(
-    val selected: String,
-    val correct: String
-) {
+data class SelectedReadingAnswer(val selected: String, val correct: String) {
     val isCorrect = selected == correct
 }
 
-data class VocabExampleSentence(
-    val text: String,
-    val furigana: FuriganaString,
-    val translation: String
-)
+data class VocabExampleSentence(val text: String, val furigana: FuriganaString, val translation: String)
 
 data class VocabPracticeReviewState(
     val progress: PracticeQueueProgress,
     val reviewState: VocabReviewState,
-    val answers: PracticeAnswers
+    val answers: PracticeAnswers,
 )
 
 data class VocabSummaryItem(
     val reading: FuriganaString,
     val vocabReference: InfoScreenData.Vocab,
     override val totalReviews: Deferred<Int>,
-    override val nextInterval: Duration
+    override val nextInterval: Duration,
 ) : PracticeSummaryItem

@@ -8,13 +8,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import io.github.arseniishub.kanjidojo.presentation.common.CommonDateTimeFormat
+import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
+import io.github.arseniishub.kanjidojo.presentation.common.withClickableUrl
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.number
-import io.github.arseniishub.kanjidojo.presentation.common.CommonDateTimeFormat
-import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
-import io.github.arseniishub.kanjidojo.presentation.common.withClickableUrl
 import kotlin.time.Duration
 
 object EnglishStrings : Strings {
@@ -65,10 +65,8 @@ object EnglishStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = EnglishVocabPracticeStrings
     override val info: InfoScreenStrings = EnglishInfoScreenStrings
 
-
     override val reminderNotification: ReminderNotificationStrings =
         EnglishReminderNotificationStrings
-
 }
 
 object EnglishHomeStrings : HomeStrings {
@@ -193,7 +191,7 @@ object EnglishTutorialDialogStrings : TutorialDialogStrings {
 
 private val months = listOf(
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
-    "Sep", "Oct", "Nov", "Dec"
+    "Sep", "Oct", "Nov", "Dec",
 )
 
 private fun formatDuration(duration: Duration): String = when {
@@ -292,14 +290,16 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
     override val kanaDescription = { urlColor: Color ->
         buildAnnotatedString {
             append(
-                "Japanese kana characters are a set of syllabic characters used in the Japanese writing system. There are two main types of kana: \n" +
-                        " • Hiragana - used for native Japanese words and grammatical elements\n" +
-                        " • Katakana - often used for loanwords, names, and technical terms\n" +
-                        "Kana characters represent sound units, making them an essential part of reading and writing in the Japanese language. "
+                """
+                Japanese kana characters are a set of syllabic characters used in the Japanese writing system. There are two main types of kana:
+                 • Hiragana - used for native Japanese words and grammatical elements
+                 • Katakana - often used for loanwords, names, and technical terms
+                Kana characters represent sound units, making them an essential part of reading and writing in the Japanese language.
+                """.trimIndent(),
             )
             withClickableUrl(
                 url = "https://en.wikipedia.org/wiki/Kana",
-                color = urlColor
+                color = urlColor,
             ) {
                 append("More info.")
             }
@@ -311,10 +311,12 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
     override val jltpTitle: String = "JLPT"
     override val jlptDescription: StringResolveScope<AnnotatedString> = {
         buildAnnotatedString {
-            append("The Japanese-Language Proficiency Test, or JLPT, is a standardized criterion-referenced test to evaluate and certify Japanese language proficiency for non-native speakers, covering language knowledge, reading ability, and listening ability. ")
+            append(
+                "The Japanese-Language Proficiency Test, or JLPT, is a standardized criterion-referenced test to evaluate and certify Japanese language proficiency for non-native speakers, covering language knowledge, reading ability, and listening ability. ",
+            )
             withClickableUrl(
                 url = "https://en.wikipedia.org/wiki/Japanese-Language_Proficiency_Test",
-                color = MaterialTheme.extraColorScheme.link
+                color = MaterialTheme.extraColorScheme.link,
             ) {
                 append("More info.")
             }
@@ -328,7 +330,9 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
             withClickableUrl("https://en.wikipedia.org/wiki/J%C5%8Dy%C5%8D_kanji", urlColor) {
                 append("The Jōyō kanji")
             }
-            append(" is a list of 2,136 frequently used characters maintained officially by the Japanese Ministry of Education. ")
+            append(
+                " is a list of 2,136 frequently used characters maintained officially by the Japanese Ministry of Education. ",
+            )
             append("All these characters are taught in Japanese schools:\n")
             append(" • 1,026 kanji taught in primary school (Grade 1-6) (the ")
             withClickableUrl("https://en.wikipedia.org/wiki/Ky%C5%8Diku_kanji", urlColor) {
@@ -373,7 +377,6 @@ object EnglishDeckPickerStrings : DeckPickerStrings {
     override val vocabDeckTitleCommonPlaces: String = "Common Places"
     override val vocabDeckTitleCities: String = "Cities"
     override val vocabDeckTitleTransport: String = "Transport"
-
 }
 
 object EnglishVocabDashboardStrings : VocabDashboardStrings {
@@ -466,7 +469,6 @@ object EnglishDeckDetailsStrings : DeckDetailsStrings {
     override val kanaGroupsModeActivatedLabel: String = "Kana Groups Mode"
     override val shareLetterDeckClipboardMessage: String =
         "Letters from deck were copied to the clipboard"
-
 }
 
 object EnglishLetterDeckDetailDialogCommonStrings : LetterDeckDetailDialogCommonStrings {
@@ -586,7 +588,7 @@ fun formattedSrsDuration(
     hourLabel: String = "h",
     minuteLabel: String = "m",
     secondLabel: String = "s",
-    separator: String = " "
+    separator: String = " ",
 ): String = when {
     duration.inWholeDays > 0 -> buildString {
         append("${duration.inWholeDays}$dayLabel")
@@ -614,8 +616,11 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
     override val strokesMessage: (count: Int) -> AnnotatedString = {
         buildAnnotatedString {
             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(it.toString()) }
-            if (it == 1) append(" stroke")
-            else append(" strokes")
+            if (it == 1) {
+                append(" stroke")
+            } else {
+                append(" strokes")
+            }
         }
     }
     override val addLettersToDeckButton: String = "Add to deck"
@@ -634,7 +639,6 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
     override val frequencyMessage: (frequency: Int) -> String = {
         "$it of 2500 most used kanji in newspapers"
     }
-
 }
 
 object EnglishReminderNotificationStrings : ReminderNotificationStrings {
@@ -651,7 +655,6 @@ object EnglishReminderNotificationStrings : ReminderNotificationStrings {
         "$new new cards and $due due cards to review today"
     }
 }
-
 
 object EnglishSyncScreenStrings : SyncScreenStrings {
     override val title = "Sync"

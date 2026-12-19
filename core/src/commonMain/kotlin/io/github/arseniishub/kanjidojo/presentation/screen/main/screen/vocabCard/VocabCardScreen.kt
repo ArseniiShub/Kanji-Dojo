@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
 import io.github.arseniishub.kanjidojo.presentation.common.AppCheckBox
@@ -64,14 +63,15 @@ import io.github.arseniishub.kanjidojo.vocab_card_kana
 import io.github.arseniishub.kanjidojo.vocab_card_kanji
 import io.github.arseniishub.kanjidojo.vocab_card_meaning
 import io.github.arseniishub.kanjidojo.vocab_card_title
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun VocabCardScreen(
     navigationState: MainNavigationState,
     screenMode: VocabCardScreenMode,
-    cardData: SuggestedVocabCardData
+    cardData: SuggestedVocabCardData,
 ) {
-
     LaunchedEffect(Unit) {
         VocabCardResultStorage.resetResult()
     }
@@ -84,7 +84,7 @@ fun VocabCardScreen(
 
     val viewModel = getMultiplatformViewModel<VocabCardScreenContract.ViewModel>(
         screenMode,
-        cardData
+        cardData,
     )
     val screenState = viewModel.state.collectAsState()
     ScreenUI(
@@ -96,9 +96,8 @@ fun VocabCardScreen(
                 VocabCardResultStorage.setResult(result)
                 navigationState.navigateBack()
             }
-        }
+        },
     )
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,9 +105,8 @@ fun VocabCardScreen(
 private fun ScreenUI(
     screenState: State<ScreenState>,
     navigateBack: () -> Unit,
-    setResultAndLeave: (VocabCardEditResult) -> Unit
+    setResultAndLeave: (VocabCardEditResult) -> Unit,
 ) {
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -121,94 +119,12 @@ private fun ScreenUI(
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
-                }
+                },
             )
-        }
+        },
     ) {
-
-        ScreenContent(it, screenState) { screenState ->
-
-            val labelStyle = MaterialTheme.typography.labelMedium
-            val textFieldModifier = Modifier
-                .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-
-            CompactCheckBoxRow(
-                text = stringResource(Res.string.vocab_card_kanji),
-                checked = screenState.kanjiEnabled
-            )
-
-            AppListItem {
-                AppTextField(
-                    value = screenState.kanji.value,
-                    onValueChange = { screenState.kanji.value = it },
-                    readOnly = screenState.kanjiEnabled.value.not(),
-                    trailingContent = {
-                        ReadingSuggestionButton(
-                            fieldValue = screenState.kanji,
-                            options = screenState.kanjiOptions,
-                            enabled = screenState.kanjiOptions.isNotEmpty()
-                        )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            AppListItem {
-                Text(
-                    text = stringResource(Res.string.vocab_card_kana),
-                    style = labelStyle
-                )
-            }
-
-            AppListItem {
-                AppTextField(
-                    value = screenState.kana.value,
-                    onValueChange = { screenState.kana.value = it },
-                    trailingContent = {
-                        ReadingSuggestionButton(
-                            fieldValue = screenState.kana,
-                            options = screenState.kanaOptions,
-                            enabled = screenState.kanaOptions.isNotEmpty()
-                        )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            AppListItem {
-                Text(
-                    text = stringResource(Res.string.vocab_card_meaning),
-                    style = labelStyle
-                )
-            }
-
-            AppListItem {
-                val meaning = screenState.meaningData.selectedMeaning
-                val readOnly = screenState.meaningData.useDictionaryMeaning.value
-                AppTextField(
-                    value = meaning.value,
-                    onValueChange = { meaning.value = it },
-                    readOnly = readOnly,
-                    trailingContent = {
-                        MeaningSuggestionButton(
-                            fieldValue = meaning,
-                            options = screenState.meaningData.meaningOptions,
-                            readOnly = readOnly
-                        )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            if (screenState.meaningData.dictionaryMeaning != null) {
-                CompactCheckBoxRow(
-                    text = stringResource(Res.string.vocab_card_dictionary_meaning),
-                    checked = screenState.meaningData.useDictionaryMeaning
-                )
-            }
-
+        ScreenContent(it, screenState) { state ->
+            VocabCardFields(state)
 
             Spacer(Modifier.weight(1f))
 
@@ -217,106 +133,189 @@ private fun ScreenUI(
                 SaveWordDialog(
                     cardData = it,
                     onDismissRequest = { vocabCardDataForSaving = null },
-                    onSaved = navigateBack
+                    onSaved = navigateBack,
                 )
             }
 
-
-            val cardState = screenState.cardState.value
+            val cardState = state.cardState.value
 
             if (cardState is VocabCardEditState.Invalid) {
-                Text(
-                    text = stringResource(cardState.message),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(
-                            horizontal = Dimens.ContentPadding,
-                            vertical = Dimens.SpacingTiny
-                        )
-                        .fillMaxWidth()
-                        .wrapContentWidth()
-                )
+                InvalidStateMessage(cardState.message)
             }
 
-            Button(
-                onClick = {
-                    cardState as VocabCardEditState.Valid
-                    when (val mode = screenState.mode) {
-                        VocabCardScreenMode.Save -> {
-                            vocabCardDataForSaving = cardState.cardData
-                        }
-
-                        is VocabCardScreenMode.Edit -> {
-                            val result = VocabCardEditResult.Existing(
-                                cardData = cardState.cardData,
-                                dictionaryMeaning = cardState.dictionaryMeaning,
-                                index = mode.index
-                            )
-                            setResultAndLeave(result)
-                        }
-
-                        is VocabCardScreenMode.EditCard -> {
-                            val result = VocabCardEditResult.CardEdit(
-                                cardData = cardState.cardData,
-                                dictionaryMeaning = cardState.dictionaryMeaning,
-                                deckId = mode.deckId,
-                                cardId = mode.cardId
-                            )
-                            setResultAndLeave(result)
-                        }
-
-                        VocabCardScreenMode.New -> {
-                            val result = VocabCardEditResult.New(
-                                cardData = cardState.cardData,
-                                dictionaryMeaning = cardState.dictionaryMeaning
-                            )
-                            setResultAndLeave(result)
-                        }
-                    }
-
-                },
-                enabled = cardState is VocabCardEditState.Valid,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.ContentPaddingSmall + Dimens.SpacingBig),
-                colors = ButtonDefaults.neutralButtonColors(),
-                shape = MaterialTheme.shapes.medium
-            ) {
-                val text = when (screenState.mode) {
-                    VocabCardScreenMode.Save -> stringResource(
-                        Res.string.vocab_card_action_save
-                    )
-
-                    is VocabCardScreenMode.Edit -> stringResource(
-                        Res.string.vocab_card_action_edit
-                    )
-
-                    is VocabCardScreenMode.EditCard -> stringResource(
-                        Res.string.vocab_card_action_save
-                    )
-
-                    VocabCardScreenMode.New -> stringResource(
-                        Res.string.vocab_card_action_add
-                    )
-                }
-                Text(text)
-
-            }
-
+            SaveCardButton(
+                mode = state.mode,
+                cardState = cardState,
+                onSaveForConfirm = { vocabCardDataForSaving = it },
+                setResultAndLeave = setResultAndLeave,
+            )
         }
-
     }
-
 }
 
 @Composable
-private fun CompactCheckBoxRow(
-    text: String,
-    checked: MutableState<Boolean>
-) {
+private fun VocabCardFields(state: ScreenState.Loaded) {
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val textFieldModifier = Modifier
+        .fillMaxWidth()
+        .clip(MaterialTheme.shapes.medium)
+        .background(MaterialTheme.colorScheme.surfaceVariant)
 
+    CompactCheckBoxRow(
+        text = stringResource(Res.string.vocab_card_kanji),
+        checked = state.kanjiEnabled,
+    )
+
+    AppListItem {
+        AppTextField(
+            value = state.kanji.value,
+            onValueChange = { state.kanji.value = it },
+            readOnly = state.kanjiEnabled.value.not(),
+            trailingContent = {
+                ReadingSuggestionButton(
+                    fieldValue = state.kanji,
+                    options = state.kanjiOptions,
+                    enabled = state.kanjiOptions.isNotEmpty(),
+                )
+            },
+            modifier = textFieldModifier,
+        )
+    }
+
+    AppListItem {
+        Text(
+            text = stringResource(Res.string.vocab_card_kana),
+            style = labelStyle,
+        )
+    }
+
+    AppListItem {
+        AppTextField(
+            value = state.kana.value,
+            onValueChange = { state.kana.value = it },
+            trailingContent = {
+                ReadingSuggestionButton(
+                    fieldValue = state.kana,
+                    options = state.kanaOptions,
+                    enabled = state.kanaOptions.isNotEmpty(),
+                )
+            },
+            modifier = textFieldModifier,
+        )
+    }
+
+    AppListItem {
+        Text(
+            text = stringResource(Res.string.vocab_card_meaning),
+            style = labelStyle,
+        )
+    }
+
+    AppListItem {
+        val meaning = state.meaningData.selectedMeaning
+        val readOnly = state.meaningData.useDictionaryMeaning.value
+        AppTextField(
+            value = meaning.value,
+            onValueChange = { meaning.value = it },
+            readOnly = readOnly,
+            trailingContent = {
+                MeaningSuggestionButton(
+                    fieldValue = meaning,
+                    options = state.meaningData.meaningOptions,
+                    readOnly = readOnly,
+                )
+            },
+            modifier = textFieldModifier,
+        )
+    }
+
+    if (state.meaningData.dictionaryMeaning != null) {
+        CompactCheckBoxRow(
+            text = stringResource(Res.string.vocab_card_dictionary_meaning),
+            checked = state.meaningData.useDictionaryMeaning,
+        )
+    }
+}
+
+@Composable
+private fun InvalidStateMessage(message: StringResource) {
+    Text(
+        text = stringResource(message),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .padding(
+                horizontal = Dimens.ContentPadding,
+                vertical = Dimens.SpacingTiny,
+            )
+            .fillMaxWidth()
+            .wrapContentWidth(),
+    )
+}
+
+@Composable
+private fun SaveCardButton(
+    mode: VocabCardScreenMode,
+    cardState: VocabCardEditState,
+    onSaveForConfirm: (VocabCardData) -> Unit,
+    setResultAndLeave: (VocabCardEditResult) -> Unit,
+) {
+    Button(
+        onClick = {
+            cardState as VocabCardEditState.Valid
+            when (mode) {
+                VocabCardScreenMode.Save -> {
+                    onSaveForConfirm(cardState.cardData)
+                }
+
+                is VocabCardScreenMode.Edit -> {
+                    val result = VocabCardEditResult.Existing(
+                        cardData = cardState.cardData,
+                        dictionaryMeaning = cardState.dictionaryMeaning,
+                        index = mode.index,
+                    )
+                    setResultAndLeave(result)
+                }
+
+                is VocabCardScreenMode.EditCard -> {
+                    val result = VocabCardEditResult.CardEdit(
+                        cardData = cardState.cardData,
+                        dictionaryMeaning = cardState.dictionaryMeaning,
+                        deckId = mode.deckId,
+                        cardId = mode.cardId,
+                    )
+                    setResultAndLeave(result)
+                }
+
+                VocabCardScreenMode.New -> {
+                    val result = VocabCardEditResult.New(
+                        cardData = cardState.cardData,
+                        dictionaryMeaning = cardState.dictionaryMeaning,
+                    )
+                    setResultAndLeave(result)
+                }
+            }
+        },
+        enabled = cardState is VocabCardEditState.Valid,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPaddingSmall + Dimens.SpacingBig),
+        colors = ButtonDefaults.neutralButtonColors(),
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        val text = when (mode) {
+            VocabCardScreenMode.Save -> stringResource(Res.string.vocab_card_action_save)
+            is VocabCardScreenMode.Edit -> stringResource(Res.string.vocab_card_action_edit)
+            is VocabCardScreenMode.EditCard -> stringResource(Res.string.vocab_card_action_save)
+            VocabCardScreenMode.New -> stringResource(Res.string.vocab_card_action_add)
+        }
+        Text(text)
+    }
+}
+
+@Composable
+private fun CompactCheckBoxRow(text: String, checked: MutableState<Boolean>) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -324,17 +323,15 @@ private fun CompactCheckBoxRow(
             .padding(horizontal = Dimens.ContentPaddingSmall)
             .clip(MaterialTheme.shapes.medium)
             .clickable { checked.value = checked.value.not() }
-            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid)
+            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid),
     ) {
-
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
 
         AppCheckBox(checked = checked.value)
-
     }
 }
 
@@ -342,101 +339,90 @@ private fun CompactCheckBoxRow(
 private fun ReadingSuggestionButton(
     fieldValue: MutableState<String>,
     options: List<VocabCardReadingSuggestion>,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
-
     var expand by remember { mutableStateOf(false) }
 
     IconButton(
         onClick = { expand = true },
-        enabled = options.isNotEmpty() && enabled
+        enabled = options.isNotEmpty() && enabled,
     ) {
         Icon(Icons.Default.ArrowDropDown, null)
 
         AppDropdownMenu(
             expanded = expand,
-            onDismissRequest = { expand = false }
+            onDismissRequest = { expand = false },
         ) {
             options.forEach {
                 AppDropdownMenuItem(
                     onClick = {
                         fieldValue.value = it.reading
                         expand = false
-                    }
+                    },
                 ) {
                     when {
                         it.matchingReadings.isEmpty() -> Text(it.reading)
                         else -> Text("${it.reading} [${it.matchingReadings.joinToString()}]")
                     }
-
                 }
             }
         }
     }
-
 }
 
 @Composable
-private fun MeaningSuggestionButton(
-    fieldValue: MutableState<String>,
-    options: List<String>,
-    readOnly: Boolean
-) {
-
+private fun MeaningSuggestionButton(fieldValue: MutableState<String>, options: List<String>, readOnly: Boolean) {
     var expand by remember { mutableStateOf(false) }
 
     IconButton(
         onClick = { expand = true },
-        enabled = options.isNotEmpty() && !readOnly
+        enabled = options.isNotEmpty() && !readOnly,
     ) {
         Icon(Icons.Default.ArrowDropDown, null)
 
         AppDropdownMenu(
             expanded = expand,
-            onDismissRequest = { expand = false }
+            onDismissRequest = { expand = false },
         ) {
             options.forEach {
                 AppDropdownMenuItem(
                     onClick = {
                         fieldValue.value = it
                         expand = false
-                    }
+                    },
                 ) {
                     Text(it)
                 }
             }
         }
     }
-
 }
-
 
 @Composable
 private fun ScreenContent(
     scaffoldPaddings: PaddingValues,
     state: State<ScreenState>,
-    content: @Composable ColumnScope.(ScreenState.Loaded) -> Unit
+    content: @Composable ColumnScope.(ScreenState.Loaded) -> Unit,
 ) {
     Crossfade(
         targetState = state.value,
         modifier = Modifier
             .padding(scaffoldPaddings)
-            .fillMaxSize()
+            .fillMaxSize(),
     ) {
-
         when (it) {
             ScreenState.Loading -> FancyLoading(Modifier.fillMaxSize().wrapContentWidth())
+
             is ScreenState.Loaded -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .wrapContentWidth()
                     .width(Dimens.ScreenWidth)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = Dimens.ContentPadding)
+                    .padding(bottom = Dimens.ContentPadding),
             ) {
                 content(it)
             }
         }
-
     }
 }

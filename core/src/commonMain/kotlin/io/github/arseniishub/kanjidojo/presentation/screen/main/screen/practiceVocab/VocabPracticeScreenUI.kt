@@ -49,9 +49,8 @@ fun VocabPracticeScreenUI(
     onInfoClick: (VocabReviewState) -> Unit,
     onSummaryItemClick: (VocabSummaryItem) -> Unit,
     navigateBack: () -> Unit,
-    finishPractice: () -> Unit
+    finishPractice: () -> Unit,
 ) {
-
     var showPracticeFinishDialog by rememberSaveable { mutableStateOf(false) }
     if (showPracticeFinishDialog) {
         PracticeEarlyFinishDialog(
@@ -59,7 +58,7 @@ fun VocabPracticeScreenUI(
             onConfirmClick = {
                 finishPractice()
                 showPracticeFinishDialog = false
-            }
+            },
         )
     }
 
@@ -68,8 +67,11 @@ fun VocabPracticeScreenUI(
             it is ScreenState.Configuration || it is ScreenState.Summary
         }
 
-        if (isSafeToLeave) navigateBack()
-        else showPracticeFinishDialog = true
+        if (isSafeToLeave) {
+            navigateBack()
+        } else {
+            showPracticeFinishDialog = true
+        }
     }
 
     MultiplatformBackHandler(onBack = tryNavigateBack)
@@ -78,18 +80,17 @@ fun VocabPracticeScreenUI(
         topBar = {
             PracticeToolbar(
                 state = state.toPracticeToolbarState(),
-                onUpButtonClick = tryNavigateBack
+                onUpButtonClick = tryNavigateBack,
             )
         },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) { paddingValues ->
 
         AnimatedContent(
             targetState = state.value,
             transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-            modifier = Modifier.fillMaxSize().padding(paddingValues)
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
-
             when (it) {
                 ScreenState.Loading -> {
                     FancyLoading(Modifier.fillMaxSize().wrapContentSize())
@@ -98,7 +99,7 @@ fun VocabPracticeScreenUI(
                 is ScreenState.Configuration -> {
                     ScreenConfiguration(
                         screenState = it,
-                        onConfigured = onConfigured
+                        onConfigured = onConfigured,
                     )
                 }
 
@@ -109,7 +110,7 @@ fun VocabPracticeScreenUI(
                         onAnswerSelected = onReadingPickerAnswerSelected,
                         onNextClick = onNext,
                         onEditClick = onEditClick,
-                        onInfoClick = onInfoClick
+                        onInfoClick = onInfoClick,
                     )
                 }
 
@@ -117,50 +118,41 @@ fun VocabPracticeScreenUI(
                     ScreenSummary(
                         screenState = it,
                         onVocabClick = onSummaryItemClick,
-                        onFinishClick = navigateBack
+                        onFinishClick = navigateBack,
                     )
                 }
             }
-
-        }
-
-    }
-
-}
-
-@Composable
-private fun State<ScreenState>.toPracticeToolbarState(): State<PracticeToolbarState> {
-    return remember {
-        derivedStateOf {
-            when (val currentValue = value) {
-                ScreenState.Loading,
-                is ScreenState.Summary -> PracticeToolbarState.Idle
-
-                is ScreenState.Configuration -> PracticeToolbarState.Configuration
-
-                is ScreenState.Review -> PracticeToolbarState.Review(
-                    practiceQueueProgress = currentValue.state.value.progress
-                )
-            }
         }
     }
 }
 
 @Composable
-private fun ScreenConfiguration(
-    screenState: ScreenState.Configuration,
-    onConfigured: () -> Unit
-) {
+private fun State<ScreenState>.toPracticeToolbarState(): State<PracticeToolbarState> = remember {
+    derivedStateOf {
+        when (val currentValue = value) {
+            ScreenState.Loading,
+            is ScreenState.Summary,
+            -> PracticeToolbarState.Idle
 
+            is ScreenState.Configuration -> PracticeToolbarState.Configuration
+
+            is ScreenState.Review -> PracticeToolbarState.Review(
+                practiceQueueProgress = currentValue.state.value.progress,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScreenConfiguration(screenState: ScreenState.Configuration, onConfigured: () -> Unit) {
     val practiceTypeTitle = resolveString(screenState.practiceType.titleResolver)
 
     PracticeConfigurationContainer(
         onClick = onConfigured,
-        practiceTypeMessage = resolveString { vocabPractice.configurationTitle(practiceTypeTitle) }
+        practiceTypeMessage = resolveString { vocabPractice.configurationTitle(practiceTypeTitle) },
     ) {
-
         PracticeConfigurationItemsSelector(
-            state = screenState.cardsSelectorState
+            state = screenState.cardsSelectorState,
         )
 
         when (screenState.practiceType) {
@@ -170,7 +162,7 @@ private fun ScreenConfiguration(
                     title = resolveString { vocabPractice.translationInFrontConfigurationTitle },
                     subtitle = resolveString { vocabPractice.translationInFrontConfigurationMessage },
                     checked = translationInFront,
-                    onChange = { translationInFront = it }
+                    onChange = { translationInFront = it },
                 )
             }
 
@@ -180,7 +172,7 @@ private fun ScreenConfiguration(
                     title = resolveString { vocabPractice.readingMeaningConfigurationTitle },
                     subtitle = resolveString { vocabPractice.readingMeaningConfigurationMessage },
                     checked = showMeaning,
-                    onChange = { showMeaning = it }
+                    onChange = { showMeaning = it },
                 )
             }
 
@@ -190,13 +182,11 @@ private fun ScreenConfiguration(
                     title = resolveString { vocabPractice.writingKanaReadingConfigurationTitle },
                     subtitle = resolveString { vocabPractice.writingKanaReadingConfigurationMessage },
                     checked = showKanaReading,
-                    onChange = { showKanaReading = it }
+                    onChange = { showKanaReading = it },
                 )
             }
         }
-
     }
-
 }
 
 @Composable
@@ -206,11 +196,10 @@ private fun ScreenReview(
     onAnswerSelected: (String) -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onEditClick: (VocabReviewState) -> Unit,
-    onInfoClick: (VocabReviewState) -> Unit
+    onInfoClick: (VocabReviewState) -> Unit,
 ) {
-
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         val reviewState = screenState.state.value
         when (val currentState = reviewState.reviewState) {
@@ -221,7 +210,7 @@ private fun ScreenReview(
                     onRevealAnswerClick = onFlashcardAnswerRevealClick,
                     onNextClick = onNextClick,
                     onInfoClick = { onInfoClick(currentState) },
-                    onEditClick = { onEditClick(currentState) }
+                    onEditClick = { onEditClick(currentState) },
                 )
             }
 
@@ -231,7 +220,7 @@ private fun ScreenReview(
                     answers = reviewState.answers,
                     onAnswerSelected = onAnswerSelected,
                     onNextClick = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) }
+                    onInfoClick = { onInfoClick(currentState) },
                 )
             }
 
@@ -240,28 +229,24 @@ private fun ScreenReview(
                     reviewState = currentState,
                     answers = reviewState.answers,
                     answerSelected = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) }
+                    onInfoClick = { onInfoClick(currentState) },
                 )
             }
         }
-
     }
-
 }
 
 @Composable
 private fun ScreenSummary(
     screenState: ScreenState.Summary,
     onVocabClick: (VocabSummaryItem) -> Unit,
-    onFinishClick: () -> Unit
+    onFinishClick: () -> Unit,
 ) {
-
     PracticeSummaryContainer(
         practiceDuration = screenState.practiceDuration,
         summaryItemsCount = screenState.results.size,
-        onFinishClick = onFinishClick
+        onFinishClick = onFinishClick,
     ) {
-
         screenState.results.takeIf { it.isNotEmpty() }
             ?.forEachIndexed { index, item ->
                 PracticeSummaryItem(
@@ -269,16 +254,14 @@ private fun ScreenSummary(
                     header = {
                         FuriganaText(
                             furiganaString = item.reading,
-                            modifier = Modifier
+                            modifier = Modifier,
                         )
                     },
                     totalReviews = item.totalReviews,
                     nextInterval = item.nextInterval,
-                    onClick = { onVocabClick(item) }
+                    onClick = { onVocabClick(item) },
                 )
             }
             ?: PracticeSummaryEmptyList()
-
     }
-
 }

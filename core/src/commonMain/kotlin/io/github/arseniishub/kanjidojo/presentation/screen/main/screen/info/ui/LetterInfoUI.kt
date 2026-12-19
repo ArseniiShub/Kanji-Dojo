@@ -16,9 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.PaginationLoadLaunchedEffect
 import io.github.arseniishub.kanjidojo.presentation.common.collectAsState
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.trackList
 import io.github.arseniishub.kanjidojo.presentation.common.ui.LocalOrientation
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
@@ -37,14 +37,13 @@ fun LetterInfoUI(
     listState: LazyListState,
     listSpacerState: ExtraListSpacerState,
     onFuriganaClick: (String) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
 ) {
-
     var wordToAddToDeck by remember { mutableStateOf<JapaneseWord?>(null) }
     wordToAddToDeck?.let {
         SaveWordDialog(
             word = it,
-            onDismissRequest = { wordToAddToDeck = null }
+            onDismissRequest = { wordToAddToDeck = null },
         )
     }
 
@@ -54,7 +53,7 @@ fun LetterInfoUI(
         SaveLettersDialog(
             letters = listOf(kanjiToAddToDeck),
             onSaved = {},
-            onDismissRequest = { showKanjiAddToDeckDialog = false }
+            onDismissRequest = { showKanjiAddToDeckDialog = false },
         )
     }
 
@@ -63,13 +62,13 @@ fun LetterInfoUI(
 
     val paginateableData = listOf(
         letterData.vocab to vocabExpanded,
-        letterData.sentences to sentencesExpanded
+        letterData.sentences to sentencesExpanded,
     )
 
     PaginationLoadLaunchedEffect(
         listState = listState,
-        prefetchDistance = InfoScreenContract.ListPrefetchDistance,
-        paginateableToExpandedStateList = paginateableData
+        prefetchDistance = InfoScreenContract.LIST_PREFETCH_DISTANCE,
+        paginateableToExpandedStateList = paginateableData,
     )
 
     val vocab = letterData.vocab.collectAsState()
@@ -86,14 +85,13 @@ fun LetterInfoUI(
             }
         }
 
-
         is LetterInfoData.Kanji -> {
             val radicalsExpanded = rememberSaveable { mutableStateOf(true) }
             letterHeading = {
                 item {
                     LetterInfoKanjiHeading(
                         data = letterData,
-                        onAddToDeckClick = { showKanjiAddToDeckDialog = true }
+                        onAddToDeckClick = { showKanjiAddToDeckDialog = true },
                     )
                 }
                 val radicalsData = letterData.radicalsSectionData
@@ -106,23 +104,20 @@ fun LetterInfoUI(
                             KanjiRadicalUI(
                                 strokes = radicalsData.strokes,
                                 radicalDetails = it,
-                                onRadicalClick = onFuriganaClick
+                                onRadicalClick = onFuriganaClick,
                             )
                         }
-
-                    }
+                    },
                 )
             }
         }
     }
 
     if (LocalOrientation.current == Orientation.Portrait) {
-
         LazyColumn(
             state = listState,
-            modifier = Modifier.trackList(listSpacerState)
+            modifier = Modifier.trackList(listSpacerState),
         ) {
-
             letterHeading(letterData)
 
             infoScreenExpandableVocabSection(
@@ -130,61 +125,54 @@ fun LetterInfoUI(
                 paginateable = vocab,
                 onWordClick = onWordClick,
                 onFuriganaClick = onFuriganaClick,
-                addWordToVocabDeckClick = { wordToAddToDeck = it }
+                addWordToVocabDeckClick = { wordToAddToDeck = it },
             )
 
             infoScreenExpandableSentenceSection(
                 expanded = sentencesExpanded,
                 paginateable = sentences,
-                onFuriganaClick = onFuriganaClick
+                onFuriganaClick = onFuriganaClick,
             )
 
-            listSpacerState.ExtraSpacer(this)
-
+            listSpacerState.extraSpacer(this)
         }
     } else {
-
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .trackList(listSpacerState)
+                .trackList(listSpacerState),
         ) {
-
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
+                    .fillMaxHeight(),
             ) {
                 letterHeading(letterData)
-                listSpacerState.ExtraSpacer(this)
+                listSpacerState.extraSpacer(this)
             }
 
             LazyColumn(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxHeight()
+                    .fillMaxHeight(),
             ) {
-
                 infoScreenExpandableVocabSection(
                     expanded = vocabExpanded,
                     paginateable = vocab,
                     onWordClick = onWordClick,
                     onFuriganaClick = onFuriganaClick,
-                    addWordToVocabDeckClick = { wordToAddToDeck = it }
+                    addWordToVocabDeckClick = { wordToAddToDeck = it },
                 )
 
                 infoScreenExpandableSentenceSection(
                     expanded = sentencesExpanded,
                     paginateable = sentences,
-                    onFuriganaClick = onFuriganaClick
+                    onFuriganaClick = onFuriganaClick,
                 )
 
-                listSpacerState.ExtraSpacer(this)
-
+                listSpacerState.extraSpacer(this)
             }
         }
-
     }
-
 }

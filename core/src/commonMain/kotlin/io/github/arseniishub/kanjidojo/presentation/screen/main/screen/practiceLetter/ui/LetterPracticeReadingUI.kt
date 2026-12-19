@@ -54,83 +54,76 @@ fun LetterPracticeReadingUI(
     reviewState: LetterPracticeReviewState.Reading,
     onNextClick: (PracticeAnswer) -> Unit,
     speakKana: (KanaReading) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
 ) {
-
     var wordToAddToVocabDeck by remember { mutableStateOf<JapaneseWord?>(null) }
     wordToAddToVocabDeck?.let {
         SaveWordDialog(
             word = it,
-            onDismissRequest = { wordToAddToVocabDeck = null }
+            onDismissRequest = { wordToAddToVocabDeck = null },
         )
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         val listState = rememberSaveable(
             reviewState.itemData.character,
-            saver = LazyListState.Saver
+            saver = LazyListState.Saver,
         ) { LazyListState(0) }
 
         val examples = reviewState.itemData.examples.collectAsState()
 
         PaginationLoadLaunchedEffect(
             listState = listState,
-            prefetchDistance = LetterPracticeScreenContract.EXAMPLES_PRELOAD_DISTANCE
+            prefetchDistance = LetterPracticeScreenContract.EXAMPLES_PRELOAD_DISTANCE,
         ) { examples.loadMore() }
 
         if (LocalOrientation.current == Orientation.Portrait) {
-
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                state = listState
+                state = listState,
             ) {
                 item {
                     LetterPracticeReadingInfoSection(
                         state = reviewState,
                         speakKana = speakKana,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                     )
                 }
                 addWordItems(
                     examples = examples,
                     revealed = reviewState.revealed,
                     onWordClick = onWordClick,
-                    addWordToDeck = { wordToAddToVocabDeck = it }
+                    addWordToDeck = { wordToAddToVocabDeck = it },
                 )
             }
         } else {
-
             Row(
-                modifier = Modifier.fillMaxWidth().weight(1f)
+                modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
-
                 LetterPracticeReadingInfoSection(
                     state = reviewState,
                     speakKana = speakKana,
                     modifier = Modifier.weight(1f)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp)
-                        .padding(bottom = 20.dp)
+                        .padding(bottom = 20.dp),
                 )
 
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    state = listState
+                    state = listState,
                 ) {
                     addWordItems(
                         examples = examples,
                         revealed = reviewState.revealed,
-                        onWordClick = onWordClick
+                        onWordClick = onWordClick,
                     ) { wordToAddToVocabDeck = it }
                 }
-
             }
-
         }
 
         FlashcardPracticeAnswerButtonsRow(
@@ -139,31 +132,24 @@ fun LetterPracticeReadingUI(
             onRevealAnswerClick = { reviewState.revealed.value = true },
             onAnswerClick = onNextClick,
         )
-
     }
-
-
 }
-
 
 @OptIn(ExperimentalFoundationApi::class)
 private fun LazyListScope.addWordItems(
     examples: PaginateableState<LetterPracticeExampleWord>,
     revealed: MutableState<Boolean>,
     onWordClick: (JapaneseWord) -> Unit,
-    addWordToDeck: (JapaneseWord) -> Unit
+    addWordToDeck: (JapaneseWord) -> Unit,
 ) {
-
     stickyHeader {
-
         Text(
             text = resolveString { letterPractice.headerWordsMessage(examples.total) },
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 20.dp, vertical = 8.dp)
+                .padding(horizontal = 20.dp, vertical = 8.dp),
         )
-
     }
 
     itemsIndexed(examples.list) { index, word ->
@@ -171,41 +157,39 @@ private fun LazyListScope.addWordItems(
             index = index,
             headline = { VocabExampleHeader(word, revealed.value) },
             onClick = { onWordClick(word.word) }.takeIf { revealed.value },
-            addWordToVocabDeckClick = { addWordToDeck(word.word) }.takeIf { revealed.value }
+            addWordToVocabDeckClick = { addWordToDeck(word.word) }.takeIf { revealed.value },
         )
     }
 
-    if (examples.canLoadMore) item {
-        TinyCircularProgressBar(
-            strokeWidth = Dimens.SpacingTiny,
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentWidth()
-                .padding(vertical = Dimens.SpacingMid)
-                .size(Dimens.IconSmall)
-        )
+    if (examples.canLoadMore) {
+        item {
+            TinyCircularProgressBar(
+                strokeWidth = Dimens.SpacingTiny,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentWidth()
+                    .padding(vertical = Dimens.SpacingMid)
+                    .size(Dimens.IconSmall),
+            )
+        }
     }
 
     item { Spacer(modifier = Modifier.height(20.dp)) }
-
 }
 
 @Composable
-private fun VocabExampleHeader(
-    word: LetterPracticeExampleWord,
-    revealed: Boolean
-) {
+private fun VocabExampleHeader(word: LetterPracticeExampleWord, revealed: Boolean) {
     when {
         revealed && word.romaji != null -> {
             Text(
-                text = formattedVocabDefinition(word.romaji, word.word.combinedGlossary())
+                text = formattedVocabDefinition(word.romaji, word.word.combinedGlossary()),
             )
         }
 
         revealed && word.romaji == null -> {
             FuriganaWordHeadline(
                 reading = word.word.reading,
-                glossary = word.word.combinedGlossary()
+                glossary = word.word.combinedGlossary(),
             )
         }
 

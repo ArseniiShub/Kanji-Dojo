@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.suspendedProperty
 
-
 interface SuspendedPropertyCreatorScope {
 
     fun <ExposedType, BackingType> createProperty(
@@ -9,9 +8,8 @@ interface SuspendedPropertyCreatorScope {
         enableBackup: Boolean = true,
         saveInitialValue: Boolean = false,
         affectSync: Boolean = false,
-        initialValue: () -> ExposedType
+        initialValue: () -> ExposedType,
     ): SuspendedProperty<ExposedType>
-
 
     fun <ExposedType, BackingType> createNullableProperty(
         type: SuspendedPropertyType<ExposedType, BackingType>,
@@ -19,7 +17,6 @@ interface SuspendedPropertyCreatorScope {
         enableBackup: Boolean = true,
         saveInitialValue: Boolean = false,
         affectSync: Boolean = false,
-        initialValue: () -> ExposedType?
+        initialValue: () -> ExposedType?,
     ): SuspendedProperty<ExposedType?>
-
 }

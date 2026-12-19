@@ -16,6 +16,7 @@ pluginManagement {
         id("com.android.kotlin.multiplatform.library") version agpVersion
         id("org.jetbrains.compose") version "1.13.0"
         id("app.cash.sqldelight") version "2.4.1"
+        id("dev.detekt") version "2.0.0-alpha.8"
         id("com.mikepenz.aboutlibraries.plugin") version "15.3.0"
         id("com.mikepenz.aboutlibraries.plugin.android") version "15.3.0"
     }

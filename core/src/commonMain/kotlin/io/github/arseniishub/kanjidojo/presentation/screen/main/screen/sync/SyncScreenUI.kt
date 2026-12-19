@@ -37,8 +37,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.time.Instant
-import kotlinx.datetime.format
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.format
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
@@ -63,6 +61,8 @@ import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorSchem
 import io.github.arseniishub.kanjidojo.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import io.github.arseniishub.kanjidojo.presentation.common.ui.FancyLoading
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
+import kotlinx.datetime.format
+import kotlin.time.Instant
 
 @Composable
 fun SyncScreenUI(
@@ -73,7 +73,6 @@ fun SyncScreenUI(
     onConnectDrive: () -> Unit,
     onDisconnectDrive: () -> Unit,
 ) {
-
     val strings = resolveString { this.sync }
 
     ScreenContainer(
@@ -83,7 +82,6 @@ fun SyncScreenUI(
         guide = { screenState ->
 
             ScrollableScreenContainer {
-
                 Text(
                     text = strings.guideMessage,
                     textAlign = TextAlign.Center,
@@ -91,7 +89,7 @@ fun SyncScreenUI(
                         .fillMaxWidth()
                         .padding(top = 20.dp)
                         .padding(horizontal = 20.dp)
-                        .padding(bottom = 16.dp)
+                        .padding(bottom = 16.dp),
                 )
 
                 Text(
@@ -102,65 +100,60 @@ fun SyncScreenUI(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .padding(bottom = 16.dp)
+                        .padding(bottom = 16.dp),
                 )
 
                 if (screenState.connectionError != null) {
                     ConnectionErrorListItem(
                         title = strings.connectionErrorTitle,
-                        message = screenState.connectionError
+                        message = screenState.connectionError,
                     )
                     Spacer(Modifier.height(16.dp))
                 }
 
                 InvertedButton(
                     onClick = onConnectDrive,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(strings.connectButton)
                 }
-
             }
-
         },
         syncEnabled = { screenState ->
             ScrollableScreenContainer {
-
                 val syncState = screenState.syncState.collectAsState().value
                 SyncStatusListItem(
                     syncState = syncState,
-                    onRefresh = refresh
+                    onRefresh = refresh,
                 )
 
                 if (syncState is SyncState.Error.Api) {
                     SyncErrorListItem(
                         issue = syncState.issue,
-                        onConnectDrive = onConnectDrive
+                        onConnectDrive = onConnectDrive,
                     )
                 }
 
                 ConnectedListItem(
-                    onDisconnect = onDisconnectDrive
+                    onDisconnect = onDisconnectDrive,
                 )
 
                 LocalSyncDataListItem(
-                    localData = screenState.localDataState.collectAsState().value
+                    localData = screenState.localDataState.collectAsState().value,
                 )
 
                 Spacer(Modifier.weight(1f))
 
                 InvertedButton(
                     onClick = sync,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(strings.syncButton)
                     Icon(Icons.Default.Sync, null)
                 }
-
             }
-        }
+        },
     )
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -170,9 +163,8 @@ private fun ScreenContainer(
     onUpClick: () -> Unit,
     loading: @Composable () -> Unit,
     guide: @Composable (screenState: ScreenState.Guide) -> Unit,
-    syncEnabled: @Composable (screenState: ScreenState.SyncEnabled) -> Unit
+    syncEnabled: @Composable (screenState: ScreenState.SyncEnabled) -> Unit,
 ) {
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -181,15 +173,15 @@ private fun ScreenContainer(
                     IconButton(onUpClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
 
         AnimatedContent(
             targetState = state.value,
             modifier = Modifier.padding(paddingValues).padding(horizontal = 20.dp),
-            transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec()
+            transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
         ) { screenState ->
 
             when (screenState) {
@@ -197,31 +189,23 @@ private fun ScreenContainer(
                 is ScreenState.Guide -> guide(screenState)
                 is ScreenState.SyncEnabled -> syncEnabled(screenState)
             }
-
         }
-
     }
-
 }
 
 @Composable
-private fun ConnectionErrorListItem(
-    title: String,
-    message: String
-) {
+private fun ConnectionErrorListItem(title: String, message: String) {
     ListItem(
         leadingContent = { Icon(Icons.Default.Error, null) },
         content = { Text(title) },
         supportingContent = { Text(message) },
         colors = ListItemDefaults.errorColors(),
-        modifier = Modifier.clip(MaterialTheme.shapes.medium)
+        modifier = Modifier.clip(MaterialTheme.shapes.medium),
     )
 }
 
 @Composable
-private fun ConnectedListItem(
-    onDisconnect: () -> Unit
-) {
+private fun ConnectedListItem(onDisconnect: () -> Unit) {
     val strings = resolveString { sync }
 
     ListItem(
@@ -231,7 +215,7 @@ private fun ConnectedListItem(
                 ExtraIcons.SyncCloud,
                 null,
                 tint = MaterialTheme.extraColorScheme.success,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(32.dp),
             )
         },
         content = { Text(strings.connectedTitle) },
@@ -239,16 +223,12 @@ private fun ConnectedListItem(
             TextButton(onClick = onDisconnect) {
                 Text(strings.disconnectButton)
             }
-        }
+        },
     )
 }
 
 @Composable
-private fun SyncStatusListItem(
-    syncState: SyncState,
-    onRefresh: () -> Unit,
-) {
-
+private fun SyncStatusListItem(syncState: SyncState, onRefresh: () -> Unit) {
     val strings = resolveString { sync }
     val statusMessage: String
     val statusIcon: ImageVector
@@ -315,23 +295,20 @@ private fun SyncStatusListItem(
                 enabled = when (syncState) {
                     SyncState.Refreshing,
                     SyncState.Uploading,
-                    SyncState.Downloading -> false
+                    SyncState.Downloading,
+                    -> false
 
                     else -> true
-                }
+                },
             ) {
                 Icon(Icons.Default.Refresh, strings.statusRefreshButton)
             }
-        }
+        },
     )
 }
 
-
 @Composable
-private fun SyncErrorListItem(
-    issue: ApiRequestIssue,
-    onConnectDrive: () -> Unit
-) {
+private fun SyncErrorListItem(issue: ApiRequestIssue, onConnectDrive: () -> Unit) {
     val strings = resolveString { sync }
 
     val title: String
@@ -373,16 +350,12 @@ private fun SyncErrorListItem(
         colors = ListItemDefaults.errorColors(),
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick)
+            .clickable(onClick),
     )
-
 }
 
 @Composable
-private fun LocalSyncDataListItem(
-    localData: PreferencesSyncDataInfo
-) {
-
+private fun LocalSyncDataListItem(localData: PreferencesSyncDataInfo) {
     val strings = resolveString { sync }
 
     ListItem(
@@ -390,13 +363,11 @@ private fun LocalSyncDataListItem(
         leadingContent = { Icon(Icons.Default.SdStorage, null, modifier = Modifier.size(32.dp)) },
         content = { Text(strings.localDataTitle) },
         supportingContent = {
-
             Column {
-
                 Text(
                     text = strings.localDataIdTemplate.format(localData.dataId),
                     overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
+                    maxLines = 1,
                 )
 
                 val formattedTimestamp = localData.dataTimestamp
@@ -406,10 +377,9 @@ private fun LocalSyncDataListItem(
                     ?: "-"
 
                 Text(
-                    text = strings.localDataTimestampTemplate.format(formattedTimestamp)
+                    text = strings.localDataTimestampTemplate.format(formattedTimestamp),
                 )
-
             }
-        }
+        },
     )
 }

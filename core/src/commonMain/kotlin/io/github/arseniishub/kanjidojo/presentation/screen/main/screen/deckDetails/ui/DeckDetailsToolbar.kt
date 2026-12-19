@@ -42,13 +42,12 @@ fun DeckDetailsToolbar(
     onVisibilityButtonClick: () -> Unit,
     editButtonClick: () -> Unit,
 ) {
-
     TopAppBar(
         title = { ToolbarTitle(state) },
         navigationIcon = {
             NavigationIcon(
                 state = state,
-                upButtonClick = upButtonClick
+                upButtonClick = upButtonClick,
             )
         },
         actions = {
@@ -56,18 +55,14 @@ fun DeckDetailsToolbar(
                 state = state,
                 shareButtonClick = shareButtonClick,
                 onVisibilityButtonClick = onVisibilityButtonClick,
-                editButtonClick = editButtonClick
+                editButtonClick = editButtonClick,
             )
-        }
+        },
     )
-
 }
 
 @Composable
-fun NavigationIcon(
-    state: State<ScreenState>,
-    upButtonClick: () -> Unit
-) {
+fun NavigationIcon(state: State<ScreenState>, upButtonClick: () -> Unit) {
     val loadedState = remember {
         derivedStateOf { state.value.let { it as? ScreenState.Loaded } }
     }.value
@@ -75,7 +70,7 @@ fun NavigationIcon(
     when {
         loadedState != null && loadedState.isSelectionModeEnabled.value -> {
             IconButton(
-                onClick = { loadedState.isSelectionModeEnabled.value = false }
+                onClick = { loadedState.isSelectionModeEnabled.value = false },
             ) {
                 Icon(Icons.Default.Close, null)
             }
@@ -83,7 +78,7 @@ fun NavigationIcon(
 
         else -> {
             IconButton(
-                onClick = upButtonClick
+                onClick = upButtonClick,
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
             }
@@ -106,7 +101,7 @@ private fun ToolbarTitle(state: State<ScreenState>) {
                     if (loadedState.isSelectionModeEnabled.value) {
                         ToolbarTitleData.Selection(
                             count = loadedState.visibleDataState.value
-                                .items.count { it.selected.value }
+                                .items.count { it.selected.value },
                         )
                     } else {
                         ToolbarTitleData.Default(loadedState.title)
@@ -118,6 +113,7 @@ private fun ToolbarTitle(state: State<ScreenState>) {
 
     when (val data = toolbarTitleData) {
         ToolbarTitleData.Loading -> {}
+
         is ToolbarTitleData.Default -> {
             Text(text = data.title)
         }
@@ -129,10 +125,7 @@ private fun ToolbarTitle(state: State<ScreenState>) {
 }
 
 private sealed interface DisplayingToolbarActions {
-    data class Default(
-        val showVisibilityButton: Boolean,
-        val sharableDeckData: String?
-    ) : DisplayingToolbarActions
+    data class Default(val showVisibilityButton: Boolean, val sharableDeckData: String?) : DisplayingToolbarActions
 
     object Nothing : DisplayingToolbarActions
     data class Selection(val items: List<DeckDetailsListItem>) : DisplayingToolbarActions
@@ -145,7 +138,6 @@ private fun ToolbarActions(
     onVisibilityButtonClick: () -> Unit,
     editButtonClick: () -> Unit,
 ) {
-
     val selectableDataState: DisplayingToolbarActions by remember {
         derivedStateOf {
             val loadedState = state.value.let { it as? ScreenState.Loaded }
@@ -153,13 +145,13 @@ private fun ToolbarActions(
                 loadedState?.isSelectionModeEnabled?.value
             ) {
                 true -> DisplayingToolbarActions.Selection(
-                    items = loadedState.visibleDataState.value.items
+                    items = loadedState.visibleDataState.value.items,
                 )
 
                 false -> DisplayingToolbarActions.Default(
                     showVisibilityButton = loadedState is ScreenState.Loaded.Letters,
                     sharableDeckData = loadedState.let { it as? ScreenState.Loaded.Letters }
-                        ?.sharableDeckData
+                        ?.sharableDeckData,
                 )
 
                 null -> DisplayingToolbarActions.Nothing
@@ -171,7 +163,7 @@ private fun ToolbarActions(
         targetState = selectableDataState,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
         contentAlignment = Alignment.CenterEnd,
-        modifier = Modifier
+        modifier = Modifier,
     ) {
         Row {
             when (it) {
@@ -182,20 +174,20 @@ private fun ToolbarActions(
                 is DisplayingToolbarActions.Default -> {
                     if (it.sharableDeckData != null) {
                         IconButton(
-                            onClick = { shareButtonClick(it.sharableDeckData) }
+                            onClick = { shareButtonClick(it.sharableDeckData) },
                         ) {
                             Icon(Icons.Default.Share, null)
                         }
                     }
                     if (it.showVisibilityButton) {
                         IconButton(
-                            onClick = onVisibilityButtonClick
+                            onClick = onVisibilityButtonClick,
                         ) {
                             Icon(Icons.Default.Visibility, null)
                         }
                     }
                     IconButton(
-                        onClick = editButtonClick
+                        onClick = editButtonClick,
                     ) {
                         Icon(Icons.Default.Edit, null)
                     }
@@ -203,12 +195,12 @@ private fun ToolbarActions(
 
                 is DisplayingToolbarActions.Selection -> {
                     IconButton(
-                        onClick = { it.items.forEach { it.selected.value = false } }
+                        onClick = { it.items.forEach { it.selected.value = false } },
                     ) {
                         Icon(ExtraIcons.DeselectAll, null)
                     }
                     IconButton(
-                        onClick = { it.items.forEach { it.selected.value = true } }
+                        onClick = { it.items.forEach { it.selected.value = true } },
                     ) {
                         Icon(ExtraIcons.SelectAll, null)
                     }

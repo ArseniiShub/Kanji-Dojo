@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.koin.compose.currentKoinScope
@@ -14,23 +15,18 @@ import org.koin.core.parameter.emptyParametersHolder
 import org.koin.core.parameter.parametersOf
 import org.koin.core.qualifier.Qualifier
 import org.koin.core.scope.Scope
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 
 @Composable
 actual inline fun <reified T> platformGetMultiplatformViewModel(args: Array<out Any>): T {
-    /***
-     * Using custom coroutine scope instead of remember one since it can leave composition when
-     * navigating so view model will have canceled scope after returning to the screen
-     */
+    // Using custom coroutine scope instead of remember one since it can leave composition when
+    // navigating so view model will have canceled scope after returning to the screen
     return saveableKoinInject<T> {
         val scope = CoroutineScope(Dispatchers.Unconfined)
         parametersOf(scope, *args)
     }
 }
 
-actual inline fun <reified T> Module.platformMultiplatformViewModel(
-    crossinline scope: Definition<T>
-) {
+actual inline fun <reified T> Module.platformMultiplatformViewModel(crossinline scope: Definition<T>) {
     factory { scope(it) }
 }
 

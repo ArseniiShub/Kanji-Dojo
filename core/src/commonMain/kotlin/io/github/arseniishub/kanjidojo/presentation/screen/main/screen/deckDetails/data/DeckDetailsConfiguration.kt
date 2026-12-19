@@ -8,7 +8,6 @@ import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeT
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
 
-
 sealed interface DeckDetailsConfiguration {
 
     data class LetterDeckConfiguration(
@@ -22,16 +21,11 @@ sealed interface DeckDetailsConfiguration {
 
     data class VocabDeckConfiguration(
         val practiceType: ScreenVocabPracticeType,
-        val filterConfiguration: FilterConfiguration
+        val filterConfiguration: FilterConfiguration,
     ) : DeckDetailsConfiguration
-
 }
 
-data class FilterConfiguration(
-    val showNew: Boolean,
-    val showDue: Boolean,
-    val showDone: Boolean,
-)
+data class FilterConfiguration(val showNew: Boolean, val showDue: Boolean, val showDone: Boolean)
 
 enum class LettersSortOption(
     val titleResolver: StringResolveScope<String>,
@@ -41,30 +35,29 @@ enum class LettersSortOption(
     ADD_ORDER(
         titleResolver = { deckDetails.sortDialog.sortOptionAddOrder },
         hintResolver = { deckDetails.sortDialog.sortOptionAddOrderHint },
-        preferencesType = PreferencesLetterSortOption.AddOrder
+        preferencesType = PreferencesLetterSortOption.AddOrder,
     ),
     FREQUENCY(
         titleResolver = { deckDetails.sortDialog.sortOptionFrequency },
         hintResolver = { deckDetails.sortDialog.sortOptionFrequencyHint },
-        preferencesType = PreferencesLetterSortOption.Frequency
+        preferencesType = PreferencesLetterSortOption.Frequency,
     ),
     NAME(
         titleResolver = { deckDetails.sortDialog.sortOptionName },
         hintResolver = { deckDetails.sortDialog.sortOptionNameHint },
-        preferencesType = PreferencesLetterSortOption.Name
+        preferencesType = PreferencesLetterSortOption.Name,
     ),
     REVIEW_TIME(
         titleResolver = { deckDetails.sortDialog.sortOptionReviewTime },
         hintResolver = { deckDetails.sortDialog.sortOptionReviewTimeHint },
-        preferencesType = PreferencesLetterSortOption.ReviewTime
-    );
+        preferencesType = PreferencesLetterSortOption.ReviewTime,
+    ),
+    ;
 
     val imageVector = Icons.AutoMirrored.Filled.ArrowForward
 }
 
-fun PreferencesLetterSortOption.toScreenType() =
-    LettersSortOption.values().find { it.preferencesType == this }!!
-
+fun PreferencesLetterSortOption.toScreenType() = LettersSortOption.values().find { it.preferencesType == this }!!
 
 enum class DeckDetailsLayout(
     val titleResolver: StringResolveScope<String>,
@@ -72,12 +65,12 @@ enum class DeckDetailsLayout(
 ) {
     SingleCharacter(
         titleResolver = { deckDetails.layoutDialog.singleCharacterOptionLabel },
-        correspondingRepoType = PreferencesDeckDetailsLetterLayout.Character
+        correspondingRepoType = PreferencesDeckDetailsLetterLayout.Character,
     ),
     Groups(
         titleResolver = { deckDetails.layoutDialog.groupsOptionLabel },
-        correspondingRepoType = PreferencesDeckDetailsLetterLayout.Groups
-    )
+        correspondingRepoType = PreferencesDeckDetailsLetterLayout.Groups,
+    ),
 }
 
 fun PreferencesDeckDetailsLetterLayout.toScreenType() = DeckDetailsLayout.values()

@@ -3,17 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
 import io.github.arseniishub.kanjidojo.core.tts.KanaTtsManager
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeAnswer
@@ -27,7 +16,17 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase.GetLetterPracticeQueueDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase.GetLetterPracticeReviewStateUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase.UpdateLetterPracticeConfigurationUseCase
-
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
 
 class LetterPracticeViewModel(
     private val viewModelScope: CoroutineScope,
@@ -36,7 +35,7 @@ class LetterPracticeViewModel(
     private val getQueueDataUseCase: GetLetterPracticeQueueDataUseCase,
     private val practiceQueue: LetterPracticeQueue,
     private val getReviewStateUseCase: GetLetterPracticeReviewStateUseCase,
-    private val kanaTtsManager: KanaTtsManager
+    private val kanaTtsManager: KanaTtsManager,
 ) : LetterPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: LetterPracticeScreenConfiguration
@@ -50,7 +49,7 @@ class LetterPracticeViewModel(
 
         viewModelScope.launch {
             _state.value = ScreenState.Configuring(
-                configuration = getConfigurationUseCase(configuration)
+                configuration = getConfigurationUseCase(configuration),
             )
         }
     }
@@ -60,11 +59,10 @@ class LetterPracticeViewModel(
         _state.value = ScreenState.Loading
 
         viewModelScope.launch {
-
             updateConfigurationUseCase(configurationState.configuration)
 
             practiceQueue.initialize(
-                items = getQueueDataUseCase(configurationState.configuration)
+                items = getQueueDataUseCase(configurationState.configuration),
             )
 
             practiceQueue.state
@@ -104,12 +102,10 @@ class LetterPracticeViewModel(
         practiceQueue.immediateFinish()
     }
 
-    private fun LetterPracticeQueueState.Review.toScreenState(): ScreenState.Review {
-        return ScreenState.Review(
-            practiceProgress = progress,
-            reviewState = getReviewStateUseCase(this)
-        )
-    }
+    private fun LetterPracticeQueueState.Review.toScreenState(): ScreenState.Review = ScreenState.Review(
+        practiceProgress = progress,
+        reviewState = getReviewStateUseCase(this),
+    )
 
     private fun LetterPracticeQueueState.Summary.toScreenState(): ScreenState.Summary {
         val accuracy: Float? = items.filterIsInstance<LetterPracticeSummaryItem.Writing>()
@@ -124,26 +120,23 @@ class LetterPracticeViewModel(
         return ScreenState.Summary(
             duration = duration,
             accuracy = accuracy,
-            items = items
+            items = items,
         )
     }
 
     private fun ScreenState.Review.kanaAutoReadFlow(): Flow<KanaReading> = callbackFlow {
         when {
             reviewState is LetterPracticeReviewState.Reading &&
-                    reviewState.itemData is LetterPracticeItemData.KanaReadingData -> {
-
+                reviewState.itemData is LetterPracticeItemData.KanaReadingData -> {
                 snapshotFlow { reviewState.revealed.value }
                     .filter { it && reviewState.layout.kanaAutoPlay.value }
                     .take(1)
                     .onEach { send(reviewState.itemData.reading) }
                     .collect()
-
             }
 
             reviewState is LetterPracticeReviewState.Writing &&
-                    reviewState.itemData is LetterPracticeItemData.KanaWritingData -> {
-
+                reviewState.itemData is LetterPracticeItemData.KanaWritingData -> {
                 // Plays when writer state is switched (study/review)
                 snapshotFlow { reviewState.writerState.value }
                     .filter { reviewState.layout.kanaAutoPlay.value }
@@ -152,10 +145,8 @@ class LetterPracticeViewModel(
                         send(reviewState.itemData.reading)
                     }
                     .collect()
-
             }
         }
         awaitClose()
     }
-
 }

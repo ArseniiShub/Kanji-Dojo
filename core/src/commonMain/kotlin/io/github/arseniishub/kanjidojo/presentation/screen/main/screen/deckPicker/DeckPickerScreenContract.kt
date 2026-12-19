@@ -1,8 +1,8 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker
 
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerCategory
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
+import kotlinx.coroutines.flow.StateFlow
 
 interface DeckPickerScreenContract {
 
@@ -15,11 +15,6 @@ interface DeckPickerScreenContract {
 
         object Loading : ScreenState()
 
-        data class Loaded(
-            val categories: List<DeckPickerCategory>
-        ) : ScreenState()
-
+        data class Loaded(val categories: List<DeckPickerCategory>) : ScreenState()
     }
-
 }
-

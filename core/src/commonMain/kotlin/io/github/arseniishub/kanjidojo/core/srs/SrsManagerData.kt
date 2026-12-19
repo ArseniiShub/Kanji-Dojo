@@ -1,22 +1,21 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
-
+import kotlin.time.Instant
 
 data class SrsDecksData<Deck, PracticeType>(
     val decks: List<Deck>,
     val dailyLimitEnabled: Boolean,
     val dailyLimitConfiguration: DailyLimitConfiguration,
     val dailyProgress: SrsDailyProgress<PracticeType>,
-    val uniqueCardsCount: Int
+    val uniqueCardsCount: Int,
 )
 
 data class SrsDailyProgress<PracticeType>(
     val newReviewed: Int,
     val dueReviewed: Int,
     val leftoversByPracticeTypeMap: Map<PracticeType, DailyLeftover>,
-    val totalLeftover: DailyLeftover
+    val totalLeftover: DailyLeftover,
 )
 
 data class DailyLeftover(val new: Int, val due: Int)
@@ -36,12 +35,10 @@ data class SrsDeckProgress<ItemType>(
     val due: List<ItemType>,
     val new: List<ItemType>,
     val dailyNew: List<ItemType>,
-    val dailyDue: List<ItemType>
+    val dailyDue: List<ItemType>,
 )
 
-class PracticeTypeDeckData<ItemType>(
-    val itemsData: Map<ItemType, SrsCardData>
-)
+class PracticeTypeDeckData<ItemType>(val itemsData: Map<ItemType, SrsCardData>)
 
 data class SrsDeckDescriptor<ItemType, P : PracticeType>(
     val id: Long,
@@ -49,12 +46,10 @@ data class SrsDeckDescriptor<ItemType, P : PracticeType>(
     val position: Int,
     val lastReview: Instant?,
     val items: List<ItemType>,
-    val itemsData: Map<P, PracticeTypeDeckData<ItemType>>
+    val itemsData: Map<P, PracticeTypeDeckData<ItemType>>,
 )
 
-class DeckSortConfiguration(
-    val sortByReviewDate: Boolean
-)
+class DeckSortConfiguration(val sortByReviewDate: Boolean)
 
 data class SrsCardData(
     val key: SrsCardKey,
@@ -66,7 +61,7 @@ data class SrsCardData(
     val firstReviewSrsDate: LocalDate?,
     val lastReview: Instant?,
     val lastReviewSrsDate: LocalDate?,
-    val expectedReviewDate: LocalDate?
+    val expectedReviewDate: LocalDate?,
 )
 
 sealed interface DeckLimit {
@@ -80,20 +75,11 @@ sealed interface DeckLimit {
 
     sealed interface EnabledDeckLimit : DeckLimit
 
-    data class Combined(
-        val limit: PracticeLimit,
-        val newDone: Int,
-        val dueDone: Int
-    ) : EnabledDeckLimit {
+    data class Combined(val limit: PracticeLimit, val newDone: Int, val dueDone: Int) : EnabledDeckLimit {
         override fun getLimit(practiceType: PracticeType) = limit
     }
 
-    data class Separate(
-        val limitsMap: Map<out PracticeType, PracticeLimit>
-    ) : EnabledDeckLimit {
-        override fun getLimit(practiceType: PracticeType): PracticeLimit {
-            return limitsMap[practiceType]!!
-        }
+    data class Separate(val limitsMap: Map<out PracticeType, PracticeLimit>) : EnabledDeckLimit {
+        override fun getLimit(practiceType: PracticeType): PracticeLimit = limitsMap[practiceType]!!
     }
-
 }

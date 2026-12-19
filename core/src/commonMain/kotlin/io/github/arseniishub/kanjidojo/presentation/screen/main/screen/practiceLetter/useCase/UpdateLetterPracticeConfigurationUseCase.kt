@@ -8,12 +8,10 @@ interface UpdateLetterPracticeConfigurationUseCase {
 }
 
 class DefaultUpdateLetterPracticeConfigurationUseCase(
-    private val practicePreferences: PreferencesContract.PracticePreferences
+    private val practicePreferences: PreferencesContract.PracticePreferences,
 ) : UpdateLetterPracticeConfigurationUseCase {
 
-    override suspend fun invoke(
-        configuration: LetterPracticeConfiguration
-    ) = practicePreferences.run {
+    override suspend fun invoke(configuration: LetterPracticeConfiguration) = practicePreferences.run {
         shuffle.set(configuration.selectorState.shuffle.value)
         newCardsOrder.set(configuration.selectorState.newCardsOrder.value)
 

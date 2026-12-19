@@ -14,11 +14,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 
 @Composable
 actual fun rememberHomeNavigationState(defaultTab: HomeScreenTab): HomeNavigationState {
@@ -46,7 +46,7 @@ private val HomeScreenTab.route: String
 private class AndroidHomeNavigationState(
     val defaultTab: HomeScreenTab,
     val navHostController: NavHostController,
-    tabState: State<HomeScreenTab>
+    tabState: State<HomeScreenTab>,
 ) : HomeNavigationState {
 
     override val selectedTab: State<HomeScreenTab> = tabState
@@ -61,36 +61,28 @@ private class AndroidHomeNavigationState(
             restoreState = true
         }
     }
-
 }
 
 @Composable
-actual fun HomeNavigationContent(
-    homeNavigationState: HomeNavigationState,
-    mainNavigationState: MainNavigationState
-) {
-
+actual fun HomeNavigationContent(homeNavigationState: HomeNavigationState, mainNavigationState: MainNavigationState) {
     homeNavigationState as AndroidHomeNavigationState
 
     NavHost(
         navController = homeNavigationState.navHostController,
         startDestination = homeNavigationState.defaultTab.route,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         HomeScreenTab.values().forEach { tab ->
             composable(
                 route = tab.route,
                 content = {
                     Box(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         tab.content(mainNavigationState)
                     }
-                }
+                },
             )
         }
-
     }
-
 }

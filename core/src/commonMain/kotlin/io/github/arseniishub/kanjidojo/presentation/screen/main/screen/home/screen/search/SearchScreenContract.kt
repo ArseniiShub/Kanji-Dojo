@@ -8,9 +8,9 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 interface SearchScreenContract {
 
     companion object {
-        const val InitialWordsCount = 50
-        const val LoadMoreWordsCount = 50
-        const val LoadMoreWordsFromEndThreshold = 20
+        const val INITIAL_WORDS_COUNT = 50
+        const val LOAD_MORE_WORDS_COUNT = 50
+        const val LOAD_MORE_WORDS_FROM_END_THRESHOLD = 20
     }
 
     interface ViewModel {
@@ -19,14 +19,13 @@ interface SearchScreenContract {
 
         fun search(input: String)
         fun loadMoreWords()
-
     }
 
     data class ScreenState(
         val isLoading: Boolean,
         val characters: List<String>,
         val words: State<PaginatableJapaneseWordList>,
-        val query: String
+        val query: String,
     )
 
     interface ProcessInputUseCase {
@@ -48,8 +47,7 @@ interface SearchScreenContract {
     interface UpdateEnabledRadicalsUseCase {
         suspend fun update(
             allRadicals: List<RadicalSearchListItem>,
-            selectedRadicals: Set<String>
+            selectedRadicals: Set<String>,
         ): List<RadicalSearchListItem>
     }
-
 }

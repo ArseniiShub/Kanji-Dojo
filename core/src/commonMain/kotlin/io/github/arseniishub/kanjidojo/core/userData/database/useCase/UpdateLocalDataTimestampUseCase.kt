@@ -9,11 +9,10 @@ interface UpdateLocalDataTimestampUseCase {
 
 class DefaultUpdateLocalDataTimestampUseCase(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
 ) : UpdateLocalDataTimestampUseCase {
 
     override suspend fun invoke() {
         appPreferences.localDataTimestamp.set(timeUtils.now())
     }
-
 }

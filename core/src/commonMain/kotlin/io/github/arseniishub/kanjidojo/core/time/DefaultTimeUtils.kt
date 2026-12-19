@@ -1,21 +1,18 @@
 package io.github.arseniishub.kanjidojo.core.time
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
-import kotlinx.datetime.*
 
 object DefaultTimeUtils : TimeUtils {
 
-    override fun getCurrentDate(): LocalDate {
-        return getCurrentTime().date
-    }
+    override fun getCurrentDate(): LocalDate = getCurrentTime().date
 
-    override fun getCurrentTime(): LocalDateTime {
-        return Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-    }
+    override fun getCurrentTime(): LocalDateTime =
+        Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
 
-    override fun now(): Instant {
-        return Clock.System.now()
-    }
-
+    override fun now(): Instant = Clock.System.now()
 }

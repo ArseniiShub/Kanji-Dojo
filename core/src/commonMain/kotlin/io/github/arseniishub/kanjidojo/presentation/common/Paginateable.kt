@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 
 interface Paginateable<T> {
     val total: Int
@@ -34,7 +34,7 @@ interface Paginateable<T> {
 data class PaginateableState<T>(
     val paginateable: Paginateable<T>,
     val listState: State<List<T>>,
-    private val canLoadMoreState: State<Boolean>
+    private val canLoadMoreState: State<Boolean>,
 ) {
 
     val total = paginateable.total
@@ -42,7 +42,6 @@ data class PaginateableState<T>(
     val canLoadMore: Boolean by canLoadMoreState
 
     fun loadMore() = paginateable.loadMore()
-
 }
 
 @Composable
@@ -53,11 +52,7 @@ fun <T> Paginateable<T>.collectAsState(): PaginateableState<T> {
 }
 
 @Composable
-fun PaginationLoadLaunchedEffect(
-    listState: LazyListState,
-    prefetchDistance: Int = 50,
-    loadMore: () -> Unit
-) {
+fun PaginationLoadLaunchedEffect(listState: LazyListState, prefetchDistance: Int = 50, loadMore: () -> Unit) {
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo }
             .map { it.isNearListEnd(prefetchDistance) }
@@ -70,7 +65,7 @@ fun PaginationLoadLaunchedEffect(
 fun PaginationLoadLaunchedEffect(
     listState: LazyListState,
     prefetchDistance: Int = 50,
-    paginateableState: PaginateableState<out Any>
+    paginateableState: PaginateableState<out Any>,
 ) {
     LaunchedEffect(paginateableState) {
         Logger.d("starting listening for load more for - ${paginateableState.list.firstOrNull()}")
@@ -85,9 +80,8 @@ fun PaginationLoadLaunchedEffect(
 fun PaginationLoadLaunchedEffect(
     listState: LazyListState,
     prefetchDistance: Int = 50,
-    paginateableToExpandedStateList: List<Pair<Paginateable<*>, State<Boolean>>>
+    paginateableToExpandedStateList: List<Pair<Paginateable<*>, State<Boolean>>>,
 ) {
-
     PaginationLoadLaunchedEffect(
         listState = listState,
         prefetchDistance = prefetchDistance,
@@ -99,9 +93,8 @@ fun PaginationLoadLaunchedEffect(
                 ?.first
 
             loadMoreTargetData?.loadMore()
-        }
+        },
     )
-
 }
 
 suspend fun <T> paginateable(
@@ -109,9 +102,8 @@ suspend fun <T> paginateable(
     limit: Int,
     initial: List<T> = emptyList<T>(),
     loadMoreImmediately: Boolean = false,
-    load: suspend (offset: Int) -> List<T>
+    load: suspend (offset: Int) -> List<T>,
 ): Paginateable<T> {
-
     var offset = 0
     val loadMoreRequestsChannel = Channel<Unit>(onBufferOverflow = BufferOverflow.DROP_LATEST)
 
@@ -149,7 +141,5 @@ suspend fun <T> paginateable(
         override fun loadMore() {
             coroutineScope.launch { loadMoreRequestsChannel.send(Unit) }
         }
-
     }
-
 }

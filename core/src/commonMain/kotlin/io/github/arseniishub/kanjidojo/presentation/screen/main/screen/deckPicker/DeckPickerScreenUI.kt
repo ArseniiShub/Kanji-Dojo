@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -47,7 +46,6 @@ import androidx.compose.ui.unit.sp
 import io.github.arseniishub.kanjidojo.core.appData.WordClassification
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
 import io.github.arseniishub.kanjidojo.presentation.common.clickable
-
 import io.github.arseniishub.kanjidojo.presentation.common.jsonSaver
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreenContract.ScreenState
@@ -67,9 +65,8 @@ fun DeckPickerScreenUI(
     onUpButtonClick: () -> Unit,
     createEmpty: () -> Unit,
     onLetterDeckClick: (classification: CharacterClassification, title: String) -> Unit,
-    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit
+    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit,
 ) {
-
     Scaffold(
         topBar = {
             TopAppBar(
@@ -78,36 +75,33 @@ fun DeckPickerScreenUI(
                     IconButton(onClick = onUpButtonClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = null
+                            contentDescription = null,
                         )
                     }
-                }
+                },
             )
-        }
+        },
     ) {
-
         AnimatedContent(
             targetState = state.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             modifier = Modifier
                 .fillMaxSize()
-                .padding(it)
+                .padding(it),
         ) { screenState ->
 
             when (screenState) {
                 ScreenState.Loading -> LoadingState()
+
                 is ScreenState.Loaded -> LoadedState(
                     screenState = screenState,
                     createEmpty = createEmpty,
                     onLetterDeckClick = onLetterDeckClick,
-                    onVocabDeckClick = onVocabDeckClick
+                    onVocabDeckClick = onVocabDeckClick,
                 )
             }
-
         }
-
     }
-
 }
 
 @Composable
@@ -115,7 +109,7 @@ private fun LoadingState() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .wrapContentSize()
+            .wrapContentSize(),
     ) {
         CircularProgressIndicator()
     }
@@ -126,9 +120,8 @@ private fun LoadedState(
     screenState: ScreenState.Loaded,
     createEmpty: () -> Unit,
     onLetterDeckClick: (classification: CharacterClassification, title: String) -> Unit,
-    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit
+    onVocabDeckClick: (classification: WordClassification, title: String) -> Unit,
 ) {
-
     val categoryWithIndexMap = screenState.categories.mapIndexed { i, c -> i to c }
     var categoryIndexToExpandedMap by rememberSaveable(stateSaver = jsonSaver()) {
         mutableStateOf(mapOf<Int, Boolean>())
@@ -138,21 +131,20 @@ private fun LoadedState(
         modifier = Modifier.fillMaxSize()
             .wrapContentWidth()
             .widthIn(max = 400.dp)
-            .padding(horizontal = 10.dp)
+            .padding(horizontal = 10.dp),
     ) {
-
         item {
             ListItem(
                 content = {
                     Text(
                         text = resolveString { deckPicker.customDeckButton },
-                        style = listHeadingButtonTextStyle
+                        style = listHeadingButtonTextStyle,
                     )
                 },
                 trailingContent = {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                 },
-                modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(createEmpty)
+                modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(createEmpty),
             )
         }
 
@@ -162,25 +154,24 @@ private fun LoadedState(
 
             val toggleCategoryExpanded = {
                 categoryIndexToExpandedMap = categoryIndexToExpandedMap.plus(
-                    categoryIndex to !isExpanded
+                    categoryIndex to !isExpanded,
                 )
             }
 
             item(
-                key = "$categoryIndex header"
+                key = "$categoryIndex header",
             ) {
                 CategoryHeader(
                     category = category,
                     isExpanded = isExpanded,
                     toggleCategoryExpanded = toggleCategoryExpanded,
-                    modifier = Modifier.animateItem()
+                    modifier = Modifier.animateItem(),
                 )
             }
 
             if (isExpanded) {
-
                 item(
-                    key = "$categoryIndex description"
+                    key = "$categoryIndex description",
                 ) {
                     val description = resolveString(category.description)
                     ListItem(
@@ -189,32 +180,29 @@ private fun LoadedState(
                                 text = description,
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    textAlign = TextAlign.Justify
+                                    textAlign = TextAlign.Justify,
                                 ),
                             )
                         },
-                        modifier = Modifier.animateItem()
+                        modifier = Modifier.animateItem(),
                     )
                 }
 
                 itemsIndexed(
                     items = category.items,
-                    key = { index, _ -> "$categoryIndex $index" }
-                ) { _, it ->
+                    key = { index, _ -> "$categoryIndex $index" },
+                ) { _, deck ->
                     CategoryItem(
-                        deck = it,
+                        deck = deck,
                         onLetterDeckClick = onLetterDeckClick,
                         onVocabDeckClick = onVocabDeckClick,
-                        modifier = Modifier.animateItem()
+                        modifier = Modifier.animateItem(),
                     )
                 }
-
             }
-
         }
 
         item { Spacer(Modifier.height(20.dp)) }
-
     }
 }
 
@@ -223,13 +211,13 @@ private fun CategoryHeader(
     category: DeckPickerCategory,
     isExpanded: Boolean,
     toggleCategoryExpanded: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
     ListItem(
         content = {
             Text(
                 text = resolveString(category.title),
-                style = listHeadingButtonTextStyle
+                style = listHeadingButtonTextStyle,
             )
         },
         trailingContent = {
@@ -240,7 +228,7 @@ private fun CategoryHeader(
             }
             Icon(icon, null)
         },
-        modifier = modifier.clip(MaterialTheme.shapes.large).clickable(toggleCategoryExpanded)
+        modifier = modifier.clip(MaterialTheme.shapes.large).clickable(toggleCategoryExpanded),
     )
 }
 
@@ -249,32 +237,28 @@ private fun CategoryItem(
     deck: DeckPickerDeck,
     onLetterDeckClick: (classification: CharacterClassification, title: String) -> Unit,
     onVocabDeckClick: (classification: WordClassification, title: String) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
-
     val title = resolveString(deck.title)
     ListItem(
         leadingContent = {
             if (deck is LetterDeckPickerDeck) {
-
                 Card(
-                    modifier = Modifier.padding(vertical = 8.dp).size(46.dp)
+                    modifier = Modifier.padding(vertical = 8.dp).size(46.dp),
                 ) {
-
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
+                        contentAlignment = Alignment.Center,
                     ) {
                         Text(text = deck.previewText, fontSize = 30.sp)
                     }
                 }
-
             }
         },
         content = {
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         trailingContent = {
@@ -282,7 +266,7 @@ private fun CategoryItem(
                 Text(
                     text = resolveString { deckPicker.vocabDeckItemWordsCountLabel(deck.wordsCount) },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall
+                    style = MaterialTheme.typography.labelSmall,
                 )
             }
         },
@@ -291,7 +275,6 @@ private fun CategoryItem(
                 is LetterDeckPickerDeck -> onLetterDeckClick(deck.classification, title)
                 is VocabDeckPickerDeck -> onVocabDeckClick(deck.classification, title)
             }
-        }
+        },
     )
-
 }

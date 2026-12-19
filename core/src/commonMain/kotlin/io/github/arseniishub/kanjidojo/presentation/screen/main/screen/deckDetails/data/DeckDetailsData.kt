@@ -2,14 +2,13 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDeta
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.serialization.Serializable
 import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.core.userData.database.SavedVocabCard
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
-
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface DeckDetailsScreenConfiguration {
@@ -21,7 +20,6 @@ sealed interface DeckDetailsScreenConfiguration {
 
     @Serializable
     data class VocabDeck(override val deckId: Long) : DeckDetailsScreenConfiguration
-
 }
 
 sealed interface DeckDetailsData {
@@ -35,31 +33,23 @@ sealed interface DeckDetailsData {
         val sharableDeckData: String,
     ) : DeckDetailsData
 
-    data class VocabDeckData(
-        override val deckTitle: String,
-        override val items: List<DeckDetailsItemData.VocabData>
-    ) : DeckDetailsData
-
+    data class VocabDeckData(override val deckTitle: String, override val items: List<DeckDetailsItemData.VocabData>) :
+        DeckDetailsData
 }
 
 sealed interface DeckDetailsVisibleData {
 
     val items: List<DeckDetailsListItem>
 
-    data class Items(
-        override val items: List<DeckDetailsListItem.Letter>
-    ) : DeckDetailsVisibleData
+    data class Items(override val items: List<DeckDetailsListItem.Letter>) : DeckDetailsVisibleData
 
     data class Groups(
         override val items: List<DeckDetailsListItem.Group>,
         val kanaGroupsMode: Boolean,
-        val selectedItem: MutableState<DeckDetailsListItem.Group?>
+        val selectedItem: MutableState<DeckDetailsListItem.Group?>,
     ) : DeckDetailsVisibleData
 
-    data class Vocab(
-        override val items: List<DeckDetailsListItem.Vocab>
-    ) : DeckDetailsVisibleData
-
+    data class Vocab(override val items: List<DeckDetailsListItem.Vocab>) : DeckDetailsVisibleData
 }
 
 sealed interface DeckDetailsItemData {
@@ -68,7 +58,7 @@ sealed interface DeckDetailsItemData {
         val character: String,
         val positionInPractice: Int,
         val frequency: Int?,
-        val summaryMap: Map<ScreenLetterPracticeType, PracticeItemSummary>
+        val summaryMap: Map<ScreenLetterPracticeType, PracticeItemSummary>,
     ) : DeckDetailsItemData
 
     data class VocabData(
@@ -76,9 +66,8 @@ sealed interface DeckDetailsItemData {
         val meaning: String,
         val card: SavedVocabCard,
         val positionInPractice: Int,
-        val srsStatus: Map<ScreenVocabPracticeType, SrsItemStatus>
+        val srsStatus: Map<ScreenVocabPracticeType, SrsItemStatus>,
     ) : DeckDetailsItemData
-
 }
 
 data class PracticeItemSummary(
@@ -90,10 +79,7 @@ data class PracticeItemSummary(
     val srsItemStatus: SrsItemStatus,
 )
 
-
-data class DeckDetailsListItemKey(
-    val value: String
-)
+data class DeckDetailsListItemKey(val value: String)
 
 sealed interface DeckDetailsListItem {
 
@@ -103,7 +89,7 @@ sealed interface DeckDetailsListItem {
     data class Letter(
         override val key: DeckDetailsListItemKey,
         val data: DeckDetailsItemData.LetterData,
-        val initialSelectionState: Boolean
+        val initialSelectionState: Boolean,
     ) : DeckDetailsListItem {
         override val selected: MutableState<Boolean> = mutableStateOf(initialSelectionState)
     }
@@ -114,7 +100,7 @@ sealed interface DeckDetailsListItem {
         val items: List<DeckDetailsItemData.LetterData>,
         val summary: PracticeGroupSummary,
         val reviewState: SrsItemStatus,
-        val initialSelectionState: Boolean
+        val initialSelectionState: Boolean,
     ) : DeckDetailsListItem {
         override val selected: MutableState<Boolean> = mutableStateOf(initialSelectionState)
     }
@@ -122,11 +108,10 @@ sealed interface DeckDetailsListItem {
     data class Vocab(
         override val key: DeckDetailsListItemKey,
         val data: DeckDetailsItemData.VocabData,
-        val initialSelectionState: Boolean
+        val initialSelectionState: Boolean,
     ) : DeckDetailsListItem {
         override val selected: MutableState<Boolean> = mutableStateOf(initialSelectionState)
     }
-
 }
 
 data class PracticeGroupSummary(

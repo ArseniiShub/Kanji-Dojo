@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.srs.fsrs
 
-import kotlin.time.Instant
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsCardStatus.Learning
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsCardStatus.New
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsCardStatus.Relearning
@@ -12,31 +11,29 @@ import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsReviewRating.Hard
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 interface FsrsScheduler {
     fun newCard(): FsrsCard
     fun schedule(card: FsrsCard, reviewTime: Instant): FsrsAnswers
 }
 
-class DefaultFsrsScheduler(
-    private val fsrsAlgorithm: FsrsAlgorithm,
-) : FsrsScheduler {
+class DefaultFsrsScheduler(private val fsrsAlgorithm: FsrsAlgorithm) : FsrsScheduler {
 
     override fun newCard() = FsrsCard(
         status = New,
         params = FsrsCardParams.New,
         interval = Duration.ZERO,
         lapses = 0,
-        repeats = 0
+        repeats = 0,
     )
 
     override fun schedule(card: FsrsCard, reviewTime: Instant): FsrsAnswers {
-
         fun FsrsCard.nextCard(
             status: FsrsCardStatus,
             rating: FsrsReviewRating,
             overriddenInterval: Duration? = null,
-            incrementLapses: Boolean = false
+            incrementLapses: Boolean = false,
         ): FsrsCard {
             val updatedParams = fsrsAlgorithm.updatedParams(this, rating, reviewTime)
             return FsrsCard(
@@ -44,7 +41,7 @@ class DefaultFsrsScheduler(
                 params = updatedParams,
                 interval = overriddenInterval ?: fsrsAlgorithm.nextInterval(updatedParams),
                 lapses = if (incrementLapses) lapses + 1 else lapses,
-                repeats = repeats + 1
+                repeats = repeats + 1,
             )
         }
 
@@ -62,7 +59,8 @@ class DefaultFsrsScheduler(
             }
 
             Learning,
-            Relearning -> {
+            Relearning,
+            -> {
                 again = card.nextCard(card.status, Again, 5.minutes)
                 hard = card.nextCard(card.status, Hard, 10.minutes)
                 good = card.nextCard(Review, Good)
@@ -92,5 +90,4 @@ class DefaultFsrsScheduler(
 
         return FsrsAnswers(again, hard, good, easy)
     }
-
 }

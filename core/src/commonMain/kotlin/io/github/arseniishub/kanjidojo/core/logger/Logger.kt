@@ -19,16 +19,13 @@ object Logger : KoinComponent {
     fun e(message: String) {
         platformLogError(message)
     }
-
 }
 
 expect fun platformLogMessage(message: String)
 expect fun platformLogMethod()
 expect fun platformLogError(message: String)
 
-data class LoggerConfiguration(
-    val isEnabled: Boolean
-)
+data class LoggerConfiguration(val isEnabled: Boolean)
 
 inline fun <T> runWithTimeLog(variableName: String, block: () -> T): T {
     val value: T

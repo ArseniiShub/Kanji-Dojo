@@ -12,49 +12,41 @@ interface GetDeckPickerCategoriesUseCase {
     suspend operator fun invoke(configuration: DeckPickerScreenConfiguration): List<DeckPickerCategory>
 }
 
-class DefaultGetDeckPickerCategoriesUseCase(
-    private val appDataRepository: AppDataRepository
-) : GetDeckPickerCategoriesUseCase {
+class DefaultGetDeckPickerCategoriesUseCase(private val appDataRepository: AppDataRepository) :
+    GetDeckPickerCategoriesUseCase {
 
-    override suspend fun invoke(
-        configuration: DeckPickerScreenConfiguration
-    ): List<DeckPickerCategory> {
-        return when (configuration) {
+    override suspend fun invoke(configuration: DeckPickerScreenConfiguration): List<DeckPickerCategory> =
+        when (configuration) {
             DeckPickerScreenConfiguration.Letters -> getLetterCategories()
             DeckPickerScreenConfiguration.Vocab -> getVocabCategories()
         }
-    }
 
-    private fun getLetterCategories(): List<DeckPickerCategory> {
-        return DeckPickerLetterCategories
-    }
+    private fun getLetterCategories(): List<DeckPickerCategory> = DeckPickerLetterCategories
 
-    private suspend fun getVocabCategories(): List<DeckPickerCategory> {
-        return listOf(
-            DeckPickerCategory(
-                title = { deckPicker.jltpTitle },
-                description = { deckPicker.jlptDescription(this) },
-                items = WordClassification.JLPT.all.map { jlpt ->
-                    VocabDeckPickerDeck(
-                        title = { deckPicker.jlptItem(jlpt.level) },
-                        classification = jlpt,
-                        wordsCount = appDataRepository.getImportDeckWordsCount(jlpt.dbValue)
-                    )
-                }
-            ),
-            DeckPickerCategory(
-                title = { deckPicker.vocabOtherTitle },
-                description = { deckPicker.vocabOtherDescription },
-                items = WordClassification.Other.all.zip(vocabOtherTitles).map { (clazz, title) ->
-                    VocabDeckPickerDeck(
-                        title = title,
-                        classification = clazz,
-                        wordsCount = appDataRepository.getImportDeckWordsCount(clazz.dbValue)
-                    )
-                }
-            )
-        )
-    }
+    private suspend fun getVocabCategories(): List<DeckPickerCategory> = listOf(
+        DeckPickerCategory(
+            title = { deckPicker.jltpTitle },
+            description = { deckPicker.jlptDescription(this) },
+            items = WordClassification.JLPT.all.map { jlpt ->
+                VocabDeckPickerDeck(
+                    title = { deckPicker.jlptItem(jlpt.level) },
+                    classification = jlpt,
+                    wordsCount = appDataRepository.getImportDeckWordsCount(jlpt.dbValue),
+                )
+            },
+        ),
+        DeckPickerCategory(
+            title = { deckPicker.vocabOtherTitle },
+            description = { deckPicker.vocabOtherDescription },
+            items = WordClassification.Other.all.zip(vocabOtherTitles).map { (clazz, title) ->
+                VocabDeckPickerDeck(
+                    title = title,
+                    classification = clazz,
+                    wordsCount = appDataRepository.getImportDeckWordsCount(clazz.dbValue),
+                )
+            },
+        ),
+    )
 
     companion object {
         private val vocabOtherTitles = listOf<StringResolveScope<String>>(
@@ -69,9 +61,7 @@ class DefaultGetDeckPickerCategoriesUseCase(
             { deckPicker.vocabDeckTitleBody },
             { deckPicker.vocabDeckTitleCommonPlaces },
             { deckPicker.vocabDeckTitleCities },
-            { deckPicker.vocabDeckTitleTransport }
+            { deckPicker.vocabDeckTitleTransport },
         )
-
     }
-
 }

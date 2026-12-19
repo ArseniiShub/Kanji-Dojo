@@ -9,8 +9,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.MainDestination
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.SuggestedVocabCardData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
@@ -20,9 +20,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard
 @Composable
 fun VocabDashboardScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: VocabDashboardScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: VocabDashboardScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     LaunchedEffect(Unit) {
         // Consumed on every re-entry (a null no-op): the word screen stores its
         // result in the static storage and the opener picks it up — the same
@@ -45,7 +44,7 @@ fun VocabDashboardScreen(
                 id = word.dictionaryId,
                 kanjiReading = word.kanjiReading,
                 kanaReading = word.kanaReading,
-                meaning = word.meaning
+                meaning = word.meaning,
             )
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },
@@ -57,7 +56,7 @@ fun VocabDashboardScreen(
             val destination = MainDestination.VocabCard(
                 screenMode = VocabCardScreenMode.EditCard(
                     deckId = deckId,
-                    cardId = word.cardId
+                    cardId = word.cardId,
                 ),
                 cardData = SuggestedVocabCardData(
                     cardId = word.cardId,
@@ -65,10 +64,10 @@ fun VocabDashboardScreen(
                         kanjiReading = word.kanjiReading,
                         kanaReading = word.kanaReading,
                         meaning = word.meaning,
-                        dictionaryId = word.dictionaryId
+                        dictionaryId = word.dictionaryId,
                     ),
-                    useDictionaryMeaningByDefault = true
-                )
+                    useDictionaryMeaningByDefault = true,
+                ),
             )
             mainNavigationState.navigate(destination)
         },
@@ -90,10 +89,9 @@ fun VocabDashboardScreen(
         startQuickPractice = { item, practiceType, words ->
             val configuration = VocabPracticeScreenConfiguration(
                 cards = words.map { VocabPracticeScreenConfiguration.Card(it, item.deckId) },
-                practiceType = practiceType
+                practiceType = practiceType,
             )
             mainNavigationState.navigate(MainDestination.VocabPractice(configuration))
-        }
+        },
     )
-
 }

@@ -1,10 +1,6 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit
 
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.srs.DailyLimitConfiguration
 import io.github.arseniishub.kanjidojo.core.srs.DailyLimitManager
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
@@ -13,10 +9,14 @@ import io.github.arseniishub.kanjidojo.core.srs.VocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit.DailyLimitScreenContract.ScreenState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 class DailyLimitScreenViewModel(
     private val viewModelScope: CoroutineScope,
-    private val dailyLimitManager: DailyLimitManager
+    private val dailyLimitManager: DailyLimitManager,
 ) : DailyLimitScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
@@ -28,12 +28,10 @@ class DailyLimitScreenViewModel(
         viewModelScope.launch {
             configuration = dailyLimitManager.getConfiguration()
 
-            fun PracticeLimit.toScreenType(): LimitItem {
-                return LimitItem(
-                    new = LimitInputData(mutableStateOf(new.toString())),
-                    due = LimitInputData(mutableStateOf(due.toString()))
-                )
-            }
+            fun PracticeLimit.toScreenType(): LimitItem = LimitItem(
+                new = LimitInputData(mutableStateOf(new.toString())),
+                due = LimitInputData(mutableStateOf(due.toString())),
+            )
 
             _state.value = ScreenState.Loaded(
                 enabled = mutableStateOf(dailyLimitManager.isEnabled()),
@@ -48,7 +46,7 @@ class DailyLimitScreenViewModel(
                 vocabSeparate = ScreenVocabPracticeType.values()
                     .associateWith {
                         configuration.vocabSeparatedLimit.getValue(it.dataType).toScreenType()
-                    }
+                    },
             )
         }
     }
@@ -57,16 +55,13 @@ class DailyLimitScreenViewModel(
         val loadedState = _state.value as? ScreenState.Loaded ?: return
         _state.value = ScreenState.Saving
 
-        fun LimitItem.toManagerType(): PracticeLimit {
-            return PracticeLimit(
-                new = new.validated.value!!,
-                due = due.validated.value!!
-            )
-        }
+        fun LimitItem.toManagerType(): PracticeLimit = PracticeLimit(
+            new = new.validated.value!!,
+            due = due.validated.value!!,
+        )
 
         viewModelScope.launch {
             val configuration = loadedState.run {
-
                 val isLetterLimitCombined: Boolean = isLetterLimitCombined.value
                 val letterCombinedLimit: PracticeLimit
                 val letterSeparatedLimit: Map<LetterPracticeType, PracticeLimit>
@@ -113,16 +108,15 @@ class DailyLimitScreenViewModel(
                     letterSeparatedLimit = letterSeparatedLimit,
                     isVocabLimitCombined = isVocabLimitCombined,
                     vocabCombinedLimit = vocabCombinedLimit,
-                    vocabSeparatedLimit = vocabSeparatedLimit
+                    vocabSeparatedLimit = vocabSeparatedLimit,
                 )
             }
 
             dailyLimitManager.update(
                 isEnabled = loadedState.enabled.value,
-                configuration = configuration
+                configuration = configuration,
             )
             _state.value = ScreenState.Done
         }
     }
-
 }

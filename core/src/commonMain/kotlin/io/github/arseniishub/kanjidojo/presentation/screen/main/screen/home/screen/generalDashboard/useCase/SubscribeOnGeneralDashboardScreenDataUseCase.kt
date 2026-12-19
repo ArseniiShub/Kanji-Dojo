@@ -2,24 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.channels.ProducerScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.withContext
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.logger.runWithTimeLog
@@ -46,14 +28,32 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTargetState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.ProducerScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlin.time.Duration.Companion.days
 
 interface SubscribeOnGeneralDashboardScreenDataUseCase {
 
     operator fun invoke(
-        coroutineScope: CoroutineScope, lifecycleState: StateFlow<LifecycleState>
+        coroutineScope: CoroutineScope,
+        lifecycleState: StateFlow<LifecycleState>,
     ): Flow<RefreshableData<ScreenState.Loaded>>
-
 }
 
 class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
@@ -61,20 +61,20 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
     private val vocabSrsManager: VocabSrsManager,
     private val preferencesRepository: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
 ) : SubscribeOnGeneralDashboardScreenDataUseCase {
 
     override fun invoke(
         coroutineScope: CoroutineScope,
-        lifecycleState: StateFlow<LifecycleState>
+        lifecycleState: StateFlow<LifecycleState>,
     ): Flow<RefreshableData<ScreenState.Loaded>> = refreshableDataProducerFlow(
         dataChangeFlow = mergeSharedFlows(
             coroutineScope,
             letterSrsManager.dataChangeFlow,
-            vocabSrsManager.dataChangeFlow
+            vocabSrsManager.dataChangeFlow,
         ),
         lifecycleState = lifecycleState,
-        producer = { withContext(Dispatchers.IO) { produceState() } }
+        producer = { withContext(Dispatchers.IO) { produceState() } },
     )
 
     private suspend fun ProducerScope<ScreenState.Loaded>.produceState() {
@@ -111,22 +111,22 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
                         progress = when (studyTarget.practiceType) {
                             is LetterPracticeType -> getPracticeTypeProgress(
                                 decksData = deferredLettersDecks.await(),
-                                practiceType = studyTarget.practiceType
+                                practiceType = studyTarget.practiceType,
                             )
 
                             is VocabPracticeType -> getPracticeTypeProgress(
                                 decksData = deferredVocabDecks.await(),
-                                practiceType = studyTarget.practiceType
+                                practiceType = studyTarget.practiceType,
                             )
-                        }
+                        },
                     )
                 }
-            }.awaitAll()
+            }.awaitAll(),
         )
 
         val state = ScreenState.Loaded(
             studyTargets = studyTargets,
-            stats = deferredStreakData.await()
+            stats = deferredStreakData.await(),
         )
         send(state)
 
@@ -137,12 +137,11 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
                 preferencesRepository.generalDashboardStudyTargets.set(updatedMap)
             }
             .launchIn(this)
-
     }
 
     private fun CoroutineScope.getPracticeTypeProgress(
         decksData: SrsDecksData<LetterSrsDeck, LetterPracticeType>,
-        practiceType: LetterPracticeType
+        practiceType: LetterPracticeType,
     ): StudyTargetProgress {
         if (decksData.decks.isEmpty()) return StudyTargetProgress.NoDecks
 
@@ -174,15 +173,15 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             options = StudyTargetPracticeOptions(
                 newCards = resultNew,
                 dueCards = dueCards,
-                combinedCards = combinedCards
+                combinedCards = combinedCards,
             ),
-            totalProgress = getProgress(decksData.uniqueCardsCount, combinedNotNew.size)
+            totalProgress = getProgress(decksData.uniqueCardsCount, combinedNotNew.size),
         )
     }
 
     private fun CoroutineScope.getPracticeTypeProgress(
         decksData: SrsDecksData<VocabSrsDeck, VocabPracticeType>,
-        practiceType: VocabPracticeType
+        practiceType: VocabPracticeType,
     ): StudyTargetProgress {
         if (decksData.decks.isEmpty()) return StudyTargetProgress.NoDecks
 
@@ -214,17 +213,14 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             options = StudyTargetPracticeOptions(
                 newCards = resultNew,
                 dueCards = dueCards,
-                combinedCards = combinedCards
+                combinedCards = combinedCards,
             ),
-            totalProgress = getProgress(decksData.uniqueCardsCount, combinedNotNew.size)
+            totalProgress = getProgress(decksData.uniqueCardsCount, combinedNotNew.size),
         )
     }
 
     private suspend fun getStats(): GeneralDashboardStats {
-
-        fun StreakData.includesDate(date: LocalDate): Boolean {
-            return date in start..end
-        }
+        fun StreakData.includesDate(date: LocalDate): Boolean = date in start..end
 
         val resetTime = preferencesRepository.dailyResetTime.get()
         val streaks = reviewHistoryRepository.getStreaks(resetTime)
@@ -233,7 +229,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         val currentDate = timeUtils.getCurrentDate()
         val streakCalendarStartDate = currentDate.minus(
             value = STREAK_CALENDAR_DAYS - 1,
-            unit = DateTimeUnit.DAY
+            unit = DateTimeUnit.DAY,
         )
 
         val displayDateRange = streakCalendarStartDate..currentDate
@@ -248,7 +244,8 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         } while (date <= currentDate)
 
         val currentStreakSearchDates = setOf(
-            currentDate, currentDate.minus(1, DateTimeUnit.DAY)
+            currentDate,
+            currentDate.minus(1, DateTimeUnit.DAY),
         )
         val currentStreak = streaks.find { streak ->
             currentStreakSearchDates.any { streak.includesDate(it) }
@@ -259,7 +256,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
             .let {
                 reviewHistoryRepository.getReviews(
                     start = it,
-                    end = it.plus(1.days)
+                    end = it.plus(1.days),
                 )
             }
             .size
@@ -267,7 +264,7 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
         return GeneralDashboardStats(
             currentStreak = currentStreak?.length ?: 0,
             longestStreak = longestStreak?.length ?: 0,
-            reviewsToday = reviewsToday
+            reviewsToday = reviewsToday,
         )
     }
 
@@ -279,5 +276,4 @@ class DefaultSubscribeOnGeneralDashboardScreenDataUseCase(
     companion object {
         private const val STREAK_CALENDAR_DAYS = 7
     }
-
 }

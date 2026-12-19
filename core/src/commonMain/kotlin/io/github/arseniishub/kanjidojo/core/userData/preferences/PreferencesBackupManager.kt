@@ -1,10 +1,10 @@
 package io.github.arseniishub.kanjidojo.core.userData.preferences
 
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.InstantSuspendedPropertyType
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.StringSuspendedPropertyType
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -16,7 +16,7 @@ interface PreferencesBackupManager {
 class DefaultPreferencesBackupManager(
     private val preferencesManager: PreferencesManager,
     private val backupPropertiesHolder: BackupPropertiesHolder,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
 ) : PreferencesBackupManager {
 
     override suspend fun exportPreferences(): JsonObject {
@@ -35,7 +35,6 @@ class DefaultPreferencesBackupManager(
 
         val dataId = importedPropertiesMap[LOCAL_DATA_ID_KEY]
             ?: StringSuspendedPropertyType.backup(Uuid.random().toHexDashString())
-
 
         val dataTimeStamp = importedPropertiesMap[LOCAL_DATA_TIMESTAMP_KEY]
             ?: InstantSuspendedPropertyType.backup(timeUtils.now())
@@ -61,5 +60,4 @@ class DefaultPreferencesBackupManager(
         private const val LOCAL_DATA_ID_KEY = "local_data_id"
         private const val LOCAL_DATA_TIMESTAMP_KEY = "local_data_timestamp"
     }
-
 }

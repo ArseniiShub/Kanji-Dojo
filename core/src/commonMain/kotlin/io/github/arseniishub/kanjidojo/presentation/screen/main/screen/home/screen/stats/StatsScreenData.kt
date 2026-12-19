@@ -2,50 +2,40 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
+import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryItem
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryItem
 import kotlin.time.Duration
-
 
 data class StatsData(
     val todayStats: DayStats,
     val monthStats: RefreshableStats<YearMonth, TimePeriodStats>,
     val yearStats: RefreshableStats<Int, TimePeriodStats>,
-    val totalStats: TotalStats
+    val totalStats: TotalStats,
 )
 
-data class DayStats(
-    val date: LocalDate,
-    val reviews: Int,
-    val timeSpent: Duration
-)
+data class DayStats(val date: LocalDate, val reviews: Int, val timeSpent: Duration)
 
-data class YearMonth(
-    val monthStart: LocalDate
-) {
+data class YearMonth(val monthStart: LocalDate) {
 
     val year = monthStart.year
     val month = monthStart.month
 
     constructor(year: Int, month: Month) : this(LocalDate(year, month, 1))
-
 }
 
 data class RefreshableStats<TimePeriod, StatsData>(
     val currentTimePeriod: TimePeriod,
     val selectedTimePeriodState: MutableState<TimePeriod>,
     val isLoading: State<Boolean>,
-    val statsState: State<StatsData>
+    val statsState: State<StatsData>,
 )
 
-data class TimePeriodStats(
-    val dateToReviewsMap: Map<LocalDate, List<ReviewHistoryItem>>
-)
+data class TimePeriodStats(val dateToReviewsMap: Map<LocalDate, List<ReviewHistoryItem>>)
 
 data class TotalStats(
     val reviews: Int,
     val timeSpent: Duration,
     val uniqueLettersStudied: Int,
-    val uniqueWordsStudied: Int
+    val uniqueWordsStudied: Int,
 )

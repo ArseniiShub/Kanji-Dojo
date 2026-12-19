@@ -1,11 +1,11 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 
 interface DailyLimitManager {
 
@@ -15,18 +15,14 @@ interface DailyLimitManager {
     suspend fun getConfiguration(): DailyLimitConfiguration
 
     suspend fun update(isEnabled: Boolean, configuration: DailyLimitConfiguration)
-
 }
 
 @Serializable
-data class PracticeLimit(
-    val new: Int = 4,
-    val due: Int = 60
-)
+data class PracticeLimit(val new: Int = 4, val due: Int = 60)
 
 val DefaultPracticeLimit = PracticeLimit(
     new = 4,
-    due = 60
+    due = 60,
 )
 
 @Serializable
@@ -38,21 +34,17 @@ data class DailyLimitConfiguration(
     val isVocabLimitCombined: Boolean = true,
     val vocabCombinedLimit: PracticeLimit = DefaultPracticeLimit,
     val vocabSeparatedLimit: Map<VocabPracticeType, PracticeLimit> = VocabPracticeType.values()
-        .associateWith { DefaultPracticeLimit }
+        .associateWith { DefaultPracticeLimit },
 )
 
-class DefaultDailyLimitManager(
-    private val appPreferences: PreferencesContract.AppPreferences
-) : DailyLimitManager {
+class DefaultDailyLimitManager(private val appPreferences: PreferencesContract.AppPreferences) : DailyLimitManager {
 
     private val json = Json { encodeDefaults = true }
 
     private val _changesFlow = MutableSharedFlow<Unit>()
     override val changesFlow: SharedFlow<Unit> = _changesFlow // TODO migration?
 
-    override suspend fun isEnabled(): Boolean {
-        return appPreferences.dailyLimitEnabled.get()
-    }
+    override suspend fun isEnabled(): Boolean = appPreferences.dailyLimitEnabled.get()
 
     override suspend fun getConfiguration(): DailyLimitConfiguration {
         val configurationJson = appPreferences.dailyLimitConfigurationJson.get()
@@ -70,5 +62,4 @@ class DefaultDailyLimitManager(
         appPreferences.dailyLimitConfigurationJson.set(configurationJson)
         _changesFlow.emit(Unit)
     }
-
 }

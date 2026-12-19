@@ -10,9 +10,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicke
 @Composable
 fun GeneralDashboardScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: GeneralDashboardScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: GeneralDashboardScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     GeneralDashboardScreenUI(
         state = viewModel.state.collectAsState(),
         navigateToDailyLimitConfiguration = {
@@ -27,8 +26,7 @@ fun GeneralDashboardScreen(
             mainNavigationState.navigate(destination)
         },
         navigateToLetterPractice = { mainNavigationState.navigate(it) },
-        navigateToVocabPractice = { mainNavigationState.navigate(it) }
+        navigateToVocabPractice = { mainNavigationState.navigate(it) },
 
     )
-
 }

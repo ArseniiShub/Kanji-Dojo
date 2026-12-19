@@ -10,27 +10,24 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.VocabDeckEditListItem
 
 interface SaveDeckUseCase {
-    suspend operator fun invoke(
-        configuration: DeckEditScreenConfiguration,
-        title: String,
-        list: List<DeckEditListItem>
-    )
+    suspend operator fun invoke(configuration: DeckEditScreenConfiguration, title: String, list: List<DeckEditListItem>)
 }
 
 class DefaultSaveDeckUseCase(
     private val letterPracticeRepository: LetterPracticeRepository,
-    private val vocabPracticeRepository: VocabPracticeRepository
+    private val vocabPracticeRepository: VocabPracticeRepository,
 ) : SaveDeckUseCase {
 
     override suspend fun invoke(
         configuration: DeckEditScreenConfiguration,
         title: String,
-        list: List<DeckEditListItem>
+        list: List<DeckEditListItem>,
     ) {
         Logger.logMethod()
         when (configuration) {
             is DeckEditScreenConfiguration.LetterDeck.CreateNew,
-            is DeckEditScreenConfiguration.LetterDeck.CreateDerived -> {
+            is DeckEditScreenConfiguration.LetterDeck.CreateDerived,
+            -> {
                 letterPracticeRepository.createDeck(
                     title = title,
                     characters = list.filter<LetterDeckEditListItem>(DeckEditItemAction.Add)
@@ -45,16 +42,17 @@ class DefaultSaveDeckUseCase(
                     charactersToAdd = list.filter<LetterDeckEditListItem>(DeckEditItemAction.Add)
                         .map { it.character },
                     charactersToRemove = list.filter<LetterDeckEditListItem>(DeckEditItemAction.Remove)
-                        .map { it.character }
+                        .map { it.character },
                 )
             }
 
             DeckEditScreenConfiguration.VocabDeck.CreateNew,
-            is DeckEditScreenConfiguration.VocabDeck.CreateDerived -> {
+            is DeckEditScreenConfiguration.VocabDeck.CreateDerived,
+            -> {
                 vocabPracticeRepository.createDeck(
                     title = title,
                     words = list.filter<VocabDeckEditListItem>(DeckEditItemAction.Add)
-                        .map { it.resultCardData.value }
+                        .map { it.resultCardData.value },
                 )
             }
 
@@ -67,21 +65,17 @@ class DefaultSaveDeckUseCase(
                     cardsToUpdate = list.filter<VocabDeckEditListItem>(DeckEditItemAction.Nothing)
                         .mapNotNull {
                             it.savedVocabCard?.copy(
-                                data = it.editResult.value?.cardData ?: return@mapNotNull null
+                                data = it.editResult.value?.cardData ?: return@mapNotNull null,
                             )
                         },
                     cardsToRemove = list.filter<VocabDeckEditListItem>(DeckEditItemAction.Remove)
-                        .mapNotNull { it.savedVocabCard?.cardId }
+                        .mapNotNull { it.savedVocabCard?.cardId },
                 )
             }
         }
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun <T : DeckEditListItem> List<DeckEditListItem>.filter(
-        action: DeckEditItemAction
-    ): List<T> {
-        return filter { it.action.value == action } as List<T>
-    }
-
+    private fun <T : DeckEditListItem> List<DeckEditListItem>.filter(action: DeckEditItemAction): List<T> =
+        filter { it.action.value == action } as List<T>
 }

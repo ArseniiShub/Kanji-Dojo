@@ -9,28 +9,17 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-data class PointF(
-    val x: Float,
-    val y: Float
-)
+data class PointF(val x: Float, val y: Float)
 
-data class PathPointF(
-    val fraction: Float,
-    val x: Float,
-    val y: Float
-)
+data class PathPointF(val fraction: Float, val x: Float, val y: Float)
 
 sealed interface PathApproximation {
 
-    data class Success(
-        val length: Float,
-        val pathPoints: List<PathPointF>
-    ) : PathApproximation {
+    data class Success(val length: Float, val pathPoints: List<PathPointF>) : PathApproximation {
         val points by lazy { pathPoints.map { PointF(it.x, it.y) } }
     }
 
     object Fail : PathApproximation
-
 }
 
 fun Path.approximateEvenly(pointsCount: Int): PathApproximation {
@@ -45,15 +34,16 @@ fun Path.approximateEvenly(pointsCount: Int): PathApproximation {
         val fraction = it.toFloat() / (pointsCount - 1) * pathLength
         val position = pathMeasure.getPosition(min(fraction, pathLength))
 
-        if (position == Offset.Unspecified)
+        if (position == Offset.Unspecified) {
             return PathApproximation.Fail
+        }
 
         PathPointF(fraction, position.x, position.y)
     }
 
     return PathApproximation.Success(
         length = pathLength,
-        pathPoints = points
+        pathPoints = points,
     )
 }
 
@@ -76,28 +66,21 @@ fun Path.approximateEquidistant(distance: Float): PathApproximation {
 
     return PathApproximation.Success(
         length = pathLength,
-        pathPoints = points
+        pathPoints = points,
     )
 }
 
-fun List<PointF>.center(): PointF {
-    return PointF(
-        sumOf { it.x.toDouble() / size }.toFloat(),
-        sumOf { it.y.toDouble() / size }.toFloat()
-    )
-}
+fun List<PointF>.center(): PointF = PointF(
+    sumOf { it.x.toDouble() / size }.toFloat(),
+    sumOf { it.y.toDouble() / size }.toFloat(),
+)
 
-fun List<PointF>.decreaseAll(value: PointF): List<PointF> {
-    return map { PointF(it.x - value.x, it.y - value.y) }
-}
+fun List<PointF>.decreaseAll(value: PointF): List<PointF> = map { PointF(it.x - value.x, it.y - value.y) }
 
-fun relativeScale(
-    first: List<PointF>,
-    second: List<PointF>
-): Pair<Size, Size> {
+fun relativeScale(first: List<PointF>, second: List<PointF>): Pair<Size, Size> {
     fun List<PointF>.getScale(): Size = Size(
         width = run { maxOf { it.x } - minOf { it.x } },
-        height = run { maxOf { it.y } - minOf { it.y } }
+        height = run { maxOf { it.y } - minOf { it.y } },
     )
 
     val firstSize = first.getScale()
@@ -106,25 +89,15 @@ fun relativeScale(
     return firstSize to secondSize
 }
 
-fun List<PointF>.scaled(scaleX: Float, scaleY: Float): List<PointF> {
-    return map { PointF(it.x * scaleX, it.y * scaleY) }
-}
+fun List<PointF>.scaled(scaleX: Float, scaleY: Float): List<PointF> = map { PointF(it.x * scaleX, it.y * scaleY) }
 
-fun euclDistance(
-    pointA: PointF,
-    pointB: PointF,
-): Float {
-    return sqrt(
-        (pointA.x - pointB.x).pow(2) + (pointA.y - pointB.y).pow(2)
-    )
-}
+fun euclDistance(pointA: PointF, pointB: PointF): Float = sqrt(
+    (pointA.x - pointB.x).pow(2) + (pointA.y - pointB.y).pow(2),
+)
 
 private const val INTERPOLATION_POINTS = 1 + 195
 
-fun Path.lerpTo(
-    target: Path,
-    fraction: Float
-): Path {
+fun Path.lerpTo(target: Path, fraction: Float): Path {
     val targetApproximation = target
         .approximateEvenly(INTERPOLATION_POINTS) as? PathApproximation.Success
         ?: return target
@@ -135,23 +108,21 @@ fun Path.lerpTo(
 
     val interpolatedCoordinates = targetApproximation.pathPoints.map { targetPathPoint ->
         initialPathMeasure.getPosition(
-            targetPathPoint.fraction / targetApproximation.length * initialPathLength
+            targetPathPoint.fraction / targetApproximation.length * initialPathLength,
         ).run {
             PointF(
                 x = x + (targetPathPoint.x - x) * fraction,
-                y = y + (targetPathPoint.y - y) * fraction
+                y = y + (targetPathPoint.y - y) * fraction,
             )
         }
     }
 
     return Path().apply {
-
         val start = interpolatedCoordinates.first()
         moveTo(start.x, start.y)
 
         interpolatedCoordinates.drop(1)
             .chunked(3)
             .forEach { (a, b, c) -> cubicTo(a.x, a.y, b.x, b.y, c.x, c.y) }
-
     }
 }

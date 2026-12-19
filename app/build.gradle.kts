@@ -3,6 +3,16 @@ plugins {
     kotlin("plugin.parcelize")
     kotlin("plugin.compose")
     id("com.mikepenz.aboutlibraries.plugin.android")
+    id("dev.detekt")
+}
+
+detekt {
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+}
+
+dependencies {
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
 kotlin {

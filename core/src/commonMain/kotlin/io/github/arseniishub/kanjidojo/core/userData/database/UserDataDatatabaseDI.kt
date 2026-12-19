@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.userData.database
 
-import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.userData.database.migration.UserDataDatabaseMigrationProvider
 import io.github.arseniishub.kanjidojo.core.userData.database.sqldelight.SqlDelightFsrsCardRepository
 import io.github.arseniishub.kanjidojo.core.userData.database.sqldelight.SqlDelightLetterPracticeRepository
@@ -8,13 +7,13 @@ import io.github.arseniishub.kanjidojo.core.userData.database.sqldelight.SqlDeli
 import io.github.arseniishub.kanjidojo.core.userData.database.sqldelight.SqlDelightVocabPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.database.useCase.DefaultUpdateLocalDataTimestampUseCase
 import io.github.arseniishub.kanjidojo.core.userData.database.useCase.UpdateLocalDataTimestampUseCase
+import org.koin.core.module.Module
 
 fun Module.addUserDataDatabaseDefinitions() {
-
     single<UserDataDatabaseContract.Manager> {
         DefaultUserDataDatabaseManager(
             databasePlatformHandler = get(),
-            updateLocalDataTimestampUseCase = get()
+            updateLocalDataTimestampUseCase = get(),
         )
     }
 
@@ -22,7 +21,7 @@ fun Module.addUserDataDatabaseDefinitions() {
         UserDataDatabaseMigrationProvider(
             preferences = get(),
             appDataRepository = get(),
-            observable = get()
+            observable = get(),
         )
     }
 
@@ -32,33 +31,32 @@ fun Module.addUserDataDatabaseDefinitions() {
 
     single<LetterPracticeRepository> {
         SqlDelightLetterPracticeRepository(
-            databaseManager = get()
+            databaseManager = get(),
         )
     }
 
     single<VocabPracticeRepository> {
         SqlDelightVocabPracticeRepository(
-            databaseManager = get()
+            databaseManager = get(),
         )
     }
 
     factory<UpdateLocalDataTimestampUseCase> {
         DefaultUpdateLocalDataTimestampUseCase(
             appPreferences = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
     single<FsrsCardRepository> {
         SqlDelightFsrsCardRepository(
-            userDataDatabaseManager = get()
+            userDataDatabaseManager = get(),
         )
     }
 
     single<ReviewHistoryRepository> {
         SqlDelightReviewHistoryRepository(
-            userDataDatabaseManager = get()
+            userDataDatabaseManager = get(),
         )
     }
-
 }

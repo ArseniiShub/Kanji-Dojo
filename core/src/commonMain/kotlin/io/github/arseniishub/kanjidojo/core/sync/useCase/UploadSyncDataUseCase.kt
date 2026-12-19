@@ -7,8 +7,8 @@ import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.sync.SyncBackupFileProvider
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveSyncApi
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveUploadResult
-import io.ktor.utils.io.toByteArray
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.ktor.utils.io.toByteArray
 
 interface UploadSyncDataUseCase {
     suspend operator fun invoke(): UploadSyncDataResult
@@ -25,7 +25,7 @@ class DefaultUploadSyncDataUseCase(
     private val driveSyncApi: DriveSyncApi,
     private val syncBackupFileProvider: SyncBackupFileProvider,
     private val platformFileHandler: PlatformFileHandler,
-    private val backupManager: BackupManager
+    private val backupManager: BackupManager,
 ) : UploadSyncDataUseCase {
 
     override suspend fun invoke(): UploadSyncDataResult {
@@ -38,7 +38,7 @@ class DefaultUploadSyncDataUseCase(
             val bytes = platformFileHandler.read(backupFile).toByteArray()
             val uploadResult = driveSyncApi.upload(
                 bytes = bytes,
-                info = localSyncDataInfo
+                info = localSyncDataInfo,
             )
 
             when (uploadResult) {
@@ -56,5 +56,4 @@ class DefaultUploadSyncDataUseCase(
             UploadSyncDataResult.Fail(issue = ApiRequestIssue.classify(it))
         }
     }
-
 }

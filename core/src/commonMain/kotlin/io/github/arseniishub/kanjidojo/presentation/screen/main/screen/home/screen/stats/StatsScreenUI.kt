@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridScope
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -31,10 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
+import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StatsStrings
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.ui.AutoSizeText
 import io.github.arseniishub.kanjidojo.presentation.common.ui.FancyLoading
@@ -43,18 +41,18 @@ import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.ui.StatsMonthCalendar
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.ui.StatsYearCalendar
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 @Composable
-fun StatsScreenUI(
-    state: State<ScreenState>
-) {
-
+fun StatsScreenUI(state: State<ScreenState>) {
     AnimatedContent(
         targetState = state.value,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         when (it) {
             ScreenState.Loading -> {
                 FancyLoading(modifier = Modifier.fillMaxSize().wrapContentSize())
@@ -64,10 +62,7 @@ fun StatsScreenUI(
                 LoadedState(it)
             }
         }
-
     }
-
-
 }
 
 @Composable
@@ -84,170 +79,188 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
         modifier = Modifier.fillMaxSize()
             .wrapContentWidth()
             .widthIn(max = 400.dp)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         if (orientation == Orientation.Landscape) {
             item(span = StaggeredGridItemSpan.FullLine) { Spacer(Modifier.height(20.dp)) }
         }
 
-        item(span = StaggeredGridItemSpan.FullLine) {
-            Header(text = strings.todayTitle)
-        }
+        todaySection(statsData.todayStats, strings)
 
-        item {
-            InfoCard(
-                title = strings.formattedDuration(statsData.todayStats.timeSpent),
-                subtitle = strings.timeSpentTitle
-            )
-        }
+        monthSection(statsData.monthStats, statsData.todayStats.date, strings)
 
-        item {
-            InfoCard(
-                title = statsData.todayStats.reviews.toString(),
-                subtitle = strings.reviewsCountTitle
-            )
-        }
+        yearSection(statsData.yearStats, statsData.todayStats.date, strings)
 
-        val monthStats = screenState.stats.monthStats
-        val selectedMonth = monthStats.selectedTimePeriodState.value
-
-        item(
-            span = StaggeredGridItemSpan.FullLine
-        ) {
-            Row(
-                modifier = Modifier.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val text = when {
-                    monthStats.currentTimePeriod == selectedMonth -> {
-                        strings.monthTitle
-                    }
-
-                    else -> {
-                        strings.monthLabel(selectedMonth.monthStart)
-                    }
-                }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(
-                    onClick = {
-                        val previousMonthStart = selectedMonth.monthStart
-                            .minus(1, DateTimeUnit.MONTH)
-                        monthStats.selectedTimePeriodState.value = YearMonth(previousMonthStart)
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
-                }
-                IconButton(onClick = {
-                    val nextMonthStart = selectedMonth.monthStart
-                        .plus(1, DateTimeUnit.MONTH)
-                    monthStats.selectedTimePeriodState.value = YearMonth(nextMonthStart)
-                }) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
-                }
-            }
-        }
-
-
-        item(span = StaggeredGridItemSpan.FullLine) {
-            StatsMonthCalendar(
-                today = statsData.todayStats.date,
-                monthStats = monthStats
-            )
-        }
-
-        val yearStats = screenState.stats.yearStats
-        val selectedYear = yearStats.selectedTimePeriodState.value
-        val yearDaysCount = LocalDate(selectedYear + 1, 1, 1)
-            .minus(1, DateTimeUnit.DAY)
-            .dayOfYear
-
-        item(span = StaggeredGridItemSpan.FullLine) {
-            Row(
-                modifier = Modifier.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val text = when {
-                    screenState.stats.todayStats.date.year == selectedYear -> strings.yearTitle
-                    else -> selectedYear.toString()
-                }
-                Header(text = text)
-                Spacer(Modifier.weight(1f))
-                IconButton(
-                    onClick = {
-                        yearStats.selectedTimePeriodState.value = (selectedYear - 1)
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
-                }
-                IconButton(
-                    onClick = {
-                        yearStats.selectedTimePeriodState.value = (selectedYear + 1)
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
-                }
-            }
-        }
-
-
-        item(span = StaggeredGridItemSpan.FullLine) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                StatsYearCalendar(
-                    today = statsData.todayStats.date,
-                    stats = statsData.yearStats
-                )
-                Text(
-                    text = strings.yearDaysPracticedLabel(
-                        yearStats.statsState.value.dateToReviewsMap.size,
-                        yearDaysCount
-                    )
-                )
-            }
-        }
-
-        item(span = StaggeredGridItemSpan.FullLine) {
-            Header(text = strings.totalTitle)
-        }
-
-        item {
-            InfoCard(
-                title = strings.formattedDuration(statsData.totalStats.timeSpent),
-                subtitle = strings.timeSpentTitle
-            )
-        }
-        item {
-            InfoCard(
-                title = statsData.totalStats.reviews.toString(),
-                subtitle = strings.reviewsCountTitle
-            )
-        }
-
-        item {
-            InfoCard(
-                title = statsData.totalStats.uniqueLettersStudied.toString(),
-                subtitle = strings.uniqueLettersReviewed
-            )
-        }
-
-        item {
-            InfoCard(
-                title = statsData.totalStats.uniqueWordsStudied.toString(),
-                subtitle = strings.uniqueWordsReviewed
-            )
-        }
+        totalSection(statsData.totalStats, strings)
 
         item(span = StaggeredGridItemSpan.FullLine) {
             Spacer(Modifier.height(20.dp))
         }
+    }
+}
 
+private fun LazyStaggeredGridScope.todaySection(dayStats: DayStats, strings: StatsStrings) {
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Header(text = strings.todayTitle)
+    }
+
+    item {
+        InfoCard(
+            title = strings.formattedDuration(dayStats.timeSpent),
+            subtitle = strings.timeSpentTitle,
+        )
+    }
+
+    item {
+        InfoCard(
+            title = dayStats.reviews.toString(),
+            subtitle = strings.reviewsCountTitle,
+        )
+    }
+}
+
+private fun LazyStaggeredGridScope.monthSection(
+    monthStats: RefreshableStats<YearMonth, TimePeriodStats>,
+    today: LocalDate,
+    strings: StatsStrings,
+) {
+    val selectedMonth = monthStats.selectedTimePeriodState.value
+
+    item(
+        span = StaggeredGridItemSpan.FullLine,
+    ) {
+        Row(
+            modifier = Modifier.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val text = when {
+                monthStats.currentTimePeriod == selectedMonth -> {
+                    strings.monthTitle
+                }
+
+                else -> {
+                    strings.monthLabel(selectedMonth.monthStart)
+                }
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(
+                onClick = {
+                    val previousMonthStart = selectedMonth.monthStart
+                        .minus(1, DateTimeUnit.MONTH)
+                    monthStats.selectedTimePeriodState.value = YearMonth(previousMonthStart)
+                },
+            ) {
+                Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
+            }
+            IconButton(onClick = {
+                val nextMonthStart = selectedMonth.monthStart
+                    .plus(1, DateTimeUnit.MONTH)
+                monthStats.selectedTimePeriodState.value = YearMonth(nextMonthStart)
+            }) {
+                Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
+            }
+        }
+    }
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        StatsMonthCalendar(
+            today = today,
+            monthStats = monthStats,
+        )
+    }
+}
+
+private fun LazyStaggeredGridScope.yearSection(
+    yearStats: RefreshableStats<Int, TimePeriodStats>,
+    today: LocalDate,
+    strings: StatsStrings,
+) {
+    val selectedYear = yearStats.selectedTimePeriodState.value
+    val yearDaysCount = LocalDate(selectedYear + 1, 1, 1)
+        .minus(1, DateTimeUnit.DAY)
+        .dayOfYear
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Row(
+            modifier = Modifier.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val text = when {
+                today.year == selectedYear -> strings.yearTitle
+                else -> selectedYear.toString()
+            }
+            Header(text = text)
+            Spacer(Modifier.weight(1f))
+            IconButton(
+                onClick = {
+                    yearStats.selectedTimePeriodState.value = (selectedYear - 1)
+                },
+            ) {
+                Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
+            }
+            IconButton(
+                onClick = {
+                    yearStats.selectedTimePeriodState.value = (selectedYear + 1)
+                },
+            ) {
+                Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
+            }
+        }
+    }
+
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            StatsYearCalendar(
+                today = today,
+                stats = yearStats,
+            )
+            Text(
+                text = strings.yearDaysPracticedLabel(
+                    yearStats.statsState.value.dateToReviewsMap.size,
+                    yearDaysCount,
+                ),
+            )
+        }
+    }
+}
+
+private fun LazyStaggeredGridScope.totalSection(totalStats: TotalStats, strings: StatsStrings) {
+    item(span = StaggeredGridItemSpan.FullLine) {
+        Header(text = strings.totalTitle)
+    }
+
+    item {
+        InfoCard(
+            title = strings.formattedDuration(totalStats.timeSpent),
+            subtitle = strings.timeSpentTitle,
+        )
+    }
+    item {
+        InfoCard(
+            title = totalStats.reviews.toString(),
+            subtitle = strings.reviewsCountTitle,
+        )
+    }
+
+    item {
+        InfoCard(
+            title = totalStats.uniqueLettersStudied.toString(),
+            subtitle = strings.uniqueLettersReviewed,
+        )
+    }
+
+    item {
+        InfoCard(
+            title = totalStats.uniqueWordsStudied.toString(),
+            subtitle = strings.uniqueWordsReviewed,
+        )
     }
 }
 
@@ -256,7 +269,7 @@ private fun Header(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
     )
 }
 
@@ -266,7 +279,7 @@ private fun InfoCard(title: String, subtitle: String) {
         Column(Modifier.padding(20.dp)) {
             AutoSizeText(
                 text = title,
-                style = MaterialTheme.typography.displayMedium
+                style = MaterialTheme.typography.displayMedium,
             )
             Text(subtitle)
         }

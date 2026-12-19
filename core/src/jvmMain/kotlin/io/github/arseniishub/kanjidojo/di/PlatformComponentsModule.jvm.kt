@@ -2,8 +2,6 @@ package io.github.arseniishub.kanjidojo.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import org.koin.core.module.Module
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.JvmMainBuildConfig
 import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
 import io.github.arseniishub.kanjidojo.core.appData.JvmAppDataDatabaseProvider
@@ -22,7 +20,8 @@ import io.github.arseniishub.kanjidojo.core.userData.JvmUserDataDatabasePlatform
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 import io.github.arseniishub.kanjidojo.core.userData.preferences.DefaultUserPreferencesMigrationManager
 import io.github.arseniishub.kanjidojo.presentation.backupScreenComponents
-
+import org.koin.core.module.Module
+import org.koin.dsl.module
 
 actual val platformComponentsModule: Module = module {
 
@@ -31,8 +30,8 @@ actual val platformComponentsModule: Module = module {
     factory<KanaTtsManager> {
         JavaKanaTtsManager(
             voiceData = Neural2BKanaVoiceData(
-                assetPath = "files/${JvmMainBuildConfig.kanaVoiceAssetName}"
-            )
+                assetPath = "files/${JvmMainBuildConfig.kanaVoiceAssetName}",
+            ),
         )
     }
 
@@ -51,13 +50,13 @@ actual val platformComponentsModule: Module = module {
     single<DataStore<*>> {
         PreferenceDataStoreFactory.create(
             migrations = DefaultUserPreferencesMigrationManager.DefaultMigrations,
-            produceFile = { getUserPreferencesFile() }
+            produceFile = { getUserPreferencesFile() },
         )
     }
 
     single<UserDataDatabaseContract.PlatformHandler> {
         JvmUserDataDatabasePlatformHandler(
-            migrationProvider = get()
+            migrationProvider = get(),
         )
     }
 
@@ -68,5 +67,4 @@ actual val platformComponentsModule: Module = module {
     factory<BackupArchiveHandler> { JvmBackupArchiveHandler() }
 
     backupScreenComponents()
-
 }

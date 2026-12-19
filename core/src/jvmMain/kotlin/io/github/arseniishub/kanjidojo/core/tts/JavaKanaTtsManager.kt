@@ -1,5 +1,7 @@
 package io.github.arseniishub.kanjidojo.core.tts
 
+import io.github.arseniishub.kanjidojo.Res
+import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -7,22 +9,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
 import java.io.ByteArrayInputStream
 import javax.sound.sampled.AudioSystem
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-
 class JavaKanaTtsManager(
     private val voiceData: KanaVoiceData,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : KanaTtsManager {
 
     @OptIn(ExperimentalResourceApi::class)
     private val asyncAudioBytes = CoroutineScope(dispatcher).async(
-        start = CoroutineStart.LAZY
+        start = CoroutineStart.LAZY,
     ) {
         Res.readBytes(voiceData.assetPath)
     }
@@ -47,5 +46,4 @@ class JavaKanaTtsManager(
             clip.stop()
         }
     }
-
 }

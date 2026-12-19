@@ -3,11 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDeta
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.presentation.LifecycleAwareViewModel
 import io.github.arseniishub.kanjidojo.presentation.LifecycleState
@@ -26,6 +21,11 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.UpdateDeckDetailsConfigurationUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 class DeckDetailsViewModel(
     private val viewModelScope: CoroutineScope,
@@ -34,7 +34,8 @@ class DeckDetailsViewModel(
     private val getConfigurationUseCase: DeckDetailsGetConfigurationUseCase,
     private val updateConfigurationUseCase: UpdateDeckDetailsConfigurationUseCase,
     private val getVisibleDataUseCase: GetDeckDetailsVisibleDataUseCase,
-) : DeckDetailsScreenContract.ViewModel, LifecycleAwareViewModel {
+) : DeckDetailsScreenContract.ViewModel,
+    LifecycleAwareViewModel {
 
     private lateinit var configuration: DeckDetailsScreenConfiguration
     private var visibleDataCache: DeckDetailsVisibleData? = null
@@ -62,7 +63,6 @@ class DeckDetailsViewModel(
                     .launchIn(viewModelScope)
             }
         }
-
     }
 
     override fun getPracticeConfiguration(group: DeckDetailsListItem.Group): MainDestination.LetterPractice {
@@ -79,8 +79,8 @@ class DeckDetailsViewModel(
                 practiceType = when (configuration.practiceType) {
                     ScreenLetterPracticeType.Writing -> ScreenLetterPracticeType.Writing
                     ScreenLetterPracticeType.Reading -> ScreenLetterPracticeType.Reading
-                }
-            )
+                },
+            ),
         )
     }
 
@@ -90,9 +90,7 @@ class DeckDetailsViewModel(
 
         val deckId = this.configuration.deckId
         return when (val configuration = loadedState.configuration.value) {
-
             is DeckDetailsConfiguration.LetterDeckConfiguration -> {
-
                 val characters: List<String> = when (currentVisibleData) {
                     is DeckDetailsVisibleData.Items -> currentVisibleData.items.asSequence()
                         .filter { it.selected.value }
@@ -106,7 +104,6 @@ class DeckDetailsViewModel(
                         .toList()
 
                     else -> error("Wrong visible data type")
-
                 }
 
                 MainDestination.LetterPractice(
@@ -117,8 +114,8 @@ class DeckDetailsViewModel(
                         practiceType = when (configuration.practiceType) {
                             ScreenLetterPracticeType.Writing -> ScreenLetterPracticeType.Writing
                             ScreenLetterPracticeType.Reading -> ScreenLetterPracticeType.Reading
-                        }
-                    )
+                        },
+                    ),
                 )
             }
 
@@ -131,13 +128,13 @@ class DeckDetailsViewModel(
                         .map {
                             VocabPracticeScreenConfiguration.Card(
                                 cardId = it.cardId,
-                                deckId = it.deckId
+                                deckId = it.deckId,
                             )
                         }
                         .toList(),
                     practiceType = loadedState.configuration.value
                         .let { it as DeckDetailsConfiguration.VocabDeckConfiguration }
-                        .practiceType
+                        .practiceType,
                 )
                 MainDestination.VocabPractice(vocabPracticeScreenConfiguration)
             }
@@ -151,11 +148,10 @@ class DeckDetailsViewModel(
             }
 
             is RefreshableData.Loaded -> {
-
                 when (value) {
                     is DeckDetailsData.LetterDeckData -> {
                         val configuration = mutableStateOf(
-                            getConfigurationUseCase.lettersConfiguration()
+                            getConfigurationUseCase.lettersConfiguration(),
                         )
 
                         snapshotFlow { configuration.value }
@@ -171,16 +167,16 @@ class DeckDetailsViewModel(
                                 getVisibleDataUseCase(
                                     items = value.items,
                                     configuration = configuration.value,
-                                    currentVisibleData = visibleDataCache
+                                    currentVisibleData = visibleDataCache,
                                 ).also { visibleDataCache = it }
                             },
-                            sharableDeckData = value.sharableDeckData
+                            sharableDeckData = value.sharableDeckData,
                         )
                     }
 
                     is DeckDetailsData.VocabDeckData -> {
                         val configuration = mutableStateOf(
-                            getConfigurationUseCase.vocabConfiguration()
+                            getConfigurationUseCase.vocabConfiguration(),
                         )
 
                         snapshotFlow { configuration.value }
@@ -196,15 +192,13 @@ class DeckDetailsViewModel(
                                 getVisibleDataUseCase(
                                     items = value.items,
                                     configuration = configuration.value,
-                                    currentVisibleData = visibleDataCache
+                                    currentVisibleData = visibleDataCache,
                                 ).also { visibleDataCache = it }
-                            }
+                            },
                         )
                     }
                 }
-
             }
         }
     }
-
 }

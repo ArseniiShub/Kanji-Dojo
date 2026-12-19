@@ -1,11 +1,11 @@
 package io.github.arseniishub.kanjidojo.core.sync
 
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.userData.db.UserDataDatabase
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 sealed interface SyncFeatureState {
 
@@ -21,10 +21,7 @@ sealed interface SyncFeatureState {
         fun resolveConflict(strategy: SyncConflictResolveStrategy)
     }
 
-    data class Error(
-        val issue: ApiRequestIssue
-    ) : SyncFeatureState
-
+    data class Error(val issue: ApiRequestIssue) : SyncFeatureState
 }
 
 sealed interface SyncState {
@@ -38,10 +35,7 @@ sealed interface SyncState {
             override val uploadAvailable: StateFlow<Boolean> = MutableStateFlow(true)
         }
 
-        data class WithRemoteData(
-            override val uploadAvailable: StateFlow<Boolean>
-        ) : TrackingChanges
-
+        data class WithRemoteData(override val uploadAvailable: StateFlow<Boolean>) : TrackingChanges
     }
 
     object Uploading : SyncState
@@ -54,13 +48,12 @@ sealed interface SyncState {
         val diffType: SyncDataDiffType,
         val remoteDataInfo: PreferencesSyncDataInfo,
         val localDataInfo: PreferencesSyncDataInfo,
-        val cachedDataInfo: PreferencesSyncDataInfo?
+        val cachedDataInfo: PreferencesSyncDataInfo?,
     ) : SyncState
 
     sealed interface Error : SyncState {
         data class Api(val issue: ApiRequestIssue) : Error
     }
-
 }
 
 sealed interface SyncIntent {

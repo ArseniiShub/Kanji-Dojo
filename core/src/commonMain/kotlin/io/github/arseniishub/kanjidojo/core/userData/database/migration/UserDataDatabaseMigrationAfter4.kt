@@ -11,26 +11,17 @@ object UserDataDatabaseMigrationAfter4 : UserDataDatabaseContract.Migration {
     override suspend fun execute(driver: SqlDriver) {
         fixMismatchedOutcomes(
             sqlDriver = driver,
-            reviewTable = "writing_review"
+            reviewTable = "writing_review",
         )
         fixMismatchedOutcomes(
             sqlDriver = driver,
-            reviewTable = "reading_review"
+            reviewTable = "reading_review",
         )
     }
 
-    private class PracticeEntryData(
-        val character: String,
-        val timestamp: Long,
-        val outcome: Long,
-        val duration: Long
-    )
+    private class PracticeEntryData(val character: String, val timestamp: Long, val outcome: Long, val duration: Long)
 
-    private fun fixMismatchedOutcomes(
-        sqlDriver: SqlDriver,
-        reviewTable: String
-    ) {
-
+    private fun fixMismatchedOutcomes(sqlDriver: SqlDriver, reviewTable: String) {
         val reviews = sqlDriver.executeQuery(
             identifier = null,
             sql = "SELECT character, timestamp, outcome, duration FROM $reviewTable WHERE outcome NOT IN (0, 1);",
@@ -42,13 +33,13 @@ object UserDataDatabaseMigrationAfter4 : UserDataDatabaseContract.Migration {
                             character = it.getString(0)!!,
                             timestamp = it.getLong(1)!!,
                             outcome = it.getLong(2)!!,
-                            duration = it.getLong(3)!!
-                        )
+                            duration = it.getLong(3)!!,
+                        ),
                     )
                 }
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         reviews.forEach {
@@ -66,9 +57,8 @@ object UserDataDatabaseMigrationAfter4 : UserDataDatabaseContract.Migration {
                     bindLong(1, it.outcome)
                     bindString(2, it.character)
                     bindLong(3, it.timestamp)
-                }
+                },
             )
         }
     }
-
 }

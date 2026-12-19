@@ -10,9 +10,6 @@ interface StatsScreenContract {
 
     sealed interface ScreenState {
         data object Loading : ScreenState
-        data class Loaded(
-            val stats: StatsData
-        ) : ScreenState
+        data class Loaded(val stats: StatsData) : ScreenState
     }
-
 }

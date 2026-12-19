@@ -65,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.common_dashboard_deck_details
 import io.github.arseniishub.kanjidojo.common_dashboard_deck_edit
@@ -74,6 +73,7 @@ import io.github.arseniishub.kanjidojo.presentation.common.AppDropdownMenuItem
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.textDp
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
 const val DECK_DASHBOARD_LIST_ITEM_HEADER_BUTTON_TEST_TAG = "item_header"
@@ -91,14 +91,12 @@ fun <T> DeckDashboardListItem(
     onLongClick: (() -> Unit)? = null,
     rowMenuContent: (@Composable () -> Unit)? = null,
 ) {
-
     var expanded by rememberSaveable(itemKey) { mutableStateOf(false) }
 
     Column(
         modifier = Modifier.clip(MaterialTheme.shapes.large)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         Row(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.large)
@@ -106,19 +104,18 @@ fun <T> DeckDashboardListItem(
                     if (onLongClick != null) {
                         Modifier.combinedClickable(
                             onClick = { expanded = !expanded },
-                            onLongClick = onLongClick
+                            onLongClick = onLongClick,
                         )
                     } else {
                         Modifier.clickable(onClick = { expanded = !expanded })
-                    }
+                    },
                 )
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min)
                 .testTag(DECK_DASHBOARD_LIST_ITEM_HEADER_BUTTON_TEST_TAG),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-
             DeckDashboardListItemHeader(
                 title = title,
                 expanded = expanded,
@@ -129,7 +126,7 @@ fun <T> DeckDashboardListItem(
                     PendingReviewsCountIndicator(
                         showNewIndicator = showNewIndicator,
                         new = studyProgress.dailyNew.size,
-                        due = studyProgress.dailyDue.size
+                        due = studyProgress.dailyDue.size,
                     )
                 },
             )
@@ -137,22 +134,19 @@ fun <T> DeckDashboardListItem(
             // composed inside the row so dropdown menus anchored here appear
             // next to the row (a sibling of the row has no anchor position)
             rowMenuContent?.invoke()
-
         }
 
         AnimatedVisibility(
             visible = expanded,
             enter = expandVertically(),
-            exit = shrinkVertically()
+            exit = shrinkVertically(),
         ) {
             DeckDashboardListItemDetails(
                 studyProgress = studyProgress,
-                navigateToPractice = navigateToPractice
+                navigateToPractice = navigateToPractice,
             )
         }
-
     }
-
 }
 
 /**
@@ -169,43 +163,42 @@ fun DeckDashboardSortListItem(
     isDragging: Boolean,
     modifier: Modifier = Modifier,
 ) {
-
     val backgroundColor by animateColorAsState(
-        targetValue = if (isDragging) MaterialTheme.colorScheme.surfaceVariant
-        else Color.Transparent
+        targetValue = if (isDragging) {
+            MaterialTheme.colorScheme.surfaceVariant
+        } else {
+            Color.Transparent
+        },
     )
 
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
             .background(backgroundColor, MaterialTheme.shapes.large)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         Row(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.large)
                 .fillMaxWidth()
                 .height(IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-
             Icon(
                 imageVector = Icons.Outlined.DragIndicator,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp)
+                modifier = Modifier.padding(start = 16.dp),
             )
 
             Column(
                 modifier = Modifier.weight(1f)
                     .padding(vertical = 10.dp),
             ) {
-
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
 
                 Text(
@@ -214,19 +207,15 @@ fun DeckDashboardSortListItem(
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
-
             }
 
             PendingReviewsCountIndicator(
                 showNewIndicator = showNewIndicator,
                 new = studyProgress.dailyNew.size,
-                due = studyProgress.dailyDue.size
+                due = studyProgress.dailyDue.size,
             )
-
         }
-
     }
-
 }
 
 @Composable
@@ -236,21 +225,20 @@ fun RowScope.DeckDashboardListItemHeader(
     elapsedSinceLastReview: Duration?,
     onDetailsClick: () -> Unit,
     onEditClick: () -> Unit,
-    indicatorContent: @Composable RowScope.() -> Unit
+    indicatorContent: @Composable RowScope.() -> Unit,
 ) {
-
     Box(
         modifier = Modifier
             .padding(start = 16.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
             .padding(2.dp)
-            .size(20.dp)
+            .size(20.dp),
     ) {
         val rotation = animateFloatAsState(if (expanded) -180f else 0f)
         Icon(
             imageVector = Icons.Default.ExpandMore,
             contentDescription = null,
-            modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
+            modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
         )
     }
 
@@ -258,10 +246,9 @@ fun RowScope.DeckDashboardListItemHeader(
         modifier = Modifier.weight(1f)
             .padding(vertical = 10.dp),
     ) {
-
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
         )
 
         Text(
@@ -270,7 +257,6 @@ fun RowScope.DeckDashboardListItemHeader(
             },
             style = MaterialTheme.typography.bodySmall,
         )
-
     }
 
     indicatorContent()
@@ -278,22 +264,20 @@ fun RowScope.DeckDashboardListItemHeader(
     var showDropdown by remember { mutableStateOf(false) }
 
     IconButton(
-        onClick = { showDropdown = true }
+        onClick = { showDropdown = true },
     ) {
-
         Icon(Icons.Default.MoreVert, null)
 
         AppDropdownMenu(
             expanded = showDropdown,
-            onDismissRequest = { showDropdown = false }
+            onDismissRequest = { showDropdown = false },
         ) {
-
             AppDropdownMenuItem(
                 onClick = onDetailsClick,
                 content = {
                     Icon(Icons.AutoMirrored.Filled.ReadMore, null)
                     Text(stringResource(Res.string.common_dashboard_deck_details))
-                }
+                },
             )
 
             AppDropdownMenuItem(
@@ -301,22 +285,14 @@ fun RowScope.DeckDashboardListItemHeader(
                 content = {
                     Icon(Icons.Default.Edit, null)
                     Text(stringResource(Res.string.common_dashboard_deck_edit))
-                }
+                },
             )
-
         }
-
     }
-
 }
 
 @Composable
-private fun PendingReviewsCountIndicator(
-    showNewIndicator: Boolean,
-    new: Int,
-    due: Int
-) {
-
+private fun PendingReviewsCountIndicator(showNewIndicator: Boolean, new: Int, due: Int) {
     val showNew = new > 0 && showNewIndicator
     val showDue = due > 0
     if (!showNew && !showDue) return
@@ -328,14 +304,13 @@ private fun PendingReviewsCountIndicator(
             .widthIn(30.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
             .padding(8.dp)
-            .wrapContentSize()
+            .wrapContentSize(),
     ) {
-
         CompositionLocalProvider(
             LocalTextStyle provides MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
         ) {
             if (showNew) {
                 IndicatorCircle(MaterialTheme.extraColorScheme.new)
@@ -347,60 +322,52 @@ private fun PendingReviewsCountIndicator(
             }
         }
     }
-
 }
 
 @Composable
-fun <T> DeckDashboardListItemDetails(
-    studyProgress: DeckStudyProgress<T>,
-    navigateToPractice: (List<T>) -> Unit
-) {
-
+fun <T> DeckDashboardListItemDetails(studyProgress: DeckStudyProgress<T>, navigateToPractice: (List<T>) -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.padding(horizontal = 10.dp).padding(top = 10.dp)
+        modifier = Modifier.padding(horizontal = 10.dp).padding(top = 10.dp),
     ) {
-
         val strings = resolveString { commonDashboard }
 
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             ) {
-
                 Spacer(Modifier.weight(1f))
 
                 IndicatorTextRow(
                     color = MaterialTheme.colorScheme.outline,
                     label = strings.itemTotal,
                     items = studyProgress.all,
-                    onClick = navigateToPractice
+                    onClick = navigateToPractice,
                 )
 
                 IndicatorTextRow(
                     color = MaterialTheme.extraColorScheme.success,
                     label = strings.itemDone,
                     items = studyProgress.completed,
-                    onClick = navigateToPractice
+                    onClick = navigateToPractice,
                 )
 
                 IndicatorTextRow(
                     color = MaterialTheme.extraColorScheme.due,
                     label = strings.itemReview,
                     items = studyProgress.due,
-                    onClick = navigateToPractice
+                    onClick = navigateToPractice,
                 )
 
                 IndicatorTextRow(
                     color = MaterialTheme.extraColorScheme.new,
                     label = strings.itemNew,
                     items = studyProgress.new,
-                    onClick = navigateToPractice
+                    onClick = navigateToPractice,
                 )
 
                 Spacer(Modifier.weight(1f))
@@ -408,21 +375,19 @@ fun <T> DeckDashboardListItemDetails(
                 Text(
                     text = strings.dailyPracticeTitle,
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 6.dp, top = 10.dp)
+                    modifier = Modifier.padding(start = 6.dp, top = 10.dp),
                 )
-
             }
 
             Box(
-                modifier = Modifier.padding(end = 6.dp).size(120.dp)
+                modifier = Modifier.padding(end = 6.dp).size(120.dp),
             ) {
-
                 PieIndicator(
                     max = studyProgress.all.size.toFloat(),
                     known = animateFloatAsState(targetValue = studyProgress.completed.size.toFloat()),
                     review = animateFloatAsState(targetValue = studyProgress.due.size.toFloat()),
                     new = animateFloatAsState(targetValue = studyProgress.new.size.toFloat()),
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
 
                 Text(
@@ -431,59 +396,47 @@ fun <T> DeckDashboardListItemDetails(
                             SpanStyle(
                                 fontWeight = FontWeight.Light,
                                 fontSize = 14.textDp,
-                            )
+                            ),
                         ) { append(strings.itemGraphProgressTitle) }
                         append("\n")
                         withStyle(
                             SpanStyle(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 22.textDp
-                            )
+                                fontSize = 22.textDp,
+                            ),
                         ) {
                             append(strings.itemGraphProgressValue(studyProgress.completionPercentage()))
                         }
                     },
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center)
+                    modifier = Modifier.align(Alignment.Center),
                 )
-
             }
-
         }
 
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
                 .padding(horizontal = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-
             QuickPracticeButton(
                 enabled = studyProgress.dailyNew.isNotEmpty(),
                 text = strings.dailyPracticeNew(studyProgress.dailyNew.size),
-                onClick = { navigateToPractice(studyProgress.dailyNew) }
+                onClick = { navigateToPractice(studyProgress.dailyNew) },
             )
 
             QuickPracticeButton(
                 enabled = studyProgress.dailyDue.isNotEmpty(),
                 text = strings.dailyPracticeDue(studyProgress.dailyDue.size),
-                onClick = { navigateToPractice(studyProgress.dailyDue) }
+                onClick = { navigateToPractice(studyProgress.dailyDue) },
             )
-
         }
-
     }
-
 }
 
 @Composable
-private fun <T> ColumnScope.IndicatorTextRow(
-    color: Color,
-    label: String,
-    items: List<T>,
-    onClick: (List<T>) -> Unit
-) {
-
+private fun <T> ColumnScope.IndicatorTextRow(color: Color, label: String, items: List<T>, onClick: (List<T>) -> Unit) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -491,14 +444,13 @@ private fun <T> ColumnScope.IndicatorTextRow(
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.medium)
             .clickable(enabled = items.isNotEmpty(), onClick = { onClick(items) })
-            .padding(start = 10.dp, end = 4.dp)
+            .padding(start = 10.dp, end = 4.dp),
     ) {
-
         Box(
             modifier = Modifier
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(color)
+                .background(color),
         )
 
         Text(
@@ -507,27 +459,25 @@ private fun <T> ColumnScope.IndicatorTextRow(
                     SpanStyle(
                         fontWeight = FontWeight.Light,
                         fontSize = 14.sp,
-                    )
+                    ),
                 ) { append(label) }
                 withStyle(
                     SpanStyle(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 22.sp
-                    )
+                        fontSize = 22.sp,
+                    ),
                 ) { append(" ${items.size}") }
             },
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(20.dp)
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(20.dp),
         )
-
     }
-
 }
 
 @Composable
@@ -538,19 +488,17 @@ private fun PieIndicator(
     new: State<Float>,
     modifier: Modifier = Modifier,
 ) {
-
     val knownColor = MaterialTheme.extraColorScheme.success
     val newColor = MaterialTheme.extraColorScheme.new
     val dueColor = MaterialTheme.extraColorScheme.due
 
     Canvas(
-        modifier = modifier
+        modifier = modifier,
     ) {
-
         val strokeWidth = 10.dp.toPx()
         val strokeStyle = Stroke(
             width = strokeWidth,
-            cap = StrokeCap.Round
+            cap = StrokeCap.Round,
         )
         val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
         val arcOffset = Offset(strokeWidth, strokeWidth).div(2f)
@@ -563,7 +511,7 @@ private fun PieIndicator(
                 startAngle = 270f,
                 sweepAngle = 360f,
                 useCenter = false,
-                style = strokeStyle
+                style = strokeStyle,
             )
             return@Canvas
         }
@@ -583,32 +531,25 @@ private fun PieIndicator(
                 startAngle = 270f + accumulatedAngle / max * 360,
                 sweepAngle = value / max * 360,
                 useCenter = false,
-                style = strokeStyle
+                style = strokeStyle,
             )
             accumulatedAngle += value
         }
-
     }
 }
 
 @Composable
-private fun RowScope.QuickPracticeButton(
-    enabled: Boolean,
-    text: String,
-    onClick: () -> Unit
-) {
-
+private fun RowScope.QuickPracticeButton(enabled: Boolean, text: String, onClick: () -> Unit) {
     FilledTonalButton(
         onClick = onClick,
         modifier = Modifier.weight(1f),
         colors = ButtonDefaults.filledTonalButtonColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         ),
         shape = MaterialTheme.shapes.medium,
-        enabled = enabled
+        enabled = enabled,
     ) {
         Text(text)
     }
-
 }

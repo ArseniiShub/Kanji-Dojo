@@ -1,21 +1,20 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats
 
+import io.github.arseniishub.kanjidojo.core.RefreshableData
+import io.github.arseniishub.kanjidojo.presentation.LifecycleAwareViewModel
+import io.github.arseniishub.kanjidojo.presentation.LifecycleState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.useCase.SubscribeOnStatsDataUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import io.github.arseniishub.kanjidojo.core.RefreshableData
-import io.github.arseniishub.kanjidojo.presentation.LifecycleAwareViewModel
-import io.github.arseniishub.kanjidojo.presentation.LifecycleState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.useCase.SubscribeOnStatsDataUseCase
 
-class StatsViewModel(
-    viewModelScope: CoroutineScope,
-    subscribeOnStatsDataUseCase: SubscribeOnStatsDataUseCase,
-) : StatsScreenContract.ViewModel, LifecycleAwareViewModel {
+class StatsViewModel(viewModelScope: CoroutineScope, subscribeOnStatsDataUseCase: SubscribeOnStatsDataUseCase) :
+    StatsScreenContract.ViewModel,
+    LifecycleAwareViewModel {
 
     override val lifecycleState: MutableStateFlow<LifecycleState> =
         MutableStateFlow(LifecycleState.Hidden)
@@ -34,5 +33,4 @@ class StatsViewModel(
             .onEach { _state.value = it }
             .launchIn(viewModelScope)
     }
-
 }

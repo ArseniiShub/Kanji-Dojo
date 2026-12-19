@@ -1,10 +1,9 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings
 
 import androidx.compose.runtime.Composable
+import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
-import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
-
 
 interface SettingsScreenContract {
 
@@ -21,11 +20,9 @@ interface SettingsScreenContract {
 
         @Composable
         fun content(mainNavigationState: MainNavigationState)
-
     }
 
     interface ConfigurableListItem : ListItem {
         suspend fun prepare(coroutineScope: CoroutineScope)
     }
-
 }

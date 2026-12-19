@@ -12,19 +12,13 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
 
-
 private val LineSegmentLength = 6.dp
 private val LineSegmentWidth = 2.dp
 private val SmallerLineSegmentWidth = LineSegmentWidth / 4
 
 @Composable
-fun KanjiBackground(
-    modifier: Modifier = Modifier,
-    lineColor: Color = MaterialTheme.colorScheme.outline
-) {
-
+fun KanjiBackground(modifier: Modifier = Modifier, lineColor: Color = MaterialTheme.colorScheme.outline) {
     Canvas(modifier) {
-
         val segmentLengthPx = LineSegmentLength.toPx()
         val segmentWidthPx = LineSegmentWidth.toPx()
         val smallSegmentWidth = SmallerLineSegmentWidth.toPx()
@@ -37,21 +31,12 @@ fun KanjiBackground(
 
         val segmentsCount = ceil(size.maxDimension / segmentLengthPx / 2).toInt()
 
-        /***
-         * Drawing rectangles instead of line with path effect for backward compatibility
-         * Issue: https://github.com/ArseniiShub/Kanji-Dojo/issues/12
-         */
-
-        /***
-         * Drawing rectangles instead of line with path effect for backward compatibility
-         * Issue: https://github.com/ArseniiShub/Kanji-Dojo/issues/12
-         */
         drawDottedLineWithRectangles(
             Orientation.Vertical,
             segmentsCount,
             verticalSegmentSize,
             Offset(size.width / 2 - verticalSegmentSize.width / 2, 0f),
-            lineColor
+            lineColor,
         )
 
         drawDottedLineWithRectangles(
@@ -59,7 +44,7 @@ fun KanjiBackground(
             segmentsCount,
             horizontalSegmentSize,
             Offset(0f, size.height / 2 - horizontalSegmentSize.height / 2),
-            lineColor
+            lineColor,
         )
 
         drawDottedLineWithRectangles(
@@ -67,7 +52,7 @@ fun KanjiBackground(
             segmentsCount,
             smallVerticalSegmentSize,
             Offset(size.width / 4 - smallVerticalSegmentSize.width / 2, 0f),
-            lineColor
+            lineColor,
         )
 
         drawDottedLineWithRectangles(
@@ -75,7 +60,7 @@ fun KanjiBackground(
             segmentsCount,
             smallVerticalSegmentSize,
             Offset(size.width * 3 / 4 - smallVerticalSegmentSize.width / 2, 0f),
-            lineColor
+            lineColor,
         )
 
         drawDottedLineWithRectangles(
@@ -83,7 +68,7 @@ fun KanjiBackground(
             segmentsCount,
             smallHorizontalSegmentSize,
             Offset(0f, size.height / 4 - smallHorizontalSegmentSize.height / 2),
-            lineColor
+            lineColor,
         )
 
         drawDottedLineWithRectangles(
@@ -91,11 +76,9 @@ fun KanjiBackground(
             segmentsCount,
             smallHorizontalSegmentSize,
             Offset(0f, size.height * 3 / 4 - smallHorizontalSegmentSize.height / 2),
-            lineColor
+            lineColor,
         )
-
     }
-
 }
 
 private fun DrawScope.drawDottedLineWithRectangles(
@@ -113,4 +96,3 @@ private fun DrawScope.drawDottedLineWithRectangles(
         drawRect(color, offset, lineSegmentSize)
     }
 }
-

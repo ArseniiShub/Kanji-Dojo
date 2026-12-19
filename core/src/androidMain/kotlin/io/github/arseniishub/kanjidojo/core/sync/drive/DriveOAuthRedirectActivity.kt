@@ -16,7 +16,7 @@ class DriveOAuthRedirectActivity : Activity() {
         client.handleRedirect(
             code = data?.getQueryParameter("code"),
             state = data?.getQueryParameter("state"),
-            error = data?.getQueryParameter("error")
+            error = data?.getQueryParameter("error"),
         ) {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -33,5 +33,4 @@ class DriveOAuthRedirectActivity : Activity() {
             startActivity(launchIntent)
         }
     }
-
 }

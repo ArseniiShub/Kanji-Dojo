@@ -2,10 +2,10 @@ package io.github.arseniishub.kanjidojo.core.userData.database.migration
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import kotlin.time.Instant
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
 import io.github.arseniishub.kanjidojo.core.userData.database.CharacterStudyProgress
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import kotlin.time.Instant
 
 object UserDataDatabaseMigrationAfter3 : UserDataDatabaseContract.Migration {
 
@@ -15,20 +15,16 @@ object UserDataDatabaseMigrationAfter3 : UserDataDatabaseContract.Migration {
         migrateCharacterProgress(
             sqlDriver = driver,
             readTable = "writing_review",
-            practiceType = 0
+            practiceType = 0,
         )
         migrateCharacterProgress(
             sqlDriver = driver,
             readTable = "reading_review",
-            practiceType = 1
+            practiceType = 1,
         )
     }
 
-    private fun migrateCharacterProgress(
-        sqlDriver: SqlDriver,
-        readTable: String,
-        practiceType: Int
-    ) {
+    private fun migrateCharacterProgress(sqlDriver: SqlDriver, readTable: String, practiceType: Int) {
         val reviews = sqlDriver.executeQuery(
             identifier = null,
             sql = "SELECT * FROM $readTable",
@@ -42,7 +38,7 @@ object UserDataDatabaseMigrationAfter3 : UserDataDatabaseContract.Migration {
                 }
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         val characterProgresses = reviews.groupBy { it.first }
@@ -61,7 +57,7 @@ object UserDataDatabaseMigrationAfter3 : UserDataDatabaseContract.Migration {
                     practiceType = LetterPracticeType.Writing,
                     lastReviewTime = Instant.fromEpochMilliseconds(lastReviewTime),
                     repeats = successfulReviewsAfterLastFailed.size,
-                    lapses = failedReviews.size
+                    lapses = failedReviews.size,
                 )
             }
 
@@ -69,11 +65,12 @@ object UserDataDatabaseMigrationAfter3 : UserDataDatabaseContract.Migration {
             it.apply {
                 sqlDriver.execute(
                     identifier = null,
-                    sql = "INSERT INTO character_progress(character, mode, last_review_time, repeats, lapses) VALUES('$character', $practiceType, ${lastReviewTime.toEpochMilliseconds()}, $repeats, $lapses)",
-                    parameters = 0
+                    sql = "INSERT INTO character_progress(character, mode, last_review_time, repeats, lapses) " +
+                        "VALUES('$character', $practiceType, " +
+                        "${lastReviewTime.toEpochMilliseconds()}, $repeats, $lapses)",
+                    parameters = 0,
                 ).value
             }
         }
     }
-
 }

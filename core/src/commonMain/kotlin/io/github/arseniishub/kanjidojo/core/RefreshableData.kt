@@ -1,5 +1,7 @@
 package io.github.arseniishub.kanjidojo.core
 
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ProducerScope
@@ -13,8 +15,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import kotlin.time.measureTime
 
 sealed interface RefreshableData<T> {
@@ -25,9 +25,8 @@ sealed interface RefreshableData<T> {
 inline fun <reified T> refreshableDataFlow(
     dataChangeFlow: Flow<Unit>,
     lifecycleState: StateFlow<LifecycleState>,
-    noinline valueProvider: suspend CoroutineScope.() -> T
+    noinline valueProvider: suspend CoroutineScope.() -> T,
 ): Flow<RefreshableData<T>> = channelFlow {
-
     dataChangeFlow.onStart { emit(Unit) }
         .collectLatest {
             send(RefreshableData.Loading())
@@ -39,15 +38,13 @@ inline fun <reified T> refreshableDataFlow(
 
             send(RefreshableData.Loaded(value))
         }
-
 }.distinctLoading()
-
 
 @OptIn(ExperimentalCoroutinesApi::class)
 inline fun <reified T> refreshableDataProducerFlow(
     dataChangeFlow: Flow<Unit>,
     lifecycleState: StateFlow<LifecycleState>,
-    noinline producer: suspend ProducerScope<T>.() -> Unit
+    noinline producer: suspend ProducerScope<T>.() -> Unit,
 ): Flow<RefreshableData<T>> = dataChangeFlow
     .onStart { emit(Unit) }
     .flatMapLatest {
@@ -64,9 +61,10 @@ suspend fun waitForVisibility(lifecycleState: StateFlow<LifecycleState>) {
     lifecycleState.filter { it == LifecycleState.Visible }.first()
 }
 
-fun <T> Flow<RefreshableData<T>>.distinctLoading(): Flow<RefreshableData<T>> {
-    return distinctUntilChanged { old, new ->
-        if (old::class == new::class && old::class == RefreshableData.Loading::class) true
-        else old == new
+fun <T> Flow<RefreshableData<T>>.distinctLoading(): Flow<RefreshableData<T>> = distinctUntilChanged { old, new ->
+    if (old::class == new::class && old::class == RefreshableData.Loading::class) {
+        true
+    } else {
+        old == new
     }
 }

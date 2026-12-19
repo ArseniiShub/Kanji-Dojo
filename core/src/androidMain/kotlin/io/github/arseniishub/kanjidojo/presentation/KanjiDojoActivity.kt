@@ -6,8 +6,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
-import org.koin.android.ext.android.inject
 import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
+import org.koin.android.ext.android.inject
 
 open class KanjiDojoActivity : AppCompatActivity() {
 
@@ -21,9 +21,8 @@ open class KanjiDojoActivity : AppCompatActivity() {
 
         setContent {
             KanjiDojoApp(
-                windowSizeClass = calculateWindowSizeClass(this)
+                windowSizeClass = calculateWindowSizeClass(this),
             )
         }
     }
-
 }

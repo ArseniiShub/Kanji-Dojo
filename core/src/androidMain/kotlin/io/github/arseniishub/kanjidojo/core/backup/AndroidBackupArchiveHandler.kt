@@ -2,6 +2,7 @@ package io.github.arseniishub.kanjidojo.core.backup
 
 import android.content.ContentResolver
 import androidx.core.net.toFile
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import io.ktor.utils.io.streams.asByteWriteChannel
@@ -10,7 +11,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipEntry
@@ -19,9 +19,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.io.inputStream
 import kotlin.use
 
-class AndroidBackupArchiveHandler(
-    private val contentResolver: ContentResolver
-) : BackupArchiveHandler {
+class AndroidBackupArchiveHandler(private val contentResolver: ContentResolver) : BackupArchiveHandler {
 
     private val json = Json { prettyPrint = true }
 
@@ -29,7 +27,7 @@ class AndroidBackupArchiveHandler(
         backupInfo: BackupInfo,
         preferences: JsonObject,
         database: PlatformFile,
-        output: PlatformFile
+        output: PlatformFile,
     ) {
         contentResolver.openOutputStream(output.uri).use {
             ZipOutputStream(it).use {
@@ -41,17 +39,13 @@ class AndroidBackupArchiveHandler(
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun readZipBackupInfo(file: PlatformFile): BackupInfo {
-        return file.withZipEntry(BackupArchiveSchema.BACKUP_INFO_FILENAME) {
+    override suspend fun readZipBackupInfo(file: PlatformFile): BackupInfo =
+        file.withZipEntry(BackupArchiveSchema.BACKUP_INFO_FILENAME) {
             json.decodeFromStream<BackupInfo>(this)
         }
-    }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun readBackupZip(
-        file: PlatformFile,
-        action: suspend (BackupArchiveData) -> Unit
-    ) {
+    override suspend fun readBackupZip(file: PlatformFile, action: suspend (BackupArchiveData) -> Unit) {
         val backupInfo = readZipBackupInfo(file)
 
         val preferences: JsonObject = file.withZipEntry(BackupArchiveSchema.PREFERENCES_FILENAME) {
@@ -62,7 +56,7 @@ class AndroidBackupArchiveHandler(
             val backupArchiveData = BackupArchiveData(
                 backupInfo,
                 preferences,
-                toByteReadChannel()
+                toByteReadChannel(),
             )
             action(backupArchiveData)
         }
@@ -85,11 +79,8 @@ class AndroidBackupArchiveHandler(
         closeEntry()
     }
 
-    private inline fun <T> PlatformFile.withZipEntry(
-        name: String,
-        action: InputStream.(ZipEntry) -> T
-    ): T {
-        return contentResolver.openInputStream(uri).use {
+    private inline fun <T> PlatformFile.withZipEntry(name: String, action: InputStream.(ZipEntry) -> T): T =
+        contentResolver.openInputStream(uri).use {
             ZipInputStream(it).use {
                 var currentEntry = it.nextEntry
 
@@ -101,6 +92,4 @@ class AndroidBackupArchiveHandler(
                 action(it, currentEntry)
             }
         }
-    }
-
 }

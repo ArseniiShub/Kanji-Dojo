@@ -9,13 +9,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.work.WorkManager
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.module.Module
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.AndroidMainBuildConfig
 import io.github.arseniishub.kanjidojo.core.AndroidThemeManager
-import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
 import io.github.arseniishub.kanjidojo.core.appData.AndroidAppDataDatabaseProvider
+import io.github.arseniishub.kanjidojo.core.appData.AppDataDatabaseProvider
 import io.github.arseniishub.kanjidojo.core.backup.AndroidBackupArchiveHandler
 import io.github.arseniishub.kanjidojo.core.backup.BackupArchiveHandler
 import io.github.arseniishub.kanjidojo.core.file.AndroidPlatformFileHandler
@@ -37,13 +34,16 @@ import io.github.arseniishub.kanjidojo.core.userData.preferences.DefaultUserPref
 import io.github.arseniishub.kanjidojo.presentation.backupScreenComponents
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.AndroidReminderSettingListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.settingItemsQualifier
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.Module
+import org.koin.dsl.module
 
 actual val platformComponentsModule: Module = module {
 
     factory {
         // AGP 9 Android-KMP plugin has no generated BuildConfig; FLAG_DEBUGGABLE mirrors BuildConfig.DEBUG.
         LoggerConfiguration(
-            isEnabled = (androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            isEnabled = (androidContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0,
         )
     }
 
@@ -51,13 +51,13 @@ actual val platformComponentsModule: Module = module {
 
     factory<SyncBackupFileProvider> {
         AndroidSyncBackupFileProvider(
-            context = androidContext()
+            context = androidContext(),
         )
     }
 
     factory<io.github.arseniishub.kanjidojo.core.sync.drive.ExternalUrlOpener> {
         io.github.arseniishub.kanjidojo.core.sync.drive.AndroidExternalUrlOpener(
-            context = androidContext()
+            context = androidContext(),
         )
     }
 
@@ -65,40 +65,40 @@ actual val platformComponentsModule: Module = module {
         AndroidKanaTtsManager(
             player = get(),
             voiceData = Neural2BKanaVoiceData(
-                assetPath = "files/${AndroidMainBuildConfig.kanaVoiceAssetName}"
-            )
+                assetPath = "files/${AndroidMainBuildConfig.kanaVoiceAssetName}",
+            ),
         )
     }
 
     single<AppDataDatabaseProvider> {
         AndroidAppDataDatabaseProvider(
-            context = androidContext()
+            context = androidContext(),
         )
     }
 
     single<UserDataDatabaseContract.PlatformHandler> {
         AndroidUserDataDatabasePlatformHandler(
             context = androidContext(),
-            migrationProvider = get()
+            migrationProvider = get(),
         )
     }
 
     factory<PlatformFileHandler> {
         AndroidPlatformFileHandler(
-            contentResolver = androidContext().contentResolver
+            contentResolver = androidContext().contentResolver,
         )
     }
 
     factory<BackupArchiveHandler> {
         AndroidBackupArchiveHandler(
-            contentResolver = androidContext().contentResolver
+            contentResolver = androidContext().contentResolver,
         )
     }
 
     single<DataStore<*>> {
         PreferenceDataStoreFactory.create(
             migrations = DefaultUserPreferencesMigrationManager.DefaultMigrations,
-            produceFile = { androidContext().preferencesDataStoreFile("preferences") }
+            produceFile = { androidContext().preferencesDataStoreFile("preferences") },
         )
     }
 
@@ -113,14 +113,14 @@ actual val platformComponentsModule: Module = module {
     factory<ReminderNotificationContract.Scheduler> {
         ReminderNotificationScheduler(
             workManger = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
     factory<ReminderNotificationContract.Manager> {
         ReminderNotificationManager(
             context = androidContext(),
-            notificationManager = get()
+            notificationManager = get(),
         )
     }
 
@@ -131,23 +131,22 @@ actual val platformComponentsModule: Module = module {
             vocabSrsManager = get(),
             notificationManager = get(),
             appPreferences = get(),
-            scheduler = get()
+            scheduler = get(),
         )
     }
 
     factory {
         AndroidReminderSettingListItem(
             appPreferences = get(),
-            reminderScheduler = get()
+            reminderScheduler = get(),
         )
     }
 
     factory(settingItemsQualifier) {
         listOf(
-            get<AndroidReminderSettingListItem>()
+            get<AndroidReminderSettingListItem>(),
         )
     }
 
     backupScreenComponents()
-
 }

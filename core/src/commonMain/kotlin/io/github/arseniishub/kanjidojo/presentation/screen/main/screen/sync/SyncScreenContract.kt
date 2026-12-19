@@ -1,8 +1,8 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync
 
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
+import kotlinx.coroutines.flow.StateFlow
 
 interface SyncScreenContract {
 
@@ -17,15 +17,11 @@ interface SyncScreenContract {
     sealed interface ScreenState {
         object Loading : ScreenState
 
-        data class Guide(
-            val connectionError: String?
-        ) : ScreenState
+        data class Guide(val connectionError: String?) : ScreenState
 
         data class SyncEnabled(
             val syncState: StateFlow<SyncState>,
-            val localDataState: StateFlow<PreferencesSyncDataInfo>
+            val localDataState: StateFlow<PreferencesSyncDataInfo>,
         ) : ScreenState
-
     }
-
 }

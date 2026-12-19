@@ -25,9 +25,8 @@ fun HighlightedLetter(
     onClick: ((String) -> Unit)? = null,
     aspectRatioConstraintOrientation: Orientation = Orientation.Horizontal,
     containerColor: Color = MaterialTheme.colorScheme.surfaceVariant,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val constraintModifier = when (aspectRatioConstraintOrientation) {
         Orientation.Vertical -> Modifier.height(IntrinsicSize.Min).aspectRatio(1f, true)
         Orientation.Horizontal -> Modifier.width(IntrinsicSize.Min).aspectRatio(1f)
@@ -44,7 +43,6 @@ fun HighlightedLetter(
             .clickable(enabled = onClick != null) { onClick!!(letter) }
             .padding(8.dp)
             .wrapContentSize(unbounded = true),
-        style = MaterialTheme.typography.bodyLarge.copyCentered()
+        style = MaterialTheme.typography.bodyLarge.copyCentered(),
     )
-
 }

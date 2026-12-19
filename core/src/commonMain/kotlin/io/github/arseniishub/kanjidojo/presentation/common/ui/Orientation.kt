@@ -5,7 +5,7 @@ import androidx.compose.runtime.compositionLocalOf
 
 enum class Orientation {
     Portrait,
-    Landscape
+    Landscape,
 }
 
 val LocalOrientation: ProvidableCompositionLocal<Orientation> = compositionLocalOf {

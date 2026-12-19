@@ -6,13 +6,13 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.transform
-import kotlin.time.Clock
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 import kotlin.math.max
+import kotlin.time.Clock
 
 /***
  * Used to delay rapidly produced state changes for smooth animation
@@ -22,7 +22,6 @@ fun <T> delayedState(state: State<T>, produceDelay: (old: T, new: T) -> Long): S
     val stateFlow = remember { MutableStateFlow<T>(state.value) }
 
     LaunchedEffect(Unit) {
-
         var lastEmmitInstant = Clock.System.now()
 
         snapshotFlow { state.value }
@@ -30,10 +29,10 @@ fun <T> delayedState(state: State<T>, produceDelay: (old: T, new: T) -> Long): S
             .transform {
                 val currentInstant = Clock.System.now()
                 val millisDifference = currentInstant.toEpochMilliseconds() -
-                        lastEmmitInstant.toEpochMilliseconds()
+                    lastEmmitInstant.toEpochMilliseconds()
                 val delayMillis = max(
                     a = 0,
-                    b = produceDelay(stateFlow.value, it) - millisDifference
+                    b = produceDelay(stateFlow.value, it) - millisDifference,
                 )
 
                 Logger.d("delaying state for $delayMillis difference $millisDifference")

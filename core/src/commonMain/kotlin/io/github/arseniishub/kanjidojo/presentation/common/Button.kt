@@ -21,21 +21,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-
 @Composable
-fun InvertedButton(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    content: @Composable RowScope.() -> Unit
-) {
+fun InvertedButton(onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Button(
         onClick = onClick,
         modifier = modifier,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.onSurface,
-            contentColor = MaterialTheme.colorScheme.surface
+            contentColor = MaterialTheme.colorScheme.surface,
         ),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.medium,
     ) {
         content()
     }
@@ -46,7 +41,7 @@ fun ExpandButton(
     expanded: Boolean,
     onClick: () -> Unit,
     color: Color = MaterialTheme.colorScheme.surfaceVariant,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Box(
         modifier = modifier
@@ -54,14 +49,14 @@ fun ExpandButton(
             .background(color)
             .clickable(onClick = onClick)
             .padding(2.dp)
-            .requiredSize(20.dp)
+            .requiredSize(20.dp),
     ) {
         val rotation = animateFloatAsState(if (expanded) -180f else 0f)
 
         Icon(
             imageVector = Icons.Default.ExpandMore,
             contentDescription = null,
-            modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
+            modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
         )
     }
 }

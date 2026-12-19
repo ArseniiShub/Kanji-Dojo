@@ -13,7 +13,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.themeManager.ThemeManager
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesTheme
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
@@ -22,31 +21,26 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationSt
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsPreferencePickerDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
+import kotlinx.coroutines.launch
 
-enum class DisplayableTheme(
-    val prefType: PreferencesTheme,
-    override val titleResolver: StringResolveScope<String>
-) : DisplayableEnum {
+enum class DisplayableTheme(val prefType: PreferencesTheme, override val titleResolver: StringResolveScope<String>) :
+    DisplayableEnum {
 
     System(PreferencesTheme.System, { settings.themeSystem }),
     Light(PreferencesTheme.Light, { settings.themeLight }),
     Dark(PreferencesTheme.Dark, { settings.themeDark }),
-    Amoled(PreferencesTheme.Amoled, { settings.themeAmoled });
+    Amoled(PreferencesTheme.Amoled, { settings.themeAmoled }),
+    ;
 
     companion object {
-        fun from(prefType: PreferencesTheme): DisplayableTheme =
-            entries.first { it.prefType == prefType }
+        fun from(prefType: PreferencesTheme): DisplayableTheme = entries.first { it.prefType == prefType }
     }
-
 }
 
-class ThemeSettingItem(
-    private val themeManager: ThemeManager
-) : SettingsScreenContract.ListItem {
+class ThemeSettingItem(private val themeManager: ThemeManager) : SettingsScreenContract.ListItem {
 
     @Composable
     override fun content(mainNavigationState: MainNavigationState) {
-
         val coroutineScope = rememberCoroutineScope()
         var showPicker by rememberSaveable { mutableStateOf(false) }
 
@@ -66,10 +60,8 @@ class ThemeSettingItem(
                 title = resolveString { settings.themeTitle },
                 options = DisplayableTheme.entries,
                 defaultSelected = currentTheme,
-                onSelected = { coroutineScope.launch { themeManager.changeTheme(it.prefType) } }
+                onSelected = { coroutineScope.launch { themeManager.changeTheme(it.prefType) } },
             )
         }
-
     }
-
 }

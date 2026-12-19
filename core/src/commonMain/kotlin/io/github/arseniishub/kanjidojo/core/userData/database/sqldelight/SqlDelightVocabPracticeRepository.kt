@@ -7,36 +7,28 @@ import io.github.arseniishub.kanjidojo.core.userData.database.ObservableUserData
 import io.github.arseniishub.kanjidojo.core.userData.database.SavedVocabCard
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
-import io.github.arseniishub.kanjidojo.core.userData.database.VocabDeckEntryInfo
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabDeck
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabDeckEntryInfo
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.db.UserDataQueries
 
-class SqlDelightVocabPracticeRepository(
-    observableRepository: ObservableUserDataRepository
-) : VocabPracticeRepository,
+class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserDataRepository) :
+    VocabPracticeRepository,
     ObservableRepository by observableRepository,
     UserDataDatabaseContract.TransactionScope by observableRepository {
 
     constructor(
-        databaseManager: UserDataDatabaseContract.Manager
+        databaseManager: UserDataDatabaseContract.Manager,
     ) : this(ObservableUserDataRepository(databaseManager))
 
-    override suspend fun createDeck(
-        title: String,
-        words: List<VocabCardData>
-    ) = writeTransaction {
+    override suspend fun createDeck(title: String, words: List<VocabCardData>) = writeTransaction {
         insertVocabDeck(title)
         val deckId = getLastInsertRowId().executeAsOne()
         // Entries are displayed newest-first (id DESC), so insert the batch reversed to keep the added order
         words.asReversed().forEach { insert(deckId, it) }
     }
 
-
-    override suspend fun mergeDecks(
-        newDeckTitle: String,
-        deckIdToMerge: List<Long>
-    ) = writeTransaction {
+    override suspend fun mergeDecks(newDeckTitle: String, deckIdToMerge: List<Long>) = writeTransaction {
         // Entries keep their ids, so the merged deck inherits the global newest-first (id DESC) order
         insertVocabDeck(title = newDeckTitle)
         val deckId = getLastInsertRowId().executeAsOne()
@@ -44,14 +36,12 @@ class SqlDelightVocabPracticeRepository(
         migrateDeckForReviewHistory(
             deckId = deckId,
             deckIdToMigrate = deckIdToMerge,
-            practiceTypes = VocabPracticeType.srsPracticeTypeValues
+            practiceTypes = VocabPracticeType.srsPracticeTypeValues,
         )
         deckIdToMerge.forEach { deleteVocabDeck(it) }
     }
 
-    override suspend fun updateDeckPositions(
-        deckIdToPositionMap: Map<Long, Int>
-    ) = writeTransaction {
+    override suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>) = writeTransaction {
         deckIdToPositionMap.forEach { (deckId, position) ->
             updateVocabDeckPosition(position.toLong(), deckId)
         }
@@ -67,11 +57,7 @@ class SqlDelightVocabPracticeRepository(
         getVocabDecks().executeAsList().map { VocabDeck(it.id, it.title, it.position.toInt()) }
     }
 
-    override suspend fun getDecksContainingWord(
-        kanji: String?,
-        kana: String,
-        wordId: Long?
-    ): List<Long> {
+    override suspend fun getDecksContainingWord(kanji: String?, kana: String, wordId: Long?): List<Long> {
         return readTransaction {
             // same word-key resolution as deleteCardFromDeck: the dialog relies on
             // both matching identically, or Remove would not delete what the hint said is contained
@@ -84,7 +70,7 @@ class SqlDelightVocabPracticeRepository(
     override suspend fun getDecksContainingEntry(
         kanji: String?,
         kana: String,
-        wordId: Long?
+        wordId: Long?,
     ): List<VocabDeckEntryInfo> {
         return readTransaction {
             val wordKey = resolveWordKey(kanji, kana, wordId)
@@ -97,7 +83,7 @@ class SqlDelightVocabPracticeRepository(
                         deckId = it.deck_id,
                         deckTitle = it.deck_title,
                         kanji = it.entry_kanji,
-                        kana = it.entry_kana
+                        kana = it.entry_kana,
                     )
                 }
         }
@@ -108,7 +94,7 @@ class SqlDelightVocabPracticeRepository(
         title: String,
         cardsToAdd: List<VocabCardData>,
         cardsToUpdate: List<SavedVocabCard>,
-        cardsToRemove: List<Long>
+        cardsToRemove: List<Long>,
     ) = writeTransaction {
         updateVocabDeckTitle(title, id)
         // New words land at the top of the deck (display is id DESC); insert the batch reversed to keep the added order
@@ -120,18 +106,12 @@ class SqlDelightVocabPracticeRepository(
         deleteSrsStateForEntries(cardsToRemove)
     }
 
-    override suspend fun addCard(
-        deckId: Long,
-        data: VocabCardData
-    ): Unit = writeTransaction {
+    override suspend fun addCard(deckId: Long, data: VocabCardData): Unit = writeTransaction {
         // autoincrement ids put the new word at the top of the deck (display is id DESC)
         insert(deckId, data)
     }
 
-    override suspend fun updateCard(
-        cardId: Long,
-        data: VocabCardData
-    ): Unit = writeTransaction {
+    override suspend fun updateCard(cardId: Long, data: VocabCardData): Unit = writeTransaction {
         updateEntry(cardId, data)
     }
 
@@ -140,26 +120,20 @@ class SqlDelightVocabPracticeRepository(
         deleteSrsStateForEntries(listOf(id))
     }
 
-    override suspend fun deleteCardFromDeck(
-        deckId: Long,
-        kanji: String?,
-        kana: String,
-        wordId: Long?
-    ) = writeTransaction {
-        val wordKey = resolveWordKey(kanji, kana, wordId)
-        // same word-key resolution as getDecksContainingWord: the dialog relies on
-        // both matching identically, or Remove would not delete what the hint said is contained
-        if (wordKey != null) {
-            // fetch the ids first so the SRS state (keyed by entry id) can be removed with them
-            val entryIds = getVocabDeckEntryIdsByWord(deckId, wordKey).executeAsList()
-            deleteVocabDeckEntryByWord(deckId, wordKey)
-            deleteSrsStateForEntries(entryIds)
+    override suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, wordId: Long?) =
+        writeTransaction {
+            val wordKey = resolveWordKey(kanji, kana, wordId)
+            // same word-key resolution as getDecksContainingWord: the dialog relies on
+            // both matching identically, or Remove would not delete what the hint said is contained
+            if (wordKey != null) {
+                // fetch the ids first so the SRS state (keyed by entry id) can be removed with them
+                val entryIds = getVocabDeckEntryIdsByWord(deckId, wordKey).executeAsList()
+                deleteVocabDeckEntryByWord(deckId, wordKey)
+                deleteSrsStateForEntries(entryIds)
+            }
         }
-    }
 
-    override suspend fun getCardIdList(
-        deckId: Long
-    ): List<Long> = readTransaction {
+    override suspend fun getCardIdList(deckId: Long): List<Long> = readTransaction {
         getVocabDeckEntryIds(deckId).executeAsList()
     }
 
@@ -172,16 +146,13 @@ class SqlDelightVocabPracticeRepository(
                     it.kanji_reading,
                     it.kana_reading,
                     it.meaning,
-                    it.word_id
-                )
+                    it.word_id,
+                ),
             )
         }
     }
 
-    private fun UserDataQueries.insert(
-        deckId: Long,
-        wordData: VocabCardData
-    ) = wordData.run {
+    private fun UserDataQueries.insert(deckId: Long, wordData: VocabCardData) = wordData.run {
         val wordKey = if (dictionaryId != null) {
             dictionaryId
         } else {
@@ -193,17 +164,14 @@ class SqlDelightVocabPracticeRepository(
             kanaReading,
             meaning,
             dictionaryId,
-            wordKey
+            wordKey,
         )
     }
 
     // A manual card's identity follows its displayed form: an edit that changes the
     // text re-keys the entry to the manual word of its new form. Dictionary cards
     // keep their word_key (the dictionary entry id) across edits.
-    private fun UserDataQueries.updateEntry(
-        cardId: Long,
-        data: VocabCardData
-    ) {
+    private fun UserDataQueries.updateEntry(cardId: Long, data: VocabCardData) {
         if (data.dictionaryId != null) {
             updateVocabDeckEntry(data.kanjiReading, data.kanaReading, data.meaning, cardId)
         } else {
@@ -213,7 +181,7 @@ class SqlDelightVocabPracticeRepository(
                 data.kanaReading,
                 data.meaning,
                 wordKey,
-                cardId
+                cardId,
             )
         }
     }
@@ -222,29 +190,22 @@ class SqlDelightVocabPracticeRepository(
     // are identified by their displayed form through the manual word registry. Null
     // means the word has no identity yet (a manual word never registered), so it is
     // in no deck and matches nothing.
-    private fun UserDataQueries.resolveWordKey(
-        kanji: String?,
-        kana: String,
-        dictionaryId: Long?
-    ): Long? = if (dictionaryId != null) {
-        dictionaryId
-    } else {
-        getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
-    }
+    private fun UserDataQueries.resolveWordKey(kanji: String?, kana: String, dictionaryId: Long?): Long? =
+        if (dictionaryId != null) {
+            dictionaryId
+        } else {
+            getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
+        }
 
     // Registers the manual word if its displayed form is not registered yet and
     // returns its id (reserved range, see MANUAL_WORD_ID_BASE). Used on the add and
     // edit paths, where the manual word must exist before its deck entry is keyed.
-    private fun UserDataQueries.ensureManualWordId(
-        kanji: String?,
-        kana: String,
-        meaning: String?
-    ): Long {
+    private fun UserDataQueries.ensureManualWordId(kanji: String?, kana: String, meaning: String?): Long {
         insertManualWord(
             firstId = MANUAL_WORD_ID_BASE,
             kanji = kanji ?: "",
             kana = kana,
-            meaning = meaning
+            meaning = meaning,
         )
         return getManualWordId(kanji ?: "", kana).executeAsOne()
     }
@@ -256,6 +217,4 @@ class SqlDelightVocabPracticeRepository(
             deleteFsrsCards(entryIds.map { it.toString() })
         }
     }
-
 }
-

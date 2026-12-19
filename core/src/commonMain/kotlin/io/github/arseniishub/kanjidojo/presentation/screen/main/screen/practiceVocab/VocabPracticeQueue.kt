@@ -1,11 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.async
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardRepository
 import io.github.arseniishub.kanjidojo.core.srs.SrsScheduler
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
@@ -23,6 +17,12 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceV
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeReadingDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeSummaryItemUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeWritingDataUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.async
 
 interface VocabPracticeQueue : PracticeQueue<VocabPracticeQueueState, VocabPracticeQueueItemDescriptor> {
 
@@ -33,11 +33,15 @@ interface VocabPracticeQueue : PracticeQueue<VocabPracticeQueueState, VocabPract
      * card does not show the pre-edit data.
      */
     suspend fun refreshCurrentReviewState()
-
 }
 
 private typealias BaseVocabPracticeQueue =
-        BasePracticeQueue<VocabPracticeQueueState, VocabPracticeQueueItemDescriptor, VocabPracticeQueueItem, VocabSummaryItem>
+    BasePracticeQueue<
+        VocabPracticeQueueState,
+        VocabPracticeQueueItemDescriptor,
+        VocabPracticeQueueItem,
+        VocabSummaryItem,
+    >
 
 class DefaultVocabPracticeQueue(
     private val coroutineScope: CoroutineScope,
@@ -48,14 +52,15 @@ class DefaultVocabPracticeQueue(
     private val getReadingReviewStateUseCase: GetVocabPracticeReadingDataUseCase,
     private val getWritingReviewStateUseCase: GetVocabPracticeWritingDataUseCase,
     private val getSummaryItemUseCase: GetVocabPracticeSummaryItemUseCase,
-    reviewHistoryRepository: ReviewHistoryRepository
+    reviewHistoryRepository: ReviewHistoryRepository,
 ) : BaseVocabPracticeQueue(
-    practiceScope = coroutineScope,
-    timeUtils = timeUtils,
-    srsCardRepository = srsCardRepository,
-    reviewHistoryRepository = reviewHistoryRepository,
-    srsScheduler = srsScheduler
-), VocabPracticeQueue {
+        practiceScope = coroutineScope,
+        timeUtils = timeUtils,
+        srsCardRepository = srsCardRepository,
+        reviewHistoryRepository = reviewHistoryRepository,
+        srsScheduler = srsScheduler,
+    ),
+    VocabPracticeQueue {
 
     override suspend fun VocabPracticeQueueItemDescriptor.toQueueItem(): VocabPracticeQueueItem {
         val srsCardKey = practiceType.dataType.toSrsKey(cardId)
@@ -80,26 +85,23 @@ class DefaultVocabPracticeQueue(
                         getWritingReviewStateUseCase(this@toQueueItem)
                     }
                 }
-            }
+            },
         )
     }
 
-    override fun createSummaryItem(queueItem: VocabPracticeQueueItem, totalReviews: Deferred<Int>): VocabSummaryItem {
-        return getSummaryItemUseCase(queueItem, totalReviews)
-    }
+    override fun createSummaryItem(queueItem: VocabPracticeQueueItem, totalReviews: Deferred<Int>): VocabSummaryItem =
+        getSummaryItemUseCase(queueItem, totalReviews)
 
     override fun getLoadingState(): VocabPracticeQueueState = VocabPracticeQueueState.Loading
 
     override suspend fun getReviewState(
         item: VocabPracticeQueueItem,
-        answers: PracticeAnswers
-    ): VocabPracticeQueueState {
-        return VocabPracticeQueueState.Review(
-            progress = getProgress(),
-            state = item.data.await().toReviewState(coroutineScope, item.descriptor),
-            answers = answers
-        )
-    }
+        answers: PracticeAnswers,
+    ): VocabPracticeQueueState = VocabPracticeQueueState.Review(
+        progress = getProgress(),
+        state = item.data.await().toReviewState(coroutineScope, item.descriptor),
+        answers = answers,
+    )
 
     override suspend fun refreshCurrentReviewState() {
         val item = queue.getOrNull(0) ?: return
@@ -118,27 +120,21 @@ class DefaultVocabPracticeQueue(
                 VocabPracticeQueueState.Review(
                     progress = previousState.progress,
                     state = reviewState,
-                    answers = previousState.answers
-                )
+                    answers = previousState.answers,
+                ),
             )
         }
     }
 
-    private suspend fun loadItemData(
-        descriptor: VocabPracticeQueueItemDescriptor
-    ): VocabPracticeItemData {
-        return when (descriptor) {
+    private suspend fun loadItemData(descriptor: VocabPracticeQueueItemDescriptor): VocabPracticeItemData =
+        when (descriptor) {
             is VocabPracticeQueueItemDescriptor.Flashcard -> getFlashcardReviewStateUseCase(descriptor)
             is VocabPracticeQueueItemDescriptor.ReadingPicker -> getReadingReviewStateUseCase(descriptor)
             is VocabPracticeQueueItemDescriptor.Writing -> getWritingReviewStateUseCase(descriptor)
         }
-    }
 
-    override fun getSummaryState(): VocabPracticeQueueState {
-        return VocabPracticeQueueState.Summary(
-            duration = timeUtils.now() - practiceStartInstant,
-            items = summaryItems.values.toList()
-        )
-    }
-
+    override fun getSummaryState(): VocabPracticeQueueState = VocabPracticeQueueState.Summary(
+        duration = timeUtils.now() - practiceStartInstant,
+        items = summaryItems.values.toList(),
+    )
 }

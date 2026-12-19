@@ -1,5 +1,9 @@
 package io.github.arseniishub.kanjidojo.core.sync
 
+import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
+import io.github.arseniishub.kanjidojo.core.sync.useCase.HandleSyncIntentUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -17,10 +21,6 @@ import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
-import io.github.arseniishub.kanjidojo.core.sync.useCase.HandleSyncIntentUseCase
 
 interface SyncManager {
     val state: StateFlow<SyncFeatureState>
@@ -29,7 +29,7 @@ interface SyncManager {
 class DefaultSyncManager(
     private val driveOAuthClient: DriveOAuthClient,
     private val handleSyncIntentUseCase: HandleSyncIntentUseCase,
-    dispatcher: CoroutineDispatcher = Dispatchers.IO
+    dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : SyncManager {
 
     private val workerScope = CoroutineScope(dispatcher)
@@ -49,8 +49,8 @@ class DefaultSyncManager(
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private fun syncFeatureStateFlow(): Flow<SyncFeatureState> {
-        return driveOAuthClient.connected.transformLatest { connected ->
+    private fun syncFeatureStateFlow(): Flow<SyncFeatureState> =
+        driveOAuthClient.connected.transformLatest { connected ->
             when (connected) {
                 false -> emit(SyncFeatureState.Disabled)
 
@@ -58,30 +58,24 @@ class DefaultSyncManager(
                     val enabledState = SyncEnabledState(
                         coroutineScope = this,
                         handleSyncIntentUseCase = handleSyncIntentUseCase,
-                        driveOAuthClient = driveOAuthClient
+                        driveOAuthClient = driveOAuthClient,
                     )
                     emit(enabledState)
                 }
             }
         }
-    }
-
-
 }
 
 private class SyncEnabledState(
     private val coroutineScope: CoroutineScope,
     private val handleSyncIntentUseCase: HandleSyncIntentUseCase,
-    private val driveOAuthClient: DriveOAuthClient
+    private val driveOAuthClient: DriveOAuthClient,
 ) : SyncFeatureState.Enabled {
 
-    private data class IntentData(
-        val intent: SyncIntent,
-        val result: CompletableDeferred<SyncState>? = null
-    )
+    private data class IntentData(val intent: SyncIntent, val result: CompletableDeferred<SyncState>? = null)
 
     private val intentJobChannel = Channel<IntentData>(
-        onBufferOverflow = BufferOverflow.DROP_OLDEST
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
 
     private val _state = MutableStateFlow<SyncState>(SyncState.Refreshing)
@@ -103,9 +97,7 @@ private class SyncEnabledState(
         coroutineScope.launch { intentJobChannel.send(IntentData(SyncIntent.Refresh)) }
     }
 
-    override fun sync(): CompletableDeferred<SyncState> {
-        return handleIntent(SyncIntent.Sync)
-    }
+    override fun sync(): CompletableDeferred<SyncState> = handleIntent(SyncIntent.Sync)
 
     override fun refresh() {
         handleIntent(SyncIntent.Refresh)
@@ -136,5 +128,4 @@ private class SyncEnabledState(
             else -> Unit
         }
     }
-
 }

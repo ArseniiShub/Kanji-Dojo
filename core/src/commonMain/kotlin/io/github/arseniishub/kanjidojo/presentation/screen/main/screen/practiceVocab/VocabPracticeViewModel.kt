@@ -3,12 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.VocabCardResolver
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
@@ -23,6 +17,12 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceV
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeQueueDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 class VocabPracticeViewModel(
     private val viewModelScope: CoroutineScope,
@@ -30,12 +30,12 @@ class VocabPracticeViewModel(
     private val getQueueDataUseCase: GetVocabPracticeQueueDataUseCase,
     private val practiceQueue: VocabPracticeQueue,
     private val vocabPracticeRepository: VocabPracticeRepository,
-    private val vocabCardResolver: VocabCardResolver
+    private val vocabCardResolver: VocabCardResolver,
 ) : VocabPracticeScreenContract.ViewModel {
 
     private lateinit var configuration: VocabPracticeScreenConfiguration
 
-    private lateinit var _reviewState: MutableState<VocabPracticeQueueState.Review>
+    private lateinit var reviewState: MutableState<VocabPracticeQueueState.Review>
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
 
     override val state: StateFlow<ScreenState>
@@ -46,11 +46,10 @@ class VocabPracticeViewModel(
         this.configuration = configuration
 
         viewModelScope.launch {
-
             val selectorState = PracticeConfigurationCardsSelectorState(
                 cardsCount = configuration.cards.size,
                 shuffle = mutableStateOf(practicePreferences.shuffle.get()),
-                newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get())
+                newCardsOrder = mutableStateOf(practicePreferences.newCardsOrder.get()),
             )
 
             _state.value = ScreenState.Configuration(
@@ -58,19 +57,19 @@ class VocabPracticeViewModel(
                 cardsSelectorState = selectorState,
                 flashcard = VocabPracticeConfiguration.Flashcard(
                     translationInFront = mutableStateOf(
-                        practicePreferences.vocabFlashcardMeaningInFront.get()
-                    )
+                        practicePreferences.vocabFlashcardMeaningInFront.get(),
+                    ),
                 ),
                 readingPicker = VocabPracticeConfiguration.ReadingPicker(
                     showMeaning = mutableStateOf(
-                        practicePreferences.vocabReadingPickerShowMeaning.get()
-                    )
+                        practicePreferences.vocabReadingPickerShowMeaning.get(),
+                    ),
                 ),
                 writing = VocabPracticeConfiguration.Writing(
                     showKanaReading = mutableStateOf(
-                        practicePreferences.vocabWritingShowKanaReading.get()
-                    )
-                )
+                        practicePreferences.vocabWritingShowKanaReading.get(),
+                    ),
+                ),
             )
         }
     }
@@ -89,7 +88,7 @@ class VocabPracticeViewModel(
             }
 
             practiceQueue.initialize(
-                items = getQueueDataUseCase(configuration, configurationState)
+                items = getQueueDataUseCase(configuration, configurationState),
             )
 
             practiceQueue.state
@@ -99,12 +98,12 @@ class VocabPracticeViewModel(
     }
 
     override fun revealFlashcard() {
-        val currentState = _reviewState.value.state as MutableVocabReviewState.Flashcard
+        val currentState = reviewState.value.state as MutableVocabReviewState.Flashcard
         currentState.showAnswer.value = true
     }
 
     override fun submitReadingPickerAnswer(answer: String) {
-        val currentState = _reviewState.value.state as MutableVocabReviewState.Reading
+        val currentState = reviewState.value.state as MutableVocabReviewState.Reading
         currentState.apply {
             displayReading.value = currentState.revealedReading
             selectedAnswer.value = SelectedReadingAnswer(answer, currentState.correctAnswer)
@@ -123,10 +122,11 @@ class VocabPracticeViewModel(
         // The review state can be uninitialized (the screen was opened, but the
         // session never started) or already moved past the edited card — a stale
         // result must not corrupt another card.
-        if (!this::_reviewState.isInitialized) return
-        val reviewState = _reviewState.value.state.asImmutable
-        if (reviewState.deckId != result.deckId || reviewState.savedCard.cardId != result.cardId)
+        if (!this::reviewState.isInitialized) return
+        val reviewState = reviewState.value.state.asImmutable
+        if (reviewState.deckId != result.deckId || reviewState.savedCard.cardId != result.cardId) {
             return
+        }
 
         viewModelScope.launch {
             vocabPracticeRepository.updateCard(result.cardId, result.cardData)
@@ -145,15 +145,15 @@ class VocabPracticeViewModel(
             }
 
             is VocabPracticeQueueState.Review -> {
-                if (::_reviewState.isInitialized.not()) {
-                    _reviewState = mutableStateOf(queueState)
+                if (::reviewState.isInitialized.not()) {
+                    reviewState = mutableStateOf(queueState)
                 } else {
-                    _reviewState.value = queueState
+                    reviewState.value = queueState
                 }
 
                 if (_state.value !is ScreenState.Review) {
                     _state.value = ScreenState.Review(
-                        state = derivedStateOf { _reviewState.value.toPracticeReviewState() }
+                        state = derivedStateOf { reviewState.value.toPracticeReviewState() },
                     )
                 }
             }
@@ -161,18 +161,16 @@ class VocabPracticeViewModel(
             is VocabPracticeQueueState.Summary -> {
                 _state.value = ScreenState.Summary(
                     practiceDuration = queueState.duration,
-                    results = queueState.items
+                    results = queueState.items,
                 )
             }
         }
     }
 
-    private fun VocabPracticeQueueState.Review.toPracticeReviewState(): VocabPracticeReviewState {
-        return VocabPracticeReviewState(
+    private fun VocabPracticeQueueState.Review.toPracticeReviewState(): VocabPracticeReviewState =
+        VocabPracticeReviewState(
             progress = progress,
             reviewState = state.asImmutable,
-            answers = answers
+            answers = answers,
         )
-    }
-
 }

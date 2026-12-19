@@ -8,23 +8,15 @@ interface SearchValidCharactersUseCase {
     suspend operator fun invoke(character: List<String>): SearchResult
 }
 
-class SearchResult(
-    val detectedCharacter: List<String>,
-    val unknownCharacters: List<String>
-)
+class SearchResult(val detectedCharacter: List<String>, val unknownCharacters: List<String>)
 
+class DefaultSearchValidCharactersUseCase(private val appDataRepository: AppDataRepository) :
+    SearchValidCharactersUseCase {
 
-class DefaultSearchValidCharactersUseCase(
-    private val appDataRepository: AppDataRepository
-) : SearchValidCharactersUseCase {
+    override suspend fun invoke(input: String): SearchResult = processInput(input = input.map { it })
 
-    override suspend fun invoke(input: String): SearchResult {
-        return processInput(input = input.map { it })
-    }
-
-    override suspend fun invoke(character: List<String>): SearchResult {
-        return processInput(input = character.map { it.first() })
-    }
+    override suspend fun invoke(character: List<String>): SearchResult =
+        processInput(input = character.map { it.first() })
 
     private suspend fun processInput(input: Iterable<Char>): SearchResult {
         val parsedCharacters = input.distinct()
@@ -48,13 +40,11 @@ class DefaultSearchValidCharactersUseCase(
             } else {
                 unknown.add(character.toString())
             }
-
         }
 
         return SearchResult(
             detectedCharacter = known,
-            unknownCharacters = unknown
+            unknownCharacters = unknown,
         )
     }
-
 }

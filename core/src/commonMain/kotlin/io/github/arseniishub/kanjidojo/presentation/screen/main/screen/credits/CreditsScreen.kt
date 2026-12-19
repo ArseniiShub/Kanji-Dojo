@@ -25,16 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
-import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CreditsScreen(
-    state: MainNavigationState
-) {
+fun CreditsScreen(state: MainNavigationState) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -43,9 +41,9 @@ fun CreditsScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
                 },
-                title = {}
+                title = {},
             )
-        }
+        },
     ) { paddingValues ->
 
         val getCreditsUseCase = koinInject<GetCreditLibrariesUseCase>()
@@ -65,28 +63,29 @@ fun CreditsScreen(
                 content = {
                     Text(
                         text = it.licenses.firstOrNull()?.licenseContent
-                            ?: "Can't find license text"
+                            ?: "Can't find license text",
                     )
                 },
                 buttons = {
                     TextButton(
-                        onClick = { selectedLib = null }
+                        onClick = { selectedLib = null },
                     ) {
                         Text("Close")
                     }
-                }
+                },
             )
         }
 
         Crossfade(
             targetState = libsState.value,
-            modifier = Modifier.fillMaxSize().padding(paddingValues)
+            modifier = Modifier.fillMaxSize().padding(paddingValues),
         ) {
             when (it) {
                 null -> CircularProgressIndicator(Modifier.fillMaxSize().wrapContentSize())
+
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         items(it.libraries) {
                             AppListItem(
@@ -94,17 +93,14 @@ fun CreditsScreen(
                                 headlineContent = { Text(it.name) },
                                 supportingContent = {
                                     Text(
-                                        text = it.licenses.joinToString { it.name }
+                                        text = it.licenses.joinToString { it.name },
                                     )
-                                }
+                                },
                             )
                         }
                     }
                 }
-
             }
         }
-
     }
-
 }

@@ -23,7 +23,6 @@ class DefaultDeckDetailsApplySortUseCase : DeckDetailsApplySortUseCase {
     ): List<DeckDetailsItemData.LetterData> {
         val comparator = when (sortOption) {
             LettersSortOption.ADD_ORDER -> {
-
                 val reviewDateComparator: Comparator<DeckDetailsItemData.LetterData> = when (
                     isDescending
                 ) {
@@ -32,11 +31,9 @@ class DefaultDeckDetailsApplySortUseCase : DeckDetailsApplySortUseCase {
                 }
 
                 reviewDateComparator
-
             }
 
             LettersSortOption.NAME -> {
-
                 val nameComparator: Comparator<DeckDetailsItemData.LetterData> =
                     when (isDescending) {
                         true -> compareByDescending { it.character }
@@ -44,11 +41,9 @@ class DefaultDeckDetailsApplySortUseCase : DeckDetailsApplySortUseCase {
                     }
 
                 nameComparator
-
             }
 
             LettersSortOption.FREQUENCY -> {
-
                 val frequencyComparator: Comparator<DeckDetailsItemData.LetterData> =
                     when (isDescending) {
                         true -> compareByDescending { it.frequency }
@@ -56,7 +51,6 @@ class DefaultDeckDetailsApplySortUseCase : DeckDetailsApplySortUseCase {
                     }
 
                 frequencyComparator.thenBy { it.character }
-
             }
 
             LettersSortOption.REVIEW_TIME -> {
@@ -74,5 +68,4 @@ class DefaultDeckDetailsApplySortUseCase : DeckDetailsApplySortUseCase {
 
         return items.sortedWith(comparator)
     }
-
 }

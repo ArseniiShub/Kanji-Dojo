@@ -12,7 +12,7 @@ class ReminderNotificationHandleScheduledActionUseCase(
     private val vocabSrsManager: VocabSrsManager,
     private val notificationManager: ReminderNotificationContract.Manager,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val scheduler: ReminderNotificationContract.Scheduler
+    private val scheduler: ReminderNotificationContract.Scheduler,
 ) : ReminderNotificationContract.HandleScheduledActionUseCase {
 
     override suspend fun handle() {
@@ -40,7 +40,7 @@ class ReminderNotificationHandleScheduledActionUseCase(
         if (newLeft > 0 || dueLeft > 0) {
             notificationManager.showNotification(
                 new = newLeft,
-                due = dueLeft
+                due = dueLeft,
             )
         }
     }
@@ -49,5 +49,4 @@ class ReminderNotificationHandleScheduledActionUseCase(
         val time = appPreferences.reminderTime.get()
         scheduler.scheduleNotification(time)
     }
-
 }

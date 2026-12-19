@@ -12,7 +12,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.Info
  */
 class InfoMakeDeckEntryDueUseCase(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val makeSrsCardDueUseCase: MakeSrsCardDueUseCase
+    private val makeSrsCardDueUseCase: MakeSrsCardDueUseCase,
 ) : InfoScreenContract.MakeDeckEntryDueUseCase {
 
     override suspend fun invoke(entryId: Long) {
@@ -21,5 +21,4 @@ class InfoMakeDeckEntryDueUseCase(
             .dataType
         makeSrsCardDueUseCase(practiceType.toSrsKey(entryId))
     }
-
 }

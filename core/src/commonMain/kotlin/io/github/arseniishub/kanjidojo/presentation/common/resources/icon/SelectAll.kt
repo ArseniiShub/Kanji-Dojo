@@ -12,14 +12,25 @@ import androidx.compose.ui.unit.dp
 
 public val ExtraIcons.SelectAll: ImageVector
     get() {
-        if (_baselineSelectAll24 != null) {
-            return _baselineSelectAll24!!
+        if (baselineSelectAll24 != null) {
+            return baselineSelectAll24!!
         }
-        _baselineSelectAll24 = Builder(name = "BaselineSelectAll24", defaultWidth = 24.0.dp,
-                defaultHeight = 24.0.dp, viewportWidth = 24.0f, viewportHeight = 24.0f).apply {
-            path(fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-                    strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-                    pathFillType = NonZero) {
+        baselineSelectAll24 = Builder(
+            name = "BaselineSelectAll24",
+            defaultWidth = 24.0.dp,
+            defaultHeight = 24.0.dp,
+            viewportWidth = 24.0f,
+            viewportHeight = 24.0f,
+        ).apply {
+            path(
+                fill = SolidColor(Color(0xFF000000)),
+                stroke = null,
+                strokeLineWidth = 0.0f,
+                strokeLineCap = Butt,
+                strokeLineJoin = Miter,
+                strokeLineMiter = 4.0f,
+                pathFillType = NonZero,
+            ) {
                 moveTo(3.0f, 5.0f)
                 horizontalLineToRelative(2.0f)
                 lineTo(5.0f, 3.0f)
@@ -126,8 +137,8 @@ public val ExtraIcons.SelectAll: ImageVector
                 close()
             }
         }
-        .build()
-        return _baselineSelectAll24!!
+            .build()
+        return baselineSelectAll24!!
     }
 
-private var _baselineSelectAll24: ImageVector? = null
+private var baselineSelectAll24: ImageVector? = null

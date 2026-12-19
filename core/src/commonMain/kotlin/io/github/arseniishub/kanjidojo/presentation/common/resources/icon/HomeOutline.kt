@@ -13,7 +13,7 @@ val ExtraIcons.HomeOutline by lazy {
             stroke = SolidColor(Color.Black),
             strokeLineWidth = 2f,
             strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round
+            strokeLineJoin = StrokeJoin.Round,
         ) {
             moveTo(12f, 3f)
             lineTo(4f, 9f)

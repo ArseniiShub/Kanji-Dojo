@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.DeckDetailsApplyFilterUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.DeckDetailsApplySortUseCase
@@ -18,6 +17,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.SubscribeOnDeckDetailsDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.SubscribeOnVocabDeckDetailsDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase.UpdateDeckDetailsConfigurationUseCase
+import org.koin.dsl.module
 
 val deckDetailsScreenModule = module {
 
@@ -28,14 +28,14 @@ val deckDetailsScreenModule = module {
             subscribeOnVocabDataUseCase = get(),
             getConfigurationUseCase = get(),
             updateConfigurationUseCase = get(),
-            getVisibleDataUseCase = get()
+            getVisibleDataUseCase = get(),
         )
     }
 
     factory<SubscribeOnDeckDetailsDataUseCase> {
         DefaultSubscribeOnDeckDetailsDataUseCase(
             letterSrsManager = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
@@ -43,19 +43,19 @@ val deckDetailsScreenModule = module {
         DefaultSubscribeOnVocabDeckDetailsDataUseCase(
             vocabSrsManager = get(),
             vocabPracticeRepository = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
     factory<DeckDetailsGetConfigurationUseCase> {
         DefaultDeckDetailsGetConfigurationUseCase(
-            repository = get()
+            repository = get(),
         )
     }
 
     factory<UpdateDeckDetailsConfigurationUseCase> {
         DefaultUpdateDeckDetailsConfigurationUseCase(
-            appPreferences = get()
+            appPreferences = get(),
         )
     }
 
@@ -75,9 +75,7 @@ val deckDetailsScreenModule = module {
         DefaultGetDeckDetailsVisibleDataUseCase(
             applyFilterUseCase = get(),
             applySortUseCase = get(),
-            createGroupsUseCase = get()
+            createGroupsUseCase = get(),
         )
     }
-
-
 }

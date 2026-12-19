@@ -7,7 +7,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 
 class LettersDashboardUpdateSortUseCase(
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val practiceRepository: LetterPracticeRepository
+    private val practiceRepository: LetterPracticeRepository,
 ) : LettersDashboardScreenContract.UpdateSortUseCase {
 
     override suspend fun update(data: DecksSortRequestData) {
@@ -15,8 +15,7 @@ class LettersDashboardUpdateSortUseCase(
         practiceRepository.updateDeckPositions(
             deckIdToPositionMap = data.reorderedList.reversed()
                 .mapIndexed { index, item -> item.deckId to index }
-                .toMap()
+                .toMap(),
         )
     }
-
 }

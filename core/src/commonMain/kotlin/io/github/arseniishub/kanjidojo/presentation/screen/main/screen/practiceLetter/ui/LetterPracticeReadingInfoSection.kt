@@ -27,26 +27,23 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 fun LetterPracticeReadingInfoSection(
     state: LetterPracticeReviewState.Reading,
     speakKana: (KanaReading) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
-
     val revealed = rememberUpdatedState(state.revealed.value)
     val alpha = remember { derivedStateOf { if (revealed.value) 1f else 0f } }
     val clickable by remember { derivedStateOf { alpha.value == 1f } }
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Text(
             text = state.itemData.character,
             fontSize = 80.textDp,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
 
         when (state.itemData) {
-
             is LetterPracticeItemData.KanaReadingData -> {
                 KanaDetails(
                     data = state.itemData,
@@ -56,21 +53,18 @@ fun LetterPracticeReadingInfoSection(
                     },
                     speakKana = speakKana,
                     alpha = alpha,
-                    clickable = clickable
+                    clickable = clickable,
                 )
             }
 
             is LetterPracticeItemData.KanjiReadingData -> {
                 KanjiDetails(
                     data = state.itemData,
-                    alpha = alpha
+                    alpha = alpha,
                 )
             }
-
         }
-
     }
-
 }
 
 @Composable
@@ -80,13 +74,12 @@ private fun ColumnScope.KanaDetails(
     toggleKanaAutoPlay: () -> Unit,
     speakKana: (reading: KanaReading) -> Unit,
     alpha: State<Float>,
-    clickable: Boolean
+    clickable: Boolean,
 ) {
-
     LetterPracticeKanaInfo(
         kanaSystem = data.kanaSystem,
         reading = data.reading,
-        modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value)
+        modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value),
     )
 
     KanaVoiceMenu(
@@ -94,37 +87,31 @@ private fun ColumnScope.KanaDetails(
         clickable = clickable,
         onAutoPlayToggleClick = toggleKanaAutoPlay,
         onSpeakClick = { speakKana(data.reading) },
-        modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value)
+        modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value),
     )
-
 }
 
 @Composable
-private fun ColumnScope.KanjiDetails(
-    data: LetterPracticeItemData.KanjiReadingData,
-    alpha: State<Float>
-) {
-
+private fun ColumnScope.KanjiDetails(data: LetterPracticeItemData.KanjiReadingData, alpha: State<Float>) {
     if (data.meanings.isNotEmpty()) {
         Text(
             text = data.meanings.joinToString(),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value)
+            modifier = Modifier.align(Alignment.CenterHorizontally).alpha(alpha.value),
         )
     }
 
     KanjiReadingsContainer(
         on = data.on,
         kun = data.kun,
-        modifier = Modifier.fillMaxWidth().alpha(alpha.value)
+        modifier = Modifier.fillMaxWidth().alpha(alpha.value),
     )
 
     if (data.variants != null) {
         KanjiVariantsRow(
             variants = data.variants,
-            modifier = Modifier.alpha(alpha.value)
+            modifier = Modifier.alpha(alpha.value),
         )
     }
-
 }

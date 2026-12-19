@@ -30,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.clickable
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.rememberCollapsibleContainerState
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.ExtraIcons
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.RadioButtonChecked
@@ -53,14 +53,13 @@ fun DeckDetailsVocabUI(
     extraListSpacerState: ExtraListSpacerState,
     onConfigurationUpdate: (DeckDetailsConfiguration.VocabDeckConfiguration) -> Unit,
     toggleItemSelection: (DeckDetailsListItem.Vocab) -> Unit,
-    onCardClick: (DeckDetailsListItem.Vocab) -> Unit
+    onCardClick: (DeckDetailsListItem.Vocab) -> Unit,
 ) {
-
     if (visibleData.items.isEmpty()) {
         Column {
             DeckDetailsConfigurationRow(
                 configuration = screenState.configuration.value,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
 
             Text(
@@ -68,25 +67,24 @@ fun DeckDetailsVocabUI(
                 modifier = Modifier.padding(horizontal = 20.dp)
                     .weight(1f)
                     .fillMaxWidth()
-                    .wrapContentSize()
+                    .wrapContentSize(),
             )
         }
         return
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         val collapsibleConfigurationContainerState = rememberCollapsibleContainerState()
 
         CollapsibleContainer(
             state = collapsibleConfigurationContainerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             DeckDetailsConfigurationRow(
                 configuration = screenState.configuration.value,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
         }
 
@@ -94,14 +92,13 @@ fun DeckDetailsVocabUI(
             columns = GridCells.Adaptive(360.dp),
             modifier = Modifier.fillMaxSize()
                 .padding(horizontal = 20.dp)
-                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection)
+                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection),
         ) {
-
             val selectionMode = screenState.isSelectionModeEnabled.value
 
             itemsIndexed(
                 items = visibleData.items,
-                key = { _, it -> it.key.value }
+                key = { _, item -> item.key.value },
             ) { index, vocab ->
 
                 WordItem(
@@ -116,18 +113,14 @@ fun DeckDetailsVocabUI(
                             onCardClick(vocab)
                         }
                     },
-                    modifier = Modifier
+                    modifier = Modifier,
                 )
-
             }
 
-            extraListSpacerState.ExtraSpacer(this)
-
+            extraListSpacerState.extraSpacer(this)
         }
-
     }
 }
-
 
 @Composable
 private fun WordItem(
@@ -138,7 +131,6 @@ private fun WordItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
     ListItem(
         leadingContent = {
             val srsIndicatorColor = when (vocab.data.srsStatus.getValue(practiceType)) {
@@ -151,17 +143,17 @@ private fun WordItem(
                     .height(IntrinsicSize.Max)
                     .widthIn(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Box(
                     modifier = Modifier.fillMaxHeight()
                         .width(4.dp)
-                        .background(srsIndicatorColor, MaterialTheme.shapes.small)
+                        .background(srsIndicatorColor, MaterialTheme.shapes.small),
                 )
                 Text(
                     text = (listIndex + 1).toString(),
                     style = MaterialTheme.typography.bodyMedium.copyCentered(),
-                    modifier = Modifier.padding(vertical = 12.dp)
+                    modifier = Modifier.padding(vertical = 12.dp),
                 )
             }
         },
@@ -170,16 +162,18 @@ private fun WordItem(
         trailingContent = {
             if (selectionMode) {
                 Icon(
-                    imageVector = if (vocab.selected.value) ExtraIcons.RadioButtonChecked
-                    else ExtraIcons.RadioButtonUnchecked,
+                    imageVector = if (vocab.selected.value) {
+                        ExtraIcons.RadioButtonChecked
+                    } else {
+                        ExtraIcons.RadioButtonUnchecked
+                    },
                     contentDescription = null,
-                    modifier = Modifier.padding(start = 4.dp)
+                    modifier = Modifier.padding(start = 4.dp),
                 )
             }
         },
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
-            .clickable(onClick)
+            .clickable(onClick),
     )
-
 }

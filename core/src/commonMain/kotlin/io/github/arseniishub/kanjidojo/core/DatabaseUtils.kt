@@ -11,11 +11,14 @@ suspend fun SqlDriver.readUserVersion(): Long {
         mapper = { sqlCursor ->
             val isSet = sqlCursor.next().value
             QueryResult.Value(
-                if (isSet) sqlCursor.getLong(0)!!
-                else 0
+                if (isSet) {
+                    sqlCursor.getLong(0)!!
+                } else {
+                    0
+                },
             )
         },
-        parameters = 0
+        parameters = 0,
     )
     return queryResult.value.also { Logger.d("db version = $it") }
 }

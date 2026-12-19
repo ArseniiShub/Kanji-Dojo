@@ -6,10 +6,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import io.github.arseniishub.kanjidojo.core.srs.DailyLimitConfiguration
 import io.github.arseniishub.kanjidojo.core.srs.PracticeLimit
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 interface UserPreferencesMigrationManager {
     suspend fun migrate()
@@ -17,13 +17,14 @@ interface UserPreferencesMigrationManager {
 
 class DefaultUserPreferencesMigrationManager(
     private val dataStore: DataStore<Preferences>,
-    private val migrations: List<DataMigration<Preferences>> = DefaultMigrations
+    private val migrations: List<DataMigration<Preferences>> = DefaultMigrations,
 ) : UserPreferencesMigrationManager {
 
     companion object {
         val DefaultMigrations: List<DataMigration<Preferences>> = listOf(DailyLimitDataMigration)
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun migrate() {
         val cleanUps = mutableListOf<suspend () -> Unit>()
 
@@ -55,7 +56,6 @@ class DefaultUserPreferencesMigrationManager(
         // If we encountered a failure on cleanup, throw it.
         cleanUpFailure?.let { throw it }
     }
-
 }
 
 private object DailyLimitDataMigration : DataMigration<Preferences> {
@@ -72,9 +72,7 @@ private object DailyLimitDataMigration : DataMigration<Preferences> {
         booleanPreferencesKey("vocab_dashboard_sort_by_time")
     private val json = Json { encodeDefaults = true }
 
-    override suspend fun shouldMigrate(currentData: Preferences): Boolean {
-        return legacyKeys.any { currentData.contains(it) }
-    }
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean = legacyKeys.any { currentData.contains(it) }
 
     override suspend fun migrate(currentData: Preferences): Preferences {
         val mutablePreferences = currentData.toMutablePreferences()
@@ -85,7 +83,7 @@ private object DailyLimitDataMigration : DataMigration<Preferences> {
         val legacySortByTime = mutablePreferences[legacySortByTimeKey] ?: false
 
         val dailyLimitConfiguration = DailyLimitConfiguration(
-            letterCombinedLimit = PracticeLimit(legacyNew, legacyDue)
+            letterCombinedLimit = PracticeLimit(legacyNew, legacyDue),
         )
         val dailyLimitConfigurationJson = json.encodeToString(dailyLimitConfiguration)
 
@@ -99,5 +97,4 @@ private object DailyLimitDataMigration : DataMigration<Preferences> {
     }
 
     override suspend fun cleanUp() {}
-
 }

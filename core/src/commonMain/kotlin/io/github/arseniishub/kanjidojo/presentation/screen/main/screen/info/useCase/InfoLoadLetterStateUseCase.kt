@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase
 
-import kotlinx.coroutines.CoroutineScope
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.appData.Sentence
 import io.github.arseniishub.kanjidojo.core.appData.data.CharacterRadical
@@ -18,21 +17,19 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.Info
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.LetterInfoData
+import kotlinx.coroutines.CoroutineScope
 
 class InfoLoadLetterStateUseCase(
     private val appDataRepository: AppDataRepository,
-    private val characterClassifier: CharacterClassifier
+    private val characterClassifier: CharacterClassifier,
 ) : InfoScreenContract.LoadLetterStateUseCase {
 
     companion object {
-        private const val NoStrokesErrorMessage = "No strokes found"
+        private const val NO_STROKES_ERROR_MESSAGE = "No strokes found"
     }
 
-    override suspend operator fun invoke(
-        character: String,
-        coroutineScope: CoroutineScope
-    ): ScreenState {
-        return kotlin.runCatching {
+    override suspend operator fun invoke(character: String, coroutineScope: CoroutineScope): ScreenState =
+        kotlin.runCatching {
             val char = character.first()
             val data = when {
                 char.isKana() -> getKana(character, coroutineScope)
@@ -42,12 +39,8 @@ class InfoLoadLetterStateUseCase(
         }.getOrElse {
             ScreenState.NoData(InfoScreenData.Letter(character))
         }
-    }
 
-    private suspend fun getKana(
-        character: String,
-        coroutineScope: CoroutineScope
-    ): LetterInfoData.Kana {
+    private suspend fun getKana(character: String, coroutineScope: CoroutineScope): LetterInfoData.Kana {
         val kanaInfo = getKanaInfo(character.first())
         return LetterInfoData.Kana(
             character = character,
@@ -55,14 +48,11 @@ class InfoLoadLetterStateUseCase(
             kanaSystem = kanaInfo.classification,
             reading = kanaInfo.reading,
             vocab = getPaginateableVocab(character, coroutineScope),
-            sentences = getPaginateableSentences(character, coroutineScope)
+            sentences = getPaginateableSentences(character, coroutineScope),
         )
     }
 
-    private suspend fun getKanji(
-        character: String,
-        coroutineScope: CoroutineScope
-    ): LetterInfoData.Kanji {
+    private suspend fun getKanji(character: String, coroutineScope: CoroutineScope): LetterInfoData.Kanji {
         val kanjiData = appDataRepository.getData(character)
 
         val readings = appDataRepository.getReadings(character)
@@ -75,7 +65,7 @@ class InfoLoadLetterStateUseCase(
         val strokes = getStrokes(character)
         val radicals = getRadicals(character).sortedWith(
             compareBy<CharacterRadical> { it.startPosition }
-                .thenByDescending { it.strokesCount }
+                .thenByDescending { it.strokesCount },
         )
 
         return LetterInfoData.Kanji(
@@ -97,42 +87,39 @@ class InfoLoadLetterStateUseCase(
                     KanjiRadicalDetails(
                         value = it.radical,
                         strokeIndicies = it.startPosition until it.startPosition + it.strokesCount,
-                        meanings = appDataRepository.getMeanings(it.radical)
+                        meanings = appDataRepository.getMeanings(it.radical),
                     )
-                }
+                },
             ),
             displayRadicals = radicals.map { it.radical }.distinct(),
             vocab = getPaginateableVocab(character, coroutineScope),
-            sentences = getPaginateableSentences(character, coroutineScope)
+            sentences = getPaginateableSentences(character, coroutineScope),
         )
     }
 
     private suspend fun getStrokes(character: String) = parseKanjiStrokes(
-        appDataRepository.getStrokes(character)
-    ).also { require(it.isNotEmpty()) { NoStrokesErrorMessage } }
+        appDataRepository.getStrokes(character),
+    ).also { require(it.isNotEmpty()) { NO_STROKES_ERROR_MESSAGE } }
 
     private suspend fun getRadicals(character: String) = appDataRepository
         .getRadicalsInCharacter(character)
         .sortedBy { it.strokesCount }
 
-    private suspend fun getPaginateableVocab(
-        letter: String,
-        coroutineScope: CoroutineScope
-    ) = paginateable(
+    private suspend fun getPaginateableVocab(letter: String, coroutineScope: CoroutineScope) = paginateable(
         coroutineScope = coroutineScope,
         limit = appDataRepository.getWordsWithTextCount(letter),
         load = { offset ->
             appDataRepository.getWordsWithText(
                 text = letter,
                 offset = offset,
-                limit = InfoScreenContract.ListPageItemsCount
+                limit = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
             )
-        }
+        },
     )
 
     private suspend fun getPaginateableSentences(
         character: String,
-        coroutineScope: CoroutineScope
+        coroutineScope: CoroutineScope,
     ): Paginateable<Sentence> = paginateable(
         coroutineScope,
         limit = appDataRepository.getSentencesWithTextCount(character),
@@ -140,9 +127,8 @@ class InfoLoadLetterStateUseCase(
             appDataRepository.getSentencesWithText(
                 text = character,
                 offset = offset,
-                limit = InfoScreenContract.ListPageItemsCount
+                limit = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
             )
-        }
+        },
     )
-
 }

@@ -1,5 +1,16 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main
 
+import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
+import io.github.arseniishub.kanjidojo.core.emitWhenWithSubscribers
+import io.github.arseniishub.kanjidojo.core.format
+import io.github.arseniishub.kanjidojo.core.sync.SyncConflictResolveStrategy
+import io.github.arseniishub.kanjidojo.core.sync.SyncDataDiffType
+import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
+import io.github.arseniishub.kanjidojo.core.sync.SyncManager
+import io.github.arseniishub.kanjidojo.core.sync.SyncState
+import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.presentation.common.resources.string.getStrings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ProducerScope
@@ -13,26 +24,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
-import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
-import io.github.arseniishub.kanjidojo.core.emitWhenWithSubscribers
-import io.github.arseniishub.kanjidojo.core.format
-import io.github.arseniishub.kanjidojo.core.sync.SyncConflictResolveStrategy
-import io.github.arseniishub.kanjidojo.core.sync.SyncDataDiffType
-import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
-import io.github.arseniishub.kanjidojo.core.sync.SyncManager
-import io.github.arseniishub.kanjidojo.core.sync.SyncState
-import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
-import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
-import io.github.arseniishub.kanjidojo.presentation.common.resources.string.getStrings
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainScreenViewModel(
     private val viewModelScope: CoroutineScope,
     migrationObservable: UserDataDatabaseContract.MigrationObservable,
-    private val syncManager: SyncManager
+    private val syncManager: SyncManager,
 ) : MainContract.ViewModel {
 
     private val _notifications = MutableSharedFlow<MainSnackbarNotification>()
@@ -53,9 +53,11 @@ class MainScreenViewModel(
     override fun cancelSync() {
         when (val syncState = syncManager.state.value) {
             SyncFeatureState.Disabled,
-            SyncFeatureState.Loading -> Unit
+            SyncFeatureState.Loading,
+            -> Unit
 
             is SyncFeatureState.Enabled -> syncState.cancel()
+
             is SyncFeatureState.Error -> _syncDialogState.value = SyncDialogState.Hidden
         }
     }
@@ -67,12 +69,11 @@ class MainScreenViewModel(
         }
     }
 
-    private fun syncDialogStateFlow(
-        syncFeatureState: SyncFeatureState
-    ) = channelFlow<SyncDialogState> {
+    private fun syncDialogStateFlow(syncFeatureState: SyncFeatureState) = channelFlow<SyncDialogState> {
         when (syncFeatureState) {
             SyncFeatureState.Disabled,
-            SyncFeatureState.Loading -> {
+            SyncFeatureState.Loading,
+            -> {
                 send(SyncDialogState.Hidden)
             }
 
@@ -88,16 +89,17 @@ class MainScreenViewModel(
         }
     }
 
-    private suspend fun ProducerScope<SyncDialogState>.handleEnabledSyncState(
-        syncState: SyncState
-    ) {
+    private suspend fun ProducerScope<SyncDialogState>.handleEnabledSyncState(syncState: SyncState) {
         val a = when (syncState) {
             SyncState.Refreshing,
             SyncState.Canceled,
-            is SyncState.TrackingChanges -> SyncDialogState.Hidden
+            is SyncState.TrackingChanges,
+            -> SyncDialogState.Hidden
 
             SyncState.Uploading -> SyncDialogState.Uploading
+
             SyncState.Downloading -> SyncDialogState.Downloading
+
             is SyncState.Conflict -> {
                 when (syncState.diffType) {
                     SyncDataDiffType.RemoteUnsupported -> {
@@ -112,7 +114,7 @@ class MainScreenViewModel(
                             ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
                         lastSyncTime = syncState.cachedDataInfo?.dataTimestamp
                             ?.let { Instant.fromEpochMilliseconds(it) }
-                            ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
+                            ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
                     )
                 }
             }
@@ -131,8 +133,8 @@ class MainScreenViewModel(
                 MainSnackbarNotification(
                     message = message,
                     isError = false,
-                    handleAction = { null }
-                )
+                    handleAction = { null },
+                ),
             )
         }
     }
@@ -160,10 +162,12 @@ class MainScreenViewModel(
             message = snackbarMessage,
             isError = true,
             actionLabel = strings.actionButton,
-            handleAction = { _syncDialogState.value = error; null }
+            handleAction = {
+                _syncDialogState.value = error
+                null
+            },
         )
 
         viewModelScope.launch { _notifications.emitWhenWithSubscribers(notification) }
     }
-
 }

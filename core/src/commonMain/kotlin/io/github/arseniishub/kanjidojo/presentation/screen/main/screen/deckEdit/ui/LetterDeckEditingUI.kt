@@ -55,7 +55,6 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditingModeSelector
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.LetterDeckEditListItem
 
-
 @Composable
 fun LetterDeckEditingUI(
     screenState: ScreenState.LetterDeckEditing,
@@ -64,60 +63,53 @@ fun LetterDeckEditingUI(
     onItemClick: (DeckEditListItem) -> Unit,
     toggleRemoval: (DeckEditListItem) -> Unit,
 ) {
-
     val deckEditingMode = rememberSaveable { mutableStateOf(LetterDeckEditingMode.Search) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         val collapsibleContainerState = rememberCollapsibleContainerState()
 
         CollapsibleContainer(collapsibleContainerState) {
-
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 8.dp)
+                modifier = Modifier.padding(bottom = 8.dp),
             ) {
-
                 DeckEditingModeSelector(
                     selectedMode = deckEditingMode,
                     availableOptions = listOf(
                         LetterDeckEditingMode.Search,
-                        LetterDeckEditingMode.Removal
-                    )
+                        LetterDeckEditingMode.Removal,
+                    ),
                 )
 
                 AnimatedContent(
                     targetState = deckEditingMode.value,
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     when (it) {
                         LetterDeckEditingMode.Search -> {
                             CharacterInputField(
                                 isEnabled = !screenState.searching.value,
-                                onInputSubmit = submitSearch
+                                onInputSubmit = submitSearch,
                             )
                         }
 
                         LetterDeckEditingMode.Removal -> Box(Modifier) // To avoid expand animation
                     }
                 }
-
             }
-
         }
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(50.dp),
             modifier = Modifier.fillMaxWidth()
                 .onGloballyPositioned { extraListSpacerState.updateList(it) }
-                .nestedScroll(collapsibleContainerState.nestedScrollConnection)
+                .nestedScroll(collapsibleContainerState.nestedScrollConnection),
         ) {
-
             items(screenState.listState.value) {
                 ListItem(
                     item = it,
@@ -126,40 +118,33 @@ fun LetterDeckEditingUI(
                             LetterDeckEditingMode.Search -> onItemClick(it)
                             LetterDeckEditingMode.Removal -> toggleRemoval(it)
                         }
-                    }
+                    },
                 )
             }
 
             item(span = { GridItemSpan(maxLineSpan) }) {
                 extraListSpacerState.ExtraSpacer()
             }
-
         }
-
     }
-
 }
 
 private enum class LetterDeckEditingMode(
     override val icon: ImageVector,
-    override val titleResolver: StringResolveScope<String>
+    override val titleResolver: StringResolveScope<String>,
 ) : DeckEditingMode {
     Search(
         icon = Icons.Default.Search,
-        titleResolver = { deckEdit.editingModeSearchTitle }
+        titleResolver = { deckEdit.editingModeSearchTitle },
     ),
     Removal(
         icon = Icons.Default.Close,
-        titleResolver = { deckEdit.editingModeRemovalTitle }
-    )
+        titleResolver = { deckEdit.editingModeRemovalTitle },
+    ),
 }
 
 @Composable
-private fun CharacterInputField(
-    isEnabled: Boolean,
-    onInputSubmit: (String) -> Unit
-) {
-
+private fun CharacterInputField(isEnabled: Boolean, onInputSubmit: (String) -> Unit) {
     var enteredQuery by remember { mutableStateOf("") }
 
     val softwareKeyboardController = LocalSoftwareKeyboardController.current
@@ -178,39 +163,31 @@ private fun CharacterInputField(
         trailingContent = {
             IconButton(
                 onClick = handleSubmit,
-                enabled = isEnabled
+                enabled = isEnabled,
             ) {
                 Icon(Icons.Default.Search, null)
             }
-        }
+        },
     )
-
 }
 
 @Composable
-private fun LazyGridItemScope.ListItem(
-    item: LetterDeckEditListItem,
-    onClick: () -> Unit
-) {
-
+private fun LazyGridItemScope.ListItem(item: LetterDeckEditListItem, onClick: () -> Unit) {
     Box(
         modifier = Modifier.animateItem()
             .clip(MaterialTheme.shapes.medium)
             .aspectRatio(1f)
-            .clickable(onClick = onClick)
+            .clickable(onClick = onClick),
     ) {
-
         Text(
             text = item.character,
             modifier = Modifier.align(Alignment.Center),
-            fontSize = 32.sp
+            fontSize = 32.sp,
         )
 
         DeckEditItemActionIndicator(
             action = item.action,
-            modifier = Modifier.align(Alignment.BottomEnd)
+            modifier = Modifier.align(Alignment.BottomEnd),
         )
-
     }
-
 }

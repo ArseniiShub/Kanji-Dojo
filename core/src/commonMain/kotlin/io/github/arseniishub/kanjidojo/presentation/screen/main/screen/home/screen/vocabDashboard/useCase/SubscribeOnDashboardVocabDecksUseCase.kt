@@ -1,7 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.refreshableDataFlow
@@ -12,32 +10,26 @@ import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.VocabDeckDashboardItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.VocabDeckStudyProgress
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface SubscribeOnDashboardVocabDecksUseCase {
-    operator fun invoke(
-        lifecycleState: StateFlow<LifecycleState>
-    ): Flow<RefreshableData<VocabDashboardScreenData>>
+    operator fun invoke(lifecycleState: StateFlow<LifecycleState>): Flow<RefreshableData<VocabDashboardScreenData>>
 }
 
-data class VocabDashboardScreenData(
-    val decks: List<VocabDeckDashboardItem>,
-    val dailyLimitEnabled: Boolean
-)
+data class VocabDashboardScreenData(val decks: List<VocabDeckDashboardItem>, val dailyLimitEnabled: Boolean)
 
 class DefaultSubscribeOnDashboardVocabDecksUseCase(
     private val vocabSrsManager: VocabSrsManager,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
 ) : SubscribeOnDashboardVocabDecksUseCase {
 
-    override fun invoke(
-        lifecycleState: StateFlow<LifecycleState>
-    ): Flow<RefreshableData<VocabDashboardScreenData>> {
-        return refreshableDataFlow(
+    override fun invoke(lifecycleState: StateFlow<LifecycleState>): Flow<RefreshableData<VocabDashboardScreenData>> =
+        refreshableDataFlow(
             dataChangeFlow = vocabSrsManager.dataChangeFlow,
             lifecycleState = lifecycleState,
-            valueProvider = { getUpdatedDecks() }
+            valueProvider = { getUpdatedDecks() },
         )
-    }
 
     private suspend fun getUpdatedDecks(): VocabDashboardScreenData {
         Logger.logMethod()
@@ -55,22 +47,19 @@ class DefaultSubscribeOnDashboardVocabDecksUseCase(
                         .map { (practiceType, srsProgress) ->
                             ScreenVocabPracticeType.from(practiceType) to srsProgress.toStudyProgress()
                         }
-                        .toMap()
+                        .toMap(),
                 )
             },
-            dailyLimitEnabled = decksData.dailyLimitEnabled
+            dailyLimitEnabled = decksData.dailyLimitEnabled,
         )
     }
 
-    private fun VocabSrsDeckProgress.toStudyProgress(): VocabDeckStudyProgress {
-        return VocabDeckStudyProgress(
-            all = itemsData.keys.toList(),
-            completed = done,
-            due = due,
-            new = new,
-            dailyNew = dailyNew,
-            dailyDue = dailyDue
-        )
-    }
-
+    private fun VocabSrsDeckProgress.toStudyProgress(): VocabDeckStudyProgress = VocabDeckStudyProgress(
+        all = itemsData.keys.toList(),
+        completed = done,
+        due = due,
+        new = new,
+        dailyNew = dailyNew,
+        dailyDue = dailyDue,
+    )
 }

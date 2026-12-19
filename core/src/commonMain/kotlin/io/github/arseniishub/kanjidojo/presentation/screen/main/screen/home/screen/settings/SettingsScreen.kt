@@ -9,9 +9,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationSt
 @Composable
 fun SettingsScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: SettingsScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: SettingsScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     SettingsScreenUI(
         state = viewModel.state.collectAsState(),
         onBackupButtonClick = {
@@ -25,7 +24,6 @@ fun SettingsScreen(
         },
         loadedContent = { screenState ->
             screenState.items.forEach { it.content(mainNavigationState) }
-        }
+        },
     )
-
 }

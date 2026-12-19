@@ -1,17 +1,16 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker
 
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreenContract.ScreenState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.useCase.GetDeckPickerCategoriesUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.DeckPickerScreenContract.ScreenState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.data.DeckPickerScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckPicker.useCase.GetDeckPickerCategoriesUseCase
-
 
 class DeckPickerViewModel(
     private val viewModelScope: CoroutineScope,
-    private val getDeckPickerCategoriesUseCase: GetDeckPickerCategoriesUseCase
+    private val getDeckPickerCategoriesUseCase: GetDeckPickerCategoriesUseCase,
 ) : DeckPickerScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
@@ -25,9 +24,8 @@ class DeckPickerViewModel(
 
         viewModelScope.launch {
             _state.value = ScreenState.Loaded(
-                categories = getDeckPickerCategoriesUseCase(configuration)
+                categories = getDeckPickerCategoriesUseCase(configuration),
             )
         }
     }
-
 }

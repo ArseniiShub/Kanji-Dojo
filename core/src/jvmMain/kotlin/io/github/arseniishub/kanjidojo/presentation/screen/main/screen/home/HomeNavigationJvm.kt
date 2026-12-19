@@ -4,14 +4,10 @@ import androidx.compose.runtime.Composable
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 
 @Composable
-actual fun rememberHomeNavigationState(defaultTab: HomeScreenTab): HomeNavigationState {
-    return rememberMultiplatformHomeNavigationState(defaultTab)
-}
+actual fun rememberHomeNavigationState(defaultTab: HomeScreenTab): HomeNavigationState =
+    rememberMultiplatformHomeNavigationState(defaultTab)
 
 @Composable
-actual fun HomeNavigationContent(
-    homeNavigationState: HomeNavigationState,
-    mainNavigationState: MainNavigationState
-) {
+actual fun HomeNavigationContent(homeNavigationState: HomeNavigationState, mainNavigationState: MainNavigationState) {
     MultiplatformHomeNavigationContent(homeNavigationState, mainNavigationState)
 }

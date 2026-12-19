@@ -15,9 +15,8 @@ object DefaultLetterPracticeScreenContent : LetterPracticeScreenContract.Content
     override fun invoke(
         configuration: LetterPracticeScreenConfiguration,
         mainNavigationState: MainNavigationState,
-        viewModel: LetterPracticeScreenContract.ViewModel
+        viewModel: LetterPracticeScreenContract.ViewModel,
     ) {
-
         LaunchedEffect(Unit) {
             viewModel.initialize(configuration)
         }
@@ -38,7 +37,5 @@ object DefaultLetterPracticeScreenContent : LetterPracticeScreenContract.Content
             finishPractice = { viewModel.finishPractice() },
             onPracticeCompleted = { mainNavigationState.navigateBack() },
         )
-
     }
-
 }

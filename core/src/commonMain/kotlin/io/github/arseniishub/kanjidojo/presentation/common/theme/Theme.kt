@@ -98,20 +98,14 @@ private val AmoledThemeColors = DarkThemeColors.copy(
     surfaceDim = amoledSurfaceDim,
 )
 
-class ExtraColorsScheme(
-    val link: Color,
-    val success: Color,
-    val pending: Color,
-    val due: Color,
-    val new: Color
-)
+class ExtraColorsScheme(val link: Color, val success: Color, val pending: Color, val due: Color, val new: Color)
 
 val LightExtraColorScheme = ExtraColorsScheme(
     link = lightThemeLinkColor,
     success = lightThemeSuccessColor,
     pending = lightThemePendingColor,
     due = lightThemeDueColor,
-    new = lightThemeNewColor
+    new = lightThemeNewColor,
 )
 
 val DarkExtraColorScheme = ExtraColorsScheme(
@@ -119,7 +113,7 @@ val DarkExtraColorScheme = ExtraColorsScheme(
     success = darkThemeSuccessColor,
     pending = darkThemePendingColor,
     due = darkThemeDueColor,
-    new = darkThemeNewColor
+    new = darkThemeNewColor,
 )
 
 val LocalExtraColors = compositionLocalOf { LightExtraColorScheme }
@@ -133,7 +127,7 @@ fun AppTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     useAmoledTheme: Boolean = false,
     orientation: Orientation = Orientation.Portrait,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val (colors, extraColors) = if (useAmoledTheme) {
         AmoledThemeColors to DarkExtraColorScheme
@@ -151,39 +145,34 @@ fun AppTheme(
                 LocalExtraColors provides extraColors,
                 LocalOrientation provides orientation,
                 LocalStrings provides getStrings(),
-                LocalTextSelectionColors provides neutralTextSelectionColors()
+                LocalTextSelectionColors provides neutralTextSelectionColors(),
             ) {
                 content()
             }
-        }
+        },
     )
 }
 
 @Composable
 private fun neutralTextSelectionColors() = TextSelectionColors(
     handleColor = MaterialTheme.colorScheme.onSurface,
-    backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    backgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
 )
 
 @Composable
-fun ButtonDefaults.neutralButtonColors(): ButtonColors {
-    return MaterialTheme.colorScheme.run {
-        buttonColors(
-            containerColor = surfaceVariant,
-            contentColor = onSurfaceVariant
-        )
-    }
+fun ButtonDefaults.neutralButtonColors(): ButtonColors = MaterialTheme.colorScheme.run {
+    buttonColors(
+        containerColor = surfaceVariant,
+        contentColor = onSurfaceVariant,
+    )
 }
 
 @Composable
-fun ButtonDefaults.neutralTextButtonColors(): ButtonColors {
-    return MaterialTheme.colorScheme.run {
-        textButtonColors(
-            contentColor = onSurface
-        )
-    }
+fun ButtonDefaults.neutralTextButtonColors(): ButtonColors = MaterialTheme.colorScheme.run {
+    textButtonColors(
+        contentColor = onSurface,
+    )
 }
-
 
 @Composable
 fun TextFieldDefaults.neutralColors(): TextFieldColors = MaterialTheme.colorScheme.run {
@@ -195,32 +184,33 @@ fun TextFieldDefaults.neutralColors(): TextFieldColors = MaterialTheme.colorSche
         unfocusedLabelColor = labelColor,
         focusedLabelColor = labelColor,
         disabledLabelColor = labelColor,
-        cursorColor = onSurface
+        cursorColor = onSurface,
     )
 }
 
 @Composable
-fun ListItemDefaults.errorColors(): ListItemColors {
-    return colors(
-        containerColor = MaterialTheme.colorScheme.errorContainer,
-        headlineColor = MaterialTheme.colorScheme.onErrorContainer,
-        supportingColor = MaterialTheme.colorScheme.onErrorContainer,
-        leadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
-        trailingIconColor = MaterialTheme.colorScheme.onErrorContainer
-    )
-}
+fun ListItemDefaults.errorColors(): ListItemColors = colors(
+    containerColor = MaterialTheme.colorScheme.errorContainer,
+    headlineColor = MaterialTheme.colorScheme.onErrorContainer,
+    supportingColor = MaterialTheme.colorScheme.onErrorContainer,
+    leadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
+    trailingIconColor = MaterialTheme.colorScheme.onErrorContainer,
+)
 
-fun snapSizeTransform(): SizeTransform = SizeTransform() { _, _ -> snap() }
+fun snapSizeTransform(): SizeTransform = SizeTransform { _, _ -> snap() }
 
 fun snapToBiggerSizeTransform(
-    snapToSmallerContainerDelay: Int = AnimationConstants.DefaultDurationMillis
+    snapToSmallerContainerDelay: Int = AnimationConstants.DefaultDurationMillis,
 ): SizeTransform = SizeTransform { initial, target ->
-    if (target.width > initial.width || target.height > initial.height) snap()
-    else snap(snapToSmallerContainerDelay)
+    if (target.width > initial.width || target.height > initial.height) {
+        snap()
+    } else {
+        snap(snapToSmallerContainerDelay)
+    }
 }
 
 fun <S> snapToBiggerContainerCrossfadeTransitionSpec(
-    snapToSmallerContainerDelay: Int = AnimationConstants.DefaultDurationMillis
+    snapToSmallerContainerDelay: Int = AnimationConstants.DefaultDurationMillis,
 ): AnimatedContentTransitionScope<S>.() -> ContentTransform = {
     fadeIn() togetherWith fadeOut() using snapToBiggerSizeTransform(snapToSmallerContainerDelay)
 }

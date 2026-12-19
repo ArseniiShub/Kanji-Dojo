@@ -4,17 +4,16 @@ import androidx.compose.material3.MaterialTheme
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 
-
 private val HiraganaImportItem = LetterDeckPickerDeck(
     previewText = "あ",
     title = { deckPicker.hiragana },
-    classification = CharacterClassification.Kana.Hiragana
+    classification = CharacterClassification.Kana.Hiragana,
 )
 
 private val KatakanaImportItem = LetterDeckPickerDeck(
     previewText = "ア",
     title = { deckPicker.katakana },
-    classification = CharacterClassification.Kana.Katakana
+    classification = CharacterClassification.Kana.Katakana,
 )
 
 private val KanaDeckPickerCategory = DeckPickerCategory(
@@ -23,7 +22,7 @@ private val KanaDeckPickerCategory = DeckPickerCategory(
         val color = MaterialTheme.extraColorScheme.link
         deckPicker.kanaDescription(color)
     },
-    items = listOf(HiraganaImportItem, KatakanaImportItem)
+    items = listOf(HiraganaImportItem, KatakanaImportItem),
 )
 
 private val JlptPreviewKanjiList = listOf("一", "言", "合", "軍", "及")
@@ -33,14 +32,14 @@ private val JlptImportItems: List<LetterDeckPickerDeck> = CharacterClassificatio
         LetterDeckPickerDeck(
             previewText = previewChar,
             title = { deckPicker.jlptItem(jlpt.level) },
-            classification = jlpt
+            classification = jlpt,
         )
     }
 
 private val JlptDeckPickerCategory = DeckPickerCategory(
     title = { deckPicker.jltpTitle },
     description = { deckPicker.jlptDescription(this) },
-    items = JlptImportItems
+    items = JlptImportItems,
 )
 
 private val GradePreviewKanji = "一万丁不久並丈丑乘".toList()
@@ -50,7 +49,7 @@ private val GradeImportItems: List<LetterDeckPickerDeck> = CharacterClassificati
         LetterDeckPickerDeck(
             previewText = char.toString(),
             title = { deckPicker.getGradeItem(grade.number) },
-            classification = grade
+            classification = grade,
         )
     }
 
@@ -60,7 +59,7 @@ private val GradeDeckPickerCategory = DeckPickerCategory(
         val color = MaterialTheme.extraColorScheme.link
         deckPicker.gradeDescription(color)
     },
-    items = GradeImportItems
+    items = GradeImportItems,
 )
 
 private val WanikaniPreviewKanji =
@@ -72,7 +71,7 @@ private val WanikaniImportItems: List<LetterDeckPickerDeck> = CharacterClassific
         LetterDeckPickerDeck(
             previewText = char.toString(),
             title = { deckPicker.wanikaniItem(classification.level) },
-            classification = classification
+            classification = classification,
         )
     }
 
@@ -82,12 +81,12 @@ private val WanikaniImportCategory = DeckPickerCategory(
         val color = MaterialTheme.extraColorScheme.link
         deckPicker.wanikaniDescription(color)
     },
-    items = WanikaniImportItems
+    items = WanikaniImportItems,
 )
 
 val DeckPickerLetterCategories = listOf(
     KanaDeckPickerCategory,
     JlptDeckPickerCategory,
     GradeDeckPickerCategory,
-    WanikaniImportCategory
+    WanikaniImportCategory,
 )

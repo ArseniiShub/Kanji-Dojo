@@ -1,9 +1,9 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main
 
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.sync.SyncConflictResolveStrategy
 import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 
 interface MainContract {
 
@@ -15,5 +15,4 @@ interface MainContract {
         fun resolveSyncConflict(strategy: SyncConflictResolveStrategy)
         fun showSnackbar(message: String)
     }
-
 }

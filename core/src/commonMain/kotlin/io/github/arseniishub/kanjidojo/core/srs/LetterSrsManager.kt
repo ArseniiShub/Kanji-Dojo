@@ -1,14 +1,14 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.SharedFlow
-import kotlin.time.Instant
-import kotlinx.datetime.LocalDate
 import io.github.arseniishub.kanjidojo.core.time.TimeUtils
 import io.github.arseniishub.kanjidojo.core.userData.database.LetterDeck
 import io.github.arseniishub.kanjidojo.core.userData.database.LetterPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.database.ReviewHistoryRepository
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 
 interface LetterSrsManager {
     val dataChangeFlow: SharedFlow<Unit>
@@ -26,7 +26,7 @@ data class LetterSrsDeck(
     override val position: Int,
     override val items: List<String>,
     override val lastReview: Instant?,
-    override val progressMap: Map<LetterPracticeType, LetterSrsDeckProgress>
+    override val progressMap: Map<LetterPracticeType, LetterSrsDeckProgress>,
 ) : SrsDeckData<LetterPracticeType, String>
 
 class DefaultLetterSrsManager(
@@ -36,29 +36,25 @@ class DefaultLetterSrsManager(
     timeUtils: TimeUtils,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val reviewHistoryRepository: ReviewHistoryRepository,
-    coroutineScope: CoroutineScope
+    coroutineScope: CoroutineScope,
 ) : SrsManager<String, LetterPracticeType, LetterSrsDeck>(
-    deckChangesFlow = practiceRepository.changesFlow,
-    srsChangesFlow = srsCardRepository.changesFlow,
-    dailyLimitManager = dailyLimitManager,
-    timeUtils = timeUtils,
-    appPreferences = appPreferences,
-    coroutineScope = coroutineScope
-), LetterSrsManager {
+        deckChangesFlow = practiceRepository.changesFlow,
+        srsChangesFlow = srsCardRepository.changesFlow,
+        dailyLimitManager = dailyLimitManager,
+        timeUtils = timeUtils,
+        appPreferences = appPreferences,
+        coroutineScope = coroutineScope,
+    ),
+    LetterSrsManager {
 
     override val practiceTypes: List<LetterPracticeType> = LetterPracticeType.entries
 
-    override suspend fun getDecks(): LetterSrsDecksData {
-        return getDecksInternal()
-    }
+    override suspend fun getDecks(): LetterSrsDecksData = getDecksInternal()
 
-    override suspend fun getDeck(deckId: Long): LetterSrsDeck {
-        return getDecksInternal().decks.first { it.id == deckId }
-    }
+    override suspend fun getDeck(deckId: Long): LetterSrsDeck = getDecksInternal().decks.first { it.id == deckId }
 
-    override suspend fun getDeckDescriptors(): List<LetterSrsDeckDescriptor> {
-        return practiceRepository.getDecks().map { getDeckDescriptor(it) }
-    }
+    override suspend fun getDeckDescriptors(): List<LetterSrsDeckDescriptor> =
+        practiceRepository.getDecks().map { getDeckDescriptor(it) }
 
     private suspend fun getDeckDescriptor(it: LetterDeck): LetterSrsDeckDescriptor {
         val items = practiceRepository.getDeckCharacters(it.id)
@@ -82,7 +78,7 @@ class DefaultLetterSrsManager(
                     firstReviewSrsDate = practiceTypeStat?.firstReview?.toSrsDate(),
                     lastReview = card?.lastReview,
                     lastReviewSrsDate = card?.lastReview?.toSrsDate(),
-                    expectedReviewDate = card?.expectedReview?.toSrsDate()
+                    expectedReviewDate = card?.expectedReview?.toSrsDate(),
                 )
             }
             PracticeTypeDeckData(itemsData = itemsData)
@@ -96,49 +92,42 @@ class DefaultLetterSrsManager(
                 .flatMap { it.value.practiceTypeToDataMap.values }
                 .maxOfOrNull { it.lastReview },
             items = items,
-            itemsData = itemsDataMap
+            itemsData = itemsDataMap,
         )
     }
 
-    override suspend fun getDeckSortConfiguration(): DeckSortConfiguration {
-        return DeckSortConfiguration(
-            sortByReviewDate = appPreferences.letterDashboardSortByTime.get()
-        )
-    }
+    override suspend fun getDeckSortConfiguration(): DeckSortConfiguration = DeckSortConfiguration(
+        sortByReviewDate = appPreferences.letterDashboardSortByTime.get(),
+    )
 
     override suspend fun getDeckLimit(
         configuration: DailyLimitConfiguration,
         newDoneToday: Int,
-        dueDoneToday: Int
-    ): DeckLimit.EnabledDeckLimit {
-        return when {
-            configuration.isLetterLimitCombined -> DeckLimit.Combined(
-                limit = configuration.letterCombinedLimit,
-                newDone = newDoneToday,
-                dueDone = dueDoneToday
-            )
+        dueDoneToday: Int,
+    ): DeckLimit.EnabledDeckLimit = when {
+        configuration.isLetterLimitCombined -> DeckLimit.Combined(
+            limit = configuration.letterCombinedLimit,
+            newDone = newDoneToday,
+            dueDone = dueDoneToday,
+        )
 
-            else -> DeckLimit.Separate(
-                limitsMap = configuration.letterSeparatedLimit
-            )
-        }
+        else -> DeckLimit.Separate(
+            limitsMap = configuration.letterSeparatedLimit,
+        )
     }
 
     override suspend fun createDeck(
         deckDescriptor: LetterSrsDeckDescriptor,
         deckLimit: DeckLimit,
-        currentSrsDate: LocalDate
-    ): LetterSrsDeck {
-        return LetterSrsDeck(
-            id = deckDescriptor.id,
-            title = deckDescriptor.title,
-            position = deckDescriptor.position,
-            lastReview = deckDescriptor.lastReview,
-            items = deckDescriptor.items,
-            progressMap = deckDescriptor.itemsData.mapValues { (practiceType, deckData) ->
-                deckData.toProgress(deckLimit, practiceType, currentSrsDate)
-            }
-        )
-    }
-
+        currentSrsDate: LocalDate,
+    ): LetterSrsDeck = LetterSrsDeck(
+        id = deckDescriptor.id,
+        title = deckDescriptor.title,
+        position = deckDescriptor.position,
+        lastReview = deckDescriptor.lastReview,
+        items = deckDescriptor.items,
+        progressMap = deckDescriptor.itemsData.mapValues { (practiceType, deckData) ->
+            deckData.toProgress(deckLimit, practiceType, currentSrsDate)
+        },
+    )
 }

@@ -42,9 +42,8 @@ fun VocabPracticeFlashcardUI(
     onRevealAnswerClick: () -> Unit,
     onNextClick: (PracticeAnswer) -> Unit,
     onInfoClick: () -> Unit,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
 ) {
-
     AutopaddedScrollableColumn(
         modifier = Modifier.fillMaxSize(),
         bottomOverlayContent = {
@@ -57,21 +56,21 @@ fun VocabPracticeFlashcardUI(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(end = 20.dp, bottom = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
                     ) {
                         IconButton(onClick = onEditClick) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = null,
                                 modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             )
                         }
                         IconButton(onClick = onInfoClick) {
                             Icon(
                                 imageVector = Icons.Default.ArrowOutward,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                             )
                         }
                     }
@@ -80,26 +79,25 @@ fun VocabPracticeFlashcardUI(
                     answers = answers,
                     showAnswer = reviewState.showAnswer,
                     onRevealAnswerClick = onRevealAnswerClick,
-                    onAnswerClick = onNextClick
+                    onAnswerClick = onNextClick,
                 )
             }
-        }
+        },
     ) {
-
         val meaningUI = @Composable {
             Text(
                 text = reviewState.meaning,
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
 
         val wordUI = @Composable { furigana: FuriganaString, revealed: Boolean ->
             val (word, reading) = furigana.splitWordAndReading()
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 FuriganaText(
                     furiganaString = word,
@@ -110,12 +108,12 @@ fun VocabPracticeFlashcardUI(
                     // The furigana space is always laid out (transparent
                     // before the reveal) so the word stays in place when
                     // the annotations appear
-                    annotationColor = if (revealed) null else Color.Transparent
+                    annotationColor = if (revealed) null else Color.Transparent,
                 )
                 if (revealed && reading != null) {
                     Text(
                         text = reading,
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
                     )
                 }
             }
@@ -129,14 +127,14 @@ fun VocabPracticeFlashcardUI(
                         FuriganaText(
                             it.furigana,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.width(Dimens.ScreenWidth),
                         )
                     } else {
                         Text(
                             text = it.text,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.width(Dimens.ScreenWidth),
                         )
                     }
                 }
@@ -145,7 +143,7 @@ fun VocabPracticeFlashcardUI(
                         Text(
                             text = it.translation,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.width(Dimens.ScreenWidth),
                         )
                     }
                 }
@@ -154,11 +152,9 @@ fun VocabPracticeFlashcardUI(
 
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-
             if (reviewState.showMeaningInFront) {
-
                 meaningUI()
 
                 if (reviewState.showAnswer.value) {
@@ -166,9 +162,7 @@ fun VocabPracticeFlashcardUI(
                     wordUI(reviewState.reading, true)
                     sentenceUI(true)
                 }
-
             } else {
-
                 wordUI(reviewState.reading, reviewState.showAnswer.value)
 
                 if (reviewState.showAnswer.value) {
@@ -177,13 +171,9 @@ fun VocabPracticeFlashcardUI(
                 }
 
                 sentenceUI(reviewState.showAnswer.value)
-
             }
-
         }
-
     }
-
 }
 
 /**

@@ -2,14 +2,14 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.presentation.LifecycleState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DeckDashboardListState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DecksMergeRequestData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DecksSortRequestData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckDashboardPracticeTypeItem
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 interface LettersDashboardScreenContract {
 
@@ -19,7 +19,6 @@ interface LettersDashboardScreenContract {
 
         fun mergeDecks(data: DecksMergeRequestData)
         fun sortDecks(data: DecksSortRequestData)
-
     }
 
     sealed class ScreenState {
@@ -29,15 +28,12 @@ interface LettersDashboardScreenContract {
         data class Loaded(
             val listState: DeckDashboardListState,
             val practiceTypeItems: List<LetterDeckDashboardPracticeTypeItem>,
-            val selectedPracticeTypeItem: MutableState<LetterDeckDashboardPracticeTypeItem>
+            val selectedPracticeTypeItem: MutableState<LetterDeckDashboardPracticeTypeItem>,
         ) : ScreenState()
-
     }
 
     interface LoadDataUseCase {
-        fun load(
-            lifecycleState: StateFlow<LifecycleState>
-        ): Flow<RefreshableData<LettersDashboardScreenData>>
+        fun load(lifecycleState: StateFlow<LifecycleState>): Flow<RefreshableData<LettersDashboardScreenData>>
     }
 
     interface MergeDecksUseCase {
@@ -47,5 +43,4 @@ interface LettersDashboardScreenContract {
     interface UpdateSortUseCase {
         suspend fun update(data: DecksSortRequestData)
     }
-
 }

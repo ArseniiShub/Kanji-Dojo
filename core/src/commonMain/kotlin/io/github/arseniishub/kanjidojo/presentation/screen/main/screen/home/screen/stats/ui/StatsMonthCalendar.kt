@@ -20,19 +20,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.isoDayNumber
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
 import io.github.arseniishub.kanjidojo.presentation.common.textDp
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.IndicatorCircle
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.RefreshableStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.YearMonth
-
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 private val DayLabels = listOf("月", "火", "水", "木", "金", "土", "日")
 
@@ -42,33 +41,25 @@ sealed interface MonthCalendarItem {
 
     data class DayFromOtherMonth(override val dayNumber: Int) : MonthCalendarItem
 
-    data class DayFromCurrentMonth(
-        override val dayNumber: Int,
-        val isPracticed: Boolean,
-        val isToday: Boolean
-    ) : MonthCalendarItem
-
+    data class DayFromCurrentMonth(override val dayNumber: Int, val isPracticed: Boolean, val isToday: Boolean) :
+        MonthCalendarItem
 }
 
 @Composable
-fun StatsMonthCalendar(
-    today: LocalDate,
-    monthStats: RefreshableStats<YearMonth, TimePeriodStats>
-) {
-
+fun StatsMonthCalendar(today: LocalDate, monthStats: RefreshableStats<YearMonth, TimePeriodStats>) {
     val yearMonth = monthStats.selectedTimePeriodState.value
     val currentStats = monthStats.statsState.value
 
     val firstDayOfMonth = yearMonth.monthStart
     val firstDay = firstDayOfMonth.minus(
-        DatePeriod(days = firstDayOfMonth.dayOfWeek.isoDayNumber - 1)
+        DatePeriod(days = firstDayOfMonth.dayOfWeek.isoDayNumber - 1),
     )
 
     val lastDayOfMonth = firstDayOfMonth.plus(1, DateTimeUnit.MONTH)
         .minus(1, DateTimeUnit.DAY)
     val lastDay = lastDayOfMonth.plus(
         value = 7 - lastDayOfMonth.dayOfWeek.isoDayNumber,
-        unit = DateTimeUnit.DAY
+        unit = DateTimeUnit.DAY,
     )
 
     val gridItems = mutableListOf<MonthCalendarItem>()
@@ -82,8 +73,8 @@ fun StatsMonthCalendar(
                 MonthCalendarItem.DayFromCurrentMonth(
                     dayNumber = day.day,
                     isPracticed = currentStats.dateToReviewsMap.containsKey(day),
-                    isToday = day == today
-                )
+                    isToday = day == today,
+                ),
             )
         }
         day = day.plus(1, DateTimeUnit.DAY)
@@ -91,10 +82,8 @@ fun StatsMonthCalendar(
 
     Column(
         modifier = Modifier.fillMaxWidth().wrapContentSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-
-
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             DayLabels.forEach {
                 Text(
@@ -104,7 +93,7 @@ fun StatsMonthCalendar(
                         .size(45.dp)
                         .wrapContentSize(),
                     style = MaterialTheme.typography.titleMedium,
-                    fontSize = 22.textDp
+                    fontSize = 22.textDp,
                 )
             }
         }
@@ -112,18 +101,16 @@ fun StatsMonthCalendar(
         gridItems.chunked(7).forEach { weekDays ->
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.height(IntrinsicSize.Min)
+                modifier = Modifier.height(IntrinsicSize.Min),
             ) {
                 weekDays.forEach { MonthCalendarDay(it) }
             }
         }
     }
-
 }
 
 @Composable
 private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
-
     val bgColor: Color
     val textColor: Color
     val todayIndicatorColor: Color
@@ -156,10 +143,10 @@ private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
             Text(
                 text = item.dayNumber.toString(),
                 color = textColor,
-                style = MaterialTheme.typography.bodyMedium.copyCentered()
+                style = MaterialTheme.typography.bodyMedium.copyCentered(),
             )
             IndicatorCircle(
-                color = todayIndicatorColor
+                color = todayIndicatorColor,
             )
         },
         modifier = Modifier
@@ -168,7 +155,7 @@ private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
             .background(bgColor, MaterialTheme.shapes.medium)
             .padding(4.dp)
             .aspectRatio(1f)
-            .wrapContentSize()
+            .wrapContentSize(),
     ) { measurables, constraints ->
         val minConstraints = constraints.copy(minWidth = 0, minHeight = 0)
         val textPlaceable = measurables.first().measure(minConstraints)
@@ -180,7 +167,7 @@ private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
         layout(width, height) {
             indicatorPlaceable.place(
                 width - indicatorPlaceable.width,
-                0
+                0,
             )
             textPlaceable.place(
                 width / 2 - textPlaceable.width / 2,

@@ -7,11 +7,7 @@ interface KanaVoiceData {
     val clips: List<KanaCharacterVoiceClipData>
 }
 
-data class KanaCharacterVoiceClipData(
-    val romaji: String,
-    val clipStartSec: Double,
-    val clipEndSec: Double?
-)
+data class KanaCharacterVoiceClipData(val romaji: String, val clipStartSec: Double, val clipEndSec: Double?)
 
 interface KanaTtsManager {
     suspend fun speak(reading: KanaReading)

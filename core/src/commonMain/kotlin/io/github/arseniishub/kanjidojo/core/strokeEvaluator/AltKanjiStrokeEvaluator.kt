@@ -79,29 +79,29 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
             if ((a < other.a) && (b < other.b)) return -1
 
             // here be dragons
-            return if (this.length() > other.length()) 1
-            else -1
+            return if (this.length() > other.length()) {
+                1
+            } else {
+                -1
+            }
         }
 
         fun length(): Double = sqrt(a.pow(2.0) + b.pow(2.0))
     }
 
-    override fun areStrokesSimilar(
-        first: Path, second: Path
-    ): Boolean {
+    override fun areStrokesSimilar(first: Path, second: Path): Boolean {
         val error = getError(first, second)
         return error <= SIMILARITY_ERROR_THRESHOLD
     }
 
-    private fun gapCost(length: Int): Double =
-        GAP_OPENING + GAP_EXTENSION * (length.toDouble().pow(2.0))
+    private fun gapCost(length: Int): Double = GAP_OPENING + GAP_EXTENSION * (length.toDouble().pow(2.0))
 
     private fun <T> minWhence(values: List<Vector2d>, offsets: List<T>): Pair<Vector2d, T> {
         if (values.size != offsets.size) error("Algorithm error")
         var minimum = values[0]
         var offset = offsets[0]
 
-        (1 until values.size).forEach { position ->
+        for (position in 1 until values.size) {
             if (values[position] < minimum) {
                 minimum = values[position]
                 offset = offsets[position]
@@ -120,32 +120,58 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
             .approximateEquidistant(SEGMENT_LENGTH) as? PathApproximation.Success
             ?: return SIMILARITY_ERROR_THRESHOLD + 1
 
+        val firstPoints = firstApproximation.points
+        val secondPoints = secondApproximation.points
+
         val distanceMatrix: Array<Array<Vector2d>> =
-            Array(firstApproximation.points.size) {
-                Array(secondApproximation.points.size) { Vector2d(0.0, 0.0) }
+            Array(firstPoints.size) {
+                Array(secondPoints.size) { Vector2d(0.0, 0.0) }
             }
 
-        for (column in 1 until secondApproximation.points.size) distanceMatrix[0][column] =
-            Vector2d(0.0, 0.0) + gapCost(column)
+        for (column in 1 until secondPoints.size) {
+            distanceMatrix[0][column] =
+                Vector2d(0.0, 0.0) + gapCost(column)
+        }
 
-        for (row in 1 until firstApproximation.points.size) distanceMatrix[row][0] =
-            Vector2d(0.0, 0.0) + gapCost(row)
+        for (row in 1 until firstPoints.size) {
+            distanceMatrix[row][0] =
+                Vector2d(0.0, 0.0) + gapCost(row)
+        }
 
-        for (row in 1 until firstApproximation.points.size) {
-            for (column in 1 until secondApproximation.points.size) {
+        fillDistanceMatrix(distanceMatrix, firstPoints, secondPoints)
+
+        var pathLength = tracebackPathLength(distanceMatrix, firstPoints.size, secondPoints.size)
+
+        if (firstPoints.size < 10) pathLength++
+        if (firstPoints.size < 5) pathLength++
+
+        val error =
+            distanceMatrix[firstPoints.size - 1][secondPoints.size - 1] /
+                pathLength.toDouble()
+        Logger.d("error[${error.length()}] distanceErr[${error.a}] directionErr[${error.b}]")
+        return error.length().toFloat()
+    }
+
+    private fun fillDistanceMatrix(
+        distanceMatrix: Array<Array<Vector2d>>,
+        firstPoints: List<PointF>,
+        secondPoints: List<PointF>,
+    ) {
+        for (row in 1 until firstPoints.size) {
+            for (column in 1 until secondPoints.size) {
                 var rowMin = distanceMatrix[row][0]
                 var rowMinAt = 0
                 var columnMin = distanceMatrix[0][column]
                 var columnMinAt = 0
 
-                (1 until column).forEach { k ->
+                for (k in 1 until column) {
                     if (distanceMatrix[row][k] < rowMin) {
                         rowMin = distanceMatrix[row][k]
                         rowMinAt = k
                     }
                 }
 
-                (1 until row).forEach { k ->
+                for (k in 1 until row) {
                     if (distanceMatrix[k][column] < columnMin) {
                         columnMin = distanceMatrix[k][column]
                         columnMinAt = k
@@ -156,26 +182,33 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
                 columnMin += gapCost(row - columnMinAt)
 
                 distanceMatrix[row][column] = minOf(
-                    rowMin, columnMin, distanceMatrix[row - 1][column - 1] + Vector2d(
-                        (distanceError(
-                            firstApproximation.points[row - 1],
-                            secondApproximation.points[column - 1]
-                        ) + distanceError(
-                            firstApproximation.points[row],
-                            secondApproximation.points[column]
-                        )) / 2.0, directionalError(
-                            firstApproximation.points[row - 1],
-                            firstApproximation.points[row],
-                            secondApproximation.points[column - 1],
-                            secondApproximation.points[column]
-                        )
-                    )
+                    rowMin,
+                    columnMin,
+                    distanceMatrix[row - 1][column - 1] + Vector2d(
+                        (
+                            distanceError(
+                                firstPoints[row - 1],
+                                secondPoints[column - 1],
+                            ) + distanceError(
+                                firstPoints[row],
+                                secondPoints[column],
+                            )
+                        ) / 2.0,
+                        directionalError(
+                            firstPoints[row - 1],
+                            firstPoints[row],
+                            secondPoints[column - 1],
+                            secondPoints[column],
+                        ),
+                    ),
                 )
             }
         }
+    }
 
-        var row = firstApproximation.points.size - 1
-        var column = secondApproximation.points.size - 1
+    private fun tracebackPathLength(distanceMatrix: Array<Array<Vector2d>>, firstSize: Int, secondSize: Int): Int {
+        var row = firstSize - 1
+        var column = secondSize - 1
         var pathLength = 0
 
         while ((row > 0) && (column > 0)) {
@@ -183,8 +216,9 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
                 listOf(
                     distanceMatrix[row - 1][column - 1],
                     distanceMatrix[row][column - 1],
-                    distanceMatrix[row - 1][column]
-                ), listOf(Pair(-1, -1), Pair(0, -1), Pair(-1, 0))
+                    distanceMatrix[row - 1][column],
+                ),
+                listOf(Pair(-1, -1), Pair(0, -1), Pair(-1, 0)),
             ).second
 
             row += offset.first
@@ -192,21 +226,13 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
             pathLength++
         }
 
-        pathLength += row + column
-        if (firstApproximation.points.size < 10) pathLength++
-        if (firstApproximation.points.size < 5) pathLength++
-
-        val error =
-            distanceMatrix[firstApproximation.points.size - 1][secondApproximation.points.size - 1] / pathLength.toDouble()
-        Logger.d("error[${error.length()}] distanceErr[${error.a}] directionErr[${error.b}]")
-        return error.length().toFloat()
+        return pathLength + row + column
     }
 
-    private fun directionalError(
-        pointA1: PointF, pointA2: PointF, pointB1: PointF, pointB2: PointF
-    ): Double {
+    private fun directionalError(pointA1: PointF, pointA2: PointF, pointB1: PointF, pointB2: PointF): Double {
         val firstDirection = atan2(
-            (pointA2.y - pointA1.y).toDouble(), (pointA2.x - pointA1.x).toDouble()
+            (pointA2.y - pointA1.y).toDouble(),
+            (pointA2.x - pointA1.x).toDouble(),
         )
 
         // since atan2 wraps around at 180 degrees, we avoid nasty conditional blocks by rotating
@@ -224,15 +250,18 @@ class AltKanjiStrokeEvaluator : KanjiStrokeEvaluator {
             1.0,
             max(
                 0.0,
-                abs(180f * atan2(ty, tx) / kotlin.math.PI) - DIRECTIONAL_DEAD_BAND
-            ) / MAX_DIRECTIONAL_ERROR
+                abs(180f * atan2(ty, tx) / kotlin.math.PI) - DIRECTIONAL_DEAD_BAND,
+            ) / MAX_DIRECTIONAL_ERROR,
         )
     }
 
     private fun distanceError(pointA: PointF, pointB: PointF): Double {
-        val error = (max(
-            0f, euclDistance(pointA, pointB) - KANJI_SIZE / POSITIONAL_DEAD_BAND
-        ) / (MAX_POSITIONAL_ERROR * KANJI_SIZE / POSITIONAL_DEAD_BAND)).toDouble().pow(2.5)
+        val error = (
+            max(
+                0f,
+                euclDistance(pointA, pointB) - KANJI_SIZE / POSITIONAL_DEAD_BAND,
+            ) / (MAX_POSITIONAL_ERROR * KANJI_SIZE / POSITIONAL_DEAD_BAND)
+        ).toDouble().pow(2.5)
 
         // cap and scale
         return ERROR_SCALE * min(1.0, error)

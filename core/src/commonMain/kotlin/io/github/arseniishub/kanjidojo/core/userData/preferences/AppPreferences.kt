@@ -1,7 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.userData.preferences
 
-import kotlin.time.Instant
-import kotlinx.datetime.LocalTime
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.BooleanSuspendedPropertyType
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.InstantSuspendedPropertyType
@@ -11,12 +9,13 @@ import io.github.arseniishub.kanjidojo.core.suspendedProperty.StringSuspendedPro
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.SuspendedProperty
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.SuspendedPropertyCreatorScope
 import io.github.arseniishub.kanjidojo.core.suspendedProperty.jsonPojoSuspendedPropertyType
+import kotlinx.datetime.LocalTime
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class AppPreferences(
-    creatorScope: SuspendedPropertyCreatorScope
-) : PreferencesContract.AppPreferences,
+class AppPreferences(creatorScope: SuspendedPropertyCreatorScope) :
+    PreferencesContract.AppPreferences,
     SuspendedPropertyCreatorScope by creatorScope {
 
     @OptIn(ExperimentalUuidApi::class)
@@ -24,13 +23,13 @@ class AppPreferences(
         type = StringSuspendedPropertyType,
         key = "local_data_id",
         initialValue = { Uuid.random().toHexDashString() },
-        saveInitialValue = true
+        saveInitialValue = true,
     )
 
     override val localDataTimestamp: SuspendedProperty<Instant?> = createNullableProperty(
         type = InstantSuspendedPropertyType,
         key = "local_data_timestamp",
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val lastSyncedDataInfo: SuspendedProperty<PreferencesSyncDataInfo?> =
@@ -38,158 +37,158 @@ class AppPreferences(
             type = jsonPojoSuspendedPropertyType(),
             key = "last_synced_data_info_json",
             initialValue = { null },
-            enableBackup = false
+            enableBackup = false,
         )
 
     override val driveAccessToken: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "drive_access_token",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val driveRefreshToken: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "drive_refresh_token",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val driveTokenExpiryEpochSeconds: SuspendedProperty<Long?> = createNullableProperty(
         type = LongSuspendedPropertyType,
         key = "drive_token_expiry_epoch_seconds",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val driveOAuthState: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "drive_oauth_state",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val driveOAuthVerifier: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "drive_oauth_verifier",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val driveSyncFolderId: SuspendedProperty<String?> = createNullableProperty(
         type = StringSuspendedPropertyType,
         key = "drive_sync_folder_id",
         enableBackup = false,
-        initialValue = { null }
+        initialValue = { null },
     )
 
     override val analyticsEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "analytics_enabled",
         initialValue = { true },
-        enableBackup = false
+        enableBackup = false,
     )
 
     override val practiceType: SuspendedProperty<PreferencesLetterPracticeType> = createProperty(
         type = enumSuspendedPropertyType<PreferencesLetterPracticeType>(),
         key = "practice_type",
-        initialValue = { PreferencesLetterPracticeType.Writing }
+        initialValue = { PreferencesLetterPracticeType.Writing },
     )
 
     override val filterNew: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "filter_new",
-        initialValue = { true }
+        initialValue = { true },
     )
 
     override val filterDue: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "filter_due",
-        initialValue = { true }
+        initialValue = { true },
     )
 
     override val filterDone: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "filter_done",
-        initialValue = { true }
+        initialValue = { true },
     )
 
     override val sortOption: SuspendedProperty<PreferencesLetterSortOption> = createProperty(
         type = enumSuspendedPropertyType<PreferencesLetterSortOption>(),
         key = "sort_option",
-        initialValue = { PreferencesLetterSortOption.AddOrder }
+        initialValue = { PreferencesLetterSortOption.AddOrder },
     )
 
     override val isSortDescending: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "is_desc",
-        initialValue = { false }
+        initialValue = { false },
     )
 
     override val practicePreviewLayout: SuspendedProperty<PreferencesDeckDetailsLetterLayout> =
         createProperty(
             type = enumSuspendedPropertyType<PreferencesDeckDetailsLetterLayout>(),
             key = "practice_preview_layout2",
-            initialValue = { PreferencesDeckDetailsLetterLayout.Groups }
+            initialValue = { PreferencesDeckDetailsLetterLayout.Groups },
         )
 
     override val kanaGroupsEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "kana_groups_enabled",
-        initialValue = { true }
+        initialValue = { true },
     )
 
     override val theme: SuspendedProperty<PreferencesTheme> = createProperty(
         type = enumSuspendedPropertyType<PreferencesTheme>(),
         key = "theme",
-        initialValue = { PreferencesTheme.System }
+        initialValue = { PreferencesTheme.System },
     )
 
     override val dailyLimitEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "daily_limit_enabled",
         initialValue = { true },
-        affectSync = true
+        affectSync = true,
     )
 
     override val dailyLimitConfigurationJson: SuspendedProperty<String> = createProperty(
         type = StringSuspendedPropertyType,
         key = "daily_limit_configuration",
         initialValue = { "" },
-        affectSync = true
+        affectSync = true,
     )
 
     override val reminderEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "reminder_enabled",
         initialValue = { false },
-        enableBackup = false
+        enableBackup = false,
     )
 
     override val reminderTime: SuspendedProperty<LocalTime> = createProperty(
         type = LocalTimeSuspendedPropertyType,
         key = "reminder_time",
         initialValue = { LocalTime(hour = 9, minute = 0) },
-        affectSync = true
+        affectSync = true,
     )
 
     override val defaultHomeTab: SuspendedProperty<PreferencesDefaultHomeTab> = createProperty(
         type = enumSuspendedPropertyType(),
         key = "default_home_tab",
         affectSync = true,
-        initialValue = { PreferencesDefaultHomeTab.GeneralDashboard }
+        initialValue = { PreferencesDefaultHomeTab.GeneralDashboard },
     )
 
     override val lastAppVersionWhenChangesDialogShown: SuspendedProperty<String> = createProperty(
         type = StringSuspendedPropertyType,
         key = "last_changes_dialog_version_shown",
-        initialValue = { "" }
+        initialValue = { "" },
     )
 
     override val tutorialSeen: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "tutorial_seen",
-        initialValue = { false }
+        initialValue = { false },
     )
 
     override val generalDashboardStudyTargets: SuspendedProperty<Map<String, Boolean>> =
@@ -197,40 +196,39 @@ class AppPreferences(
             type = jsonPojoSuspendedPropertyType(),
             key = "general_dashboard_study_targets",
             initialValue = { emptyMap() },
-            affectSync = true
+            affectSync = true,
         )
 
     override val letterDashboardPracticeType: SuspendedProperty<PreferencesLetterPracticeType> =
         createProperty(
             type = enumSuspendedPropertyType<PreferencesLetterPracticeType>(),
             key = "letter_dashboard_practice_type",
-            initialValue = { PreferencesLetterPracticeType.Writing }
+            initialValue = { PreferencesLetterPracticeType.Writing },
         )
 
     override val letterDashboardSortByTime: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "letter_dashboard_sort_by_time",
-        initialValue = { false }
+        initialValue = { false },
     )
 
     override val vocabDashboardPracticeType: SuspendedProperty<PreferencesVocabPracticeType> =
         createProperty(
             type = enumSuspendedPropertyType<PreferencesVocabPracticeType>(),
             key = "vocab_dashboard_practice_type",
-            initialValue = { PreferencesVocabPracticeType.Flashcard }
+            initialValue = { PreferencesVocabPracticeType.Flashcard },
         )
 
     override val vocabDashboardSortByTime: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "vocab_dashboard_sort_by_time",
-        initialValue = { false }
+        initialValue = { false },
     )
 
     override val dailyResetTime: SuspendedProperty<LocalTime> = createProperty(
         type = LocalTimeSuspendedPropertyType,
         key = "daily_reset_time",
         initialValue = { LocalTime(0, 0) },
-        affectSync = true
+        affectSync = true,
     )
-
 }

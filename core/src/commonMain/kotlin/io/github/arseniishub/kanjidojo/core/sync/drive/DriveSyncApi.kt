@@ -1,5 +1,9 @@
 package io.github.arseniishub.kanjidojo.core.sync.drive
 
+import io.github.arseniishub.kanjidojo.core.HttpResponseException
+import io.github.arseniishub.kanjidojo.core.NetworkClients
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -20,10 +24,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-import io.github.arseniishub.kanjidojo.core.HttpResponseException
-import io.github.arseniishub.kanjidojo.core.NetworkClients
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 import kotlin.time.Clock
 
 private const val DRIVE_API = "https://www.googleapis.com/drive/v3"
@@ -38,13 +38,10 @@ data class DriveBackupInfo(
     val name: String,
     val dataId: String,
     val dataVersion: Long,
-    val dataTimestamp: Long?
+    val dataTimestamp: Long?,
 )
 
-data class DriveDownload(
-    val info: DriveBackupInfo?,
-    val bytes: ByteArray
-)
+data class DriveDownload(val info: DriveBackupInfo?, val bytes: ByteArray)
 
 sealed interface DriveUploadResult {
     data class Success(val fileName: String) : DriveUploadResult
@@ -57,7 +54,7 @@ fun backupFileName(epochMillis: Long): String {
     val secsOfDay = Math.floorMod(totalSeconds, 86400L)
     val (year, month, day) = civilFromDays(days)
     fun pad(value: Int) = value.toString().padStart(2, '0')
-    return "${BACKUP_NAME_PREFIX}_${year}-${pad(month)}-${pad(day)}" +
+    return "${BACKUP_NAME_PREFIX}_$year-${pad(month)}-${pad(day)}" +
         "_${pad((secsOfDay / 3600).toInt())}-${pad(((secsOfDay % 3600) / 60).toInt())}" +
         "-${pad((secsOfDay % 60).toInt())}Z.zip"
 }
@@ -78,16 +75,16 @@ private fun civilFromDays(daysSinceEpoch: Long): Triple<Long, Int, Int> {
 class DriveSyncApi(
     private val appPreferences: PreferencesContract.AppPreferences,
     private val driveOAuthClient: DriveOAuthClient,
-    private val networkClients: NetworkClients
+    private val networkClients: NetworkClients,
 ) {
 
     suspend fun remoteInfo(): DriveBackupInfo? {
-        val backup = listBackups().firstOrNull() ?: return null
+        val backup = listBackupFiles("files(id,name,appProperties)").firstOrNull() ?: return null
         return backup.toInfoOrNull()
     }
 
     suspend fun download(): DriveDownload? {
-        val backup = listBackups().firstOrNull() ?: return null
+        val backup = listBackupFiles("files(id,name,appProperties)").firstOrNull() ?: return null
         val fileId = backup["id"]?.jsonPrimitive?.content ?: return null
         val token = token()
         val response = networkClients.unauthenticatedClient.get("$DRIVE_API/files/$fileId") {
@@ -98,14 +95,11 @@ class DriveSyncApi(
         if (!response.status.isSuccess()) throw response.toException()
         return DriveDownload(
             info = backup.toInfoOrNull(),
-            bytes = response.bodyAsBytes()
+            bytes = response.bodyAsBytes(),
         )
     }
 
-    suspend fun upload(
-        bytes: ByteArray,
-        info: PreferencesSyncDataInfo
-    ): DriveUploadResult {
+    suspend fun upload(bytes: ByteArray, info: PreferencesSyncDataInfo): DriveUploadResult {
         val result = uploadOnce(bytes, info)
         val shouldRecreate = result is OnceResult.Deleted ||
             (result is OnceResult.Fail && result.statusCode == HttpStatusCode.NotFound.value)
@@ -124,10 +118,7 @@ class DriveSyncApi(
         }
     }
 
-    private suspend fun uploadOnce(
-        bytes: ByteArray,
-        info: PreferencesSyncDataInfo
-    ): OnceResult {
+    private suspend fun uploadOnce(bytes: ByteArray, info: PreferencesSyncDataInfo): OnceResult {
         val token = token()
         val folderId = ensureFolder()
         val fileName = backupFileName(Clock.System.now().toEpochMilliseconds())
@@ -137,12 +128,14 @@ class DriveSyncApi(
             info.dataTimestamp?.let { put("dataTimestamp", it.toString()) }
         }
 
-        val sessionUrl = when (val started = startSession(token, bytes, fileName, properties, folderId)) {
-            is SessionResult.Session -> started.url
-            is SessionResult.Deleted -> return OnceResult.Deleted
-            is SessionResult.Fail -> return OnceResult.Fail(started.statusCode, started.message)
+        return when (val started = startSession(token, bytes, fileName, properties, folderId)) {
+            is SessionResult.Session -> putBackup(started.url, token, fileName, bytes)
+            is SessionResult.Deleted -> OnceResult.Deleted
+            is SessionResult.Fail -> OnceResult.Fail(started.statusCode, started.message)
         }
+    }
 
+    private suspend fun putBackup(sessionUrl: String, token: String, fileName: String, bytes: ByteArray): OnceResult {
         val putResponse = networkClients.unauthenticatedClient.put(sessionUrl) {
             header("Authorization", "Bearer $token")
             header("Content-Type", "application/zip")
@@ -150,9 +143,7 @@ class DriveSyncApi(
         }
         val putBody = putResponse.bodyAsTextSafe()
         if (putResponse.status == HttpStatusCode.NotFound) return OnceResult.Deleted
-        if (!putResponse.status.isSuccess()) {
-            return OnceResult.Fail(putResponse.status.value, putBody)
-        }
+        if (!putResponse.status.isSuccess()) return OnceResult.Fail(putResponse.status.value, putBody)
 
         prune()
         return OnceResult.Success(fileName)
@@ -166,9 +157,6 @@ class DriveSyncApi(
             deleteQuietly(id)
         }
     }
-
-    private suspend fun listBackups(): List<JsonObject> =
-        listBackupFiles("files(id,name,appProperties)")
 
     private suspend fun listBackupFiles(fields: String): List<JsonObject> {
         val folderId = ensureFolder()
@@ -198,7 +186,7 @@ class DriveSyncApi(
         bytes: ByteArray,
         fileName: String,
         properties: JsonObject,
-        folderId: String
+        folderId: String,
     ): SessionResult {
         val metadata = buildJsonObject {
             put("name", fileName)
@@ -245,7 +233,7 @@ class DriveSyncApi(
                 buildJsonObject {
                     put("name", FOLDER_NAME)
                     put("mimeType", FOLDER_MIME)
-                }.toString()
+                }.toString(),
             )
         }
         if (!response.status.isSuccess()) throw response.toException()
@@ -265,33 +253,24 @@ class DriveSyncApi(
         }
     }
 
-    private suspend fun token(): String =
-        driveOAuthClient.accessToken()
-            ?: throw HttpResponseException(HttpStatusCode.Unauthorized, "No Drive token")
-
-    private suspend fun HttpResponse.toException() =
-        HttpResponseException(status, bodyAsTextSafe())
-
-    private suspend fun HttpResponse.bodyAsTextSafe(): String =
-        runCatching { bodyAsText() }.getOrDefault("")
-
-    private fun JsonObject.toInfoOrNull(): DriveBackupInfo? {
-        val id = this["id"]?.jsonPrimitive?.content ?: return null
-        val name = this["name"]?.jsonPrimitive?.content ?: return null
-        val properties = this["appProperties"]?.jsonObject ?: return null
-        val dataId = properties["dataId"]?.jsonPrimitive?.content ?: return null
-        val dataVersion = properties["dataVersion"]?.jsonPrimitive?.content?.toLongOrNull() ?: return null
-        val dataTimestamp = properties["dataTimestamp"]?.jsonPrimitive?.content?.toLongOrNull()
-        return DriveBackupInfo(
-            id = id,
-            name = name,
-            dataId = dataId,
-            dataVersion = dataVersion,
-            dataTimestamp = dataTimestamp
-        )
-    }
-
+    private suspend fun token(): String = driveOAuthClient.accessToken()
+        ?: throw HttpResponseException(HttpStatusCode.Unauthorized, "No Drive token")
 }
+
+private suspend fun HttpResponse.toException() = HttpResponseException(status, bodyAsTextSafe())
+
+private suspend fun HttpResponse.bodyAsTextSafe(): String = runCatching { bodyAsText() }.getOrDefault("")
+
+private fun JsonObject.toInfoOrNull(): DriveBackupInfo? = runCatching {
+    val properties = requireNotNull(this["appProperties"]?.jsonObject)
+    DriveBackupInfo(
+        id = requireNotNull(this["id"]?.jsonPrimitive?.content),
+        name = requireNotNull(this["name"]?.jsonPrimitive?.content),
+        dataId = requireNotNull(properties["dataId"]?.jsonPrimitive?.content),
+        dataVersion = requireNotNull(properties["dataVersion"]?.jsonPrimitive?.content?.toLongOrNull()),
+        dataTimestamp = properties["dataTimestamp"]?.jsonPrimitive?.content?.toLongOrNull(),
+    )
+}.getOrNull()
 
 private sealed interface OnceResult {
     data class Success(val fileName: String) : OnceResult

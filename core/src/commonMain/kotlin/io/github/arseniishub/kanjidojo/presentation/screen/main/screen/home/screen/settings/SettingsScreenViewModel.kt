@@ -1,10 +1,10 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings
 
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.ScreenState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.ScreenState
 
 class SettingsScreenViewModel(
     coroutineScope: CoroutineScope,
@@ -24,9 +24,6 @@ class SettingsScreenViewModel(
                 .forEach { it.prepare(coroutineScope) }
 
             _state.value = ScreenState.Loaded(combinedItems)
-
         }
     }
-
 }
-

@@ -2,8 +2,5 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 sealed interface RadicalSearchListItem {
     data class StrokeGroup(val count: Int) : RadicalSearchListItem
-    data class Character(
-        val character: String,
-        val isEnabled: Boolean
-    ) : RadicalSearchListItem
+    data class Character(val character: String, val isEnabled: Boolean) : RadicalSearchListItem
 }

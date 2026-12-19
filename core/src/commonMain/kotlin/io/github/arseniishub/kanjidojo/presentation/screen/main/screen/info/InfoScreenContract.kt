@@ -10,15 +10,15 @@ interface InfoScreenContract {
 
     companion object {
 
-        const val ListPageItemsCount: Int = 50
-        const val ListPrefetchDistance: Int = 50
+        const val LIST_PAGE_ITEMS_COUNT: Int = 50
+        const val LIST_PREFETCH_DISTANCE: Int = 50
 
         /**
          * Maximum number of example sentences shown for a word: the best 30
          * (curated, then lemma, then surface — deduplicated), not a target, so
          * words with fewer examples keep showing all of them.
          */
-        const val VocabExamplesLimit: Int = 30
+        const val VOCAB_EXAMPLES_LIMIT: Int = 30
 
         fun getJishoSearchUrl(searchTerm: String): String {
             val url = buildUrl {
@@ -28,7 +28,6 @@ interface InfoScreenContract {
             }
             return url.toString()
         }
-
     }
 
     interface ViewModel {
@@ -40,22 +39,14 @@ interface InfoScreenContract {
 
         data object Loading : ScreenState
 
-        data class NoData(
-            val data: InfoScreenData
-        ) : ScreenState
+        data class NoData(val data: InfoScreenData) : ScreenState
 
         sealed interface Loaded : ScreenState {
 
-            data class Letter(
-                val data: LetterInfoData
-            ) : Loaded
+            data class Letter(val data: LetterInfoData) : Loaded
 
-            data class Vocab(
-                val data: VocabInfoData
-            ) : Loaded
-
+            data class Vocab(val data: VocabInfoData) : Loaded
         }
-
     }
 
     interface LoadLetterStateUseCase {
@@ -63,14 +54,10 @@ interface InfoScreenContract {
     }
 
     interface LoadVocabStateUseCase {
-        suspend operator fun invoke(
-            data: InfoScreenData.Vocab,
-            coroutineScope: CoroutineScope
-        ): ScreenState
+        suspend operator fun invoke(data: InfoScreenData.Vocab, coroutineScope: CoroutineScope): ScreenState
     }
 
     interface MakeDeckEntryDueUseCase {
         suspend operator fun invoke(entryId: Long)
     }
-
 }

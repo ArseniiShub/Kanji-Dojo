@@ -70,37 +70,35 @@ data class WritingPracticeInfoSectionData(
     val characterData: LetterPracticeItemData.WritingData,
     val isStudyMode: Boolean,
     val revealCharacter: Boolean,
-    val layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration
+    val layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration,
 )
 
 @Composable
 fun State<LetterPracticeReviewState.Writing>.asInfoSectionState(
-    layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration
-): State<WritingPracticeInfoSectionData> {
-    return remember {
-        derivedStateOf {
-            val currentState = value
-            val writerState = currentState.writerState.value
-            val revealCharacter = writerState.progress.value !is CharacterWritingProgress.Writing
+    layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration,
+): State<WritingPracticeInfoSectionData> = remember {
+    derivedStateOf {
+        val currentState = value
+        val writerState = currentState.writerState.value
+        val revealCharacter = writerState.progress.value !is CharacterWritingProgress.Writing
 
-            when (val configuration = writerState.configuration) {
-                CharacterWriterConfiguration.CharacterInput -> {
-                    WritingPracticeInfoSectionData(
-                        characterData = currentState.itemData,
-                        isStudyMode = false,
-                        revealCharacter = revealCharacter,
-                        layoutConfiguration = layoutConfiguration
-                    )
-                }
+        when (val configuration = writerState.configuration) {
+            CharacterWriterConfiguration.CharacterInput -> {
+                WritingPracticeInfoSectionData(
+                    characterData = currentState.itemData,
+                    isStudyMode = false,
+                    revealCharacter = revealCharacter,
+                    layoutConfiguration = layoutConfiguration,
+                )
+            }
 
-                is CharacterWriterConfiguration.StrokeInput -> {
-                    WritingPracticeInfoSectionData(
-                        characterData = currentState.itemData,
-                        isStudyMode = configuration.isStudyMode,
-                        revealCharacter = revealCharacter,
-                        layoutConfiguration = layoutConfiguration
-                    )
-                }
+            is CharacterWriterConfiguration.StrokeInput -> {
+                WritingPracticeInfoSectionData(
+                    characterData = currentState.itemData,
+                    isStudyMode = configuration.isStudyMode,
+                    revealCharacter = revealCharacter,
+                    layoutConfiguration = layoutConfiguration,
+                )
             }
         }
     }
@@ -117,10 +115,9 @@ fun LetterPracticeWritingInfoSection(
     extraBottomPaddingState: State<Dp> = rememberUpdatedState(0.dp),
     modifier: Modifier = Modifier,
 ) {
-
     val transition = updateTransition(
         targetState = state.value,
-        label = "Content Change Transition"
+        label = "Content Change Transition",
     )
 
     val density = LocalDensity.current
@@ -136,7 +133,7 @@ fun LetterPracticeWritingInfoSection(
                 -min(it / 3, with(density) { MaxTransitionSlideDistance.roundToPx() })
             } + fadeOut()
             enterTransition togetherWith exitTransition using SizeTransform(clip = false)
-        }
+        },
     ) { currentSectionData ->
 
         val scrollStateResetKey = currentSectionData.run { characterData.character to isStudyMode }
@@ -147,9 +144,8 @@ fun LetterPracticeWritingInfoSection(
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
                 .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-
             when (currentSectionData.characterData) {
                 is LetterPracticeItemData.KanaWritingData -> {
                     val autoPlay = currentSectionData.layoutConfiguration.kanaAutoPlay
@@ -158,7 +154,7 @@ fun LetterPracticeWritingInfoSection(
                         isStudyMode = currentSectionData.isStudyMode,
                         autoPlay = autoPlay,
                         toggleAutoPlay = { autoPlay.value = autoPlay.value.not() },
-                        speakKana = speakKana
+                        speakKana = speakKana,
                     )
                 }
 
@@ -171,7 +167,7 @@ fun LetterPracticeWritingInfoSection(
                         shouldHighlightRadicals = highlightRadicals,
                         toggleRadicalsHighlight = {
                             highlightRadicals.value = highlightRadicals.value.not()
-                        }
+                        },
                     )
                 }
             }
@@ -187,23 +183,22 @@ fun LetterPracticeWritingInfoSection(
                     isNoTranslationLayout = currentSectionData.layoutConfiguration.noTranslationsLayout,
                     onClick = onExpressionsClick,
                     modifier = Modifier.onGloballyPositioned {
-                        if (state.value == currentSectionData)
+                        if (state.value == currentSectionData) {
                             onExpressionSectionCoordinatesUpdate(it)
-                    }
+                        }
+                    },
                 )
             } else {
                 LaunchedEffect(Unit) {
-                    if (state.value == currentSectionData)
+                    if (state.value == currentSectionData) {
                         onExpressionSectionCoordinatesUpdate(null)
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(extraBottomPaddingState.value))
-
         }
-
     }
-
 }
 
 @Composable
@@ -212,29 +207,27 @@ private fun ColumnScope.KanaDetails(
     isStudyMode: Boolean,
     autoPlay: State<Boolean>,
     toggleAutoPlay: () -> Unit,
-    speakKana: (KanaReading) -> Unit
+    speakKana: (KanaReading) -> Unit,
 ) {
-
     if (isStudyMode) {
         Kanji(
             strokes = details.strokes,
-            modifier = Modifier.size(80.dp).align(Alignment.CenterHorizontally)
+            modifier = Modifier.size(80.dp).align(Alignment.CenterHorizontally),
         )
     }
 
     LetterPracticeKanaInfo(
         kanaSystem = details.kanaSystem,
         reading = details.reading,
-        modifier = Modifier.align(Alignment.CenterHorizontally)
+        modifier = Modifier.align(Alignment.CenterHorizontally),
     )
 
     KanaVoiceMenu(
         autoPlayEnabled = autoPlay,
         clickable = true,
         onAutoPlayToggleClick = toggleAutoPlay,
-        onSpeakClick = { speakKana(details.reading) }
+        onSpeakClick = { speakKana(details.reading) },
     )
-
 }
 
 @Composable
@@ -245,43 +238,37 @@ private fun ColumnScope.KanjiDetails(
     shouldHighlightRadicals: State<Boolean>,
     toggleRadicalsHighlight: () -> Unit,
 ) {
-
     when {
         noTranslationsLayout -> {
-
             if (isStudyMode) {
                 AnimatedKanjiSection(
                     strokes = details.strokes,
                     radicals = details.radicals,
                     shouldHighlightRadicals = shouldHighlightRadicals,
                     toggleRadicalsHighlight = toggleRadicalsHighlight,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             }
-
         }
 
         else -> {
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-
                 if (isStudyMode) {
                     AnimatedKanjiSection(
                         strokes = details.strokes,
                         radicals = details.radicals,
                         shouldHighlightRadicals = shouldHighlightRadicals,
-                        toggleRadicalsHighlight = toggleRadicalsHighlight
+                        toggleRadicalsHighlight = toggleRadicalsHighlight,
                     )
                 }
 
                 KanjiMeanings(
                     meanings = details.meanings,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
                 )
-
             }
         }
     }
@@ -289,20 +276,17 @@ private fun ColumnScope.KanjiDetails(
     KanjiReadingsContainer(
         on = details.on,
         kun = details.kun,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     )
 
     if (details.variants != null) {
-
         KanjiVariantsRow(details.variants)
 
         val unicodeHex = details.character.first().getUnicodeHex()
         Text(text = resolveString { letterPractice.unicodeTitle(unicodeHex) })
 
         Text(text = resolveString { letterPractice.strokeCountTitle(details.strokes.size) })
-
     }
-
 }
 
 @Composable
@@ -311,12 +295,11 @@ private fun AnimatedKanjiSection(
     radicals: List<CharacterRadical>,
     shouldHighlightRadicals: State<Boolean>,
     toggleRadicalsHighlight: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val radicalsTransition = updateTransition(
         targetState = shouldHighlightRadicals.value,
-        label = "Radical highlight transition"
+        label = "Radical highlight transition",
     )
 
     radicalsTransition.AnimatedContent(
@@ -324,7 +307,7 @@ private fun AnimatedKanjiSection(
             .size(80.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(onClick = toggleRadicalsHighlight),
-        transitionSpec = { fadeIn() togetherWith fadeOut() }
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) { shouldHighlight ->
 
         when (shouldHighlight) {
@@ -335,35 +318,28 @@ private fun AnimatedKanjiSection(
                         val radicalStrokeRange =
                             it.startPosition until (it.startPosition + it.strokesCount)
                         it.radical to radicalStrokeRange
-                    }
+                    },
                 ),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
 
             false -> Kanji(
                 strokes = strokes,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
         }
-
     }
-
 }
 
 @Composable
-private fun KanjiMeanings(
-    meanings: List<String>,
-    modifier: Modifier = Modifier
-) {
-
+private fun KanjiMeanings(meanings: List<String>, modifier: Modifier = Modifier) {
     if (meanings.isNotEmpty()) {
         Text(
             text = meanings.joinToString(),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = modifier
+            modifier = modifier,
         )
     }
-
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -375,36 +351,34 @@ private fun ExpressionsSection(
     examples: List<LetterPracticeExampleWord>,
     isNoTranslationLayout: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
-            .padding(start = 16.dp, top = 16.dp)
+            .padding(start = 16.dp, top = 16.dp),
     ) {
-
         Text(
             text = resolveString { letterPractice.headerWordsMessage(totalExamplesCount) },
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
         )
 
         Row(verticalAlignment = Alignment.Bottom) {
-
             FlowRow(
                 modifier = Modifier
                     .weight(1f)
                     .padding(bottom = 16.dp, top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
-                maxLines = 1
+                maxLines = 1,
             ) {
                 if (isNoTranslationLayout) {
                     examples.take(NO_TRANSLATION_LAYOUT_PREVIEW_WORDS_LIMIT).forEach { exampleWord ->
                         when {
                             exampleWord.romaji != null -> Text(exampleWord.romaji)
+
                             else -> {
                                 val string = exampleWord.word.reading.formattedFurigana()
                                     .let { if (reveal) it else it.withEncodedText(letter) }
@@ -416,21 +390,17 @@ private fun ExpressionsSection(
                     WritingPracticeVocabHeadline(
                         word = examples.first(),
                         reveal = reveal,
-                        letter = letter
+                        letter = letter,
                     )
                 }
-
             }
 
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.padding(bottom = 4.dp)
+                modifier = Modifier.padding(bottom = 4.dp),
             ) {
                 Icon(Icons.Default.KeyboardArrowDown, null)
             }
-
         }
-
     }
-
 }

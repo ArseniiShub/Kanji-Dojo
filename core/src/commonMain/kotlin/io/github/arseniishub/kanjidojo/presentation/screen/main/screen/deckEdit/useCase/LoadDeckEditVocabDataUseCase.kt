@@ -1,6 +1,16 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase
 
 import androidx.compose.runtime.snapshotFlow
+import io.github.arseniishub.kanjidojo.Res
+import io.github.arseniishub.kanjidojo.core.RefreshableData
+import io.github.arseniishub.kanjidojo.core.VocabCardResolver
+import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
+import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditItemAction
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.VocabDeckEditListItem
+import io.github.arseniishub.kanjidojo.vocab_card_missing_meaning
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,48 +24,32 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.RefreshableData
-import io.github.arseniishub.kanjidojo.core.VocabCardResolver
-import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
-import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
-import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditItemAction
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenConfiguration
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.VocabDeckEditListItem
-import io.github.arseniishub.kanjidojo.vocab_card_missing_meaning
 
 interface LoadDeckEditVocabDataUseCase {
 
     suspend operator fun invoke(
         configuration: DeckEditScreenConfiguration.VocabDeck,
         defaultListItemAction: DeckEditItemAction,
-        viewModelScope: CoroutineScope
+        viewModelScope: CoroutineScope,
     ): DeckEditVocabData
 
     fun handleMeaningLoading(item: VocabDeckEditListItem, scope: CoroutineScope)
-
 }
 
-data class DeckEditVocabData(
-    val title: String?,
-    val items: List<VocabDeckEditListItem>
-)
+data class DeckEditVocabData(val title: String?, val items: List<VocabDeckEditListItem>)
 
 class DefaultLoadDeckEditVocabDataUseCase(
     private val practiceRepository: VocabPracticeRepository,
     private val appDataRepository: AppDataRepository,
-    private val vocabCardResolver: VocabCardResolver
+    private val vocabCardResolver: VocabCardResolver,
 ) : LoadDeckEditVocabDataUseCase {
 
     override suspend operator fun invoke(
         configuration: DeckEditScreenConfiguration.VocabDeck,
         defaultListItemAction: DeckEditItemAction,
-        viewModelScope: CoroutineScope
+        viewModelScope: CoroutineScope,
     ): DeckEditVocabData = withContext(Dispatchers.IO) {
-
         when (configuration) {
-
             is DeckEditScreenConfiguration.VocabDeck.CreateNew -> {
                 DeckEditVocabData(null, emptyList())
             }
@@ -71,15 +65,15 @@ class DefaultLoadDeckEditVocabDataUseCase(
                             kanjiReading = card.kanji,
                             kanaReading = card.kana,
                             meaning = card.meaning,
-                            dictionaryId = card.id
+                            dictionaryId = card.id,
                         )
                         VocabDeckEditListItem(
                             index = index,
                             cardData = cardData,
                             savedVocabCard = null,
-                            initialAction = defaultListItemAction
+                            initialAction = defaultListItemAction,
                         ).apply { handleMeaningLoading(this, viewModelScope) }
-                    }
+                    },
                 )
             }
 
@@ -94,40 +88,38 @@ class DefaultLoadDeckEditVocabDataUseCase(
                             index = i,
                             cardData = card.data,
                             savedVocabCard = card,
-                            initialAction = defaultListItemAction
+                            initialAction = defaultListItemAction,
                         ).apply { handleMeaningLoading(this, viewModelScope) }
                     }
 
                 DeckEditVocabData(
                     title = configuration.title,
-                    items = deckEditCards
+                    items = deckEditCards,
                 )
             }
         }
-
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun handleMeaningLoading(
-        item: VocabDeckEditListItem,
-        scope: CoroutineScope
-    ) {
+    override fun handleMeaningLoading(item: VocabDeckEditListItem, scope: CoroutineScope) {
         item.meaning.subscriptionCount
             .map { it > 0 }
             .distinctUntilChanged()
             .flatMapLatest { hasSubs ->
-                if (hasSubs) snapshotFlow { item.resultCardData.value }
-                else flow { }
+                if (hasSubs) {
+                    snapshotFlow { item.resultCardData.value }
+                } else {
+                    flow { }
+                }
             }
             .map {
                 it.meaning ?: it.dictionaryId
                     ?.let { appDataRepository.getDetailedWord(it) }
                     ?.let { it.senseList.firstOrNull()?.glossary?.firstOrNull() }
-                ?: getString(Res.string.vocab_card_missing_meaning)
+                    ?: getString(Res.string.vocab_card_missing_meaning)
             }
             .flowOn(Dispatchers.IO)
             .onEach { item.meaning.value = RefreshableData.Loaded(it) }
             .launchIn(scope)
     }
-
 }

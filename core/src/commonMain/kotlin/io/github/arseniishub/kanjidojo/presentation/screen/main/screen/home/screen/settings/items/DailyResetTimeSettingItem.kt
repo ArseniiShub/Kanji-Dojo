@@ -20,13 +20,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.format
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.presentation.common.CommonTimeFormat
@@ -35,16 +28,22 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.reso
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
 import io.github.arseniishub.kanjidojo.setting_daily_reset_time_item
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.format
+import org.jetbrains.compose.resources.stringResource
 
-class DailyResetTimeSettingItem(
-    private val appPreferences: PreferencesContract.AppPreferences
-) : SettingsScreenContract.ConfigurableListItem {
+class DailyResetTimeSettingItem(private val appPreferences: PreferencesContract.AppPreferences) :
+    SettingsScreenContract.ConfigurableListItem {
 
     private lateinit var dailyResetTime: MutableState<LocalTime>
 
     override suspend fun prepare(coroutineScope: CoroutineScope) {
         dailyResetTime = mutableStateOf(
-            value = appPreferences.dailyResetTime.get()
+            value = appPreferences.dailyResetTime.get(),
         )
         appPreferences.dailyResetTime.onModified
             .onEach { if (dailyResetTime.value != it) dailyResetTime.value = it }
@@ -58,7 +57,6 @@ class DailyResetTimeSettingItem(
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun content(mainNavigationState: MainNavigationState) {
-
         var showPicker by remember { mutableStateOf(false) }
         val value = dailyResetTime.value
 
@@ -72,12 +70,11 @@ class DailyResetTimeSettingItem(
                 .clickable { showPicker = true },
         )
 
-
         if (showPicker) {
             val timePickerState = rememberTimePickerState(
                 initialHour = value.hour,
                 initialMinute = value.minute,
-                is24Hour = true
+                is24Hour = true,
             )
 
             TimePickerDialog(
@@ -87,19 +84,14 @@ class DailyResetTimeSettingItem(
                     dailyResetTime.value = time
                     showPicker = false
                 },
-                state = timePickerState
+                state = timePickerState,
             )
         }
-
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun TimePickerDialog(
-        onDismissRequest: () -> Unit,
-        onConfirm: () -> Unit,
-        state: TimePickerState
-    ) {
+    fun TimePickerDialog(onDismissRequest: () -> Unit, onConfirm: () -> Unit, state: TimePickerState) {
         MultiplatformDialog(
             onDismissRequest = onDismissRequest,
             title = {
@@ -108,7 +100,7 @@ class DailyResetTimeSettingItem(
             content = {
                 TimeInput(
                     state = state,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
             },
             buttons = {
@@ -118,7 +110,7 @@ class DailyResetTimeSettingItem(
                 TextButton(onClick = onConfirm) {
                     Text(resolveString { settings.pickerDialogApply })
                 }
-            }
+            },
         )
     }
 }

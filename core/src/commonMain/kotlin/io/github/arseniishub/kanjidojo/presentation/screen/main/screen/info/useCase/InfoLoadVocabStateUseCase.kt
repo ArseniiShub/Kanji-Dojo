@@ -1,13 +1,12 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase
 
-import kotlinx.coroutines.CoroutineScope
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
-import io.github.arseniishub.kanjidojo.core.appData.loadVocabExampleSentences
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedJapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedVocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
-import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.VULGAR_MISCELLANEOUS_TAG
+import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
+import io.github.arseniishub.kanjidojo.core.appData.loadVocabExampleSentences
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardRepository
 import io.github.arseniishub.kanjidojo.core.srs.VocabSrsManager
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
@@ -18,24 +17,22 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.Info
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.VocabInfoData
+import kotlinx.coroutines.CoroutineScope
 
 class InfoLoadVocabStateUseCase(
     private val appDataRepository: AppDataRepository,
     private val vocabPracticeRepository: VocabPracticeRepository,
     private val srsCardRepository: SrsCardRepository,
     private val vocabSrsManager: VocabSrsManager,
-    private val appPreferences: PreferencesContract.AppPreferences
+    private val appPreferences: PreferencesContract.AppPreferences,
 ) : InfoScreenContract.LoadVocabStateUseCase {
 
-    override suspend fun invoke(
-        data: InfoScreenData.Vocab,
-        coroutineScope: CoroutineScope
-    ): ScreenState {
-
+    override suspend fun invoke(data: InfoScreenData.Vocab, coroutineScope: CoroutineScope): ScreenState {
         val targetWord: JapaneseWord = when {
-            data.id == null || data.kanaReading == null -> appDataRepository
-                .findWords(null, data.kanjiReading, data.kanaReading)
-                .firstOrNull()
+            data.id == null || data.kanaReading == null ->
+                appDataRepository
+                    .findWords(null, data.kanjiReading, data.kanaReading)
+                    .firstOrNull()
 
             else -> appDataRepository.getWord(data.id, data.kanjiReading, data.kanaReading)
         } ?: return data.meaning
@@ -54,23 +51,23 @@ class InfoLoadVocabStateUseCase(
                     glossary = it.glossary.joinToString(),
                     otherReadings = it.readings.filterNot { it.matches(reading) },
                     pos = it.partOfSpeechList.joinToString().takeIf { it.isNotEmpty() },
-                    isVulgar = it.miscellaneous.contains(VULGAR_MISCELLANEOUS_TAG)
+                    isVulgar = it.miscellaneous.contains(VULGAR_MISCELLANEOUS_TAG),
                 )
             }
 
         val sentenceSurface = reading.kanjiReading ?: reading.kanaReading
-        // Best VocabExamplesLimit sentences (curated, then lemma, then surface,
+        // Best VOCAB_EXAMPLES_LIMIT sentences (curated, then lemma, then surface,
         // deduplicated); the header count shows what's actually listed.
         val sentences = appDataRepository.loadVocabExampleSentences(
             dictionaryId = targetWord.id,
             surface = sentenceSurface,
-            limit = InfoScreenContract.VocabExamplesLimit
+            limit = InfoScreenContract.VOCAB_EXAMPLES_LIMIT,
         )
         val sentencePaginateable = paginateable(
             coroutineScope = coroutineScope,
             limit = sentences.size,
             initial = sentences,
-            load = { emptyList() }
+            load = { emptyList() },
         )
 
         val vocabInfoData = VocabInfoData(
@@ -81,15 +78,15 @@ class InfoLoadVocabStateUseCase(
             decks = loadDeckStates(
                 kanji = reading.kanjiReading,
                 kana = reading.kanaReading,
-                wordId = targetWord.id
+                wordId = targetWord.id,
             ),
             similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(
                     reading = reading.kanaReading,
-                    entryId = targetWord.id
+                    entryId = targetWord.id,
                 )
-            }
+            },
         )
 
         return ScreenState.Loaded.Vocab(vocabInfoData)
@@ -103,18 +100,18 @@ class InfoLoadVocabStateUseCase(
     private suspend fun buildManualWordInfoData(
         data: InfoScreenData.Vocab,
         meaning: String,
-        coroutineScope: CoroutineScope
+        coroutineScope: CoroutineScope,
     ): ScreenState {
         val reading = VocabReading(
             kanjiReading = data.kanjiReading,
             kanaReading = data.kanaReading.orEmpty(),
-            furigana = null
+            furigana = null,
         )
         val word = JapaneseWord(
             id = data.id ?: 0,
             reading = reading,
             glossary = listOf(meaning),
-            partOfSpeechList = emptyList()
+            partOfSpeechList = emptyList(),
         )
         // Manually added words go through the same loader: when the typed
         // reading resolves to a dictionary entry they get its curated/lemma/
@@ -125,7 +122,7 @@ class InfoLoadVocabStateUseCase(
         val manualSentences = appDataRepository.loadVocabExampleSentences(
             dictionaryId = null,
             surface = manualSurface,
-            limit = InfoScreenContract.VocabExamplesLimit
+            limit = InfoScreenContract.VOCAB_EXAMPLES_LIMIT,
         )
         val vocabInfoData = VocabInfoData(
             word = word,
@@ -133,18 +130,18 @@ class InfoLoadVocabStateUseCase(
                 VocabInfoData.Sense(
                     glossary = meaning,
                     otherReadings = emptyList(),
-                    pos = null
-                )
+                    pos = null,
+                ),
             ),
             detailedJapaneseWord = DetailedJapaneseWord(
                 id = data.id ?: 0,
-                senseList = emptyList()
+                senseList = emptyList(),
             ),
             sentences = paginateable(
                 coroutineScope = coroutineScope,
                 limit = manualSentences.size,
                 initial = manualSentences,
-                load = { emptyList() }
+                load = { emptyList() },
             ),
             manuallyAdded = true,
             decks = loadDeckStates(
@@ -152,14 +149,14 @@ class InfoLoadVocabStateUseCase(
                 kana = data.kanaReading.orEmpty(),
                 // null wordId: a manual word is identified by its displayed form —
                 // the repository resolves it through the manual word registry
-                wordId = null
+                wordId = null,
             ),
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(
                     reading = reading.kanaReading,
-                    entryId = word.id
+                    entryId = word.id,
                 )
-            }
+            },
         )
         return ScreenState.Loaded.Vocab(vocabInfoData)
     }
@@ -168,11 +165,7 @@ class InfoLoadVocabStateUseCase(
      * The decks that contain the word, with its SRS state per deck entry for the
      * practice type selected on the Vocab tab — the same state the dashboard shows.
      */
-    private suspend fun loadDeckStates(
-        kanji: String?,
-        kana: String,
-        wordId: Long?
-    ): List<VocabInfoData.DeckState> {
+    private suspend fun loadDeckStates(kanji: String?, kana: String, wordId: Long?): List<VocabInfoData.DeckState> {
         val practiceType = ScreenVocabPracticeType
             .from(appPreferences.vocabDashboardPracticeType.get())
             .dataType
@@ -191,13 +184,11 @@ class InfoLoadVocabStateUseCase(
                     deckTitle = entry.deckTitle,
                     entryKanji = entry.kanji,
                     entryKana = entry.kana,
-                    status = vocabSrsManager.getSrsStatus(card)
+                    status = vocabSrsManager.getSrsStatus(card),
                 )
             }
     }
 
-    private fun DetailedVocabReading.matches(vocabReading: VocabReading): Boolean {
-        return kanji == vocabReading.kanjiReading && kana == vocabReading.kanaReading
-    }
-
+    private fun DetailedVocabReading.matches(vocabReading: VocabReading): Boolean =
+        kanji == vocabReading.kanjiReading && kana == vocabReading.kanaReading
 }

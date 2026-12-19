@@ -29,7 +29,6 @@ import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
 import kotlin.math.max
 
-
 @Composable
 fun FuriganaText(
     furiganaString: FuriganaString,
@@ -39,9 +38,8 @@ fun FuriganaText(
     annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall.copyCentered(),
     annotationColor: Color? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
-
     val coloredTextStyle = textStyle.copy(color)
     val coloredAnnotationStyle = annotationTextStyle.copy(annotationColor ?: color)
 
@@ -51,9 +49,8 @@ fun FuriganaText(
         style = coloredTextStyle,
         modifier = modifier,
         maxLines = maxLines,
-        overflow = overflow
+        overflow = overflow,
     )
-
 }
 
 @Composable
@@ -65,9 +62,8 @@ fun ClickableFuriganaText(
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
-
     val coloredTextStyle = textStyle.copy(color)
     val coloredAnnotationStyle = annotationTextStyle.copy(color)
 
@@ -83,33 +79,30 @@ fun ClickableFuriganaText(
                     annotation = annotation,
                     contentTextStyle = coloredTextStyle,
                     annotationTextStyle = coloredAnnotationStyle,
-                    onCLick = onClick
+                    onCLick = onClick,
                 )
-            }
+            },
         ),
         style = coloredTextStyle,
         modifier = modifier,
         maxLines = maxLines,
-        overflow = overflow
+        overflow = overflow,
     )
-
 }
 
 private const val ZERO_WIDTH_SPACE = "\u200B"
 
-private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): AnnotatedString {
-    return buildAnnotatedString {
-        furiganaString.compounds.forEachIndexed { index, furigana ->
-            if (furigana.annotation == null) {
-                append(furigana.text)
-            } else {
+private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): AnnotatedString = buildAnnotatedString {
+    furiganaString.compounds.forEachIndexed { index, furigana ->
+        if (furigana.annotation == null) {
+            append(furigana.text)
+        } else {
                 /*
                  * Adding invisible character to fix alignment issues when there's nothing except
                  * for inline content in the text
                  */
-                append(ZERO_WIDTH_SPACE)
-                appendInlineContent(index.toString(), furigana.text)
-            }
+            append(ZERO_WIDTH_SPACE)
+            appendInlineContent(index.toString(), furigana.text)
         }
     }
 }
@@ -124,11 +117,10 @@ private fun getInlineContent(
             text = text,
             annotation = annotation,
             contentTextStyle = contentTextStyle,
-            annotationTextStyle = annotationTextStyle
+            annotationTextStyle = annotationTextStyle,
         )
-    }
+    },
 ): Map<String, InlineTextContent> {
-
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
@@ -153,11 +145,11 @@ private fun getInlineContent(
                 placeholder = Placeholder(
                     width = with(density) { itemWidthPx.toSp() },
                     height = with(density) { itemHeightPx.toSp() },
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom,
                 ),
                 children = {
                     inlineContent(furiganaAnnotatedCharacter.text, annotation)
-                }
+                },
             )
         }
         .filter { it.second != null }
@@ -170,26 +162,26 @@ private fun DefaultInlineFurigana(
     text: String,
     annotation: String,
     contentTextStyle: TextStyle,
-    annotationTextStyle: TextStyle
+    annotationTextStyle: TextStyle,
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Bottom
+        verticalArrangement = Arrangement.Bottom,
     ) {
         Text(
             text = annotation,
             style = annotationTextStyle,
             maxLines = 1,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Text(
             text = text,
             style = contentTextStyle,
             maxLines = 1,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -200,21 +192,21 @@ private fun ClickableInlineFurigana(
     annotation: String,
     contentTextStyle: TextStyle,
     annotationTextStyle: TextStyle,
-    onCLick: (text: String) -> Unit
+    onCLick: (text: String) -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().clickable { onCLick(text) },
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = annotation,
             style = annotationTextStyle,
             maxLines = 1,
-            modifier = Modifier.weight(1f).wrapContentSize(Alignment.BottomCenter)
+            modifier = Modifier.weight(1f).wrapContentSize(Alignment.BottomCenter),
         )
         Text(
             text = text,
-            style = contentTextStyle
+            style = contentTextStyle,
         )
     }
 }

@@ -2,9 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.PolymorphicModuleBuilder
-import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.about.AboutScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenContract
@@ -24,10 +21,12 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.VocabPracticeScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreen
-
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.SuggestedVocabCardData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreen
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreenMode
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.PolymorphicModuleBuilder
+import org.koin.compose.koinInject
 import kotlin.reflect.KClass
 
 interface MainNavigationState {
@@ -49,7 +48,6 @@ interface MainDestination {
     @Composable
     fun Content(state: MainNavigationState)
 
-
     @Serializable
     object Home : MainDestination {
 
@@ -57,7 +55,6 @@ interface MainDestination {
         override fun Content(state: MainNavigationState) {
             HomeScreen(mainNavigationState = state)
         }
-
     }
 
     @Serializable
@@ -66,10 +63,9 @@ interface MainDestination {
         @Composable
         override fun Content(state: MainNavigationState) {
             AboutScreen(
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
@@ -79,57 +75,46 @@ interface MainDestination {
         override fun Content(state: MainNavigationState) {
             CreditsScreen(state)
         }
-
     }
 
     @Serializable
-    data class DeckPicker(
-        val configuration: DeckPickerScreenConfiguration
-    ) : MainDestination {
+    data class DeckPicker(val configuration: DeckPickerScreenConfiguration) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             DeckPickerScreen(
                 configuration = configuration,
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
-    data class DeckEdit(
-        val configuration: DeckEditScreenConfiguration
-    ) : MainDestination {
+    data class DeckEdit(val configuration: DeckEditScreenConfiguration) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             DeckEditScreen(
                 configuration = configuration,
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
-    data class DeckDetails(
-        val configuration: DeckDetailsScreenConfiguration
-    ) : MainDestination {
+    data class DeckDetails(val configuration: DeckDetailsScreenConfiguration) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             DeckDetailsScreen(
                 configuration = configuration,
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
     }
 
     @Serializable
-    data class LetterPractice(
-        val configuration: LetterPracticeScreenConfiguration
-    ) : MainDestination {
+    data class LetterPractice(val configuration: LetterPracticeScreenConfiguration) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
@@ -137,40 +122,33 @@ interface MainDestination {
             content(
                 configuration = configuration,
                 mainNavigationState = state,
-                viewModel = getMultiplatformViewModel()
+                viewModel = getMultiplatformViewModel(),
             )
         }
-
     }
 
     @Serializable
-    data class VocabPractice(
-        val configuration: VocabPracticeScreenConfiguration
-    ) : MainDestination {
+    data class VocabPractice(val configuration: VocabPracticeScreenConfiguration) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             VocabPracticeScreen(
                 configuration = configuration,
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
-    data class Info(
-        val data: InfoScreenData
-    ) : MainDestination {
+    data class Info(val data: InfoScreenData) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             InfoScreen(
                 screenData = data,
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
@@ -181,7 +159,6 @@ interface MainDestination {
             val content = koinInject<BackupScreenContract.Content>()
             content(state)
         }
-
     }
 
     @Serializable
@@ -191,7 +168,6 @@ interface MainDestination {
         override fun Content(state: MainNavigationState) {
             DailyLimitScreen(state)
         }
-
     }
 
     @Serializable
@@ -200,29 +176,23 @@ interface MainDestination {
         @Composable
         override fun Content(state: MainNavigationState) {
             SyncScreen(
-                mainNavigationState = state
+                mainNavigationState = state,
             )
         }
-
     }
 
     @Serializable
-    data class VocabCard(
-        val screenMode: VocabCardScreenMode,
-        val cardData: SuggestedVocabCardData
-    ) : MainDestination {
+    data class VocabCard(val screenMode: VocabCardScreenMode, val cardData: SuggestedVocabCardData) : MainDestination {
 
         @Composable
         override fun Content(state: MainNavigationState) {
             VocabCardScreen(
                 navigationState = state,
                 screenMode = screenMode,
-                cardData = cardData
+                cardData = cardData,
             )
         }
-
     }
-
 }
 
 sealed interface MainDestinationConfiguration<T : MainDestination> {
@@ -233,40 +203,37 @@ sealed interface MainDestinationConfiguration<T : MainDestination> {
     data class NoParams<T : MainDestination>(
         val instance: T,
         override val clazz: KClass<T>,
-        override val subclassRegisterer: (PolymorphicModuleBuilder<MainDestination>) -> Unit
+        override val subclassRegisterer: (PolymorphicModuleBuilder<MainDestination>) -> Unit,
     ) : MainDestinationConfiguration<T>
 
     data class WithArguments<T : MainDestination>(
         override val clazz: KClass<T>,
-        override val subclassRegisterer: (PolymorphicModuleBuilder<MainDestination>) -> Unit
+        override val subclassRegisterer: (PolymorphicModuleBuilder<MainDestination>) -> Unit,
     ) : MainDestinationConfiguration<T>
-
 }
 
-inline fun <reified T : MainDestination> T.configuration(): MainDestinationConfiguration.NoParams<T> {
-    return MainDestinationConfiguration.NoParams(
+inline fun <reified T : MainDestination> T.configuration(): MainDestinationConfiguration.NoParams<T> =
+    MainDestinationConfiguration.NoParams(
         instance = this,
         clazz = T::class,
         subclassRegisterer = {
             it.subclass(
                 subclass = T::class,
-                serializer = kotlinx.serialization.serializer()
+                serializer = kotlinx.serialization.serializer(),
             )
-        }
+        },
     )
-}
 
-inline fun <reified T : MainDestination> KClass<T>.configuration(): MainDestinationConfiguration.WithArguments<T> {
-    return MainDestinationConfiguration.WithArguments(
+inline fun <reified T : MainDestination> KClass<T>.configuration(): MainDestinationConfiguration.WithArguments<T> =
+    MainDestinationConfiguration.WithArguments(
         clazz = this,
         subclassRegisterer = {
             it.subclass(
                 subclass = this@configuration,
-                serializer = kotlinx.serialization.serializer()
+                serializer = kotlinx.serialization.serializer(),
             )
-        }
+        },
     )
-}
 
 val defaultMainDestinations: List<MainDestinationConfiguration<*>> = listOf(
     MainDestination.Home.configuration(),

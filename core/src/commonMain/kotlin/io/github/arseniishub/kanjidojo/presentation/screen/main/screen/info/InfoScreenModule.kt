@@ -1,17 +1,17 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoLoadLetterStateUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoLoadVocabStateUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.useCase.InfoMakeDeckEntryDueUseCase
+import org.koin.dsl.module
 
 val infoScreenModule = module {
 
     factory<InfoScreenContract.LoadLetterStateUseCase> {
         InfoLoadLetterStateUseCase(
             appDataRepository = get(),
-            characterClassifier = get()
+            characterClassifier = get(),
         )
     }
 
@@ -21,14 +21,14 @@ val infoScreenModule = module {
             vocabPracticeRepository = get(),
             srsCardRepository = get(),
             vocabSrsManager = get(),
-            appPreferences = get()
+            appPreferences = get(),
         )
     }
 
     factory<InfoScreenContract.MakeDeckEntryDueUseCase> {
         InfoMakeDeckEntryDueUseCase(
             appPreferences = get(),
-            makeSrsCardDueUseCase = get()
+            makeSrsCardDueUseCase = get(),
         )
     }
 
@@ -38,8 +38,7 @@ val infoScreenModule = module {
             screenData = it.component2(),
             loadLetterStateUseCase = get(),
             loadVocabStateUseCase = get(),
-            makeDeckEntryDueUseCase = get()
+            makeDeckEntryDueUseCase = get(),
         )
     }
-
 }

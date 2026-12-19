@@ -6,24 +6,18 @@ import io.github.arseniishub.kanjidojo.core.userData.database.LetterPracticeRepo
 import io.github.arseniishub.kanjidojo.core.userData.database.ObservableUserDataRepository
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
 
-class SqlDelightLetterPracticeRepository(
-    databaseManager: UserDataDatabaseContract.Manager,
-) : ObservableUserDataRepository(databaseManager), LetterPracticeRepository {
+class SqlDelightLetterPracticeRepository(databaseManager: UserDataDatabaseContract.Manager) :
+    ObservableUserDataRepository(databaseManager),
+    LetterPracticeRepository {
 
-    override suspend fun createDeck(
-        title: String,
-        characters: List<String>,
-    ) = writeTransaction {
+    override suspend fun createDeck(title: String, characters: List<String>) = writeTransaction {
         insertLetterDeck(name = title)
 
         val practiceId = getLastInsertRowId().executeAsOne()
         characters.forEach { insertOrIgnoreLetterDeckEntry(it, practiceId) }
     }
 
-    override suspend fun createDeckAndMerge(
-        title: String,
-        deckIdToMerge: List<Long>,
-    ) = writeTransaction<Unit> {
+    override suspend fun createDeckAndMerge(title: String, deckIdToMerge: List<Long>) = writeTransaction<Unit> {
         insertLetterDeck(name = title)
         val deckId = getLastInsertRowId().executeAsOne()
 
@@ -31,15 +25,13 @@ class SqlDelightLetterPracticeRepository(
         migrateDeckForReviewHistory(
             deckId = deckId,
             deckIdToMigrate = deckIdToMerge,
-            practiceTypes = LetterPracticeType.srsPracticeTypeValues
+            practiceTypes = LetterPracticeType.srsPracticeTypeValues,
         )
 
         deleteLetterDecks(deckIdToMerge)
     }
 
-    override suspend fun updateDeckPositions(
-        deckIdToPositionMap: Map<Long, Int>,
-    ) = writeTransaction {
+    override suspend fun updateDeckPositions(deckIdToPositionMap: Map<Long, Int>) = writeTransaction {
         deckIdToPositionMap.forEach { (practiceId, position) ->
             updateLetterDeckPosition(position.toLong(), practiceId)
         }
@@ -64,17 +56,11 @@ class SqlDelightLetterPracticeRepository(
         }
     }
 
-    override suspend fun getDeck(
-        id: Long,
-    ): LetterDeck = readTransaction {
+    override suspend fun getDeck(id: Long): LetterDeck = readTransaction {
         getLetterDeck(id).executeAsOne().run { LetterDeck(id, name, position.toInt()) }
     }
 
-    override suspend fun getDeckCharacters(
-        id: Long,
-    ): List<String> = readTransaction {
+    override suspend fun getDeckCharacters(id: Long): List<String> = readTransaction {
         getEntriesForLetterDeck(id).executeAsList().map { it.character }
     }
-
 }
-

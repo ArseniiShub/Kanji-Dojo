@@ -30,11 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.userData.database.LetterPracticeRepository
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem
@@ -49,14 +44,14 @@ import io.github.arseniishub.kanjidojo.save_word_dialog_completed_state_message
 import io.github.arseniishub.kanjidojo.save_word_dialog_create_deck_button
 import io.github.arseniishub.kanjidojo.save_word_dialog_create_deck_title_hint
 import io.github.arseniishub.kanjidojo.save_word_dialog_saving_state_message
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 @Composable
-fun SaveLettersDialog(
-    letters: List<String>,
-    onSaved: () -> Unit,
-    onDismissRequest: () -> Unit
-) {
-
+fun SaveLettersDialog(letters: List<String>, onSaved: () -> Unit, onDismissRequest: () -> Unit) {
     val dialogState = rememberDialogState(letters = letters)
 
     MultiplatformDialog(
@@ -66,7 +61,7 @@ fun SaveLettersDialog(
         content = {
             AnimatedContent(
                 targetState = dialogState.state.value,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 DialogContent(
                     state = it,
@@ -74,7 +69,7 @@ fun SaveLettersDialog(
                         onDismissRequest()
                         onSaved()
                     },
-                    createNewDeck = { dialogState.createNewDeck() }
+                    createNewDeck = { dialogState.createNewDeck() },
                 )
             }
         },
@@ -86,29 +81,24 @@ fun SaveLettersDialog(
                 derivedStateOf {
                     dialogState.state.value.let {
                         (it is DialogState.SelectingDeck && it.selectedDeck.value != null) ||
-                                (it is DialogState.CreateNewDeck && it.title.value.isNotEmpty())
+                            (it is DialogState.CreateNewDeck && it.title.value.isNotEmpty())
                     }
                 }
             }
             TextButton(
                 onClick = { dialogState.save() },
-                enabled = isAddButtonEnabled.value
+                enabled = isAddButtonEnabled.value,
             ) {
                 Text(
-                    text = stringResource(Res.string.save_word_dialog_button_add)
+                    text = stringResource(Res.string.save_word_dialog_button_add),
                 )
             }
-        }
+        },
     )
-
 }
 
 @Composable
-private fun DialogContent(
-    state: DialogState,
-    onSaved: () -> Unit,
-    createNewDeck: () -> Unit
-) {
+private fun DialogContent(state: DialogState, onSaved: () -> Unit, createNewDeck: () -> Unit) {
     when (state) {
         DialogState.Loading -> {
             CircularProgressIndicator(Modifier.fillMaxWidth().wrapContentWidth())
@@ -132,21 +122,22 @@ private fun DialogContent(
                                 Text(
                                     text = stringResource(
                                         Res.string.save_letters_dialog_contains,
-                                        deck.alreadyContainsLetters.joinToString()
+                                        deck.alreadyContainsLetters.joinToString(),
                                     ),
                                     maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         } else {
                             null
                         },
                         trailingContent = {
-                            if (deck.id == state.selectedDeck.value?.id)
+                            if (deck.id == state.selectedDeck.value?.id) {
                                 Icon(Icons.Default.Check, null)
+                            }
                         },
                         onClick = { state.selectedDeck.value = deck },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -162,18 +153,18 @@ private fun DialogContent(
                         hintContent = {
                             Text(
                                 text = stringResource(Res.string.save_word_dialog_create_deck_title_hint),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             )
-                        }
+                        },
                     )
-                }
+                },
             )
         }
 
         DialogState.Saving -> {
             Text(
                 text = stringResource(Res.string.save_word_dialog_saving_state_message),
-                modifier = Modifier.fillMaxWidth().wrapContentWidth()
+                modifier = Modifier.fillMaxWidth().wrapContentWidth(),
             )
         }
 
@@ -181,10 +172,10 @@ private fun DialogContent(
             Row(
                 modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = stringResource(Res.string.save_word_dialog_completed_state_message)
+                    text = stringResource(Res.string.save_word_dialog_completed_state_message),
                 )
                 Icon(
                     imageVector = Icons.Default.Check,
@@ -193,7 +184,7 @@ private fun DialogContent(
                     modifier = Modifier
                         .background(MaterialTheme.extraColorScheme.success, CircleShape)
                         .size(24.dp)
-                        .padding(2.dp)
+                        .padding(2.dp),
                 )
             }
             LaunchedEffect(Unit) {
@@ -208,25 +199,16 @@ private sealed interface DialogState {
 
     data object Loading : DialogState
 
-    data class SelectingDeck(
-        val decks: List<SaveLetterDeckInfo>,
-        val selectedDeck: MutableState<SaveLetterDeckInfo?>
-    ) : DialogState
+    data class SelectingDeck(val decks: List<SaveLetterDeckInfo>, val selectedDeck: MutableState<SaveLetterDeckInfo?>) :
+        DialogState
 
-    data class CreateNewDeck(
-        val title: MutableState<String>
-    ) : DialogState
+    data class CreateNewDeck(val title: MutableState<String>) : DialogState
 
     data object Saving : DialogState
     data object Completed : DialogState
-
 }
 
-private data class SaveLetterDeckInfo(
-    val id: Long,
-    val title: String,
-    val alreadyContainsLetters: Set<String>
-)
+private data class SaveLetterDeckInfo(val id: Long, val title: String, val alreadyContainsLetters: Set<String>)
 
 @Composable
 private fun rememberDialogState(letters: List<String>): SaveLettersDialogState {
@@ -236,7 +218,7 @@ private fun rememberDialogState(letters: List<String>): SaveLettersDialogState {
         SaveLettersDialogState(
             letters = letters,
             repository = repository,
-            coroutineScope = coroutineScope
+            coroutineScope = coroutineScope,
         )
     }
 }
@@ -259,17 +241,17 @@ private class SaveLettersDialogState(
                     SaveLetterDeckInfo(
                         id = it.id,
                         title = it.name,
-                        alreadyContainsLetters = lettersSet.intersect(deckLetters)
+                        alreadyContainsLetters = lettersSet.intersect(deckLetters),
                     )
                 },
-                selectedDeck = mutableStateOf(null)
+                selectedDeck = mutableStateOf(null),
             )
         }
     }
 
     fun createNewDeck() {
         _state.value = DialogState.CreateNewDeck(
-            title = mutableStateOf("")
+            title = mutableStateOf(""),
         )
     }
 
@@ -281,7 +263,7 @@ private class SaveLettersDialogState(
                     _state.value = DialogState.Saving
                     repository.createDeck(
                         title = currentState.title.value,
-                        characters = letters
+                        characters = letters,
                     )
                 }
 
@@ -292,7 +274,7 @@ private class SaveLettersDialogState(
                         id = deck.id,
                         title = deck.title,
                         charactersToAdd = letters,
-                        charactersToRemove = emptyList()
+                        charactersToRemove = emptyList(),
                     )
                 }
 
@@ -301,5 +283,4 @@ private class SaveLettersDialogState(
             _state.value = DialogState.Completed
         }
     }
-
 }

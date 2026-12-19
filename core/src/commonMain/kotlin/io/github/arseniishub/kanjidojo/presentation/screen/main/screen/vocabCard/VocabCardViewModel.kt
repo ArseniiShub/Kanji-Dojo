@@ -5,12 +5,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabCardData
@@ -18,6 +12,12 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard
 import io.github.arseniishub.kanjidojo.vocab_card_invalid_kana
 import io.github.arseniishub.kanjidojo.vocab_card_invalid_kanji
 import io.github.arseniishub.kanjidojo.vocab_card_invalid_meaning
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 class VocabCardViewModel(
     viewModelScope: CoroutineScope,
@@ -46,7 +46,7 @@ class VocabCardViewModel(
                     .mapNotNull { (kanji, readings) ->
                         VocabCardReadingSuggestion(
                             reading = kanji ?: return@mapNotNull null,
-                            matchingReadings = readings.map { it.kana }.distinct()
+                            matchingReadings = readings.map { it.kana }.distinct(),
                         )
                     }
                 kanaOptions = readings
@@ -54,7 +54,7 @@ class VocabCardViewModel(
                     .mapNotNull { (kana, readings) ->
                         VocabCardReadingSuggestion(
                             reading = kana,
-                            matchingReadings = readings.mapNotNull { it.kanji }.distinct()
+                            matchingReadings = readings.mapNotNull { it.kanji }.distinct(),
                         )
                     }
                 suggestedMeanings = suggestedVocabCardData.alternativeMeanings
@@ -68,7 +68,7 @@ class VocabCardViewModel(
             }
 
             val kanjiEnabled: MutableState<Boolean> = mutableStateOf(
-                value = suggestedVocabCardData.kanjiReading != null
+                value = suggestedVocabCardData.kanjiReading != null,
             )
 
             val kanji = mutableStateOf(suggestedVocabCardData.kanjiReading ?: "")
@@ -82,15 +82,15 @@ class VocabCardViewModel(
                 selectedMeaning = mutableStateOf(
                     value = suggestedVocabCardData.meaning
                         ?: suggestedMeanings.firstOrNull()
-                        ?: ""
+                        ?: "",
                 ),
                 dictionaryMeaning = dictionaryMeaning,
                 useDictionaryMeaning = mutableStateOf(
                     value = suggestedVocabCardData.useDictionaryMeaningByDefault &&
-                            suggestedVocabCardData.meaning == null
-                            && dictionaryMeaning != null
+                        suggestedVocabCardData.meaning == null &&
+                        dictionaryMeaning != null,
                 ),
-                meaningOptions = suggestedMeanings
+                meaningOptions = suggestedMeanings,
             )
 
             snapshotFlow { meaningData.useDictionaryMeaning.value }
@@ -101,6 +101,7 @@ class VocabCardViewModel(
                 val currentKanjiValue = kanji.value
                 val kanji = when {
                     kanjiEnabled.value.not() -> null
+
                     currentKanjiValue.isEmpty() -> {
                         return@derivedStateOf VocabCardEditState.Invalid(Res.string.vocab_card_invalid_kanji)
                     }
@@ -109,26 +110,28 @@ class VocabCardViewModel(
                 }
 
                 val currentKanaValue = kana.value
-                if (currentKanaValue.isEmpty())
+                if (currentKanaValue.isEmpty()) {
                     return@derivedStateOf VocabCardEditState.Invalid(Res.string.vocab_card_invalid_kana)
+                }
 
                 val useDictionaryMeaning = meaningData.useDictionaryMeaning.value
                 val currentMeaningValue = when {
                     useDictionaryMeaning -> null
                     else -> meaningData.selectedMeaning.value
                 }
-                if (!useDictionaryMeaning && currentMeaningValue?.isEmpty() == true)
+                if (!useDictionaryMeaning && currentMeaningValue?.isEmpty() == true) {
                     return@derivedStateOf VocabCardEditState.Invalid(Res.string.vocab_card_invalid_meaning)
+                }
 
                 val cardData = VocabCardData(
                     kanjiReading = kanji,
                     kanaReading = currentKanaValue,
                     meaning = currentMeaningValue,
-                    dictionaryId = suggestedVocabCardData.jmDictId
+                    dictionaryId = suggestedVocabCardData.jmDictId,
                 )
                 VocabCardEditState.Valid(
                     cardData = cardData,
-                    dictionaryMeaning = dictionaryMeaning
+                    dictionaryMeaning = dictionaryMeaning,
                 )
             }
 
@@ -145,5 +148,4 @@ class VocabCardViewModel(
             )
         }
     }
-
 }

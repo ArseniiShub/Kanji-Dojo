@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
+import io.github.arseniishub.kanjidojo.presentation.common.resources.string.TutorialDialogStrings
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTarget
@@ -41,141 +41,21 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.generalDashboard.StudyTargetState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.SrsAnswerButton
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeScreenConfiguration
+import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.time.Duration.Companion.days
 
-
 @Composable
-fun TutorialDialog(
-    onDismissRequest: () -> Unit
-) {
-
+fun TutorialDialog(onDismissRequest: () -> Unit) {
     val strings = resolveString { tutorialDialog }
 
     val pages = listOf(
-        TutorialPage {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = strings.page1,
-                    textAlign = TextAlign.Justify
-                )
-            }
-        },
-        TutorialPage {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = strings.page2Top,
-                    textAlign = TextAlign.Justify
-                )
-                Row(
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                        .clip(MaterialTheme.shapes.medium)
-                ) {
-                    SrsAnswerButton(
-                        label = resolveString { commonPractice.hardButton },
-                        interval = 1.days,
-                        onClick = { },
-                        color = MaterialTheme.extraColorScheme.due
-                    )
-                    SrsAnswerButton(
-                        label = resolveString { commonPractice.goodButton },
-                        interval = 3.days,
-                        onClick = { },
-                        color = MaterialTheme.extraColorScheme.success
-                    )
-                    SrsAnswerButton(
-                        label = resolveString { commonPractice.easyButton },
-                        interval = 12.days,
-                        onClick = { },
-                        color = MaterialTheme.extraColorScheme.new
-                    )
-                }
-
-                Text(
-                    text = strings.page2Bottom,
-                    textAlign = TextAlign.Justify
-                )
-            }
-        },
-        TutorialPage {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = strings.page3Top,
-                    textAlign = TextAlign.Justify
-                )
-
-                StudyTargetItem(
-                    studyTargetState = StudyTargetState(
-                        studyTarget = StudyTarget.LetterWriting,
-                        enabled = true,
-                        progress = StudyTargetProgress.WithDecks(
-                            options = StudyTargetPracticeOptions(
-                                newCards = (0L..2L).map {
-                                    LetterPracticeScreenConfiguration.Card(it.toString(), it)
-                                },
-                                dueCards = (0L..18L).map {
-                                    LetterPracticeScreenConfiguration.Card(it.toString(), it)
-                                },
-                                combinedCards = (0L..20L).map {
-                                    LetterPracticeScreenConfiguration.Card(it.toString(), it)
-                                }
-                            ),
-                            totalProgress = 0.8f
-                        )
-                    ),
-                    createDeck = {},
-                    startPractice = {}
-                )
-
-                Text(
-                    text = strings.page3Bottom,
-                    textAlign = TextAlign.Justify
-                )
-            }
-
-        },
-        TutorialPage {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = strings.page4Top,
-                    textAlign = TextAlign.Justify
-                )
-
-                StudyTargetItem(
-                    studyTargetState = StudyTargetState(
-                        studyTarget = StudyTarget.LetterWriting,
-                        enabled = true,
-                        progress = StudyTargetProgress.NoDecks
-                    ),
-                    createDeck = {},
-                    startPractice = {}
-                )
-
-                Text(
-                    text = strings.page4Bottom,
-                    textAlign = TextAlign.Justify
-                )
-            }
-        },
-        TutorialPage {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = strings.page5,
-                    textAlign = TextAlign.Justify
-                )
-            }
-        }
+        TutorialPage { IntroPage(strings) },
+        TutorialPage { AnswerButtonsPage(strings) },
+        TutorialPage { StudyTargetWithDecksPage(strings) },
+        TutorialPage { StudyTargetWithoutDecksPage(strings) },
+        TutorialPage { OutroPage(strings) },
     )
 
     MultiplatformDialog(
@@ -186,13 +66,12 @@ fun TutorialDialog(
                     .verticalScroll(rememberScrollState())
                     .padding(top = 20.dp, bottom = 10.dp)
                     .heightIn(max = 500.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-
                 Text(
                     text = strings.title,
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 20.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp),
                 )
 
                 val pagerState = rememberPagerState { pages.size }
@@ -201,27 +80,155 @@ fun TutorialDialog(
                     verticalAlignment = Alignment.Top,
                     modifier = Modifier
                         .animateContentSize()
-                        .heightIn(200.dp)
+                        .heightIn(200.dp),
                 ) { pageIndex ->
                     val page = pages[pageIndex]
                     Box(
-                        modifier = Modifier.padding(horizontal = 20.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp),
                     ) {
                         page.content()
                     }
                 }
 
                 PagerIndicator(pagerState)
-
             }
-        }
+        },
     )
+}
 
+@Composable
+private fun IntroPage(strings: TutorialDialogStrings) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = strings.page1,
+            textAlign = TextAlign.Justify,
+        )
+    }
+}
+
+@Composable
+private fun AnswerButtonsPage(strings: TutorialDialogStrings) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = strings.page2Top,
+            textAlign = TextAlign.Justify,
+        )
+        Row(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+                .clip(MaterialTheme.shapes.medium),
+        ) {
+            SrsAnswerButton(
+                label = resolveString { commonPractice.hardButton },
+                interval = 1.days,
+                onClick = { },
+                color = MaterialTheme.extraColorScheme.due,
+            )
+            SrsAnswerButton(
+                label = resolveString { commonPractice.goodButton },
+                interval = 3.days,
+                onClick = { },
+                color = MaterialTheme.extraColorScheme.success,
+            )
+            SrsAnswerButton(
+                label = resolveString { commonPractice.easyButton },
+                interval = 12.days,
+                onClick = { },
+                color = MaterialTheme.extraColorScheme.new,
+            )
+        }
+
+        Text(
+            text = strings.page2Bottom,
+            textAlign = TextAlign.Justify,
+        )
+    }
+}
+
+@Composable
+private fun StudyTargetWithDecksPage(strings: TutorialDialogStrings) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = strings.page3Top,
+            textAlign = TextAlign.Justify,
+        )
+
+        StudyTargetItem(
+            studyTargetState = StudyTargetState(
+                studyTarget = StudyTarget.LetterWriting,
+                enabled = true,
+                progress = StudyTargetProgress.WithDecks(
+                    options = StudyTargetPracticeOptions(
+                        newCards = (0L..2L).map {
+                            LetterPracticeScreenConfiguration.Card(it.toString(), it)
+                        },
+                        dueCards = (0L..18L).map {
+                            LetterPracticeScreenConfiguration.Card(it.toString(), it)
+                        },
+                        combinedCards = (0L..20L).map {
+                            LetterPracticeScreenConfiguration.Card(it.toString(), it)
+                        },
+                    ),
+                    totalProgress = 0.8f,
+                ),
+            ),
+            createDeck = {},
+            startPractice = {},
+        )
+
+        Text(
+            text = strings.page3Bottom,
+            textAlign = TextAlign.Justify,
+        )
+    }
+}
+
+@Composable
+private fun StudyTargetWithoutDecksPage(strings: TutorialDialogStrings) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = strings.page4Top,
+            textAlign = TextAlign.Justify,
+        )
+
+        StudyTargetItem(
+            studyTargetState = StudyTargetState(
+                studyTarget = StudyTarget.LetterWriting,
+                enabled = true,
+                progress = StudyTargetProgress.NoDecks,
+            ),
+            createDeck = {},
+            startPractice = {},
+        )
+
+        Text(
+            text = strings.page4Bottom,
+            textAlign = TextAlign.Justify,
+        )
+    }
+}
+
+@Composable
+private fun OutroPage(strings: TutorialDialogStrings) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = strings.page5,
+            textAlign = TextAlign.Justify,
+        )
+    }
 }
 
 @Composable
 fun PagerIndicator(pagerState: PagerState) {
-
     val coroutineScope = rememberCoroutineScope()
     val animatePagerToPage: (Int) -> Unit = {
         coroutineScope.launch { pagerState.animateScrollToPage(it) }
@@ -230,11 +237,10 @@ fun PagerIndicator(pagerState: PagerState) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         IconButton(
-            onClick = { animatePagerToPage(max(0, pagerState.currentPage - 1)) }
+            onClick = { animatePagerToPage(max(0, pagerState.currentPage - 1)) },
         ) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null)
         }
@@ -243,22 +249,22 @@ fun PagerIndicator(pagerState: PagerState) {
             Box(
                 Modifier.size(8.dp)
                     .background(
-                        color = if (pagerState.currentPage == it)
+                        color = if (pagerState.currentPage == it) {
                             MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.surfaceVariant,
-                        shape = CircleShape
-                    )
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
+                        shape = CircleShape,
+                    ),
             )
         }
 
         IconButton(
-            onClick = { animatePagerToPage(min(pagerState.pageCount, pagerState.currentPage + 1)) }
+            onClick = { animatePagerToPage(min(pagerState.pageCount, pagerState.currentPage + 1)) },
         ) {
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
     }
 }
 
-data class TutorialPage(
-    val content: @Composable () -> Unit
-)
+data class TutorialPage(val content: @Composable () -> Unit)

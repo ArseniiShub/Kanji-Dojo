@@ -50,7 +50,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformBackHandler
@@ -76,6 +75,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.ui.DeckDetailsSortDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.ui.DeckDetailsToolbar
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.ui.DeckDetailsVocabUI
+import kotlinx.coroutines.launch
 
 @Composable
 fun DeckDetailsScreenUI(
@@ -87,7 +87,6 @@ fun DeckDetailsScreenUI(
     startGroupReview: (DeckDetailsListItem.Group) -> Unit,
     startMultiselectReview: () -> Unit,
 ) {
-
     var shouldShowVisibilityDialog by remember { mutableStateOf(false) }
     if (shouldShowVisibilityDialog) {
         val loadedState = state.value.let { it as ScreenState.Loaded.Letters }
@@ -100,9 +99,9 @@ fun DeckDetailsScreenUI(
                 shouldShowVisibilityDialog = false
                 loadedState.configuration.value = configuration.copy(
                     layout = layout,
-                    kanaGroups = kanaGroups
+                    kanaGroups = kanaGroups,
                 )
-            }
+            },
         )
     }
 
@@ -121,18 +120,17 @@ fun DeckDetailsScreenUI(
         sheetBackgroundColor = MaterialTheme.colorScheme.surface,
         sheetShape = MaterialTheme.shapes.large.copy(
             bottomStart = ZeroCornerSize,
-            bottomEnd = ZeroCornerSize
+            bottomEnd = ZeroCornerSize,
         ),
         sheetContent = {
             DeckDetailsBottomSheet(
                 state = state,
                 onCharacterClick = navigateToCharacterDetails,
                 onStudyClick = startGroupReview,
-                onDismissRequest = { bottomSheetState.hide() }
+                onDismissRequest = { bottomSheetState.hide() },
             )
-        }
+        },
     ) {
-
         Scaffold(
             topBar = {
                 DeckDetailsToolbar(
@@ -140,10 +138,10 @@ fun DeckDetailsScreenUI(
                     upButtonClick = navigateUp,
                     onVisibilityButtonClick = { shouldShowVisibilityDialog = true },
                     editButtonClick = navigateToDeckEdit,
-                    shareButtonClick = { practiceSharer.share(it) }
+                    shareButtonClick = { practiceSharer.share(it) },
                 )
             },
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         ) { paddingValues ->
 
             val noGroupsSelectedMessage = resolveString { deckDetails.multiselectNoSelected }
@@ -160,17 +158,14 @@ fun DeckDetailsScreenUI(
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(
                             message = noGroupsSelectedMessage,
-                            withDismissAction = true
+                            withDismissAction = true,
                         )
                     }
                 },
                 modifier = Modifier.fillMaxSize().padding(paddingValues),
             )
-
         }
-
     }
-
 }
 
 @Composable
@@ -183,14 +178,13 @@ private fun ScreenContent(
     showNoSelectionMessage: () -> Unit,
     modifier: Modifier,
 ) {
-
     val extraListSpacerState = rememberExtraListSpacerState()
 
     val transition = updateTransition(targetState = state.value, label = "State Transition")
     transition.AnimatedContent(
         contentKey = { it::class },
         transitionSpec = { fadeIn() togetherWith fadeOut() },
-        modifier = modifier.onGloballyPositioned { extraListSpacerState.updateList(it) }
+        modifier = modifier.onGloballyPositioned { extraListSpacerState.updateList(it) },
     ) { screenState ->
 
         when (screenState) {
@@ -205,29 +199,27 @@ private fun ScreenContent(
                     onCharacterClick = navigateToCharacterDetails,
                     showGroupSheet = showGroupSheet,
                     toggleItemSelection = { it.selected.run { value = !value } },
-                    onCardClick = onCardClick
+                    onCardClick = onCardClick,
                 )
 
                 if (screenState.isSelectionModeEnabled.value) {
                     MultiplatformBackHandler(
-                        onBack = { screenState.isSelectionModeEnabled.value = false }
+                        onBack = { screenState.isSelectionModeEnabled.value = false },
                     )
                 }
             }
         }
-
     }
 
     transition.AnimatedContent(
         transitionSpec = { scaleIn() togetherWith scaleOut() },
         modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomEnd),
-        contentAlignment = Alignment.BottomEnd
+        contentAlignment = Alignment.BottomEnd,
     ) { screenState ->
         if (screenState !is ScreenState.Loaded) {
             Box(Modifier)
             return@AnimatedContent
         }
-
 
         FAB(
             screenState = screenState,
@@ -241,10 +233,9 @@ private fun ScreenContent(
                     showNoSelectionMessage()
                 }
             },
-            startSelectionMode = { screenState.isSelectionModeEnabled.apply { value = !value } }
+            startSelectionMode = { screenState.isSelectionModeEnabled.apply { value = !value } },
         )
     }
-
 }
 
 @Composable
@@ -254,17 +245,15 @@ private fun ScreenLoadedState(
     onCharacterClick: (String) -> Unit,
     showGroupSheet: () -> Unit,
     toggleItemSelection: (DeckDetailsListItem) -> Unit,
-    onCardClick: (DeckDetailsListItem.Vocab) -> Unit
+    onCardClick: (DeckDetailsListItem.Vocab) -> Unit,
 ) {
-
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         AnimatedContent(
             targetState = screenState.visibleDataState.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) { visibleData ->
 
             when (visibleData) {
@@ -280,7 +269,7 @@ private fun ScreenLoadedState(
                             visibleData.selectedItem.value = it
                             showGroupSheet()
                         },
-                        toggleGroupSelection = toggleItemSelection
+                        toggleGroupSelection = toggleItemSelection,
                     )
                 }
 
@@ -293,7 +282,7 @@ private fun ScreenLoadedState(
                         extraListSpacerState = extraListSpacerState,
                         onConfigurationUpdate = { screenState.configuration.value = it },
                         onCharacterClick = onCharacterClick,
-                        onSelectionToggled = toggleItemSelection
+                        onSelectionToggled = toggleItemSelection,
                     )
                 }
 
@@ -305,21 +294,16 @@ private fun ScreenLoadedState(
                         extraListSpacerState = extraListSpacerState,
                         onConfigurationUpdate = { screenState.configuration.value = it },
                         toggleItemSelection = toggleItemSelection,
-                        onCardClick = onCardClick
+                        onCardClick = onCardClick,
                     )
                 }
             }
-
         }
-
     }
-
 }
 
 @Composable
-fun SrsItemStatus.toColor(
-    newColor: Color = MaterialTheme.colorScheme.surfaceVariant
-): Color = when (this) {
+fun SrsItemStatus.toColor(newColor: Color = MaterialTheme.colorScheme.surfaceVariant): Color = when (this) {
     SrsItemStatus.Done -> MaterialTheme.extraColorScheme.success
     SrsItemStatus.Review -> MaterialTheme.extraColorScheme.due
     SrsItemStatus.New -> newColor
@@ -332,7 +316,6 @@ private fun FAB(
     startPractice: () -> Unit,
     startSelectionMode: () -> Unit,
 ) {
-
     FloatingActionButton(
         onClick = {
             if (screenState.isSelectionModeEnabled.value) {
@@ -344,24 +327,23 @@ private fun FAB(
         modifier = Modifier.padding(16.dp)
             .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
-
         AnimatedContent(
             targetState = screenState.isSelectionModeEnabled.value,
             transitionSpec = {
                 fadeIn(tween(150, 150)) togetherWith fadeOut(tween(150))
-            }
+            },
         ) {
             if (it) {
                 Icon(
                     imageVector = Icons.Default.PlayArrow,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             } else {
                 Icon(
                     ExtraIcons.RadioButtonChecked,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
         }
@@ -374,7 +356,6 @@ fun DeckDetailsConfigurationRow(
     kanaGroupsMode: Boolean,
     onConfigurationUpdate: (DeckDetailsConfiguration.LetterDeckConfiguration) -> Unit,
 ) {
-
     var showFilterOptionDialog by remember { mutableStateOf(false) }
     if (showFilterOptionDialog) {
         DeckDetailsFilterDialog(
@@ -383,7 +364,7 @@ fun DeckDetailsConfigurationRow(
             onApplyConfiguration = {
                 showFilterOptionDialog = false
                 onConfigurationUpdate(configuration.copy(filterConfiguration = it))
-            }
+            },
         )
     }
 
@@ -396,7 +377,7 @@ fun DeckDetailsConfigurationRow(
             onApplyClick = { sort, isDesc ->
                 showSortDialog = false
                 onConfigurationUpdate(configuration.copy(sortOption = sort, isDescending = isDesc))
-            }
+            },
         )
     }
 
@@ -404,7 +385,7 @@ fun DeckDetailsConfigurationRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
         FilterChip(
             selected = true,
@@ -423,9 +404,9 @@ fun DeckDetailsConfigurationRow(
                         ScreenLetterPracticeType.Writing -> Icons.Default.Draw
                         ScreenLetterPracticeType.Reading -> Icons.Default.LocalLibrary
                     },
-                    contentDescription = null
+                    contentDescription = null,
                 )
-            }
+            },
         )
         if (kanaGroupsMode) {
             FilterChip(
@@ -436,10 +417,9 @@ fun DeckDetailsConfigurationRow(
                 label = { Text(resolveString { deckDetails.kanaGroupsModeActivatedLabel }) },
             )
         } else {
-
             SrsFilterChip(
                 filterConfiguration = configuration.filterConfiguration,
-                onClick = { showFilterOptionDialog = true }
+                onClick = { showFilterOptionDialog = true },
             )
 
             FilterChip(
@@ -453,20 +433,16 @@ fun DeckDetailsConfigurationRow(
                         contentDescription = null,
                         modifier = Modifier.graphicsLayer {
                             rotationZ = if (configuration.isDescending) 90f else 270f
-                        }
+                        },
                     )
-                }
+                },
             )
         }
-
     }
 }
 
 @Composable
-private fun SrsFilterChip(
-    filterConfiguration: FilterConfiguration,
-    onClick: () -> Unit
-) {
+private fun SrsFilterChip(filterConfiguration: FilterConfiguration, onClick: () -> Unit) {
     FilterChip(
         selected = true,
         onClick = onClick,
@@ -477,7 +453,9 @@ private fun SrsFilterChip(
                     filterConfiguration.run {
                         when {
                             showNew && showDue && showDone -> deckDetails.filterAllLabel
+
                             !(showNew || showDue || showDone) -> deckDetails.filterNoneLabel
+
                             else -> {
                                 val appliedFilters = mutableListOf<String>()
                                 if (showNew) appliedFilters.add(reviewStateNew)
@@ -487,10 +465,10 @@ private fun SrsFilterChip(
                             }
                         }
                     }
-                }
+                },
             )
         },
-        trailingIcon = { Icon(Icons.Default.FilterAlt, null) }
+        trailingIcon = { Icon(Icons.Default.FilterAlt, null) },
     )
 }
 
@@ -499,7 +477,6 @@ fun DeckDetailsConfigurationRow(
     configuration: DeckDetailsConfiguration.VocabDeckConfiguration,
     onConfigurationUpdate: (DeckDetailsConfiguration.VocabDeckConfiguration) -> Unit,
 ) {
-
     var showFilterOptionDialog by remember { mutableStateOf(false) }
     if (showFilterOptionDialog) {
         DeckDetailsFilterDialog(
@@ -508,7 +485,7 @@ fun DeckDetailsConfigurationRow(
             onApplyConfiguration = {
                 showFilterOptionDialog = false
                 onConfigurationUpdate(configuration.copy(filterConfiguration = it))
-            }
+            },
         )
     }
 
@@ -517,9 +494,8 @@ fun DeckDetailsConfigurationRow(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         FilterChip(
             selected = true,
             onClick = {
@@ -535,20 +511,17 @@ fun DeckDetailsConfigurationRow(
 
         SrsFilterChip(
             filterConfiguration = configuration.filterConfiguration,
-            onClick = { showFilterOptionDialog = true }
+            onClick = { showFilterOptionDialog = true },
         )
-
     }
-
 }
-
 
 @Composable
 fun DeckDetailsCharacterBox(
     character: String,
     srsStatus: SrsItemStatus,
     onClick: () -> Unit,
-    constraintOrientation: Orientation = Orientation.Horizontal
+    constraintOrientation: Orientation = Orientation.Horizontal,
 ) {
     HighlightedLetter(
         letter = character,
@@ -557,8 +530,7 @@ fun DeckDetailsCharacterBox(
         modifier = Modifier.border(
             width = 2.dp,
             color = srsStatus.toColor(newColor = Color.Transparent),
-            shape = MaterialTheme.shapes.small
-        )
+            shape = MaterialTheme.shapes.small,
+        ),
     )
 }
-

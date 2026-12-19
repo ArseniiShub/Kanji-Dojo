@@ -11,9 +11,8 @@ fun MostlySingleLineEliminateOverflowRow(
     modifier: Modifier = Modifier,
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
-
     Layout(content, modifier) { measurables, constraints ->
 
         val containerWidth = constraints.maxWidth
@@ -24,28 +23,27 @@ fun MostlySingleLineEliminateOverflowRow(
         var currentWidth = 0
 
         while (currentIndex < measurables.size && currentWidth <= containerWidth) {
-
             val placeable = measurables[currentIndex].measure(
                 constraints = constraints.run {
-                    //Make sure at least first item is fully visible, hence mostly single line
-                    if (currentIndex == 0)
+                    // Make sure at least first item is fully visible, hence mostly single line
+                    if (currentIndex == 0) {
                         copy(
                             minWidth = 0,
                             minHeight = 0,
-                            maxWidth = containerWidth - currentWidth
+                            maxWidth = containerWidth - currentWidth,
                         )
-                    else {
+                    } else {
                         copy(minWidth = 0, minHeight = 0)
                     }
-                }
+                },
             )
 
-            if (currentWidth + placeable.width <= containerWidth)
+            if (currentWidth + placeable.width <= containerWidth) {
                 placeables.add(placeable)
+            }
 
             currentIndex++
             currentWidth += placeable.width
-
         }
 
         val rowHeight = placeables.maxOfOrNull { it.height } ?: 0
@@ -53,43 +51,40 @@ fun MostlySingleLineEliminateOverflowRow(
             if (hasFixedHeight) constraints.maxHeight else rowHeight
         }
 
-        val itemsToDrawWidth = currentWidth
-
         layout(
             width = containerWidth,
-            height = layoutHeight
+            height = layoutHeight,
         ) {
+            var itemX = horizontalOffset(horizontalAlignment, containerWidth, currentWidth)
 
-            var itemX = when (horizontalAlignment) {
-                Alignment.CenterHorizontally -> (containerWidth - itemsToDrawWidth) / 2
-                Alignment.Start -> 0
-                Alignment.End -> containerWidth - itemsToDrawWidth
-                else -> throw IllegalArgumentException("Unsupported horizontal alignment")
-            }
             placeables.forEach {
-
-                val itemY = when (verticalAlignment) {
-                    Alignment.CenterVertically -> (layoutHeight - it.height) / 2
-                    Alignment.Top -> 0
-                    Alignment.Bottom -> layoutHeight - it.height
-                    else -> throw IllegalArgumentException("Unsupported vertical alignment[$verticalAlignment]")
-                }
+                val itemY = verticalOffset(verticalAlignment, it.height, layoutHeight)
 
                 it.place(itemX, itemY)
                 itemX += (it.width)
-
             }
-
         }
-
     }
-
 }
 
+private fun horizontalOffset(alignment: Alignment.Horizontal, containerWidth: Int, itemsWidth: Int): Int =
+    when (alignment) {
+        Alignment.CenterHorizontally -> (containerWidth - itemsWidth) / 2
+        Alignment.Start -> 0
+        Alignment.End -> containerWidth - itemsWidth
+        else -> throw IllegalArgumentException("Unsupported horizontal alignment")
+    }
 
-//@Preview
-//@Composable
-//private fun Preview() {
+private fun verticalOffset(alignment: Alignment.Vertical, itemHeight: Int, layoutHeight: Int): Int = when (alignment) {
+    Alignment.CenterVertically -> (layoutHeight - itemHeight) / 2
+    Alignment.Top -> 0
+    Alignment.Bottom -> layoutHeight - itemHeight
+    else -> throw IllegalArgumentException("Unsupported vertical alignment[$alignment]")
+}
+
+// @Preview
+// @Composable
+// private fun Preview() {
 //
 //    val horizontalAlignment = listOf(Alignment.CenterHorizontally, Alignment.Start, Alignment.End)
 //    val verticalAlignment = listOf(Alignment.CenterVertically, Alignment.Top, Alignment.Bottom)
@@ -119,4 +114,4 @@ fun MostlySingleLineEliminateOverflowRow(
 //
 //    }
 //
-//}
+// }

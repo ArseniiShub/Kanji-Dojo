@@ -21,16 +21,15 @@ fun JapaneseWordUI(
     onClick: (() -> Unit)? = null,
     addWordToVocabDeckClick: (() -> Unit)? = null,
     headline: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val trailingContent: @Composable (() -> Unit)?
 
     if (addWordToVocabDeckClick != null) {
         trailingContent = {
             IconButton(
                 onClick = addWordToVocabDeckClick,
-                modifier = Modifier.offset(AppListItemDefaults.ClickableTrailingOffset)
+                modifier = Modifier.offset(AppListItemDefaults.ClickableTrailingOffset),
             ) {
                 Icon(Icons.Default.AddCircleOutline, null)
             }
@@ -44,9 +43,8 @@ fun JapaneseWordUI(
         leadingContent = { Text((index + 1).toString()) },
         headlineContent = headline,
         trailingContent = trailingContent,
-        onClick = onClick
+        onClick = onClick,
     )
-
 }
 
 @Composable
@@ -59,13 +57,13 @@ fun JapaneseWordUI(
     headline: @Composable () -> Unit = {
         FuriganaWordHeadline(word.reading, word.combinedGlossary(), onFuriganaClick)
     },
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) = JapaneseWordUI(
     index = index,
     onClick = onClick,
     addWordToVocabDeckClick = addWordToVocabDeckClick,
     headline = headline,
-    modifier = modifier
+    modifier = modifier,
 )
 
 @Composable
@@ -74,7 +72,7 @@ fun FuriganaWordHeadline(
     glossary: String,
     onFuriganaClick: ((String) -> Unit)? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Clip
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val furigana = formattedVocabDefinition(reading, glossary)
     if (onFuriganaClick != null) {
@@ -82,7 +80,7 @@ fun FuriganaWordHeadline(
             furigana,
             onFuriganaClick,
             maxLines = maxLines,
-            overflow = overflow
+            overflow = overflow,
         )
     } else {
         FuriganaText(furigana, maxLines = maxLines, overflow = overflow)

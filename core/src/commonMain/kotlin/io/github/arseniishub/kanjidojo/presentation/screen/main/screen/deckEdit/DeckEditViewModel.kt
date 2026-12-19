@@ -1,10 +1,6 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit
 
 import androidx.compose.runtime.mutableStateOf
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.runUnit
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.DeckEditScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.DeleteDeckUseCase
@@ -14,6 +10,10 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SearchResult
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SearchValidCharactersUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 class DeckEditViewModel(
     private val viewModelScope: CoroutineScope,
@@ -21,7 +21,7 @@ class DeckEditViewModel(
     private val loadDeckEditVocabDataUseCase: LoadDeckEditVocabDataUseCase,
     private val searchValidCharactersUseCase: SearchValidCharactersUseCase,
     private val saveDeckUseCase: SaveDeckUseCase,
-    private val deleteDeckUseCase: DeleteDeckUseCase
+    private val deleteDeckUseCase: DeleteDeckUseCase,
 ) : DeckEditScreenContract.ViewModel {
 
     private lateinit var configuration: DeckEditScreenConfiguration
@@ -40,7 +40,6 @@ class DeckEditViewModel(
 
         this.configuration = configuration
         viewModelScope.launch {
-
             val defaultListItemAction = when (configuration) {
                 is DeckEditScreenConfiguration.EditExisting -> DeckEditItemAction.Nothing
                 else -> DeckEditItemAction.Add
@@ -63,7 +62,7 @@ class DeckEditViewModel(
 
                     addSearchLetters(
                         searchResult = searchResult,
-                        defaultAction = defaultListItemAction
+                        defaultAction = defaultListItemAction,
                     )
 
                     _state.value = letterEditingState
@@ -73,25 +72,22 @@ class DeckEditViewModel(
                     val vocabData = loadDeckEditVocabDataUseCase(
                         configuration = configuration,
                         defaultListItemAction = defaultListItemAction,
-                        viewModelScope = viewModelScope
+                        viewModelScope = viewModelScope,
                     )
                     deckTitle.value = vocabData.title ?: ""
 
                     vocabDeckEditingState = MutableVocabDeckEditingState(
                         title = deckTitle,
                         confirmExit = wasDeckEdited,
-                        list = mutableStateOf(vocabData.items)
+                        list = mutableStateOf(vocabData.items),
                     )
                     _state.value = vocabDeckEditingState
                 }
             }
-
         }
     }
 
-    override fun notifyVocabCardResult(
-        editResult: VocabCardEditResult
-    ) {
+    override fun notifyVocabCardResult(editResult: VocabCardEditResult) {
         val editingState = vocabDeckEditingStateOrNull
             ?: return
         when (editResult) {
@@ -114,7 +110,7 @@ class DeckEditViewModel(
                     index = list.size,
                     cardData = editResult.cardData,
                     savedVocabCard = null,
-                    initialAction = DeckEditItemAction.Add
+                    initialAction = DeckEditItemAction.Add,
                 ).also { loadDeckEditVocabDataUseCase.handleMeaningLoading(it, viewModelScope) }
                 editingState.list.value = list.plus(newItem)
             }
@@ -145,10 +141,7 @@ class DeckEditViewModel(
         letterEditingState.lastSearchResult.value = null
     }
 
-    private fun addSearchLetters(
-        searchResult: SearchResult,
-        defaultAction: DeckEditItemAction
-    ) {
+    private fun addSearchLetters(searchResult: SearchResult, defaultAction: DeckEditItemAction) {
         val currentCharactersSet = letterEditingState.getCurrentList()
             .map { it.character }
             .toSet()
@@ -165,8 +158,10 @@ class DeckEditViewModel(
     override fun toggleRemoval(item: DeckEditListItem) {
         item.action.value = when (item.action.value) {
             DeckEditItemAction.Remove -> item.initialAction
+
             DeckEditItemAction.Add,
-            DeckEditItemAction.Nothing -> DeckEditItemAction.Remove
+            DeckEditItemAction.Nothing,
+            -> DeckEditItemAction.Remove
         }
         wasDeckEdited.value = true
     }
@@ -190,5 +185,4 @@ class DeckEditViewModel(
             _state.value = ScreenState.Completed(true)
         }
     }
-
 }

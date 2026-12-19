@@ -23,64 +23,61 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 enum class HomeScreenTab(
     val iconContent: @Composable () -> Unit,
     val titleResolver: StringResolveScope<String>,
-    val content: @Composable (MainNavigationState) -> Unit
+    val content: @Composable (MainNavigationState) -> Unit,
 ) {
 
     GeneralDashboard(
         iconContent = { Icon(ExtraIcons.HomeOutline, null) },
         titleResolver = { home.generalDashboardTabLabel },
-        content = { GeneralDashboardScreen(it) }
+        content = { GeneralDashboardScreen(it) },
     ),
     LettersDashboard(
         iconContent = {
             Text(
                 text = "字",
                 fontSize = 18.textDp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         },
         titleResolver = { home.lettersDashboardTabLabel },
-        content = { LettersDashboardScreen(mainNavigationState = it) }
+        content = { LettersDashboardScreen(mainNavigationState = it) },
     ),
     VocabDashboard(
         iconContent = {
             Text(
                 text = "語",
                 fontSize = 18.textDp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         },
         titleResolver = { home.vocabDashboardTabLabel },
-        content = { VocabDashboardScreen(mainNavigationState = it) }
+        content = { VocabDashboardScreen(mainNavigationState = it) },
     ),
     Stats(
         iconContent = { Icon(Icons.Default.QueryStats, null) },
         titleResolver = { home.statsTabLabel },
-        content = { StatsScreen() }
+        content = { StatsScreen() },
     ),
     Search(
         iconContent = { Icon(Icons.Default.Search, null) },
         titleResolver = { home.searchTabLabel },
-        content = { SearchScreen(mainNavigationState = it) }
+        content = { SearchScreen(mainNavigationState = it) },
     ),
     Settings(
         iconContent = { Icon(Icons.Outlined.Settings, null) },
         titleResolver = { home.settingsTabLabel },
-        content = { SettingsScreen(it) }
-    );
+        content = { SettingsScreen(it) },
+    ),
+    ;
 
     val buttonTestTag = name
 
     companion object {
         val VisibleTabs: List<HomeScreenTab> = entries
     }
-
 }
 
-data class SyncIconState(
-    val loading: Boolean = false,
-    val indicator: SyncIconIndicator = SyncIconIndicator.Disabled
-)
+data class SyncIconState(val loading: Boolean = false, val indicator: SyncIconIndicator = SyncIconIndicator.Disabled)
 
 enum class SyncIconIndicator {
     Disabled,
@@ -88,5 +85,5 @@ enum class SyncIconIndicator {
     UpToDate,
     Canceled,
     Error,
-    Conflict
+    Conflict,
 }

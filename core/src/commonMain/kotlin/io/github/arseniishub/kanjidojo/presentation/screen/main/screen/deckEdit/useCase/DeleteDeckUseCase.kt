@@ -10,7 +10,7 @@ interface DeleteDeckUseCase {
 
 class DefaultDeleteDeckUseCase(
     private val letterPracticeRepository: LetterPracticeRepository,
-    private val vocabPracticeRepository: VocabPracticeRepository
+    private val vocabPracticeRepository: VocabPracticeRepository,
 ) : DeleteDeckUseCase {
 
     override suspend fun invoke(configuration: DeckEditScreenConfiguration) {
@@ -26,5 +26,4 @@ class DefaultDeleteDeckUseCase(
             else -> throw IllegalStateException("Trying to delete unsaved deck")
         }
     }
-
 }

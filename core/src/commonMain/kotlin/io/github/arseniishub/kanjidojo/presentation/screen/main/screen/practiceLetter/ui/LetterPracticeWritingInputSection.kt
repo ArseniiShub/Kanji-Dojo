@@ -16,21 +16,16 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeReviewState
 
 @Composable
-fun LetterPracticeWritingInputSection(
-    state: State<LetterPracticeReviewState.Writing>,
-    modifier: Modifier = Modifier
-) {
-
+fun LetterPracticeWritingInputSection(state: State<LetterPracticeReviewState.Writing>, modifier: Modifier = Modifier) {
     val writerState = remember { derivedStateOf { state.value.writerState.value } }
 
     CharacterWriterDecorations(
         modifier = modifier,
-        state = writerState
+        state = writerState,
     ) {
-
         val transition = updateTransition(
             targetState = writerState.value,
-            label = "Different Characters Transition"
+            label = "Different Characters Transition",
         )
 
         transition.AnimatedContent(
@@ -38,18 +33,15 @@ fun LetterPracticeWritingInputSection(
             transitionSpec = {
                 ContentTransform(
                     targetContentEnter = fadeIn(),
-                    initialContentExit = fadeOut()
+                    initialContentExit = fadeOut(),
                 )
-            }
+            },
         ) { currentWriterState ->
 
             CharacterWriter(
                 state = currentWriterState,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
-
         }
-
     }
-
 }

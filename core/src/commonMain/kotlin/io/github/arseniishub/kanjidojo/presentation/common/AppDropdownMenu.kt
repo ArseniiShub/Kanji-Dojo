@@ -18,9 +18,8 @@ fun AppDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit,
 ) {
-
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
@@ -28,29 +27,23 @@ fun AppDropdownMenu(
         containerColor = MaterialTheme.colorScheme.surfaceDim,
         modifier = modifier.widthIn(160.dp),
         tonalElevation = 0.dp,
-        shadowElevation = 4.dp
+        shadowElevation = 4.dp,
     ) {
         content()
     }
-
 }
 
 @Composable
-fun AppDropdownMenuItem(
-    onClick: () -> Unit,
-    content: @Composable RowScope.() -> Unit
-) {
-
+fun AppDropdownMenuItem(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
     DropdownMenuItem(
         text = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 content()
             }
         },
-        onClick = onClick
+        onClick = onClick,
     )
-
 }

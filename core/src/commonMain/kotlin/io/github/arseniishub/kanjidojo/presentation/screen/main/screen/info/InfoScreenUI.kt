@@ -51,8 +51,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.appData.Sentence
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
@@ -76,7 +74,8 @@ import io.github.arseniishub.kanjidojo.presentation.common.ui.ClickableFuriganaT
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.ui.LetterInfoUI
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.ui.VocabInfoUI
-
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,9 +84,8 @@ fun InfoScreenUI(
     onUpButtonClick: () -> Unit,
     onLetterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onDeckEntryMakeDue: (Long) -> Unit
+    onDeckEntryMakeDue: (Long) -> Unit,
 ) {
-
     ScreenLayout(
         state = state,
         toolbar = {
@@ -97,7 +95,7 @@ fun InfoScreenUI(
                     IconButton(onClick = onUpButtonClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                }
+                },
             )
         },
         letter = { data, listState, listSpacerState ->
@@ -106,7 +104,7 @@ fun InfoScreenUI(
                 listState = listState,
                 listSpacerState = listSpacerState,
                 onFuriganaClick = onLetterClick,
-                onWordClick = onWordClick
+                onWordClick = onWordClick,
             )
         },
         vocab = { data, listState, listSpacerState ->
@@ -116,11 +114,10 @@ fun InfoScreenUI(
                 listSpacerState = listSpacerState,
                 onLetterClick = onLetterClick,
                 onWordClick = onWordClick,
-                onDeckEntryMakeDue = onDeckEntryMakeDue
+                onDeckEntryMakeDue = onDeckEntryMakeDue,
             )
         },
         noData = {
-
             val searchTerm: String
             val message: String
 
@@ -141,12 +138,11 @@ fun InfoScreenUI(
                     .fillMaxSize()
                     .wrapContentWidth()
                     .width(Dimens.ScreenWidth)
-                    .padding(Dimens.ContentPadding)
+                    .padding(Dimens.ContentPadding),
             ) {
-
                 Text(
                     text = message,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
 
                 val clipboard = LocalClipboard.current
@@ -154,7 +150,7 @@ fun InfoScreenUI(
                 Button(
                     onClick = { coroutineScope.launch { clipboard.setClipEntry(plainTextClipEntry(searchTerm)) } },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.neutralButtonColors()
+                    colors = ButtonDefaults.neutralButtonColors(),
                 ) {
                     Text(text = stringResource(Res.string.info_no_data_copy))
                 }
@@ -165,17 +161,14 @@ fun InfoScreenUI(
                         uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.neutralButtonColors()
+                    colors = ButtonDefaults.neutralButtonColors(),
                 ) {
                     Text(text = stringResource(Res.string.info_no_data_jisho))
                 }
             }
-
-        }
+        },
     )
-
 }
-
 
 @Composable
 private fun ScreenLayout(
@@ -183,9 +176,8 @@ private fun ScreenLayout(
     toolbar: @Composable () -> Unit,
     letter: @Composable (LetterInfoData, LazyListState, ExtraListSpacerState) -> Unit,
     vocab: @Composable (VocabInfoData, LazyListState, ExtraListSpacerState) -> Unit,
-    noData: @Composable (InfoScreenData) -> Unit
+    noData: @Composable (InfoScreenData) -> Unit,
 ) {
-
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -204,28 +196,26 @@ private fun ScreenLayout(
                 visible = shouldShowScrollButton.value,
                 enter = scaleIn(),
                 exit = scaleOut(),
-                modifier = Modifier.trackOverlay(extraListSpacerState)
+                modifier = Modifier.trackOverlay(extraListSpacerState),
             ) {
                 FloatingActionButton(
-                    onClick = { coroutineScope.launch { listState.scrollToItem(0) } }
+                    onClick = { coroutineScope.launch { listState.scrollToItem(0) } },
                 ) {
                     Icon(Icons.Default.KeyboardArrowUp, contentDescription = null)
                 }
             }
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) {
-
         AnimatedContent(
             targetState = state.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             modifier = Modifier
                 .fillMaxSize()
-                .padding(it)
+                .padding(it),
         ) { screenState ->
 
             when (screenState) {
-
                 ScreenState.Loading -> {
                     LoadingState()
                 }
@@ -242,12 +232,8 @@ private fun ScreenLayout(
                     vocab(screenState.data, listState, extraListSpacerState)
                 }
             }
-
         }
-
     }
-
-
 }
 
 @Composable
@@ -263,9 +249,8 @@ fun LazyListScope.infoScreenExpandableSection(
     headerCount: Int?,
     expanded: MutableState<Boolean>,
     onHeaderClick: (() -> Unit)? = null,
-    expandedContent: LazyListScope.() -> Unit
+    expandedContent: LazyListScope.() -> Unit,
 ) {
-
     stickyHeader {
         ExpandableSectionHeader(headerText, headerCount, expanded, onHeaderClick)
     }
@@ -273,12 +258,11 @@ fun LazyListScope.infoScreenExpandableSection(
     if (expanded.value) {
         expandedContent()
     }
-
 }
 
 private fun <T> LazyListScope.paginateableContent(
     paginateable: PaginateableState<T>,
-    item: @Composable (Int, T) -> Unit
+    item: @Composable (Int, T) -> Unit,
 ) {
     itemsIndexed(paginateable.list) { index, listItem -> item(index, listItem) }
 
@@ -287,21 +271,19 @@ private fun <T> LazyListScope.paginateableContent(
             CircularProgressIndicator(
                 modifier = Modifier.fillMaxWidth()
                     .padding(vertical = 16.dp)
-                    .wrapContentSize()
+                    .wrapContentSize(),
             )
         }
     }
 }
-
 
 @Composable
 private fun ExpandableSectionHeader(
     headerText: String,
     headerCount: Int?,
     expanded: MutableState<Boolean>,
-    onHeaderClick: (() -> Unit)?
+    onHeaderClick: (() -> Unit)?,
 ) {
-
     val toggleExpanded = onHeaderClick ?: { expanded.value = expanded.value.not() }
 
     AppListItem(
@@ -317,12 +299,11 @@ private fun ExpandableSectionHeader(
                 expanded = expanded.value,
                 onClick = toggleExpanded,
                 color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.offset(2.dp)
+                modifier = Modifier.offset(2.dp),
             )
         },
-        onClick = toggleExpanded
+        onClick = toggleExpanded,
     )
-
 }
 
 fun LazyListScope.infoScreenExpandableVocabSection(
@@ -330,9 +311,8 @@ fun LazyListScope.infoScreenExpandableVocabSection(
     paginateable: PaginateableState<JapaneseWord>,
     onWordClick: (JapaneseWord) -> Unit,
     addWordToVocabDeckClick: (JapaneseWord) -> Unit,
-    onFuriganaClick: (String) -> Unit
+    onFuriganaClick: (String) -> Unit,
 ) {
-
     infoScreenExpandableSection(
         headerText = "Vocab",
         headerCount = paginateable.total,
@@ -348,26 +328,24 @@ fun LazyListScope.infoScreenExpandableVocabSection(
                                 FuriganaWordHeadline(
                                     reading = word.reading,
                                     glossary = word.combinedGlossary(),
-                                    onFuriganaClick = onFuriganaClick
+                                    onFuriganaClick = onFuriganaClick,
                                 )
                             }
                         },
                         onClick = { onWordClick(word) },
-                        addWordToVocabDeckClick = { addWordToVocabDeckClick(word) }
+                        addWordToVocabDeckClick = { addWordToVocabDeckClick(word) },
                     )
-                }
+                },
             )
-        }
+        },
     )
-
 }
 
 fun LazyListScope.infoScreenExpandableSentenceSection(
     expanded: MutableState<Boolean>,
     paginateable: PaginateableState<Sentence>,
-    onFuriganaClick: (String) -> Unit
+    onFuriganaClick: (String) -> Unit,
 ) {
-
     infoScreenExpandableSection(
         headerText = "Sentences",
         headerCount = paginateable.total,
@@ -385,23 +363,22 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
                                         Text(
                                             text = sentence.translation,
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                }
+                                },
                             ) {
                                 ClickableFuriganaText(
                                     furiganaString = sentence.furigana,
-                                    onClick = onFuriganaClick
+                                    onClick = onFuriganaClick,
                                 )
                             }
-                        }
+                        },
                     )
-                }
+                },
             )
-        }
+        },
     )
-
 }
 
 @Composable
@@ -425,7 +402,7 @@ fun InfoScreenNumberedFuriganaRow(
             // same x for any digit count, and the number-to-content gap stays
             // constant instead of growing for single digits.
             modifier = Modifier.width(20.dp),
-            textAlign = TextAlign.End
+            textAlign = TextAlign.End,
         )
         Column(modifier = Modifier.weight(1f).padding(start = Dimens.SpacingMid)) {
             content()

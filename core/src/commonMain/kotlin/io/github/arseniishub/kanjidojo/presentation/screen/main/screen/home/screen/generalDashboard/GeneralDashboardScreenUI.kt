@@ -62,9 +62,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
-import sh.calvin.reorderable.ReorderableColumn
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.launchOnInvoke
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
@@ -80,7 +77,6 @@ import io.github.arseniishub.kanjidojo.general_dashboard_study_target_empty
 import io.github.arseniishub.kanjidojo.general_dashboard_study_target_no_decks
 import io.github.arseniishub.kanjidojo.general_dashboard_study_target_nothing_left
 import io.github.arseniishub.kanjidojo.general_dashboard_study_target_title
-
 import io.github.arseniishub.kanjidojo.general_dashboard_tutorial
 import io.github.arseniishub.kanjidojo.presentation.common.AppDropdownMenu
 import io.github.arseniishub.kanjidojo.presentation.common.AppDropdownMenuItem
@@ -103,6 +99,9 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.data.VocabPracticeScreenConfiguration
 import io.github.arseniishub.kanjidojo.srs_status_due
 import io.github.arseniishub.kanjidojo.srs_status_new
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+import sh.calvin.reorderable.ReorderableColumn
 import kotlin.math.roundToInt
 
 @Composable
@@ -112,9 +111,8 @@ fun GeneralDashboardScreenUI(
     navigateToCreateLetterDeck: () -> Unit,
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
-    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit
+    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
 ) {
-
     var showTutorialDialog by remember { mutableStateOf(false) }
     if (showTutorialDialog) {
         TutorialDialog { showTutorialDialog = false }
@@ -127,10 +125,9 @@ fun GeneralDashboardScreenUI(
         if (showStudyTargetsEditDialog) {
             StudyTargetsEditDialog(
                 onDismissRequest = { showStudyTargetsEditDialog = false },
-                state = screenState
+                state = screenState,
             )
         }
-
 
         Header(screenState)
 
@@ -147,7 +144,7 @@ fun GeneralDashboardScreenUI(
             notifyNothingLeftToStudy = coroutineScope.launchOnInvoke {
                 val message = getString(Res.string.general_dashboard_study_target_nothing_left)
                 snackbarHostState.showSnackbar(message, withDismissAction = true)
-            }
+            },
         )
 
         ScreenDivider()
@@ -155,11 +152,9 @@ fun GeneralDashboardScreenUI(
         AppListItem(
             onClick = { showTutorialDialog = true },
             headlineContent = { Text(stringResource(Res.string.general_dashboard_tutorial)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
         )
-
     }
-
 }
 
 @Composable
@@ -168,11 +163,7 @@ private fun ScreenDivider() {
 }
 
 @Composable
-private fun StudyTargetsEditDialog(
-    onDismissRequest: () -> Unit,
-    state: ScreenState.Loaded
-) {
-
+private fun StudyTargetsEditDialog(onDismissRequest: () -> Unit, state: ScreenState.Loaded) {
     var states by remember {
         mutableStateOf(state.studyTargets.value)
     }
@@ -195,7 +186,7 @@ private fun StudyTargetsEditDialog(
                     states = states.toList()
                         .toMutableList()
                         .apply { add(toIndex, removeAt(fromIndex)) }
-                }
+                },
             ) { index, item, _ ->
                 val studyTarget = item.studyTarget
                 key(studyTarget) {
@@ -211,9 +202,9 @@ private fun StudyTargetsEditDialog(
                             trailingContent = {
                                 Switch(
                                     checked = item.enabled,
-                                    onCheckedChange = { toggleEnabledAtIndex(index) }
+                                    onCheckedChange = { toggleEnabledAtIndex(index) },
                                 )
-                            }
+                            },
                         )
                     }
                 }
@@ -227,11 +218,11 @@ private fun StudyTargetsEditDialog(
                 onClick = {
                     state.studyTargets.value = states
                     onDismissRequest()
-                }
+                },
             ) {
                 Text(stringResource(Res.string.dialog_apply))
             }
-        }
+        },
     )
 }
 
@@ -244,42 +235,38 @@ private fun StudyTargets(
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
     navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
-    notifyNothingLeftToStudy: () -> Unit
+    notifyNothingLeftToStudy: () -> Unit,
 ) {
-
     Column {
-
         Row(
             modifier = Modifier.padding(start = 24.dp, end = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-
             Text(
                 text = stringResource(Res.string.general_dashboard_study_target_title),
-                style = MaterialTheme.typography.titleLarge.copyCentered()
+                style = MaterialTheme.typography.titleLarge.copyCentered(),
             )
             var showPopup by remember { mutableStateOf(false) }
 
             Spacer(Modifier.weight(1f))
 
             IconButton(
-                onClick = { showPopup = true }
+                onClick = { showPopup = true },
             ) {
-
                 Icon(
                     imageVector = Icons.Default.MoreVert,
-                    contentDescription = null
+                    contentDescription = null,
                 )
 
                 AppDropdownMenu(
                     expanded = showPopup,
-                    onDismissRequest = { showPopup = false }
+                    onDismissRequest = { showPopup = false },
                 ) {
                     AppDropdownMenuItem(
                         onClick = {
                             showEditDialog()
                             showPopup = false
-                        }
+                        },
                     ) {
                         Icon(Icons.Outlined.Edit, null)
                         Text(stringResource(Res.string.general_dashboard_study_target_edit))
@@ -288,15 +275,13 @@ private fun StudyTargets(
                         onClick = {
                             navigateToDailyLimitConfiguration()
                             showPopup = false
-                        }
+                        },
                     ) {
                         Icon(Icons.Outlined.Settings, null)
                         Text(stringResource(Res.string.general_dashboard_study_target_daily_limit))
                     }
                 }
-
             }
-
         }
 
         val displayList = state.studyTargets.value.filter { it.enabled }
@@ -307,17 +292,17 @@ private fun StudyTargets(
                 headlineContent = {
                     Text(
                         text = stringResource(Res.string.general_dashboard_study_target_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 trailingContent = {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         } else {
             displayList.forEach {
@@ -341,7 +326,7 @@ private fun StudyTargets(
                             is LetterPracticeType -> {
                                 val configuration = LetterPracticeScreenConfiguration(
                                     cards = cards.filterIsInstance<LetterPracticeScreenConfiguration.Card>(),
-                                    practiceType = ScreenLetterPracticeType.from(practiceType)
+                                    practiceType = ScreenLetterPracticeType.from(practiceType),
                                 )
                                 val destination = MainDestination.LetterPractice(configuration)
                                 navigateToLetterPractice(destination)
@@ -350,19 +335,17 @@ private fun StudyTargets(
                             is VocabPracticeType -> {
                                 val configuration = VocabPracticeScreenConfiguration(
                                     cards = cards.filterIsInstance<VocabPracticeScreenConfiguration.Card>(),
-                                    practiceType = ScreenVocabPracticeType.from(practiceType)
+                                    practiceType = ScreenVocabPracticeType.from(practiceType),
                                 )
                                 val destination = MainDestination.VocabPractice(configuration)
                                 navigateToVocabPractice(destination)
                             }
                         }
-                    }
+                    },
                 )
             }
         }
-
     }
-
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -370,9 +353,8 @@ private fun StudyTargets(
 fun StudyTargetItem(
     studyTargetState: StudyTargetState,
     createDeck: () -> Unit,
-    startPractice: (List<PracticeConfigurationCard>) -> Unit
+    startPractice: (List<PracticeConfigurationCard>) -> Unit,
 ) {
-
     val studyTarget = studyTargetState.studyTarget
     val studyProgress = studyTargetState.progress
 
@@ -380,6 +362,7 @@ fun StudyTargetItem(
         onClick = {
             when (studyProgress) {
                 StudyTargetProgress.NoDecks -> createDeck()
+
                 is StudyTargetProgress.WithDecks -> {
                     startPractice(studyProgress.options.combinedCards)
                 }
@@ -387,13 +370,13 @@ fun StudyTargetItem(
         },
         headlineContent = {
             Text(
-                stringResource(studyTarget.categoryTitle) + "・" + stringResource(studyTarget.typeTitleRes)
+                stringResource(studyTarget.categoryTitle) + "・" + stringResource(studyTarget.typeTitleRes),
             )
         },
         trailingContent = {
             Icon(
                 imageVector = Icons.AutoMirrored.Default.KeyboardArrowRight,
-                contentDescription = null
+                contentDescription = null,
             )
         },
         supportingContent = {
@@ -405,37 +388,33 @@ fun StudyTargetItem(
             studyProgress as StudyTargetProgress.WithDecks
 
             Column(
-                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny)
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny),
             ) {
-
                 FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .offset(-Dimens.SpacingMid)
+                        .offset(-Dimens.SpacingMid),
                 ) {
-
                     ClickableStudyRow(
                         imageVector = Icons.Outlined.School,
                         title = stringResource(Res.string.srs_status_new),
                         count = studyProgress.options.newCards.size,
-                        onClick = { startPractice(studyProgress.options.newCards) }
+                        onClick = { startPractice(studyProgress.options.newCards) },
                     )
 
                     ClickableStudyRow(
                         imageVector = Icons.Outlined.Schedule,
                         title = stringResource(Res.string.srs_status_due),
                         count = studyProgress.options.dueCards.size,
-                        onClick = { startPractice(studyProgress.options.dueCards) }
+                        onClick = { startPractice(studyProgress.options.dueCards) },
                     )
-
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
                 ) {
-
                     LinearProgressIndicator(
                         progress = studyProgress.totalProgress,
                         modifier = Modifier
@@ -443,47 +422,41 @@ fun StudyTargetItem(
                             .height(6.dp),
                         color = MaterialTheme.colorScheme.primary,
                         backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-                        strokeCap = StrokeCap.Round
+                        strokeCap = StrokeCap.Round,
                     )
 
                     Text(
                         text = studyProgress.totalProgress.times(100).roundToInt().toString() + "%",
-                        style = LocalTextStyle.current.copyCentered()
+                        style = LocalTextStyle.current.copyCentered(),
                     )
-
                 }
             }
-        }
+        },
     )
 }
 
 @Composable
-private fun ClickableStudyRow(
-    imageVector: ImageVector,
-    title: String,
-    count: Int,
-    onClick: () -> Unit
-) {
+private fun ClickableStudyRow(imageVector: ImageVector, title: String, count: Int, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .clip(MaterialTheme.shapes.extraSmall)
             .clickable(onClick = onClick)
             .padding(horizontal = Dimens.SpacingMid, vertical = Dimens.SpacingSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
     ) {
         val iconSize = 18.dp
         Icon(
             imageVector = imageVector,
             contentDescription = null,
-            modifier = Modifier.size(iconSize)
+            modifier = Modifier.size(iconSize),
         )
 
         val textStyle = LocalTextStyle.current.copyCentered()
 
         Text(
             text = title,
-            style = textStyle
+            style = textStyle,
         )
 
         if (count == 0) {
@@ -491,12 +464,12 @@ private fun ClickableStudyRow(
                 imageVector = Icons.Outlined.Check,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(iconSize)
+                modifier = Modifier.size(iconSize),
             )
         } else {
             Text(
                 text = count.toString(),
-                style = textStyle
+                style = textStyle,
             )
         }
     }
@@ -505,33 +478,32 @@ private fun ClickableStudyRow(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(state: ScreenState.Loaded) {
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
                 horizontal = 20.dp,
-                vertical = 4.dp
+                vertical = 4.dp,
             )
             .padding(AppListItemDefaults.ExtraPaddings)
             .height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         fun Int.numberOrDash(): String = if (this == 0) "-" else toString()
         HeaderStatItem(
             title = stringResource(Res.string.general_dashboard_header_streak_current),
             text = state.stats.currentStreak.numberOrDash(),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         HeaderStatItem(
             title = stringResource(Res.string.general_dashboard_header_streak_longest),
             text = state.stats.longestStreak.numberOrDash(),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
         HeaderStatItem(
             title = stringResource(Res.string.general_dashboard_header_reviews),
             text = state.stats.reviewsToday.numberOrDash(),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -541,42 +513,38 @@ private fun HeaderStatItem(title: String, text: String, modifier: Modifier = Mod
     Row(
         modifier = modifier.height(IntrinsicSize.Max),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Column(
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
-
     }
 }
-
 
 @Composable
 private fun ScreenLayout(
     state: State<ScreenState>,
-    content: @Composable ColumnScope.(ScreenState.Loaded, SnackbarHostState) -> Unit
+    content: @Composable ColumnScope.(ScreenState.Loaded, SnackbarHostState) -> Unit,
 ) {
-
     val snackbarHostState = remember { SnackbarHostState() }
 
     Box {
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() }
+            transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
         ) { screenState ->
 
             when (screenState) {
@@ -588,9 +556,8 @@ private fun ScreenLayout(
                     modifier = Modifier.fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .wrapContentWidth()
-                        .width(400.dp)
+                        .width(400.dp),
                 ) {
-
                     if (LocalOrientation.current == Orientation.Landscape) {
                         Spacer(Modifier.height(20.dp))
                     }
@@ -598,11 +565,8 @@ private fun ScreenLayout(
                     content(screenState, snackbarHostState)
 
                     Spacer(Modifier.height(20.dp))
-
                 }
-
             }
-
         }
 
         SnackbarHost(
@@ -614,11 +578,9 @@ private fun ScreenLayout(
                     containerColor = MaterialTheme.colorScheme.surfaceDim,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     actionContentColor = MaterialTheme.colorScheme.primary,
-                    dismissActionContentColor = MaterialTheme.colorScheme.onSurface
+                    dismissActionContentColor = MaterialTheme.colorScheme.onSurface,
                 )
-            }
+            },
         )
-
     }
-
 }

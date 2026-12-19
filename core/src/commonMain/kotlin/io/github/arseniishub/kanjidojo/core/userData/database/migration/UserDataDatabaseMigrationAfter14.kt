@@ -15,11 +15,7 @@ object UserDataDatabaseMigrationAfter14 : UserDataDatabaseContract.Migration {
 
     override val version: Long = 14
 
-    private data class ManualDeckEntry(
-        val entryId: Long,
-        val kanjiReading: String,
-        val kanaReading: String
-    )
+    private data class ManualDeckEntry(val entryId: Long, val kanjiReading: String, val kanaReading: String)
 
     override suspend fun execute(driver: SqlDriver) {
         // Kanji NULL is normalized to '' to match the registry's unique key
@@ -35,13 +31,13 @@ object UserDataDatabaseMigrationAfter14 : UserDataDatabaseContract.Migration {
                         ManualDeckEntry(
                             entryId = it.getLong(0)!!,
                             kanjiReading = it.getString(1)!!,
-                            kanaReading = it.getString(2)!!
-                        )
+                            kanaReading = it.getString(2)!!,
+                        ),
                     )
                 }
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         var nextManualWordId = MANUAL_WORD_ID_BASE
@@ -52,7 +48,7 @@ object UserDataDatabaseMigrationAfter14 : UserDataDatabaseContract.Migration {
                 driver.execute(
                     identifier = null,
                     sql = "INSERT INTO vocab_manual_word(id, kanji_reading, kana_reading) VALUES (?, ?, ?);",
-                    parameters = 3
+                    parameters = 3,
                 ) {
                     bindLong(0, nextManualWordId)
                     bindString(1, kanji)
@@ -62,7 +58,7 @@ object UserDataDatabaseMigrationAfter14 : UserDataDatabaseContract.Migration {
                     driver.execute(
                         identifier = null,
                         sql = "UPDATE vocab_deck_entry SET word_key = ? WHERE id = ?;",
-                        parameters = 2
+                        parameters = 2,
                     ) {
                         bindLong(0, nextManualWordId)
                         bindLong(1, entry.entryId)
@@ -71,5 +67,4 @@ object UserDataDatabaseMigrationAfter14 : UserDataDatabaseContract.Migration {
                 nextManualWordId++
             }
     }
-
 }

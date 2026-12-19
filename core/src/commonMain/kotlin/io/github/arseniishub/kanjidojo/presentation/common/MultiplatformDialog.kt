@@ -36,7 +36,6 @@ fun MultiplatformDialog(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable () -> Unit,
 ) {
-
     Dialog(
         onDismissRequest = onDismissRequest,
         content = {
@@ -44,15 +43,13 @@ fun MultiplatformDialog(
                 modifier = Modifier
                     .width(360.dp)
                     .clip(MaterialTheme.shapes.large),
-                color = containerColor
+                color = containerColor,
             ) {
                 content()
             }
-        }
+        },
     )
-
 }
-
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -62,14 +59,14 @@ fun MultiplatformDialog(
     content: @Composable ColumnScope.() -> Unit,
     buttons: @Composable RowScope.() -> Unit,
     contentVerticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(0.dp),
-    paddedContent: Boolean = true
+    paddedContent: Boolean = true,
 ) = ExperimentalMultiplatformDialog(
     onDismissRequest,
     title,
     content,
     buttons,
     contentVerticalArrangement,
-    paddedContent
+    paddedContent,
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -80,26 +77,23 @@ fun ExperimentalMultiplatformDialog(
     content: @Composable ColumnScope.() -> Unit,
     buttons: @Composable FlowRowScope.() -> Unit,
     contentVerticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(0.dp),
-    paddedContent: Boolean = true
+    paddedContent: Boolean = true,
 ) {
-
     MultiplatformDialog(
-        onDismissRequest = onDismissRequest
+        onDismissRequest = onDismissRequest,
     ) {
-
         Column(
             modifier = Modifier
                 .height(IntrinsicSize.Max)
-                .padding(top = 20.dp, bottom = 10.dp)
+                .padding(top = 20.dp, bottom = 10.dp),
         ) {
-
             Box(
                 modifier = Modifier
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 12.dp)
+                    .padding(bottom = 12.dp),
             ) {
                 CompositionLocalProvider(
-                    LocalTextStyle provides MaterialTheme.typography.titleLarge
+                    LocalTextStyle provides MaterialTheme.typography.titleLarge,
                 ) {
                     title()
                 }
@@ -114,7 +108,7 @@ fun ExperimentalMultiplatformDialog(
                 targetValue = when {
                     contentScrollState.canScrollBackward -> visibleDividerColor
                     else -> hiddenDividerColor
-                }
+                },
             )
 
             HorizontalDivider(color = topDividerColor.value)
@@ -125,7 +119,7 @@ fun ExperimentalMultiplatformDialog(
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(contentScrollState),
-                verticalArrangement = contentVerticalArrangement
+                verticalArrangement = contentVerticalArrangement,
             ) {
                 content()
             }
@@ -134,7 +128,7 @@ fun ExperimentalMultiplatformDialog(
                 targetValue = when {
                     contentScrollState.canScrollForward -> visibleDividerColor
                     else -> hiddenDividerColor
-                }
+                },
             )
 
             HorizontalDivider(color = bottomDividerColor.value)
@@ -146,15 +140,12 @@ fun ExperimentalMultiplatformDialog(
                     .height(IntrinsicSize.Max)
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(top = 8.dp)
+                    .padding(top = 8.dp),
             ) {
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     buttons()
                 }
             }
-
         }
-
     }
-
 }

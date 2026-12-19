@@ -1,16 +1,14 @@
 package io.github.arseniishub.kanjidojo.core.logger
 
-
 actual fun platformLogMessage(message: String) {
     println(
         buildString {
             append(createBaseMessage())
             append(" ")
             append(message)
-        }
+        },
     )
 }
-
 
 actual fun platformLogMethod() {
     println(createBaseMessage())
@@ -21,7 +19,6 @@ actual fun platformLogError(message: String) {
 }
 
 private fun createBaseMessage() = buildString {
-
     val threadName = Thread.currentThread().name
     val invokingStackTrace = Thread.currentThread().stackTrace[5]
 
@@ -30,5 +27,4 @@ private fun createBaseMessage() = buildString {
     append(invokingStackTrace.className.run { substring(lastIndexOf(".") + 1) })
     append(":")
     append(invokingStackTrace.methodName)
-
 }

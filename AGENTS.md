@@ -9,6 +9,12 @@ Kanji Dojo — personal fork of an F-Droid kanji/vocab learning app. Kotlin Mult
 ./gradlew :app:compileFdroidDebugKotlin :core:compileKotlinJvm :desktopApp:compileKotlinJvm
 ```
 
+### Full gate (compile + detekt on every module source set)
+```
+./gradlew verifyAll
+```
+- Auto-fix: `./gradlew <one-detekt-task> --auto-correct`. Gradle applies the flag only to the task immediately preceding it — one task per invocation, never batched.
+
 ### Android APK + emulator loop
 ```
 ./gradlew :app:assembleFdroidDebug
@@ -22,6 +28,7 @@ adb shell am start -n io.github.arseniishub.kanjidojo.dev/io.github.arseniishub.
 
 ### Git
 - Commits: authorized, do them. Pushes: ONLY on explicit user instruction.
+- No GitHub issues — never reference or create issue links.
 - Branch `develop`; origin `github.com/ArseniiShub/Kanji-Dojo` (public).
 
 ## Structure
@@ -37,7 +44,7 @@ core/                                    the shared module (93% of code)
   src/commonMain/sqldelight_app_data/    dictionary .sq schema (NO migrations — see Databases)
   src/commonMain/sqldelight_user_data/   UserData.sq + migrations/
   src/commonMain/composeResources/       values/ + values-ja/ strings, drawable/, files/
-app/                                     Android entry: src/main/ (application, DI, previews, Android UI helpers) + src/fdroid/java/ (FdroidMainActivity)
+app/                                     Android entry: src/main/kotlin/ (application, DI, previews, Android UI helpers) + src/fdroid/kotlin/ (FdroidMainActivity)
 desktopApp/                              Compose desktop entry (src/jvmMain/) + linux/ packaging (flatpak, snap, AppImage)
 buildSrc/                                AppVersion.kt, AppAssets.kt (asset names + data version)
 curation/ scripts/ data/                 dictionary data pipeline

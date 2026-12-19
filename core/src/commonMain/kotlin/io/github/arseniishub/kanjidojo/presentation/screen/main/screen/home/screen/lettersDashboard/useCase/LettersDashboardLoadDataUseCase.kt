@@ -1,7 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.useCase
 
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.refreshableDataFlow
@@ -14,21 +12,18 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckStudyProgress
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenData
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
-class LettersDashboardLoadDataUseCase(
-    private val srsManager: LetterSrsManager,
-    private val timeUtils: TimeUtils,
-) : LettersDashboardScreenContract.LoadDataUseCase {
+class LettersDashboardLoadDataUseCase(private val srsManager: LetterSrsManager, private val timeUtils: TimeUtils) :
+    LettersDashboardScreenContract.LoadDataUseCase {
 
-    override fun load(
-        lifecycleState: StateFlow<LifecycleState>
-    ): Flow<RefreshableData<LettersDashboardScreenData>> {
-        return refreshableDataFlow(
+    override fun load(lifecycleState: StateFlow<LifecycleState>): Flow<RefreshableData<LettersDashboardScreenData>> =
+        refreshableDataFlow(
             dataChangeFlow = srsManager.dataChangeFlow,
             lifecycleState = lifecycleState,
-            valueProvider = { getUpdatedScreenData() }
+            valueProvider = { getUpdatedScreenData() },
         )
-    }
 
     private suspend fun getUpdatedScreenData(): LettersDashboardScreenData {
         Logger.logMethod()
@@ -48,22 +43,19 @@ class LettersDashboardLoadDataUseCase(
                     position = deck.position,
                     elapsedSinceLastReview = deck.lastReview?.let { currentInstant - it },
                     writingProgress = writingProgress,
-                    readingProgress = readingProgress
+                    readingProgress = readingProgress,
                 )
             },
-            dailyLimitEnabled = srsDecksData.dailyLimitEnabled
+            dailyLimitEnabled = srsDecksData.dailyLimitEnabled,
         )
     }
 
-    private fun LetterSrsDeckProgress.toPracticeStudyProgress(): LetterDeckStudyProgress {
-        return LetterDeckStudyProgress(
-            all = itemsData.keys.toList(),
-            completed = done,
-            due = due,
-            new = new,
-            dailyNew = dailyNew,
-            dailyDue = dailyDue
-        )
-    }
-
+    private fun LetterSrsDeckProgress.toPracticeStudyProgress(): LetterDeckStudyProgress = LetterDeckStudyProgress(
+        all = itemsData.keys.toList(),
+        completed = done,
+        due = due,
+        new = new,
+        dailyNew = dailyNew,
+        dailyDue = dailyDue,
+    )
 }

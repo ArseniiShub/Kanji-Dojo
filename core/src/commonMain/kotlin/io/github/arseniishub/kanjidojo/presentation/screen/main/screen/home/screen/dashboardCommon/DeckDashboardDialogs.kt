@@ -8,13 +8,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 
-
 @Composable
 fun MergeConfirmationDialog(
     decks: List<DeckDashboardItem>,
     listMode: DeckDashboardListMode.MergeMode,
     onDismissRequest: () -> Unit,
-    onConfirmed: (DecksMergeRequestData) -> Unit
+    onConfirmed: (DecksMergeRequestData) -> Unit,
 ) {
     val strings = resolveString { commonDashboard }
     MultiplatformDialog(
@@ -22,7 +21,7 @@ fun MergeConfirmationDialog(
         title = {
             Text(
                 text = strings.mergeDialogTitle,
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
             )
         },
         content = {
@@ -32,7 +31,7 @@ fun MergeConfirmationDialog(
             Text(
                 text = strings.mergeDialogMessage(title, mergedDeckTitles),
                 maxLines = 3,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         },
         buttons = {
@@ -44,13 +43,13 @@ fun MergeConfirmationDialog(
                     onConfirmed(
                         DecksMergeRequestData(
                             title = listMode.title.value,
-                            deckIds = listMode.selected.value.toList()
-                        )
+                            deckIds = listMode.selected.value.toList(),
+                        ),
                     )
-                }
+                },
             ) {
                 Text(strings.mergeDialogAcceptButton)
             }
-        }
+        },
     )
 }

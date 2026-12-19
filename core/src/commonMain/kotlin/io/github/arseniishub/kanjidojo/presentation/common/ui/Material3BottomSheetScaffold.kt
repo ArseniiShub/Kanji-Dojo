@@ -20,24 +20,20 @@ fun Material3BottomSheetScaffold(
     sheetContent: @Composable () -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
-
     BottomSheetScaffold(
         scaffoldState = scaffoldState,
         sheetPeekHeight = 0.dp,
         sheetContent = {
             Surface { sheetContent() }
         },
-        modifier = modifier
+        modifier = modifier,
     ) {
-
         Surface {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(it)
+                    .padding(it),
             ) { content() }
         }
-
     }
-
 }

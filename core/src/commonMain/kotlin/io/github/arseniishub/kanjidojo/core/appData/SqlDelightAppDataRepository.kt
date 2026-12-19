@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.appData
 
-import kotlinx.coroutines.Deferred
 import io.github.arseniishub.kanjidojo.core.appData.data.CharacterRadical
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedJapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedVocabReading
@@ -15,13 +14,15 @@ import io.github.arseniishub.kanjidojo.core.appData.data.ReadingType
 import io.github.arseniishub.kanjidojo.core.appData.data.VocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.VocabReadingInfo
 import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
+import io.github.arseniishub.kanjidojo.core.appData.db.GetVocabKanaElementsWithDetails
+import io.github.arseniishub.kanjidojo.core.appData.db.GetVocabKanjiElementsWithDetails
+import io.github.arseniishub.kanjidojo.core.appData.db.GetVocabSensesWithDetails
 import io.github.arseniishub.kanjidojo.core.appData.db.LettersQueries
 import io.github.arseniishub.kanjidojo.core.appData.db.VocabQueries
 import io.github.arseniishub.kanjidojo.core.logger.Logger
+import kotlinx.coroutines.Deferred
 
-class SqlDelightAppDataRepository(
-    private val deferredDatabase: Deferred<AppDataDatabase>
-) : AppDataRepository {
+class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppDataDatabase>) : AppDataRepository {
 
     /**
      * Lazily populated by [getVocabGlosses]; the bundled dictionary never changes,
@@ -30,16 +31,12 @@ class SqlDelightAppDataRepository(
      */
     private var vocabGlossesCache: Map<Long, List<String>>? = null
 
-    private suspend fun <T> lettersQuery(
-        transactionScope: LettersQueries.() -> T
-    ): T {
+    private suspend fun <T> lettersQuery(transactionScope: LettersQueries.() -> T): T {
         val queries = deferredDatabase.await().lettersQueries
         return queries.transactionWithResult { queries.transactionScope() }
     }
 
-    private suspend fun <T> vocabQuery(
-        transactionScope: VocabQueries.() -> T
-    ): T {
+    private suspend fun <T> vocabQuery(transactionScope: VocabQueries.() -> T): T {
         val queries = deferredDatabase.await().vocabQueries
         return queries.transactionWithResult { queries.transactionScope() }
     }
@@ -48,16 +45,14 @@ class SqlDelightAppDataRepository(
         getStrokes(character).executeAsList()
     }
 
-    override suspend fun getRadicalsInCharacter(
-        character: String
-    ): List<CharacterRadical> = lettersQuery {
+    override suspend fun getRadicalsInCharacter(character: String): List<CharacterRadical> = lettersQuery {
         getCharacterRadicals(character).executeAsList().map {
             it.run {
                 CharacterRadical(
                     character = character,
                     radical = radical,
                     startPosition = start_stroke.toInt(),
-                    strokesCount = strokes_count.toInt()
+                    strokesCount = strokes_count.toInt(),
                 )
             }
         }
@@ -67,9 +62,7 @@ class SqlDelightAppDataRepository(
         getKanjiMeanings(kanji).executeAsList()
     }
 
-    override suspend fun getReadings(
-        kanji: String
-    ): Map<String, ReadingType> = lettersQuery {
+    override suspend fun getReadings(kanji: String): Map<String, ReadingType> = lettersQuery {
         getKanjiReadings(kanji).executeAsList().associate { readingData ->
             readingData.reading to ReadingType.entries
                 .find { it.value == readingData.reading_type }!!
@@ -80,22 +73,20 @@ class SqlDelightAppDataRepository(
         getClassificationsForKanji(kanji).executeAsList()
     }
 
-    override suspend fun getKanjiForClassification(
-        classification: String
-    ): List<String> = lettersQuery {
+    override suspend fun getKanjiForClassification(classification: String): List<String> = lettersQuery {
         getKanjiWithClassification(classification).executeAsList()
     }
 
-    override suspend fun getCharacterReadingsOfLength(
-        length: Int, limit: Int
-    ): List<String> = vocabQuery {
+    override suspend fun getCharacterReadingsOfLength(length: Int, limit: Int): List<String> = vocabQuery {
         getVocabKanaReadingsOfLength(length.toLong(), limit.toLong()).executeAsList()
     }
 
     override suspend fun getData(kanji: String): KanjiData? = lettersQuery {
         getKanjiData(kanji).executeAsOneOrNull()?.run {
             KanjiData(
-                kanji = kanji, frequency = frequency?.toInt(), variantFamily = variantFamily
+                kanji = kanji,
+                frequency = frequency?.toInt(),
+                variantFamily = variantFamily,
             )
         }
     }
@@ -104,37 +95,31 @@ class SqlDelightAppDataRepository(
         getRadicals().executeAsList().map { RadicalData(it.radical, it.strokesCount.toInt()) }
     }
 
-    override suspend fun getCharactersWithRadicals(
-        radicals: List<String>
-    ): List<String> = lettersQuery {
+    override suspend fun getCharactersWithRadicals(radicals: List<String>): List<String> = lettersQuery {
         getCharsWithRadicals(radicals, radicals.size.toLong()).executeAsList()
     }
 
-    override suspend fun getAllRadicalsInCharactersWithSelectedRadicals(
-        radicals: Set<String>
-    ): List<String> = lettersQuery {
-        getAllRadicalsInCharactersWithSelectedRadicals(
-            radicals,
-            radicals.size.toLong()
-        ).executeAsList()
-    }
-
+    override suspend fun getAllRadicalsInCharactersWithSelectedRadicals(radicals: Set<String>): List<String> =
+        lettersQuery {
+            getAllRadicalsInCharactersWithSelectedRadicals(
+                radicals,
+                radicals.size.toLong(),
+            ).executeAsList()
+        }
 
     override suspend fun getWordsWithTextCount(text: String): Int = vocabQuery {
         getCountOfVocabReadingsWithText(text = text, includeKanjiReadings = true).executeAsOne()
             .toInt()
     }
 
-    override suspend fun getWordsWithText(
-        text: String, offset: Int, limit: Int
-    ): List<JapaneseWord> = vocabQuery {
+    override suspend fun getWordsWithText(text: String, offset: Int, limit: Int): List<JapaneseWord> = vocabQuery {
         getVocabReadingsWithText(text, true, offset.toLong(), limit.toLong())
             .executeAsList()
             .map { element ->
                 getWord(
                     id = element.entry_id,
                     kanaReading = element.reading.takeIf { element.isKana == 1L },
-                    kanjiReading = element.reading.takeIf { element.isKana == 0L }
+                    kanjiReading = element.reading.takeIf { element.isKana == 0L },
                 )!!
             }
     }
@@ -157,180 +142,141 @@ class SqlDelightAppDataRepository(
                         kanaReading = entry.kana,
                         furigana = entry.kanji?.let { searchFurigana(entry.kanji, entry.kana) }
                             ?.executeAsOneOrNull()
-                            ?.parseAsFurigana()
+                            ?.parseAsFurigana(),
                     ),
                     glossary = sense.glossary,
-                    partOfSpeechList = emptyList()
+                    partOfSpeechList = emptyList(),
                 )
             }
         }
     }
 
-    override suspend fun getWord(
-        id: Long,
-        kanjiReading: String?,
-        kanaReading: String
-    ): JapaneseWord? = vocabQuery {
+    override suspend fun getWord(id: Long, kanjiReading: String?, kanaReading: String): JapaneseWord? = vocabQuery {
         getWord(
             id = id,
             kanaReading = kanaReading,
-            kanjiReading = kanjiReading
+            kanjiReading = kanjiReading,
         )
     }
 
-    override suspend fun findWords(
-        id: Long?,
-        kanjiReading: String?,
-        kanaReading: String?
-    ): List<JapaneseWord> = vocabQuery {
-        val elements = findVocabElementsByIdOrReading(
-            entryId = id ?: -1,
-            kanjiReading = kanjiReading ?: "",
-            kanaReading = kanaReading ?: ""
-        ).executeAsList()
+    override suspend fun findWords(id: Long?, kanjiReading: String?, kanaReading: String?): List<JapaneseWord> =
+        vocabQuery {
+            val elements = findVocabElementsByIdOrReading(
+                entryId = id ?: -1,
+                kanjiReading = kanjiReading ?: "",
+                kanaReading = kanaReading ?: "",
+            ).executeAsList()
 
-        elements.groupBy { it.entry_id }
-            .filter { id == null || id == it.key }
-            .mapNotNull { (wordId, elements) ->
+            elements.groupBy { it.entry_id }
+                .filter { id == null || id == it.key }
+                .mapNotNull { (wordId, elements) ->
 
-                when {
-                    kanjiReading != null && kanaReading != null -> {
-                        getWord(
-                            id = wordId,
-                            kanaReading = kanaReading,
-                            kanjiReading = kanjiReading
-                        )
-                    }
+                    when {
+                        kanjiReading != null && kanaReading != null -> {
+                            getWord(
+                                id = wordId,
+                                kanaReading = kanaReading,
+                                kanjiReading = kanjiReading,
+                            )
+                        }
 
-                    kanjiReading == null && kanaReading == null -> {
-                        val element = elements.first()
-                        getWord(
-                            id = wordId,
-                            kanaReading = element.reading.takeIf { element.isKana == 1L },
-                            kanjiReading = element.reading.takeIf { element.isKana == 0L }
-                        )
-                    }
+                        kanjiReading == null && kanaReading == null -> {
+                            val element = elements.first()
+                            getWord(
+                                id = wordId,
+                                kanaReading = element.reading.takeIf { element.isKana == 1L },
+                                kanjiReading = element.reading.takeIf { element.isKana == 0L },
+                            )
+                        }
 
-                    else -> {
-                        val element = elements
-                            .firstOrNull { it.reading == kanjiReading || it.reading == kanaReading }
-                            ?: return@mapNotNull null
-                        getWord(
-                            id = wordId,
-                            kanaReading = element.reading.takeIf { element.isKana == 1L },
-                            kanjiReading = element.reading.takeIf { element.isKana == 0L }
-                        )
+                        else -> {
+                            val element = elements
+                                .firstOrNull { it.reading == kanjiReading || it.reading == kanaReading }
+                                ?: return@mapNotNull null
+                            getWord(
+                                id = wordId,
+                                kanaReading = element.reading.takeIf { element.isKana == 1L },
+                                kanjiReading = element.reading.takeIf { element.isKana == 0L },
+                            )
+                        }
                     }
                 }
-            }
-    }
+        }
 
     override suspend fun getKanaWordsWithTextCount(text: String): Int = vocabQuery {
         getCountOfVocabReadingsWithText(text = text, includeKanjiReadings = false).executeAsOne()
             .toInt()
     }
 
-    override suspend fun getKanaWords(
-        char: String,
-        limit: Int,
-        offset: Int
-    ): List<JapaneseWord> = vocabQuery {
+    override suspend fun getKanaWords(char: String, limit: Int, offset: Int): List<JapaneseWord> = vocabQuery {
         getVocabReadingsWithText(
             text = char,
             includeKanjiReadings = false,
             offset = offset.toLong(),
-            limit = limit.toLong()
+            limit = limit.toLong(),
         )
             .executeAsList()
             .map { getWord(it.entry_id, it.reading, null)!! }
     }
 
     override suspend fun getSentencesWithTextCount(text: String): Int = vocabQuery {
-        runCatching {
-            getSentencesWithTextCount(text).executeAsOne().toInt()
-        }.getOrElse {
-            Logger.e(it.message ?: it.stackTraceToString())
-            0
-        }
+        getSentencesWithTextCount(text).executeAsOne().toInt()
     }
 
-    override suspend fun getSentencesWithText(
-        text: String,
-        offset: Int,
-        limit: Int
-    ): List<Sentence> = vocabQuery {
-        val rows = runCatching {
-            // TODO remove try catch after investigation
-            getSentencesWithText(text = text, offset = offset.toLong(), limit = limit.toLong())
-                .executeAsList()
-        }.getOrElse {
-            Logger.e(it.message ?: it.stackTraceToString())
-            emptyList()
-        }
-
-        rows.map {
-            Sentence(
-                value = it.sentence,
-                translation = it.translation,
-                furigana = it.furigana.parseAsFurigana()
-            )
-        }
+    override suspend fun getSentencesWithText(text: String, offset: Int, limit: Int): List<Sentence> = vocabQuery {
+        getSentencesWithText(text = text, offset = offset.toLong(), limit = limit.toLong())
+            .executeAsList()
+            .map {
+                Sentence(
+                    value = it.sentence,
+                    translation = it.translation,
+                    furigana = it.furigana.parseAsFurigana(),
+                )
+            }
     }
 
     override suspend fun getVocabExampleSentences(
         entryId: Long,
         surface: String,
         formPrefix: String,
-        limit: Int
+        limit: Int,
     ): List<Sentence> = vocabQuery {
-        val rows = runCatching {
-            val wordWide = getVocabExampleSentencesCombined(
+        val wordWide = getVocabExampleSentencesCombined(
+            entry = entryId,
+            text = surface,
+            formPrefix = formPrefix,
+            cap = limit.toLong(),
+        ).executeAsList()
+
+        // Word-wide matching can come up empty for spellings the corpus
+        // never writes (okurigana variants like お握り for おにぎり, rare
+        // kanji like 屹度 for きっと); fall back to the entry-wide pool so
+        // such words keep examples instead of going blank.
+        if (wordWide.isNotEmpty()) {
+            wordWide.map {
+                Sentence(
+                    value = it.sentence,
+                    translation = it.translation,
+                    furigana = it.furigana.parseAsFurigana(),
+                )
+            }
+        } else {
+            getVocabExampleSentencesEntryWide(
                 entry = entryId,
                 text = surface,
-                formPrefix = formPrefix,
-                cap = limit.toLong()
-            ).executeAsList()
-
-            // Word-wide matching can come up empty for spellings the corpus
-            // never writes (okurigana variants like お握り for おにぎり, rare
-            // kanji like 屹度 for きっと); fall back to the entry-wide pool so
-            // such words keep examples instead of going blank.
-            if (wordWide.isNotEmpty()) {
-                wordWide.map {
-                    Sentence(
-                        value = it.sentence,
-                        translation = it.translation,
-                        furigana = it.furigana.parseAsFurigana()
-                    )
-                }
-            } else {
-                getVocabExampleSentencesEntryWide(
-                    entry = entryId,
-                    text = surface,
-                    cap = limit.toLong()
-                ).executeAsList().map {
-                    Sentence(
-                        value = it.sentence,
-                        translation = it.translation,
-                        furigana = it.furigana.parseAsFurigana()
-                    )
-                }
+                cap = limit.toLong(),
+            ).executeAsList().map {
+                Sentence(
+                    value = it.sentence,
+                    translation = it.translation,
+                    furigana = it.furigana.parseAsFurigana(),
+                )
             }
-        }.getOrElse {
-            Logger.e(it.message ?: it.stackTraceToString())
-            emptyList()
         }
-
-        rows
     }
 
     override suspend fun getVocabEntryIdForReading(reading: String): Long? = vocabQuery {
-        runCatching {
-            getVocabEntryIdForReading(reading).executeAsOneOrNull()
-        }.getOrElse {
-            Logger.e(it.message ?: it.stackTraceToString())
-            null
-        }
+        getVocabEntryIdForReading(reading).executeAsOneOrNull()
     }
 
     override suspend fun getWordSenses(idList: Set<Long>): List<VocabSenseGroup> = vocabQuery {
@@ -347,9 +293,9 @@ class SqlDelightAppDataRepository(
                             kanjiRestrictions = it.kanji_restrictions
                                 ?.split(DELIMITER) ?: emptyList(),
                             kanaRestrictions = it.kana_restrictions
-                                ?.split(DELIMITER) ?: emptyList()
+                                ?.split(DELIMITER) ?: emptyList(),
                         )
-                    }
+                    },
                 )
             }
     }
@@ -366,13 +312,7 @@ class SqlDelightAppDataRepository(
     }
 
     override suspend fun getVocabSimilarWords(entryId: Long): VocabSimilarWords {
-        val edges = vocabQuery {
-            runCatching { getSimilarEdgesForEntry(entryId).executeAsList() }
-                .getOrElse {
-                    Logger.e(it.message ?: it.stackTraceToString())
-                    emptyList()
-                }
-        }
+        val edges = vocabQuery { getSimilarEdgesForEntry(entryId).executeAsList() }
         if (edges.isEmpty()) return VocabSimilarWords(emptyList())
 
         // Groups are the connected components of the edge graph (tiny graph;
@@ -452,16 +392,20 @@ class SqlDelightAppDataRepository(
                             word = word,
                             senseGloss = glosses[senseId],
                             description = notes[senseId]?.description,
-                            examples = notes[senseId]?.example
+                            examples = notes[senseId]?.example,
                         )
                     }
                 }
-            if (members.isEmpty()) null else VocabSimilarGroup(
-                senseGloss = glosses[head],
-                description = notes[head]?.description,
-                examples = notes[head]?.example,
-                members = members
-            )
+            if (members.isEmpty()) {
+                null
+            } else {
+                VocabSimilarGroup(
+                    senseGloss = glosses[head],
+                    description = notes[head]?.description,
+                    examples = notes[head]?.example,
+                    members = members,
+                )
+            }
         }
         return VocabSimilarWords(groups)
     }
@@ -479,17 +423,8 @@ class SqlDelightAppDataRepository(
         return seen.toList()
     }
 
-    override suspend fun getVocabWordsWithReading(
-        reading: String,
-        entryId: Long
-    ): List<JapaneseWord> {
-        val entryIds = vocabQuery {
-            runCatching { getVocabEntryIdsWithReading(reading, entryId).executeAsList() }
-                .getOrElse {
-                    Logger.e(it.message ?: it.stackTraceToString())
-                    emptyList()
-                }
-        }
+    override suspend fun getVocabWordsWithReading(reading: String, entryId: Long): List<JapaneseWord> {
+        val entryIds = vocabQuery { getVocabEntryIdsWithReading(reading, entryId).executeAsList() }
         return entryIds.mapNotNull { id ->
             // getWord matches the shared reading directly against the entry's
             // readings — deterministic, unlike findWords' element picking,
@@ -506,9 +441,7 @@ class SqlDelightAppDataRepository(
         getVocabDeckCardsCount(classification).executeAsOne().toInt()
     }
 
-    override suspend fun getImportDeckWords(
-        classification: String
-    ): List<ImportDeckWord> = vocabQuery {
+    override suspend fun getImportDeckWords(classification: String): List<ImportDeckWord> = vocabQuery {
         getVocabDeckCards(classification)
             .executeAsList()
             .map {
@@ -516,7 +449,7 @@ class SqlDelightAppDataRepository(
                     id = it.jmdict_seq,
                     kanji = it.kanji,
                     kana = it.kana,
-                    meaning = it.definition
+                    meaning = it.definition,
                 )
             }
     }
@@ -532,6 +465,19 @@ class SqlDelightAppDataRepository(
             return null
         }
 
+        val allReadings = buildVocabReadings(kanjiElements, kanaElements)
+        val senseList = buildVocabSenses(senseElements, allReadings)
+
+        return DetailedJapaneseWord(
+            id = id,
+            senseList = senseList,
+        )
+    }
+
+    private fun VocabQueries.buildVocabReadings(
+        kanjiElements: List<GetVocabKanjiElementsWithDetails>,
+        kanaElements: List<GetVocabKanaElementsWithDetails>,
+    ): List<DetailedVocabReading> {
         val kanaElementsWithReadings = kanaElements.associateWith {
             DetailedVocabReading(
                 elementId = it.element_id,
@@ -539,7 +485,7 @@ class SqlDelightAppDataRepository(
                 kana = it.reading,
                 furigana = null,
                 info = it.informations.parseAsVocabReadingInfoSet(),
-                noKanji = it.no_kanji == 1L
+                noKanji = it.no_kanji == 1L,
             )
         }
 
@@ -550,8 +496,8 @@ class SqlDelightAppDataRepository(
                 val restrictedKanji = kanaElement.restricted_kanji?.split(DELIMITER)
                     ?: emptyList()
                 kanjiReadingInfo.contains(VocabReadingInfo.SearchOnlyKanjiForm) ||
-                        restrictedKanji.isEmpty() ||
-                        restrictedKanji.contains(kanjiElement.reading)
+                    restrictedKanji.isEmpty() ||
+                    restrictedKanji.contains(kanjiElement.reading)
             }
 
             matchingKanaReadings.map { (kanaElement, kanaReading) ->
@@ -563,58 +509,50 @@ class SqlDelightAppDataRepository(
                     kana = kana,
                     furigana = searchFurigana(kanji, kana).executeAsOneOrNull()?.parseAsFurigana(),
                     info = kanjiReadingInfo.plus(kanaReading.info),
-                    noKanji = kanaReading.noKanji
+                    noKanji = kanaReading.noKanji,
                 )
             }
         }
 
         val kanaReadings = kanaElementsWithReadings.values
 
-        val allReadings = kanjiReadings.plus(kanaReadings).sortedWith(vocabReadingsComparator)
+        return kanjiReadings.plus(kanaReadings).sortedWith(vocabReadingsComparator)
+    }
 
-        val senseList = senseElements.map { senseElement ->
-            val senseKanjiRestrictions = senseElement.kanji_restrictions?.split(DELIMITER)
-                ?.toSet()
-                ?: emptySet()
+    private fun buildVocabSenses(
+        senseElements: List<GetVocabSensesWithDetails>,
+        allReadings: List<DetailedVocabReading>,
+    ): List<DetailedVocabSense> = senseElements.map { senseElement ->
+        val senseKanjiRestrictions = senseElement.kanji_restrictions?.split(DELIMITER)
+            ?.toSet()
+            ?: emptySet()
 
-            val senseKanaRestrictions = senseElement.kana_restrictions?.split(DELIMITER)
-                ?.toSet()
-                ?: emptySet()
+        val senseKanaRestrictions = senseElement.kana_restrictions?.split(DELIMITER)
+            ?.toSet()
+            ?: emptySet()
 
-            val filteredReadings = allReadings.filter {
-                val matchesKanjiRestrictions = senseKanjiRestrictions.isEmpty() ||
-                        senseKanjiRestrictions.contains(it.kanji)
+        val filteredReadings = allReadings.filter {
+            val matchesKanjiRestrictions = senseKanjiRestrictions.isEmpty() ||
+                senseKanjiRestrictions.contains(it.kanji)
 
-                val matchesKanaRestrictions = senseKanaRestrictions.isEmpty() ||
-                        senseKanaRestrictions.contains(it.kana)
+            val matchesKanaRestrictions = senseKanaRestrictions.isEmpty() ||
+                senseKanaRestrictions.contains(it.kana)
 
-                matchesKanjiRestrictions && matchesKanaRestrictions
-            }
-
-            DetailedVocabSense(
-                glossary = senseElement.glosses?.split(DELIMITER) ?: emptyList(),
-                partOfSpeechList = senseElement.explanations?.split(DELIMITER) ?: emptyList(),
-                readings = filteredReadings,
-                miscellaneous = senseElement.misc?.split(DELIMITER)?.toSet() ?: emptySet()
-            )
+            matchesKanjiRestrictions && matchesKanaRestrictions
         }
 
-        return DetailedJapaneseWord(
-            id = id,
-            senseList = senseList
+        DetailedVocabSense(
+            glossary = senseElement.glosses?.split(DELIMITER) ?: emptyList(),
+            partOfSpeechList = senseElement.explanations?.split(DELIMITER) ?: emptyList(),
+            readings = filteredReadings,
+            miscellaneous = senseElement.misc?.split(DELIMITER)?.toSet() ?: emptySet(),
         )
     }
 
-    private fun VocabQueries.getWord(
-        id: Long,
-        kanaReading: String?,
-        kanjiReading: String?,
-    ): JapaneseWord? {
+    private fun VocabQueries.getWord(id: Long, kanaReading: String?, kanjiReading: String?): JapaneseWord? {
         val detailedWord = getDetailedWordInternal(id) ?: return null
         for (sense in detailedWord.senseList) {
-
             for (reading in sense.readings) {
-
                 val matchesKanjiConstraint = kanjiReading == null || reading.kanji == kanjiReading
                 val matchesKanaConstraint = kanaReading == null || reading.kana == kanaReading
                 val matches = matchesKanjiConstraint && matchesKanaConstraint
@@ -625,15 +563,13 @@ class SqlDelightAppDataRepository(
                         reading = VocabReading(
                             kanjiReading = reading.kanji,
                             kanaReading = reading.kana,
-                            furigana = reading.furigana
+                            furigana = reading.furigana,
                         ),
                         glossary = sense.glossary,
-                        partOfSpeechList = sense.partOfSpeechList
+                        partOfSpeechList = sense.partOfSpeechList,
                     )
                 }
-
             }
-
         }
         Logger.d("Word not found, id[$id], kanaReading[$kanaReading], kanjiReading[$kanjiReading]")
         return null
@@ -644,15 +580,13 @@ class SqlDelightAppDataRepository(
         .map { FuriganaStringCompound(it.text, it.annotation) }
         .let { FuriganaString(it) }
 
-    private fun String?.parseAsVocabReadingInfoSet(): Set<VocabReadingInfo> {
-        return this?.split(DELIMITER)
-            ?.map { jmDictInfoValue ->
-                VocabReadingInfo.entries.firstOrNull { it.jmDictValue == jmDictInfoValue }
-                    ?: error("No info with value[$jmDictInfoValue]")
-            }
-            ?.toSet()
-            ?: emptySet()
-    }
+    private fun String?.parseAsVocabReadingInfoSet(): Set<VocabReadingInfo> = this?.split(DELIMITER)
+        ?.map { jmDictInfoValue ->
+            VocabReadingInfo.entries.firstOrNull { it.jmDictValue == jmDictInfoValue }
+                ?: error("No info with value[$jmDictInfoValue]")
+        }
+        ?.toSet()
+        ?: emptySet()
 
     companion object {
 
@@ -666,16 +600,14 @@ class SqlDelightAppDataRepository(
             VocabReadingInfo.SearchOnlyKanaForm,
             VocabReadingInfo.SearchOnlyKanjiForm,
             VocabReadingInfo.RarelyUsedKanjiForm,
-            VocabReadingInfo.RarelyUsedKanaForm
+            VocabReadingInfo.RarelyUsedKanaForm,
         )
 
         // asc order -> false - 0, true - 1
         private val vocabReadingsComparator = compareBy<DetailedVocabReading>(
             { it.noKanji },
             { it.kanji == null || it.info.intersect(readingInfoSetWithLowerPriority).isNotEmpty() },
-            { it.elementId }
+            { it.elementId },
         )
-
     }
-
 }

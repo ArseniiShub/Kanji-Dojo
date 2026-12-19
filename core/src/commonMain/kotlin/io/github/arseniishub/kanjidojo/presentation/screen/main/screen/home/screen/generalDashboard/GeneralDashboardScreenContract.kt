@@ -13,11 +13,7 @@ interface GeneralDashboardScreenContract {
 
         data object Loading : ScreenState
 
-        data class Loaded(
-            val studyTargets: MutableState<List<StudyTargetState>>,
-            val stats: GeneralDashboardStats
-        ) : ScreenState
-
+        data class Loaded(val studyTargets: MutableState<List<StudyTargetState>>, val stats: GeneralDashboardStats) :
+            ScreenState
     }
-
 }

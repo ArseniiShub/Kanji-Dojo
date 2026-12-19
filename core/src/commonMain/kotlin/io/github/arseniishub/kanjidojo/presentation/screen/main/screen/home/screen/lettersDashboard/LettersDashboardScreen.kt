@@ -12,9 +12,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 @Composable
 fun LettersDashboardScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: LettersDashboardScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: LettersDashboardScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     LettersDashboardScreenUI(
         state = viewModel.state,
         mergeDecks = { viewModel.mergeDecks(it) },
@@ -31,15 +30,14 @@ fun LettersDashboardScreen(
             val destination: MainDestination.LetterPractice = MainDestination.LetterPractice(
                 configuration = LetterPracticeScreenConfiguration(
                     cards = letters.map { LetterPracticeScreenConfiguration.Card(it, item.deckId) },
-                    practiceType = practiceType
-                )
+                    practiceType = practiceType,
+                ),
             )
             mainNavigationState.navigate(destination)
         },
         navigateToDeckPicker = {
             val destination = MainDestination.DeckPicker(DeckPickerScreenConfiguration.Letters)
             mainNavigationState.navigate(destination)
-        }
+        },
     )
-
 }

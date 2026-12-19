@@ -1,12 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.useCase
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getString
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
@@ -21,12 +14,19 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsItemData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsScreenConfiguration
 import io.github.arseniishub.kanjidojo.vocab_card_missing_meaning
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.CoroutineContext
 
 interface SubscribeOnVocabDeckDetailsDataUseCase {
     operator fun invoke(
         configuration: DeckDetailsScreenConfiguration.VocabDeck,
-        lifecycleState: StateFlow<LifecycleState>
+        lifecycleState: StateFlow<LifecycleState>,
     ): Flow<RefreshableData<DeckDetailsData.VocabDeckData>>
 }
 
@@ -34,27 +34,25 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
     private val vocabSrsManager: VocabSrsManager,
     private val vocabPracticeRepository: VocabPracticeRepository,
     private val appDataRepository: AppDataRepository,
-    private val coroutineContext: CoroutineContext = Dispatchers.IO
+    private val coroutineContext: CoroutineContext = Dispatchers.IO,
 ) : SubscribeOnVocabDeckDetailsDataUseCase {
 
     override operator fun invoke(
         configuration: DeckDetailsScreenConfiguration.VocabDeck,
         lifecycleState: StateFlow<LifecycleState>,
-    ): Flow<RefreshableData<DeckDetailsData.VocabDeckData>> {
-        return refreshableDataFlow(
-            dataChangeFlow = merge(
-                vocabSrsManager.dataChangeFlow,
-                vocabPracticeRepository.changesFlow
-            ),
-            lifecycleState = lifecycleState,
-            valueProvider = {
-                runWithTimeLog("vocabDeckData") { getUpdatedData(configuration) }
-            }
-        )
-    }
+    ): Flow<RefreshableData<DeckDetailsData.VocabDeckData>> = refreshableDataFlow(
+        dataChangeFlow = merge(
+            vocabSrsManager.dataChangeFlow,
+            vocabPracticeRepository.changesFlow,
+        ),
+        lifecycleState = lifecycleState,
+        valueProvider = {
+            runWithTimeLog("vocabDeckData") { getUpdatedData(configuration) }
+        },
+    )
 
     private suspend fun getUpdatedData(
-        configuration: DeckDetailsScreenConfiguration.VocabDeck
+        configuration: DeckDetailsScreenConfiguration.VocabDeck,
     ): DeckDetailsData.VocabDeckData = withContext(coroutineContext) {
         val deckInfo = vocabSrsManager.getDeck(configuration.deckId)
         val vocabCards = vocabPracticeRepository.getAllCards()
@@ -82,7 +80,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
                         runCatching {
                             extraMeanings.getValue(it).getMatchingMeaning(
                                 kanjiReading = card.data.kanjiReading,
-                                kanaReading = card.data.kanaReading
+                                kanaReading = card.data.kanaReading,
                             )
                         }.getOrNull()
                     }
@@ -96,10 +94,9 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
                     srsStatus = ScreenVocabPracticeType.entries.associateWith {
                         deckInfo.progressMap.getValue(it.dataType).itemsData
                             .getValue(card.cardId).status
-                    }
+                    },
                 )
-            }
+            },
         )
     }
-
 }

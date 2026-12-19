@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.sync
 
-import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
 import io.github.arseniishub.kanjidojo.core.sync.drive.DriveSyncApi
 import io.github.arseniishub.kanjidojo.core.sync.useCase.ApplyRemoteSyncDataUseCase
@@ -15,13 +14,13 @@ import io.github.arseniishub.kanjidojo.core.sync.useCase.GetLocalSyncDataInfoUse
 import io.github.arseniishub.kanjidojo.core.sync.useCase.HandleSyncIntentUseCase
 import io.github.arseniishub.kanjidojo.core.sync.useCase.RefreshSyncStateUseCase
 import io.github.arseniishub.kanjidojo.core.sync.useCase.UploadSyncDataUseCase
+import org.koin.core.module.Module
 
 fun Module.addSyncDefinitions() {
-
     single<SyncManager> {
         DefaultSyncManager(
             driveOAuthClient = get(),
-            handleSyncIntentUseCase = get()
+            handleSyncIntentUseCase = get(),
         )
     }
 
@@ -29,7 +28,7 @@ fun Module.addSyncDefinitions() {
         DriveOAuthClient(
             appPreferences = get(),
             networkClients = get(),
-            externalUrlOpener = get()
+            externalUrlOpener = get(),
         )
     }
 
@@ -37,20 +36,20 @@ fun Module.addSyncDefinitions() {
         DriveSyncApi(
             appPreferences = get(),
             driveOAuthClient = get(),
-            networkClients = get()
+            networkClients = get(),
         )
     }
 
     factory<GetLocalSyncDataInfoUseCase> {
         DefaultGetLocalSyncDataInfoUseCase(
-            appPreferences = get()
+            appPreferences = get(),
         )
     }
 
     factory<CreateTrackingChangesSyncStateUseCase> {
         DefaultCreateTrackingChangesSyncStateUseCase(
             appPreferences = get(),
-            getLocalSyncDataInfoUseCase = get()
+            getLocalSyncDataInfoUseCase = get(),
         )
     }
 
@@ -59,7 +58,7 @@ fun Module.addSyncDefinitions() {
             refreshSyncStateUseCase = get(),
             uploadSyncDataUseCase = get(),
             applyRemoteSyncDataUseCase = get(),
-            createTrackingChangesSyncStateUseCase = get()
+            createTrackingChangesSyncStateUseCase = get(),
         )
     }
 
@@ -67,7 +66,7 @@ fun Module.addSyncDefinitions() {
         DefaultRefreshSyncStateUseCase(
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get(),
-            driveSyncApi = get()
+            driveSyncApi = get(),
         )
     }
 
@@ -78,7 +77,7 @@ fun Module.addSyncDefinitions() {
             driveSyncApi = get(),
             syncBackupFileProvider = get(),
             platformFileHandler = get(),
-            backupManager = get()
+            backupManager = get(),
         )
     }
 
@@ -88,8 +87,7 @@ fun Module.addSyncDefinitions() {
             driveSyncApi = get(),
             syncBackupFileProvider = get(),
             platformFileHandler = get(),
-            backupManager = get()
+            backupManager = get(),
         )
     }
-
 }

@@ -82,26 +82,34 @@ private val GLYPH_CANCELED: PathBuilder.() -> Unit = {
     lineTo(9.4f, 15.1f)
 }
 
-private fun syncCloudIcon(name: String, glyph: (PathBuilder.() -> Unit)?): ImageVector =
-    Builder(
-        name = name, defaultWidth = 24.0.dp,
-        defaultHeight = 24.0.dp, viewportWidth = 24.0f, viewportHeight = 24.0f
-    ).apply {
+private fun syncCloudIcon(name: String, glyph: (PathBuilder.() -> Unit)?): ImageVector = Builder(
+    name = name,
+    defaultWidth = 24.0.dp,
+    defaultHeight = 24.0.dp,
+    viewportWidth = 24.0f,
+    viewportHeight = 24.0f,
+).apply {
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 1.7f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    ) {
+        CLOUD()
+    }
+    if (glyph != null) {
         path(
-            fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 1.7f,
-            strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
         ) {
-            CLOUD()
+            glyph()
         }
-        if (glyph != null) {
-            path(
-                fill = null, stroke = SolidColor(Color.Black), strokeLineWidth = 2f,
-                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
-            ) {
-                glyph()
-            }
-        }
-    }.build()
+    }
+}.build()
 
 val ExtraIcons.SyncCloudChecking: ImageVector by lazy {
     syncCloudIcon("SyncCloudChecking", GLYPH_CHECKING)

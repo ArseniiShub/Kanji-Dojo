@@ -1,21 +1,21 @@
 package io.github.arseniishub.kanjidojo.core.backup
 
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesBackupManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesBackupManager
 
 class DefaultBackupManager(
     private val userDataDatabaseManager: UserDataDatabaseContract.Manager,
     private val preferencesBackupManager: PreferencesBackupManager,
     private val archiveHandler: BackupArchiveHandler,
     private val restoreCompletionNotifier: BackupRestoreCompletionNotifier,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : BackupManager {
 
     override suspend fun backupTo(location: PlatformFile) = withContext(dispatcher) {
@@ -23,21 +23,19 @@ class DefaultBackupManager(
             val backupInfo = BackupInfo(
                 databaseVersion = databaseInfo.version,
                 backupCreateTimestamp = Clock.System.now().toEpochMilliseconds(),
-                userDatabaseFileName = "database.sqlite"
+                userDatabaseFileName = "database.sqlite",
             )
 
             archiveHandler.writeBackupZip(
                 backupInfo = backupInfo,
                 preferences = preferencesBackupManager.exportPreferences(),
                 database = databaseInfo.file,
-                output = location
+                output = location,
             )
         }
     }
 
-    override suspend fun readInfoFrom(
-        location: PlatformFile
-    ): BackupInfo = withContext(dispatcher) {
+    override suspend fun readInfoFrom(location: PlatformFile): BackupInfo = withContext(dispatcher) {
         archiveHandler.readZipBackupInfo(location)
     }
 
@@ -52,5 +50,4 @@ class DefaultBackupManager(
         restoreCompletionNotifier.notify()
         Logger.d("restoreCompletionNotifier notified")
     }
-
 }

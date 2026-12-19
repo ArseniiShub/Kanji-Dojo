@@ -1,18 +1,15 @@
 package io.github.arseniishub.kanjidojo.core.tts
 
-class Neural2BKanaVoiceData(
-    override val assetPath: String
-) : KanaVoiceData {
+class Neural2BKanaVoiceData(override val assetPath: String) : KanaVoiceData {
 
     override val clips: List<KanaCharacterVoiceClipData>
         get() = timestamps.mapIndexed { index, (romaji, startSec) ->
             KanaCharacterVoiceClipData(
                 romaji = romaji,
                 clipStartSec = startSec,
-                clipEndSec = timestamps.getOrNull(index + 1)?.second
+                clipEndSec = timestamps.getOrNull(index + 1)?.second,
             )
         }
-
 }
 
 private val timestamps = listOf(
@@ -86,5 +83,5 @@ private val timestamps = listOf(
     "pi" to 53.157523,
     "pu" to 53.863305,
     "pe" to 54.603158,
-    "po" to 55.357615
+    "po" to 55.357615,
 )

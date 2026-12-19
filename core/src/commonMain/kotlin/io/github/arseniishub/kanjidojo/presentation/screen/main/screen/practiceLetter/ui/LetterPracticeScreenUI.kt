@@ -48,8 +48,6 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.toLowerCase
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.currentSystemLocale
@@ -80,6 +78,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeSummaryItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.WritingPracticeHintMode
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.WritingPracticeInputMode
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.math.cos
 
@@ -93,9 +93,8 @@ fun LetterPracticeScreenUI(
     onWordClick: (JapaneseWord) -> Unit,
     onSummaryItemCLick: (LetterPracticeSummaryItem) -> Unit,
     finishPractice: () -> Unit,
-    onPracticeCompleted: () -> Unit
+    onPracticeCompleted: () -> Unit,
 ) {
-
     var showEarlyFinishDialog by rememberSaveable { mutableStateOf(false) }
     if (showEarlyFinishDialog) {
         PracticeEarlyFinishDialog(
@@ -103,7 +102,7 @@ fun LetterPracticeScreenUI(
             onConfirmClick = {
                 showEarlyFinishDialog = false
                 finishPractice()
-            }
+            },
         )
     }
 
@@ -128,13 +127,13 @@ fun LetterPracticeScreenUI(
                     } else {
                         navigateBack()
                     }
-                }
+                },
             )
         },
         configuration = {
             ConfiguringState(
                 state = it,
-                onConfigurationCompleted = onConfigured
+                onConfigurationCompleted = onConfigured,
             )
         },
         review = {
@@ -142,18 +141,17 @@ fun LetterPracticeScreenUI(
                 reviewState = it.reviewState,
                 onNextClick = onNextClick,
                 speakKana = speakKana,
-                onWordClick = onWordClick
+                onWordClick = onWordClick,
             )
         },
         summary = {
             SummaryState(
                 screenState = it,
                 onItemClick = onSummaryItemCLick,
-                onFinishClick = onPracticeCompleted
+                onFinishClick = onPracticeCompleted,
             )
-        }
+        },
     )
-
 }
 
 @Composable
@@ -162,11 +160,10 @@ private fun ScreenLayout(
     toolbar: @Composable () -> Unit,
     configuration: @Composable (ScreenState.Configuring) -> Unit,
     review: @Composable (ScreenState.Review) -> Unit,
-    summary: @Composable (ScreenState.Summary) -> Unit
+    summary: @Composable (ScreenState.Summary) -> Unit,
 ) {
-
     Scaffold(
-        topBar = { toolbar() }
+        topBar = { toolbar() },
     ) { paddingValues ->
 
         val transition = updateTransition(targetState = state.value, label = "AnimatedContent")
@@ -177,7 +174,7 @@ private fun ScreenLayout(
             contentKey = { it is ScreenState.Review },
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
         ) { screenState ->
 
             when (screenState) {
@@ -186,11 +183,8 @@ private fun ScreenLayout(
                 is ScreenState.Review -> review(screenState)
                 is ScreenState.Summary -> summary(screenState)
             }
-
         }
-
     }
-
 }
 
 @Composable
@@ -199,14 +193,14 @@ private fun State<ScreenState>.toToolbarState(): State<PracticeToolbarState> {
         derivedStateOf {
             when (val currentState = value) {
                 ScreenState.Loading,
-                is ScreenState.Summary -> PracticeToolbarState.Idle
+                is ScreenState.Summary,
+                -> PracticeToolbarState.Idle
 
                 is ScreenState.Configuring -> PracticeToolbarState.Configuration
 
                 is ScreenState.Review -> PracticeToolbarState.Review(
-                    practiceQueueProgress = currentState.practiceProgress
+                    practiceQueueProgress = currentState.practiceProgress,
                 )
-
             }
         }
     }
@@ -214,23 +208,17 @@ private fun State<ScreenState>.toToolbarState(): State<PracticeToolbarState> {
 }
 
 @Composable
-private fun ConfiguringState(
-    state: ScreenState.Configuring,
-    onConfigurationCompleted: () -> Unit
-) {
-
+private fun ConfiguringState(state: ScreenState.Configuring, onConfigurationCompleted: () -> Unit) {
     val strings = resolveString { letterPractice }
 
     val practiceTypeTitle = resolveString(state.configuration.practiceType.titleResolver)
 
     PracticeConfigurationContainer(
         onClick = onConfigurationCompleted,
-        practiceTypeMessage = strings.configurationTitle(practiceTypeTitle)
+        practiceTypeMessage = strings.configurationTitle(practiceTypeTitle),
     ) {
-
         when (val configuration = state.configuration) {
             is LetterPracticeConfiguration.Writing -> {
-
                 var noTranslationLayout by configuration.noTranslationsLayout
                 var leftHandedMode by configuration.leftHandedMode
                 var kanaRomaji by configuration.useRomajiForKanaWords
@@ -239,12 +227,12 @@ private fun ConfiguringState(
                 var selectedInputMode by configuration.inputMode
 
                 PracticeConfigurationItemsSelector(
-                    state = configuration.selectorState
+                    state = configuration.selectorState,
                 )
 
                 PracticeConfigurationCharactersPreview(
                     characters = configuration.unfilteredResultCardsList.value.map { it.letter },
-                    selectedCharactersCount = configuration.selectorState.selectedCountIntState
+                    selectedCharactersCount = configuration.selectorState.selectedCountIntState,
                 )
 
                 PracticeConfigurationEnumSelector(
@@ -252,7 +240,7 @@ private fun ConfiguringState(
                     subtitle = resolveString { letterPractice.hintStrokesMessage },
                     values = WritingPracticeHintMode.entries,
                     selected = selectedHintMode,
-                    onSelected = { selectedHintMode = it }
+                    onSelected = { selectedHintMode = it },
                 )
 
                 PracticeConfigurationEnumSelector(
@@ -260,61 +248,57 @@ private fun ConfiguringState(
                     subtitle = resolveString { letterPractice.inputModeMessage },
                     values = WritingPracticeInputMode.entries,
                     selected = selectedInputMode,
-                    onSelected = { selectedInputMode = it }
+                    onSelected = { selectedInputMode = it },
                 )
 
                 PracticeConfigurationOption(
                     title = strings.kanaRomajiTitle,
                     subtitle = strings.kanaRomajiMessage,
                     checked = kanaRomaji,
-                    onChange = { kanaRomaji = it }
+                    onChange = { kanaRomaji = it },
                 )
 
                 PracticeConfigurationOption(
                     title = strings.noTranslationLayoutTitle,
                     subtitle = strings.noTranslationLayoutMessage,
                     checked = noTranslationLayout,
-                    onChange = { noTranslationLayout = it }
+                    onChange = { noTranslationLayout = it },
                 )
 
                 PracticeConfigurationOption(
                     title = strings.leftHandedModeTitle,
                     subtitle = strings.leftHandedModeMessage,
                     checked = leftHandedMode,
-                    onChange = { leftHandedMode = it }
+                    onChange = { leftHandedMode = it },
                 )
 
                 PracticeConfigurationOption(
                     title = strings.altStrokeEvaluatorTitle,
                     subtitle = strings.altStrokeEvaluatorMessage,
                     checked = altStrokeEvaluatorEnabled,
-                    onChange = { altStrokeEvaluatorEnabled = it }
+                    onChange = { altStrokeEvaluatorEnabled = it },
                 )
             }
 
             is LetterPracticeConfiguration.Reading -> {
-
                 PracticeConfigurationItemsSelector(
-                    state = configuration.selectorState
+                    state = configuration.selectorState,
                 )
 
                 PracticeConfigurationCharactersPreview(
                     characters = configuration.unfilteredResultCardsList.value.map { it.letter },
-                    selectedCharactersCount = configuration.selectorState.selectedCountIntState
+                    selectedCharactersCount = configuration.selectorState.selectedCountIntState,
                 )
 
                 PracticeConfigurationOption(
                     title = resolveString { letterPractice.kanaRomajiTitle },
                     subtitle = resolveString { letterPractice.kanaRomajiMessage },
                     checked = configuration.useRomajiForKanaWords.value,
-                    onChange = { configuration.useRomajiForKanaWords.value = it }
+                    onChange = { configuration.useRomajiForKanaWords.value = it },
                 )
-
             }
         }
-
     }
-
 }
 
 @Composable
@@ -322,35 +306,32 @@ private fun ReviewState(
     reviewState: LetterPracticeReviewState,
     onNextClick: (PracticeAnswer) -> Unit,
     speakKana: (KanaReading) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
 ) {
-
     when (reviewState) {
         is LetterPracticeReviewState.Writing -> LetterPracticeWritingUI(
             layoutConfiguration = reviewState.layout,
             reviewState = reviewState,
             onNextClick = onNextClick,
             speakKana = speakKana,
-            onWordClick = onWordClick
+            onWordClick = onWordClick,
         )
 
         is LetterPracticeReviewState.Reading -> LetterPracticeReadingUI(
             reviewState = reviewState,
             onNextClick = onNextClick,
             speakKana = speakKana,
-            onWordClick = onWordClick
+            onWordClick = onWordClick,
         )
     }
-
 }
 
 @Composable
 private fun SummaryState(
     screenState: ScreenState.Summary,
     onItemClick: (LetterPracticeSummaryItem) -> Unit,
-    onFinishClick: () -> Unit
+    onFinishClick: () -> Unit,
 ) {
-
     PracticeSummaryContainer(
         practiceDuration = screenState.duration,
         summaryItemsCount = screenState.items.size,
@@ -359,12 +340,11 @@ private fun SummaryState(
             if (screenState.accuracy != null) {
                 PracticeSummaryInfoLabel(
                     title = stringResource(Res.string.practice_summary_header_accuracy),
-                    data = "${screenState.accuracy}%"
+                    data = "${screenState.accuracy}%",
                 )
             }
-        }
+        },
     ) {
-
         screenState.items.takeIf { it.isNotEmpty() }
             ?.forEachIndexed { index, item ->
                 PracticeSummaryItem(
@@ -372,32 +352,25 @@ private fun SummaryState(
                     header = {
                         Text(
                             text = item.letter,
-                            modifier = Modifier
+                            modifier = Modifier,
                         )
                     },
                     totalReviews = item.totalReviews,
                     nextInterval = item.nextInterval,
-                    onClick = { onItemClick(item) }
+                    onClick = { onItemClick(item) },
                 )
             }
             ?: PracticeSummaryEmptyList()
-
     }
-
 }
 
 @Composable
-fun KanjiVariantsRow(
-    variants: String,
-    modifier: Modifier = Modifier
-) {
-
+fun KanjiVariantsRow(variants: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Text(text = resolveString { letterPractice.variantsTitle })
 
         val showVariants = remember { mutableStateOf(false) }
@@ -415,35 +388,31 @@ fun KanjiVariantsRow(
             modifier = Modifier.clip(MaterialTheme.shapes.small)
                 .clickable { showVariants.value = !showVariants.value }
                 .background(overlayColor)
-                .padding(vertical = 4.dp, horizontal = 8.dp)
+                .padding(vertical = 4.dp, horizontal = 8.dp),
         ) {
             Text(
                 text = resolveString { letterPractice.variantsHint },
                 color = hintTextColor,
-                maxLines = 1
+                maxLines = 1,
             )
             Text(
                 text = variants,
-                color = variantsTextColor
+                color = variantsTextColor,
             )
         }
-
     }
-
 }
 
 @Composable
 fun LetterPracticeKanaInfo(
     kanaSystem: CharacterClassification.Kana,
     reading: KanaReading,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-
         Text(
             text = buildAnnotatedString {
                 append(kanaSystem.resolveString().toLowerCase(currentSystemLocale()))
@@ -451,20 +420,18 @@ fun LetterPracticeKanaInfo(
                 append(reading.nihonShiki)
             },
             style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
         reading.alternative?.let { alternativeReadings ->
             Text(
                 text = resolveString { commonPractice.additionalKanaReadingsNote(alternativeReadings) },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-
 }
-
 
 private const val WAVE_MAX_FRACTION = 0.8
 private const val WAVE_MIN_FRACTION = 0.4
@@ -480,7 +447,6 @@ fun ColumnScope.KanaVoiceMenu(
     onSpeakClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
     val coroutineScope = rememberCoroutineScope()
     val waveAnimationProgress = remember { Animatable(1f) }
 
@@ -498,12 +464,11 @@ fun ColumnScope.KanaVoiceMenu(
                         waveAnimationProgress.snapTo(0f)
                         waveAnimationProgress.animateTo(1f, tween())
                     }
-                }
+                },
             )
             .padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         val (autoPlatTextColor, autoPlatContainerColor) = when {
             autoPlayEnabled.value -> {
                 MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurfaceVariant
@@ -520,15 +485,15 @@ fun ColumnScope.KanaVoiceMenu(
             style = MaterialTheme.typography.bodyMedium.copy(
                 lineHeightStyle = LineHeightStyle(
                     LineHeightStyle.Alignment.Center,
-                    LineHeightStyle.Trim.Both
-                )
+                    LineHeightStyle.Trim.Both,
+                ),
             ),
             modifier = Modifier
                 .aspectRatio(1f, true)
                 .clip(CircleShape)
                 .background(autoPlatContainerColor)
                 .clickable(enabled = clickable, onClick = onAutoPlayToggleClick)
-                .wrapContentSize(unbounded = true)
+                .wrapContentSize(unbounded = true),
         )
 
         Spacer(Modifier.weight(1f))
@@ -543,14 +508,12 @@ fun ColumnScope.KanaVoiceMenu(
                     .fillMaxHeight(height.toFloat())
                     .width(3.dp)
                     .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f))
+                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f)),
             )
         }
 
         Spacer(Modifier.weight(1f))
 
         Icon(Icons.AutoMirrored.Filled.VolumeUp, null)
-
     }
-
 }

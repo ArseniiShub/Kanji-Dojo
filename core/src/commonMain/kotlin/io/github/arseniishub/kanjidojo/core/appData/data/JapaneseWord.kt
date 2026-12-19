@@ -2,32 +2,21 @@ package io.github.arseniishub.kanjidojo.core.appData.data
 
 import kotlinx.serialization.Serializable
 
+@Serializable
+data class VocabReading(val kanjiReading: String?, val kanaReading: String, val furigana: FuriganaString?)
 
 @Serializable
-data class VocabReading(
-    val kanjiReading: String?,
-    val kanaReading: String,
-    val furigana: FuriganaString?
-)
-
-@Serializable
-data class VocabSense(
-    val glossary: List<String>,
-    val partOfSpeechList: List<String>
-)
+data class VocabSense(val glossary: List<String>, val partOfSpeechList: List<String>)
 
 @Serializable
 data class JapaneseWord(
     val id: Long,
     val reading: VocabReading,
     val glossary: List<String>,
-    val partOfSpeechList: List<String>
+    val partOfSpeechList: List<String>,
 ) {
 
-    fun combinedGlossary(): String {
-        return glossary.joinToString()
-    }
-
+    fun combinedGlossary(): String = glossary.joinToString()
 }
 
 /**
@@ -45,7 +34,7 @@ data class DetailedVocabSense(
      * JMdict miscellaneous tags carried by the sense (e.g. "sl", "vulg");
      * read for the vulgar register badge.
      */
-    val miscellaneous: Set<String> = emptySet()
+    val miscellaneous: Set<String> = emptySet(),
 )
 
 data class DetailedVocabReading(
@@ -54,7 +43,7 @@ data class DetailedVocabReading(
     val kana: String,
     val furigana: FuriganaString?,
     val info: Set<VocabReadingInfo>,
-    val noKanji: Boolean
+    val noKanji: Boolean,
 )
 
 enum class VocabReadingInfo(val jmDictValue: String) {
@@ -71,20 +60,16 @@ enum class VocabReadingInfo(val jmDictValue: String) {
     SearchOnlyKanjiForm("sK"),
 }
 
-data class DetailedJapaneseWord(
-    val id: Long,
-    val senseList: List<DetailedVocabSense>
-)
+data class DetailedJapaneseWord(val id: Long, val senseList: List<DetailedVocabSense>)
 
-fun VocabReading.formattedFurigana(): FuriganaString =
-    formattedVocabReading(kanaReading, kanjiReading, furigana)
+fun VocabReading.formattedFurigana(): FuriganaString = formattedVocabReading(kanaReading, kanjiReading, furigana)
 
-fun formattedKanaReading(reading: String): String = "【${reading}】"
+fun formattedKanaReading(reading: String): String = "【$reading】"
 
 fun formattedVocabReading(
     kanaReading: String,
     kanjiReading: String? = null,
-    furigana: FuriganaString? = null
+    furigana: FuriganaString? = null,
 ): FuriganaString = when {
     furigana != null -> {
         furigana
@@ -100,10 +85,7 @@ fun formattedVocabReading(
     }
 }
 
-fun formattedVocabStringReading(
-    kanaReading: String,
-    kanjiReading: String? = null,
-): String = when {
+fun formattedVocabStringReading(kanaReading: String, kanjiReading: String? = null): String = when {
     kanjiReading != null -> buildString {
         append(kanjiReading)
         append(formattedKanaReading(kanaReading))
@@ -123,5 +105,4 @@ fun formattedVocabDefinition(reading: FuriganaString, glossary: String) = buildF
 fun formattedVocabDefinition(reading: VocabReading, glossary: String) =
     formattedVocabDefinition(reading.formattedFurigana(), glossary)
 
-fun formattedVocabDefinition(reading: String, glossary: String) =
-    "$reading$DEFINITION_DIVIDER_SYMBOL$glossary"
+fun formattedVocabDefinition(reading: String, glossary: String) = "$reading$DEFINITION_DIVIDER_SYMBOL$glossary"

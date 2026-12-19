@@ -1,40 +1,33 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
 import androidx.compose.ui.graphics.Path
-import kotlinx.serialization.Serializable
 import io.github.arseniishub.kanjidojo.core.appData.Sentence
 import io.github.arseniishub.kanjidojo.core.appData.VocabSimilarWords
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedJapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedVocabReading
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
-import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.core.japanese.KanaReading
+import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.presentation.common.Paginateable
 import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.KanjiRadicalsSectionData
+import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface InfoScreenData {
 
     @Serializable
-    data class Letter(
-        val letter: String
-    ) : InfoScreenData
+    data class Letter(val letter: String) : InfoScreenData
 
     @Serializable
-    data class Vocab(
-        val id: Long?,
-        val kanjiReading: String?,
-        val kanaReading: String?,
-        val meaning: String? = null
-    ) : InfoScreenData
-
+    data class Vocab(val id: Long?, val kanjiReading: String?, val kanaReading: String?, val meaning: String? = null) :
+        InfoScreenData
 }
 
 fun JapaneseWord.toInfoScreenData() = InfoScreenData.Vocab(
     id = id,
     kanjiReading = reading.kanjiReading,
-    kanaReading = reading.kanaReading
+    kanaReading = reading.kanaReading,
 )
 
 sealed interface LetterInfoData {
@@ -51,7 +44,7 @@ sealed interface LetterInfoData {
         val kanaSystem: CharacterClassification.Kana,
         val reading: KanaReading,
         override val vocab: Paginateable<JapaneseWord>,
-        override val sentences: Paginateable<Sentence>
+        override val sentences: Paginateable<Sentence>,
     ) : LetterInfoData
 
     data class Kanji(
@@ -66,9 +59,8 @@ sealed interface LetterInfoData {
         val radicalsSectionData: KanjiRadicalsSectionData,
         val displayRadicals: List<String>,
         override val vocab: Paginateable<JapaneseWord>,
-        override val sentences: Paginateable<Sentence>
+        override val sentences: Paginateable<Sentence>,
     ) : LetterInfoData
-
 }
 
 data class VocabInfoData(
@@ -98,7 +90,7 @@ data class VocabInfoData(
      * (collapsed by default): each group is headed by one sense of the word
      * and its description, then lists the other words similar to that sense.
      */
-    val similarWords: VocabSimilarWords = VocabSimilarWords(emptyList())
+    val similarWords: VocabSimilarWords = VocabSimilarWords(emptyList()),
 ) {
 
     data class Sense(
@@ -109,7 +101,7 @@ data class VocabInfoData(
          * True when the sense carries the JMdict vulgar tag; the UI renders a
          * register warning badge for it.
          */
-        val isVulgar: Boolean = false
+        val isVulgar: Boolean = false,
     )
 
     data class DeckState(
@@ -117,7 +109,6 @@ data class VocabInfoData(
         val deckTitle: String,
         val entryKanji: String?,
         val entryKana: String,
-        val status: SrsItemStatus
+        val status: SrsItemStatus,
     )
-
 }

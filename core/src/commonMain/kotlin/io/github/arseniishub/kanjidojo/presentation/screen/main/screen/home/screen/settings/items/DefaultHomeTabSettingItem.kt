@@ -14,11 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesDefaultHomeTab
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.StringResolveScope
@@ -27,32 +22,36 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationSt
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsPreferencePickerDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.DisplayableEnum
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 
 enum class DisplayableDefaultHomeTab(
     val prefType: PreferencesDefaultHomeTab,
-    override val titleResolver: StringResolveScope<String>
+    override val titleResolver: StringResolveScope<String>,
 ) : DisplayableEnum {
 
     GeneralDashboard(PreferencesDefaultHomeTab.GeneralDashboard, { home.generalDashboardTabLabel }),
     Letters(PreferencesDefaultHomeTab.Letters, { home.lettersDashboardTabLabel }),
-    Vocab(PreferencesDefaultHomeTab.Vocab, { home.vocabDashboardTabLabel });
+    Vocab(PreferencesDefaultHomeTab.Vocab, { home.vocabDashboardTabLabel }),
+    ;
 
     companion object {
         fun from(prefType: PreferencesDefaultHomeTab): DisplayableDefaultHomeTab =
             entries.first { it.prefType == prefType }
     }
-
 }
 
-class DefaultHomeTabSettingItem(
-    private val appPreferences: PreferencesContract.AppPreferences
-) : SettingsScreenContract.ConfigurableListItem {
+class DefaultHomeTabSettingItem(private val appPreferences: PreferencesContract.AppPreferences) :
+    SettingsScreenContract.ConfigurableListItem {
 
     private lateinit var configuration: MutableState<DisplayableDefaultHomeTab>
 
     override suspend fun prepare(coroutineScope: CoroutineScope) {
         configuration = mutableStateOf(
-            DisplayableDefaultHomeTab.from(appPreferences.defaultHomeTab.get())
+            DisplayableDefaultHomeTab.from(appPreferences.defaultHomeTab.get()),
         )
 
         snapshotFlow { configuration.value }
@@ -64,7 +63,6 @@ class DefaultHomeTabSettingItem(
 
     @Composable
     override fun content(mainNavigationState: MainNavigationState) {
-
         val label = resolveString { settings.defaultTab }
         var showPicker by rememberSaveable { mutableStateOf(false) }
 
@@ -73,7 +71,7 @@ class DefaultHomeTabSettingItem(
                 .fillMaxWidth()
                 .clickable { showPicker = true },
             content = { Text(label) },
-            supportingContent = { Text(resolveString(configuration.value.titleResolver)) }
+            supportingContent = { Text(resolveString(configuration.value.titleResolver)) },
         )
 
         if (showPicker) {
@@ -82,10 +80,8 @@ class DefaultHomeTabSettingItem(
                 title = label,
                 options = DisplayableDefaultHomeTab.entries,
                 defaultSelected = configuration.value,
-                onSelected = { configuration.value = it }
+                onSelected = { configuration.value = it },
             )
         }
-
     }
-
 }

@@ -17,7 +17,6 @@ fun DeckDetailsScreen(
     mainNavigationState: MainNavigationState,
     viewModel: DeckDetailsScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     LaunchedEffect(Unit) {
         viewModel.loadData(configuration)
     }
@@ -30,14 +29,14 @@ fun DeckDetailsScreen(
                 is DeckDetailsScreenConfiguration.LetterDeck -> {
                     DeckEditScreenConfiguration.LetterDeck.Edit(
                         title = viewModel.state.value.let { it as ScreenState.Loaded }.title,
-                        letterDeckId = configuration.deckId
+                        letterDeckId = configuration.deckId,
                     )
                 }
 
                 is DeckDetailsScreenConfiguration.VocabDeck -> {
                     DeckEditScreenConfiguration.VocabDeck.Edit(
                         title = viewModel.state.value.let { it as ScreenState.Loaded }.title,
-                        vocabDeckId = configuration.deckId
+                        vocabDeckId = configuration.deckId,
                     )
                 }
             }
@@ -59,7 +58,6 @@ fun DeckDetailsScreen(
         startMultiselectReview = {
             val reviewConfiguration = viewModel.getMultiselectPracticeConfiguration()
             mainNavigationState.navigate(reviewConfiguration)
-        }
+        },
     )
-
 }

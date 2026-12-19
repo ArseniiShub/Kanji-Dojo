@@ -11,7 +11,7 @@ actual fun platformLogMessage(message: String) {
             append(createBaseMessage())
             append(" ")
             append(message)
-        }
+        },
     )
 }
 
@@ -20,7 +20,6 @@ actual fun platformLogMethod() {
 }
 
 private fun createBaseMessage() = buildString {
-
     val threadName = Thread.currentThread().name
     val invokingStackTrace = Thread.currentThread().stackTrace[5]
 
@@ -29,7 +28,6 @@ private fun createBaseMessage() = buildString {
     append(invokingStackTrace.className.run { substring(lastIndexOf(".") + 1) })
     append(":")
     append(invokingStackTrace.methodName)
-
 }
 
 actual fun platformLogError(message: String) {
@@ -39,6 +37,6 @@ actual fun platformLogError(message: String) {
             append(createBaseMessage())
             append(" ")
             append(message)
-        }
+        },
     )
 }

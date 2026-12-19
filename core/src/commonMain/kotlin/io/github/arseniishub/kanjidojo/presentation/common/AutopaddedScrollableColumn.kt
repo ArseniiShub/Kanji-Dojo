@@ -35,39 +35,32 @@ import kotlin.math.max
 fun AutopaddedScrollableColumn(
     modifier: Modifier,
     bottomOverlayContent: @Composable () -> Unit,
-    columnContent: @Composable ColumnScope.() -> Unit
+    columnContent: @Composable ColumnScope.() -> Unit,
 ) {
-
     val extraListSpacerState = rememberExtraListSpacerState()
 
     Box(modifier) {
         Column(
             modifier = Modifier.fillMaxSize()
                 .onGloballyPositioned { extraListSpacerState.updateList(it) }
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberScrollState()),
         ) {
             columnContent()
             extraListSpacerState.ExtraSpacer()
         }
         Box(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                .onGloballyPositioned { extraListSpacerState.updateOverlay(it) }
+                .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         ) { bottomOverlayContent() }
     }
-
 }
 
 @Composable
-fun rememberExtraListSpacerState(): ExtraListSpacerState {
-    return remember { ExtraListSpacerState() }
-}
+fun rememberExtraListSpacerState(): ExtraListSpacerState = remember { ExtraListSpacerState() }
 
+fun Modifier.trackList(state: ExtraListSpacerState): Modifier = onGloballyPositioned { state.updateList(it) }
 
-fun Modifier.trackList(state: ExtraListSpacerState): Modifier =
-    onGloballyPositioned { state.updateList(it) }
-
-fun Modifier.trackOverlay(state: ExtraListSpacerState): Modifier =
-    onGloballyPositioned { state.updateOverlay(it) }
+fun Modifier.trackOverlay(state: ExtraListSpacerState): Modifier = onGloballyPositioned { state.updateOverlay(it) }
 
 class ExtraListSpacerState {
 
@@ -92,10 +85,10 @@ class ExtraListSpacerState {
                 .combineTransform(
                     flow = snapshotFlow { overlayCoordinatesState.value },
                     transform = { a, b ->
-                        if (a != null && b != null && a.isAttached && b.isAttached) {
+                        if (a?.isAttached == true && b?.isAttached == true) {
                             emit(a to b)
                         }
-                    }
+                    },
                 )
                 .collect { (listCoords, overlayCoords) ->
                     val listBottomY = listCoords.positionInRoot().y + listCoords.size.height
@@ -103,30 +96,27 @@ class ExtraListSpacerState {
                     val extraSpacing = with(density) { max(0f, listBottomY - overlayTopY).toDp() }
                     resultSpacing.value = minimalSpacing.value + extraSpacing.value
                 }
-
         }
         Spacer(Modifier.height(resultSpacing.value.dp))
     }
-
-
 }
 
-fun ExtraListSpacerState.ExtraSpacer(scope: LazyGridScope, minimalSpacing: Dp = 16.dp) {
+fun ExtraListSpacerState.extraSpacer(scope: LazyGridScope, minimalSpacing: Dp = 16.dp) {
     scope.item(
-        span = { GridItemSpan(maxLineSpan) }
+        span = { GridItemSpan(maxLineSpan) },
     ) {
         ExtraSpacer(minimalSpacing)
     }
 }
 
-fun ExtraListSpacerState.ExtraSpacer(scope: LazyStaggeredGridScope, minimalSpacing: Dp = 16.dp) {
+fun ExtraListSpacerState.extraSpacer(scope: LazyStaggeredGridScope, minimalSpacing: Dp = 16.dp) {
     scope.item(
-        span = StaggeredGridItemSpan.FullLine
+        span = StaggeredGridItemSpan.FullLine,
     ) {
         ExtraSpacer(minimalSpacing)
     }
 }
 
-fun ExtraListSpacerState.ExtraSpacer(scope: LazyListScope, minimalSpacing: Dp = 16.dp) {
+fun ExtraListSpacerState.extraSpacer(scope: LazyListScope, minimalSpacing: Dp = 16.dp) {
     scope.item { ExtraSpacer(minimalSpacing) }
 }

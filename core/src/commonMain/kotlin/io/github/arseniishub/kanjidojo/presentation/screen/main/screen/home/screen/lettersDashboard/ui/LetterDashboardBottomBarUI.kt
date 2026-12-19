@@ -16,25 +16,21 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DecksSortRequestData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenContract.ScreenState
 
-
 @Composable
 fun LetterDashboardBottomBarUI(
     state: State<ScreenState>,
     navigateToDeckPicker: () -> Unit,
     sortDecks: (DecksSortRequestData) -> Unit,
     onMergeApply: () -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
-
     AnimatedContent(
         targetState = state.value,
         transitionSpec = { fadeIn() togetherWith fadeOut() },
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth(),
     ) {
-
         when (it) {
             is ScreenState.Loaded -> {
-
                 val listState = it.listState
                 val currentMode = listState.mode.value
 
@@ -45,30 +41,28 @@ fun LetterDashboardBottomBarUI(
                             sortDecks(
                                 DecksSortRequestData(
                                     reorderedList = currentMode.reorderedList.value,
-                                    sortByTime = listState.sortByReviewTime
-                                )
+                                    sortByTime = listState.sortByReviewTime,
+                                ),
                             )
-                        }
+                        },
                     )
                 } else if (currentMode is DeckDashboardListMode.MergeMode) {
                     DeckDashboardMergeBottomBar(
                         onCancel = { listState.mode.value = DeckDashboardListMode.Browsing },
                         onApply = onMergeApply,
                         applyEnabled = currentMode.selected.value.size >= 2 &&
-                            currentMode.title.value.isNotBlank()
+                            currentMode.title.value.isNotBlank(),
                     )
                 } else {
                     DeckDashboardBottomBar(
                         items = it.practiceTypeItems,
                         selectedItem = it.selectedPracticeTypeItem,
-                        onFabClick = navigateToDeckPicker
+                        onFabClick = navigateToDeckPicker,
                     )
                 }
-
             }
 
             ScreenState.Loading -> Box(Modifier.fillMaxWidth())
         }
-
     }
 }

@@ -1,5 +1,11 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync
 
+import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
+import io.github.arseniishub.kanjidojo.core.sync.SyncManager
+import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
+import io.github.arseniishub.kanjidojo.core.sync.useCase.GetLocalSyncDataInfoUseCase
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
@@ -15,20 +21,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.sync.SyncFeatureState
-import io.github.arseniishub.kanjidojo.core.sync.SyncManager
-import io.github.arseniishub.kanjidojo.core.sync.drive.DriveOAuthClient
-import io.github.arseniishub.kanjidojo.core.sync.useCase.GetLocalSyncDataInfoUseCase
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
-
 
 class SyncScreenViewModel(
     private val coroutineScope: CoroutineScope,
     private val syncManager: SyncManager,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
-    private val driveOAuthClient: DriveOAuthClient
+    private val driveOAuthClient: DriveOAuthClient,
 ) : SyncScreenContract.ViewModel {
 
     private val _state = MutableStateFlow<ScreenState>(ScreenState.Loading)
@@ -65,44 +64,38 @@ class SyncScreenViewModel(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun screenStateFlow(): Flow<ScreenState> {
-        return syncManager.state.flatMapLatest { featureState ->
-            val screenStateFlow: Flow<ScreenState> = when (featureState) {
-                SyncFeatureState.Loading -> flow { emit(ScreenState.Loading) }
-                SyncFeatureState.Disabled,
-                is SyncFeatureState.Error -> {
-                    driveOAuthClient.connectionError.map { error ->
-                        ScreenState.Guide(connectionError = error)
-                    }
+    private fun screenStateFlow(): Flow<ScreenState> = syncManager.state.flatMapLatest { featureState ->
+        val screenStateFlow: Flow<ScreenState> = when (featureState) {
+            SyncFeatureState.Loading -> flow { emit(ScreenState.Loading) }
+
+            SyncFeatureState.Disabled,
+            is SyncFeatureState.Error,
+            -> {
+                driveOAuthClient.connectionError.map { error ->
+                    ScreenState.Guide(connectionError = error)
                 }
-
-                is SyncFeatureState.Enabled -> flow {
-
-                    coroutineScope {
-
-                        val localSyncDataInfoFlow = merge(
-                            appPreferences.localDataId.onModified,
-                            appPreferences.localDataTimestamp.onModified
-                        )
-                            .map { Unit }
-                            .onStart { emit(Unit) }
-                            .map { getLocalSyncDataInfoUseCase() }
-                            .stateIn(this)
-
-                        val screenState = ScreenState.SyncEnabled(
-                            syncState = featureState.state,
-                            localDataState = localSyncDataInfoFlow
-                        )
-
-                        emit(screenState)
-
-                    }
-
-                }
-
             }
-            screenStateFlow
-        }
-    }
 
+            is SyncFeatureState.Enabled -> flow {
+                coroutineScope {
+                    val localSyncDataInfoFlow = merge(
+                        appPreferences.localDataId.onModified,
+                        appPreferences.localDataTimestamp.onModified,
+                    )
+                        .map { Unit }
+                        .onStart { emit(Unit) }
+                        .map { getLocalSyncDataInfoUseCase() }
+                        .stateIn(this)
+
+                    val screenState = ScreenState.SyncEnabled(
+                        syncState = featureState.state,
+                        localDataState = localSyncDataInfoFlow,
+                    )
+
+                    emit(screenState)
+                }
+            }
+        }
+        screenStateFlow
+    }
 }

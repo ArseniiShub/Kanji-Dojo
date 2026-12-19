@@ -3,7 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import kotlinx.coroutines.flow.first
 import io.github.arseniishub.kanjidojo.presentation.getMultiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainDestination
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
@@ -11,14 +10,14 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.Info
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.SuggestedVocabCardData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardScreenMode
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun DeckEditScreen(
     configuration: DeckEditScreenConfiguration,
     mainNavigationState: MainNavigationState,
-    viewModel: DeckEditScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: DeckEditScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     LaunchedEffect(Unit) {
         viewModel.initialize(configuration)
 
@@ -42,16 +41,16 @@ fun DeckEditScreen(
         submitSearch = { viewModel.searchCharacters(it) },
         dismissSearchResult = { viewModel.dismissSearchResult() },
         onItemClick = {
-
             val screenData = when (it) {
                 is LetterDeckEditListItem -> InfoScreenData.Letter(it.character)
+
                 is VocabDeckEditListItem -> {
                     val cardData = it.resultCardData.value
                     InfoScreenData.Vocab(
                         id = cardData.dictionaryId,
                         kanjiReading = cardData.kanjiReading,
                         kanaReading = cardData.kanaReading,
-                        meaning = cardData.meaning
+                        meaning = cardData.meaning,
                     )
                 }
             }
@@ -64,8 +63,8 @@ fun DeckEditScreen(
                 cardData = SuggestedVocabCardData(
                     cardId = it.savedVocabCard?.cardId,
                     cardData = it.resultCardData.value,
-                    useDictionaryMeaningByDefault = true
-                )
+                    useDictionaryMeaningByDefault = true,
+                ),
             )
             mainNavigationState.navigate(destination)
         },
@@ -74,7 +73,7 @@ fun DeckEditScreen(
         addNewVocabCardClick = {
             val destination = MainDestination.VocabCard(
                 screenMode = VocabCardScreenMode.New,
-                cardData = SuggestedVocabCardData()
+                cardData = SuggestedVocabCardData(),
             )
             mainNavigationState.navigate(destination)
         },
@@ -88,5 +87,4 @@ fun DeckEditScreen(
             }
         },
     )
-
 }

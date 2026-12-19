@@ -45,8 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterIsInstance
 import io.github.arseniishub.kanjidojo.core.srs.SrsItemStatus
 import io.github.arseniishub.kanjidojo.presentation.common.AppDropdownMenu
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeType
@@ -57,6 +55,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsVisibleData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.toColor
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filterIsInstance
 
 private sealed interface SheetContentState {
 
@@ -64,11 +64,8 @@ private sealed interface SheetContentState {
 
     object NothingSelected : SheetContentState
 
-    data class Loaded(
-        val practiceType: ScreenLetterPracticeType,
-        val group: DeckDetailsListItem.Group,
-    ) : SheetContentState
-
+    data class Loaded(val practiceType: ScreenLetterPracticeType, val group: DeckDetailsListItem.Group) :
+        SheetContentState
 }
 
 @Composable
@@ -79,15 +76,15 @@ private fun State<ScreenState>.toSheetContentState(): State<SheetContentState> {
                 ?: return@derivedStateOf SheetContentState.Loading
 
             val visibleData = screenState.visibleDataState.value
-            if (visibleData !is DeckDetailsVisibleData.Groups)
+            if (visibleData !is DeckDetailsVisibleData.Groups) {
                 return@derivedStateOf SheetContentState.Loading
+            }
 
             SheetContentState.Loaded(
                 practiceType = screenState.configuration.value.practiceType,
                 group = visibleData.selectedItem.value
-                    ?: return@derivedStateOf SheetContentState.NothingSelected
+                    ?: return@derivedStateOf SheetContentState.NothingSelected,
             )
-
         }
     }
 }
@@ -100,26 +97,25 @@ fun DeckDetailsBottomSheet(
     onStudyClick: (DeckDetailsListItem.Group) -> Unit,
     onDismissRequest: suspend () -> Unit,
 ) {
-
     val sheetContentState = state.toSheetContentState()
     SheetVisibilityAutoToggleLaunchedEffect(sheetContentState, onDismissRequest)
 
     Column(
-        modifier = Modifier.animateContentSize(tween(100, easing = LinearEasing))
+        modifier = Modifier.animateContentSize(tween(100, easing = LinearEasing)),
     ) {
-
         BottomSheetDefaults.DragHandle(
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally),
         )
 
         when (val currentState = sheetContentState.value) {
             SheetContentState.Loading,
-            SheetContentState.NothingSelected -> {
+            SheetContentState.NothingSelected,
+            -> {
                 CircularProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(200.dp)
-                        .wrapContentSize()
+                        .wrapContentSize(),
                 )
             }
 
@@ -128,14 +124,12 @@ fun DeckDetailsBottomSheet(
                     practiceType = currentState.practiceType,
                     group = currentState.group,
                     onCharacterClick = onCharacterClick,
-                    onStartClick = { onStudyClick(currentState.group) }
+                    onStartClick = { onStudyClick(currentState.group) },
                 )
             }
         }
     }
-
 }
-
 
 @Composable
 private fun PracticeGroupDetails(
@@ -146,24 +140,21 @@ private fun PracticeGroupDetails(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-
             Text(
                 text = resolveString { deckDetails.detailsGroupTitle(group.index) },
                 style = MaterialTheme.typography.titleLarge.copyCentered(),
             )
 
             LetterGroupSrsIndicator(group.summary.state)
-
         }
 
         Column {
@@ -171,69 +162,62 @@ private fun PracticeGroupDetails(
                 text = resolveString {
                     deckDetails.firstTimeReviewMessage(group.summary.firstReviewDate)
                 },
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
             )
 
             Text(
                 text = resolveString {
                     deckDetails.lastTimeReviewMessage(group.summary.lastReviewDate)
                 },
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
             )
         }
 
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-
             item { Spacer(Modifier.width(20.dp)) }
 
             items(group.items) {
-
                 val srsStatus = it.summaryMap.getValue(practiceType).srsItemStatus
 
                 DeckDetailsCharacterBox(
                     character = it.character,
                     srsStatus = srsStatus,
                     constraintOrientation = Orientation.Vertical,
-                    onClick = { onCharacterClick(it.character) }
+                    onClick = { onCharacterClick(it.character) },
                 )
-
             }
 
             item { Spacer(Modifier.width(20.dp)) }
-
         }
 
         FilledTonalButton(
             onClick = onStartClick,
             colors = ButtonDefaults.filledTonalButtonColors(
                 containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 20.dp),
-            shape = MaterialTheme.shapes.medium
+            shape = MaterialTheme.shapes.medium,
         ) {
             Text(text = resolveString { deckDetails.groupDetailsButton })
         }
-
     }
-
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LetterGroupSrsIndicator(state: SrsItemStatus) {
-
     var hintDropdownShown by remember { mutableStateOf(false) }
 
     val dotColor = state.toColor()
     CompositionLocalProvider(
-        LocalRippleConfiguration provides RippleConfiguration(dotColor)
+        LocalRippleConfiguration provides RippleConfiguration(dotColor),
     ) {
         Box(
             modifier = Modifier
@@ -241,15 +225,14 @@ private fun LetterGroupSrsIndicator(state: SrsItemStatus) {
                 .clip(CircleShape)
                 .clickable { hintDropdownShown = true }
                 .fillMaxHeight()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp),
         ) {
-
             Box(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
                     .background(dotColor)
-                    .align(Alignment.Center)
+                    .align(Alignment.Center),
             )
 
             AppDropdownMenu(
@@ -272,12 +255,11 @@ private fun LetterGroupSrsIndicator(state: SrsItemStatus) {
                             }
                         }
                     },
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
     }
-
 }
 
 @Composable

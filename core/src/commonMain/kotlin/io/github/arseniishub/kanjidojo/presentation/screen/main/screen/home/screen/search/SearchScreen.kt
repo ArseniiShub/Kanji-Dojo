@@ -11,9 +11,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.toIn
 @Composable
 fun SearchScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: SearchScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: SearchScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     SearchScreenUI(
         state = viewModel.state,
         onSubmitInput = { viewModel.search(it) },
@@ -25,7 +24,6 @@ fun SearchScreen(
             val screenData = it.toInfoScreenData()
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },
-        onScrolledToEnd = { viewModel.loadMoreWords() }
+        onScrolledToEnd = { viewModel.loadMoreWords() },
     )
-
 }

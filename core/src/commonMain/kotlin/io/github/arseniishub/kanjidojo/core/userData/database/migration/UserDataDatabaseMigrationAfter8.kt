@@ -2,12 +2,12 @@ package io.github.arseniishub.kanjidojo.core.userData.database.migration
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import kotlin.time.Instant
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardKey
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.DefaultFsrsScheduler
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.Fsrs5
 import io.github.arseniishub.kanjidojo.core.srs.fsrs.FsrsCardParams
 import io.github.arseniishub.kanjidojo.core.userData.database.UserDataDatabaseContract
+import kotlin.time.Instant
 
 object UserDataDatabaseMigrationAfter8 : UserDataDatabaseContract.Migration {
 
@@ -37,12 +37,12 @@ object UserDataDatabaseMigrationAfter8 : UserDataDatabaseContract.Migration {
                             practiceType = it.getLong(1)!!,
                             timestamp = Instant.fromEpochMilliseconds(it.getLong(2)!!),
                             grade = it.getLong(3)!!.toInt(),
-                        )
+                        ),
                     )
                 }
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         val srsScheduler = DefaultFsrsScheduler(Fsrs5())
@@ -84,10 +84,8 @@ object UserDataDatabaseMigrationAfter8 : UserDataDatabaseContract.Migration {
                     bindLong(6, card.repeats.toLong())
                     bindLong(7, card.lastReview!!.toEpochMilliseconds())
                     bindLong(8, card.interval.inWholeMilliseconds)
-                }
+                },
             )
         }
-
     }
-
 }

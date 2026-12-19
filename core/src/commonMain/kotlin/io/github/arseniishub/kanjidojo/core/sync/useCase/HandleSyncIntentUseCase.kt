@@ -1,15 +1,15 @@
 package io.github.arseniishub.kanjidojo.core.sync.useCase
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOf
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.sync.SyncConflictResolveStrategy
 import io.github.arseniishub.kanjidojo.core.sync.SyncDataDiffType
 import io.github.arseniishub.kanjidojo.core.sync.SyncIntent
 import io.github.arseniishub.kanjidojo.core.sync.SyncState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 
 interface HandleSyncIntentUseCase {
     suspend operator fun invoke(coroutineScope: CoroutineScope, intent: SyncIntent): Flow<SyncState>
@@ -22,13 +22,10 @@ class DefaultHandleSyncIntentUseCase(
     private val createTrackingChangesSyncStateUseCase: CreateTrackingChangesSyncStateUseCase,
 ) : HandleSyncIntentUseCase {
 
-    override suspend fun invoke(
-        coroutineScope: CoroutineScope,
-        intent: SyncIntent
-    ): Flow<SyncState> {
-
+    override suspend fun invoke(coroutineScope: CoroutineScope, intent: SyncIntent): Flow<SyncState> {
         return when (intent) {
             SyncIntent.Cancel -> flowOf(SyncState.Canceled)
+
             SyncIntent.Refresh -> flow {
                 emit(SyncState.Refreshing)
                 Logger.d("Handling refresh intent")
@@ -54,7 +51,7 @@ class DefaultHandleSyncIntentUseCase(
 
                 val isNoRemoteData = refreshResult is SyncStateRefreshResult.NoRemoteData
                 val isRemoteDataNewer = refreshResult is SyncStateRefreshResult.WithRemoteData &&
-                        refreshResult.diffType == SyncDataDiffType.LocalNewer
+                    refreshResult.diffType == SyncDataDiffType.LocalNewer
 
                 val shouldUpload = isNoRemoteData || isRemoteDataNewer
 
@@ -71,7 +68,6 @@ class DefaultHandleSyncIntentUseCase(
                 Logger.d("Data is the same, nothing to sync")
                 val updatedSyncState = refreshResult.toActiveSyncState(coroutineScope)
                 emit(updatedSyncState)
-
             }
 
             is SyncIntent.ResolveConflict -> flow {
@@ -86,9 +82,7 @@ class DefaultHandleSyncIntentUseCase(
                     }
                 }
             }
-
         }
-
     }
 
     private suspend fun FlowCollector<SyncState>.handleUpload(coroutineScope: CoroutineScope) {
@@ -123,10 +117,8 @@ class DefaultHandleSyncIntentUseCase(
         Logger.d("emitting updated sync state <<")
     }
 
-    private suspend fun SyncStateRefreshResult.toActiveSyncState(
-        coroutineScope: CoroutineScope
-    ): SyncState {
-        return when (this) {
+    private suspend fun SyncStateRefreshResult.toActiveSyncState(coroutineScope: CoroutineScope): SyncState =
+        when (this) {
             is SyncStateRefreshResult.NoRemoteData -> {
                 SyncState.TrackingChanges.NoRemoteData
             }
@@ -137,22 +129,19 @@ class DefaultHandleSyncIntentUseCase(
 
             is SyncStateRefreshResult.Error -> SyncState.Error.Api(issue)
         }
-    }
 
-    private fun SyncStateRefreshResult.asConflictSyncState(): SyncState.Conflict? {
-        return takeIf {
-            it is SyncStateRefreshResult.WithRemoteData && it.diffType !in setOf(
-                SyncDataDiffType.Equal, SyncDataDiffType.LocalNewer
-            )
-        }?.run {
-            this as SyncStateRefreshResult.WithRemoteData
-            SyncState.Conflict(
-                diffType = diffType,
-                remoteDataInfo = remoteDataInfo,
-                localDataInfo = localDataInfo,
-                cachedDataInfo = cachedDataInfo
-            )
-        }
+    private fun SyncStateRefreshResult.asConflictSyncState(): SyncState.Conflict? = takeIf {
+        it is SyncStateRefreshResult.WithRemoteData && it.diffType !in setOf(
+            SyncDataDiffType.Equal,
+            SyncDataDiffType.LocalNewer,
+        )
+    }?.run {
+        this as SyncStateRefreshResult.WithRemoteData
+        SyncState.Conflict(
+            diffType = diffType,
+            remoteDataInfo = remoteDataInfo,
+            localDataInfo = localDataInfo,
+            cachedDataInfo = cachedDataInfo,
+        )
     }
-
 }

@@ -6,13 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.core.definition.Definition
 import org.koin.core.module.Module
 
-inline fun <reified T> Module.multiplatformViewModel(
-    crossinline scope: Definition<T>
-) = platformMultiplatformViewModel(scope)
+inline fun <reified T> Module.multiplatformViewModel(crossinline scope: Definition<T>) =
+    platformMultiplatformViewModel(scope)
 
-expect inline fun <reified T> Module.platformMultiplatformViewModel(
-    crossinline scope: Definition<T>
-)
+expect inline fun <reified T> Module.platformMultiplatformViewModel(crossinline scope: Definition<T>)
 
 enum class LifecycleState { Visible, Hidden }
 

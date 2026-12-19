@@ -8,16 +8,14 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationSt
 @Composable
 fun SyncScreen(
     mainNavigationState: MainNavigationState,
-    viewModel: SyncScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: SyncScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     SyncScreenUI(
         state = viewModel.state.collectAsState(),
         onUpClick = mainNavigationState::navigateBack,
         sync = viewModel::sync,
         refresh = viewModel::refresh,
         onConnectDrive = viewModel::connectDrive,
-        onDisconnectDrive = viewModel::disconnect
+        onDisconnectDrive = viewModel::disconnect,
     )
-
 }

@@ -2,20 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
-import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.minus
-import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.refreshableDataFlow
@@ -32,6 +18,20 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.TotalStats
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.stats.YearMonth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -44,18 +44,15 @@ class DefaultSubscribeOnStatsDataUseCase(
     private val letterSrsManager: LetterSrsManager,
     private val reviewHistoryRepository: ReviewHistoryRepository,
     private val timeUtils: TimeUtils,
-    private val appPreferences: PreferencesContract.AppPreferences
+    private val appPreferences: PreferencesContract.AppPreferences,
 ) : SubscribeOnStatsDataUseCase {
 
-    override fun invoke(
-        lifecycleState: StateFlow<LifecycleState>
-    ): Flow<RefreshableData<StatsData>> {
-        return refreshableDataFlow(
+    override fun invoke(lifecycleState: StateFlow<LifecycleState>): Flow<RefreshableData<StatsData>> =
+        refreshableDataFlow(
             dataChangeFlow = letterSrsManager.dataChangeFlow,
             lifecycleState = lifecycleState,
-            valueProvider = { getStats(this) }
+            valueProvider = { getStats(this) },
         )
-    }
 
     private suspend fun getStats(coroutineScope: CoroutineScope): StatsData {
         Logger.logMethod()
@@ -73,25 +70,22 @@ class DefaultSubscribeOnStatsDataUseCase(
             monthStats = refreshableStats(
                 coroutineScope = coroutineScope,
                 initialTimePeriod = YearMonth(today.year, today.month),
-                statsProvider = { getMonthStats(it, resetTime) }
+                statsProvider = { getMonthStats(it, resetTime) },
             ),
             yearStats = refreshableStats(
                 coroutineScope = coroutineScope,
                 initialTimePeriod = today.year,
-                statsProvider = { getYearStats(it, resetTime) }
+                statsProvider = { getYearStats(it, resetTime) },
             ),
-            totalStats = getTotalStats()
+            totalStats = getTotalStats(),
         )
     }
 
-    private suspend fun getDayStats(
-        date: LocalDate,
-        resetTime: LocalTime
-    ): DayStats {
+    private suspend fun getDayStats(date: LocalDate, resetTime: LocalTime): DayStats {
         val stats = getStatsForPeriod(
             start = date,
             end = date.plus(1, DateTimeUnit.DAY),
-            resetTime = resetTime
+            resetTime = resetTime,
         )
         val reviews = stats.dateToReviewsMap.entries.firstOrNull()?.value ?: emptyList()
         return DayStats(
@@ -101,16 +95,15 @@ class DefaultSubscribeOnStatsDataUseCase(
                 .map { it.duration }
                 .fold(Duration.ZERO) { acc, duration ->
                     acc.plus(duration.coerceAtMost(SingleReviewDurationLimit))
-                }
+                },
         )
     }
 
     private suspend fun <TimePeriod, Stats> refreshableStats(
         coroutineScope: CoroutineScope,
         initialTimePeriod: TimePeriod,
-        statsProvider: suspend (TimePeriod) -> Stats
+        statsProvider: suspend (TimePeriod) -> Stats,
     ): RefreshableStats<TimePeriod, Stats> {
-
         val timePeriodState = mutableStateOf(initialTimePeriod)
         val statsState = mutableStateOf(statsProvider(initialTimePeriod))
         val isLoading = mutableStateOf(false)
@@ -128,50 +121,37 @@ class DefaultSubscribeOnStatsDataUseCase(
             currentTimePeriod = initialTimePeriod,
             selectedTimePeriodState = timePeriodState,
             isLoading = isLoading,
-            statsState = statsState
+            statsState = statsState,
         )
     }
 
-    private suspend fun getMonthStats(
-        month: YearMonth,
-        resetTime: LocalTime
-    ): TimePeriodStats {
+    private suspend fun getMonthStats(month: YearMonth, resetTime: LocalTime): TimePeriodStats {
         val monthStart = LocalDate(month.year, month.month, 1)
         val monthEnd = monthStart.plus(1, DateTimeUnit.MONTH)
         return getStatsForPeriod(monthStart, monthEnd, resetTime)
     }
 
-    private suspend fun getYearStats(
-        year: Int,
-        resetTime: LocalTime
-    ): TimePeriodStats {
+    private suspend fun getYearStats(year: Int, resetTime: LocalTime): TimePeriodStats {
         val yearStart = LocalDate(year, 1, 1)
         val yearEnd = LocalDate(year + 1, 1, 1)
         return getStatsForPeriod(yearStart, yearEnd, resetTime)
-
     }
 
-    private suspend fun getTotalStats(): TotalStats {
-        return TotalStats(
-            reviews = reviewHistoryRepository
-                .getTotalReviewsCount()
-                .toInt(),
-            timeSpent = reviewHistoryRepository
-                .getTotalPracticeTime(SingleReviewDurationLimit.inWholeMilliseconds),
-            uniqueLettersStudied = reviewHistoryRepository
-                .getUniqueReviewItemsCount(LetterPracticeType.srsPracticeTypeValues)
-                .toInt(),
-            uniqueWordsStudied = reviewHistoryRepository
-                .getUniqueReviewItemsCount(VocabPracticeType.srsPracticeTypeValues)
-                .toInt()
-        )
-    }
+    private suspend fun getTotalStats(): TotalStats = TotalStats(
+        reviews = reviewHistoryRepository
+            .getTotalReviewsCount()
+            .toInt(),
+        timeSpent = reviewHistoryRepository
+            .getTotalPracticeTime(SingleReviewDurationLimit.inWholeMilliseconds),
+        uniqueLettersStudied = reviewHistoryRepository
+            .getUniqueReviewItemsCount(LetterPracticeType.srsPracticeTypeValues)
+            .toInt(),
+        uniqueWordsStudied = reviewHistoryRepository
+            .getUniqueReviewItemsCount(VocabPracticeType.srsPracticeTypeValues)
+            .toInt(),
+    )
 
-    private suspend fun getStatsForPeriod(
-        start: LocalDate,
-        end: LocalDate,
-        resetTime: LocalTime
-    ): TimePeriodStats {
+    private suspend fun getStatsForPeriod(start: LocalDate, end: LocalDate, resetTime: LocalTime): TimePeriodStats {
         val timeZone = TimeZoneContext.System.currentTimeZone()
         val resetTimeOffsetDuration = resetTime.toMillisecondOfDay().milliseconds
         val startInstant = start.atStartOfDayIn(timeZone).plus(resetTimeOffsetDuration)
@@ -207,5 +187,4 @@ class DefaultSubscribeOnStatsDataUseCase(
     companion object {
         private val SingleReviewDurationLimit = 1.minutes
     }
-
 }

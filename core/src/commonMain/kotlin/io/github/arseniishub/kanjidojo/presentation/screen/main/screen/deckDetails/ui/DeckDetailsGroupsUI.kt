@@ -28,8 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.copyCentered
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.rememberCollapsibleContainerState
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.ExtraIcons
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.RadioButtonChecked
@@ -40,7 +40,6 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsVisibleData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.toColor
-
 
 private enum class GroupItemState { Default, Selected, Unselected }
 
@@ -54,13 +53,12 @@ fun DeckDetailsGroupsUI(
     selectGroup: (DeckDetailsListItem.Group) -> Unit,
     toggleGroupSelection: (DeckDetailsListItem.Group) -> Unit,
 ) {
-
     if (visibleData.items.isEmpty()) {
         Column {
             DeckDetailsConfigurationRow(
                 configuration = configuration,
                 kanaGroupsMode = visibleData.kanaGroupsMode,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
 
             Text(
@@ -68,24 +66,23 @@ fun DeckDetailsGroupsUI(
                 modifier = Modifier.padding(horizontal = 20.dp)
                     .weight(1f)
                     .fillMaxWidth()
-                    .wrapContentSize()
+                    .wrapContentSize(),
             )
         }
         return
     }
 
     Column {
-
         val collapsibleConfigurationContainerState = rememberCollapsibleContainerState()
 
         CollapsibleContainer(
             state = collapsibleConfigurationContainerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             DeckDetailsConfigurationRow(
                 configuration = configuration,
                 kanaGroupsMode = visibleData.kanaGroupsMode,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
         }
 
@@ -97,12 +94,11 @@ fun DeckDetailsGroupsUI(
                 .fillMaxSize()
                 .padding(horizontal = 20.dp)
                 .wrapContentSize(Alignment.TopCenter)
-                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection)
+                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection),
         ) {
-
             items(
                 items = visibleData.items,
-                key = { it.key.value }
+                key = { it.key.value },
             ) { group ->
 
                 WordItem(
@@ -119,18 +115,14 @@ fun DeckDetailsGroupsUI(
                             selectGroup(group)
                         }
                     },
-                    modifier = Modifier
+                    modifier = Modifier,
                 )
-
             }
 
-            extraListSpacerState.ExtraSpacer(this)
-
+            extraListSpacerState.extraSpacer(this)
         }
-
     }
 }
-
 
 @Composable
 private fun WordItem(
@@ -139,28 +131,26 @@ private fun WordItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
     Row(
         modifier = modifier
             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         Box(
             modifier = Modifier
                 .padding(end = 8.dp)
                 .background(group.reviewState.toColor(), CircleShape)
-                .size(8.dp)
+                .size(8.dp),
         )
 
         Text(
             text = resolveString {
                 deckDetails.listGroupTitle(
                     group.index,
-                    group.items.joinToString("") { it.character }
+                    group.items.joinToString("") { it.character },
                 )
             },
             style = MaterialTheme.typography.bodyLarge.copyCentered(),
@@ -171,13 +161,14 @@ private fun WordItem(
 
         if (state != GroupItemState.Default) {
             Icon(
-                imageVector = if (state == GroupItemState.Selected) ExtraIcons.RadioButtonChecked
-                else ExtraIcons.RadioButtonUnchecked,
+                imageVector = if (state == GroupItemState.Selected) {
+                    ExtraIcons.RadioButtonChecked
+                } else {
+                    ExtraIcons.RadioButtonUnchecked
+                },
                 contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp)
+                modifier = Modifier.padding(start = 4.dp),
             )
         }
-
     }
-
 }

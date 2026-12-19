@@ -1,20 +1,20 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
 import androidx.compose.runtime.mutableStateOf
+import io.github.arseniishub.kanjidojo.core.japanese.isKanji
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import io.github.arseniishub.kanjidojo.core.japanese.isKanji
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 
 class InfoScreenViewModel(
     private val viewModelScope: CoroutineScope,
     private val screenData: InfoScreenData,
     private val loadLetterStateUseCase: InfoScreenContract.LoadLetterStateUseCase,
     private val loadVocabStateUseCase: InfoScreenContract.LoadVocabStateUseCase,
-    private val makeDeckEntryDueUseCase: InfoScreenContract.MakeDeckEntryDueUseCase
+    private val makeDeckEntryDueUseCase: InfoScreenContract.MakeDeckEntryDueUseCase,
 ) : InfoScreenContract.ViewModel {
 
     override val state = mutableStateOf<ScreenState>(ScreenState.Loading)
@@ -32,19 +32,17 @@ class InfoScreenViewModel(
         }
     }
 
-    private suspend fun InfoScreenData.toState(): ScreenState {
-        return when (this) {
-            is InfoScreenData.Letter -> {
-                if (letter.length == 1) {
-                    loadLetterStateUseCase(letter, viewModelScope)
-                } else {
-                    loadVocabStateUseCase(asVocabData(), viewModelScope)
-                }
+    private suspend fun InfoScreenData.toState(): ScreenState = when (this) {
+        is InfoScreenData.Letter -> {
+            if (letter.length == 1) {
+                loadLetterStateUseCase(letter, viewModelScope)
+            } else {
+                loadVocabStateUseCase(asVocabData(), viewModelScope)
             }
+        }
 
-            is InfoScreenData.Vocab -> {
-                loadVocabStateUseCase(this, viewModelScope)
-            }
+        is InfoScreenData.Vocab -> {
+            loadVocabStateUseCase(this, viewModelScope)
         }
     }
 
@@ -67,8 +65,7 @@ class InfoScreenViewModel(
         return InfoScreenData.Vocab(
             id = null,
             kanjiReading = kanjiReading,
-            kanaReading = kanaReading
+            kanaReading = kanaReading,
         )
     }
-
 }

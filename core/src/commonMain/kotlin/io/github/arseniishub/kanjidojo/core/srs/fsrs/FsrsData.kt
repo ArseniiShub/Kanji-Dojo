@@ -1,46 +1,41 @@
 package io.github.arseniishub.kanjidojo.core.srs.fsrs
 
-import kotlin.time.Instant
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 data class FsrsCard(
     val status: FsrsCardStatus,
     val params: FsrsCardParams,
     val interval: Duration,
     val lapses: Int,
-    val repeats: Int
+    val repeats: Int,
 ) {
 
     val lastReview: Instant? = when (params) {
         FsrsCardParams.New -> null
         is FsrsCardParams.Existing -> params.reviewTime
     }
-
 }
 
 sealed interface FsrsCardParams {
 
     object New : FsrsCardParams
 
-    data class Existing(
-        val difficulty: Double,
-        val stability: Double,
-        val reviewTime: Instant
-    ) : FsrsCardParams
-
+    data class Existing(val difficulty: Double, val stability: Double, val reviewTime: Instant) : FsrsCardParams
 }
 
 enum class FsrsCardStatus {
-    New, Learning, Review, Relearning
+    New,
+    Learning,
+    Review,
+    Relearning,
 }
 
 enum class FsrsReviewRating(val grade: Int) {
-    Again(1), Hard(2), Good(3), Easy(4)
+    Again(1),
+    Hard(2),
+    Good(3),
+    Easy(4),
 }
 
-data class FsrsAnswers(
-    val again: FsrsCard,
-    val hard: FsrsCard,
-    val good: FsrsCard,
-    val easy: FsrsCard
-)
+data class FsrsAnswers(val again: FsrsCard, val hard: FsrsCard, val good: FsrsCard, val easy: FsrsCard)

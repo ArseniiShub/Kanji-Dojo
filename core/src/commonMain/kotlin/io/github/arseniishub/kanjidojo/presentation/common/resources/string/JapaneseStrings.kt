@@ -8,13 +8,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import io.github.arseniishub.kanjidojo.presentation.common.CommonDateTimeFormat
+import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
+import io.github.arseniishub.kanjidojo.presentation.common.withClickableUrl
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.number
-import io.github.arseniishub.kanjidojo.presentation.common.CommonDateTimeFormat
-import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
-import io.github.arseniishub.kanjidojo.presentation.common.withClickableUrl
 import kotlin.time.Duration
 
 object JapaneseStrings : Strings {
@@ -63,10 +63,8 @@ object JapaneseStrings : Strings {
     override val vocabPractice: VocabPracticeStrings = JapaneseVocabPracticeStrings
     override val info: InfoScreenStrings = JapaneseInfoScreenStrings
 
-
     override val reminderNotification: ReminderNotificationStrings =
         JapaneseReminderNotificationStrings
-
 }
 
 object JapaneseHomeStrings : HomeStrings {
@@ -127,7 +125,6 @@ object JapaneseCommonDashboardStrings : CommonDashboardStrings {
 
     override val selectedPracticeTypeTemplate: (practiceType: String) -> String =
         { "練習タイプ: $it" }
-
 }
 
 object JapaneseDailyLimitStrings : DailyLimitStrings {
@@ -143,7 +140,6 @@ object JapaneseDailyLimitStrings : DailyLimitStrings {
     override val button: String = "保存"
     override val changesSavedMessage: String = "完了"
 }
-
 
 object JapaneseTutorialDialogStrings : TutorialDialogStrings {
     override val title: String = "チュートリアル"
@@ -189,7 +185,6 @@ object JapaneseTutorialDialogStrings : TutorialDialogStrings {
     """.trimIndent()
 }
 
-
 private fun formatDuration(duration: Duration): String = when {
     duration.inWholeHours > 0 -> "${duration.inWholeHours}時 ${duration.inWholeMinutes % 60}分"
     duration.inWholeMinutes > 0 -> "${duration.inWholeMinutes}分 ${duration.inWholeSeconds % 60}秒"
@@ -212,7 +207,6 @@ object JapaneseStatsStrings : StatsStrings {
     override val uniqueLettersReviewed: String = "練習した異なる文字の数"
     override val uniqueWordsReviewed: String = "練習した異なる単語の数"
 }
-
 
 object JapaneseSearchStrings : SearchStrings {
     override val inputHint: String = "文字または単語を入力"
@@ -289,8 +283,9 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
             append("・平仮名（ひらがな）─ 日本語のことばや音をつたえるときにつかいます。\n")
             append("・片仮名（かたかな）─ 外国のことばなどを書くときにつかいます。")
             withClickableUrl(
-                url = "https://ja.wikibooks.org/wiki/%E3%81%B2%E3%82%89%E3%81%8C%E3%81%AA%E3%83%BB%E3%82%AB%E3%82%BF%E3%82%AB%E3%83%8A",
-                color = urlColor
+                url = "https://ja.wikibooks.org/wiki/%E3%81%B2%E3%82%89%E3%81%8C%E3%81%AA" +
+                    "%E3%83%BB%E3%82%AB%E3%82%BF%E3%82%AB%E3%83%8A",
+                color = urlColor,
             ) {
                 append("もっと知る")
             }
@@ -305,7 +300,7 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
             append("日本語能力試験 (JLPT) は、日本語を母語としない人のための日本語の試験です。N5からN1までの難しさがあります。")
             withClickableUrl(
                 url = "https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC%E8%AA%9E%E8%83%BD%E5%8A%9B%E8%A9%A6%E9%A8%93",
-                color = MaterialTheme.extraColorScheme.link
+                color = MaterialTheme.extraColorScheme.link,
             ) {
                 append("詳細情報")
             }
@@ -318,7 +313,7 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
         buildAnnotatedString {
             withClickableUrl(
                 url = "https://ja.wikipedia.org/wiki/%E5%B8%B8%E7%94%A8%E6%BC%A2%E5%AD%97",
-                color = urlColor
+                color = urlColor,
             ) {
                 append("常用漢字")
             }
@@ -326,7 +321,7 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
             append("・最初の1,026字は小学校1年から6年までに学習（")
             withClickableUrl(
                 url = "https://ja.wikipedia.org/wiki/%E6%95%99%E8%82%B2%E6%BC%A2%E5%AD%97",
-                color = urlColor
+                color = urlColor,
             ) {
                 append("教育漢字")
             }
@@ -367,7 +362,6 @@ object JapaneseDeckPickerStrings : DeckPickerStrings {
     override val vocabDeckTitleCommonPlaces: String = "よく行く場所"
     override val vocabDeckTitleCities: String = "都市"
     override val vocabDeckTitleTransport: String = "交通"
-
 }
 
 object JapaneseVocabDashboardStrings : VocabDashboardStrings {
@@ -417,7 +411,6 @@ object JapaneseDeckEditStrings : DeckEditStrings {
     override val leaveConfirmationMessage: String = "現在の変化は失われます"
     override val leaveConfirmationCancel: String = "キャンセル"
     override val leaveConfirmationAccept: String = "やめる"
-
 }
 
 object JapaneseDeckDetailsStrings : DeckDetailsStrings {
@@ -515,7 +508,7 @@ object JapaneseCommonPracticeStrings : CommonPracticeStrings {
             hourLabel = "時",
             minuteLabel = "分",
             secondLabel = "秒",
-            separator = ""
+            separator = "",
         )
         "${duration}後"
     }
@@ -532,7 +525,6 @@ object JapaneseCommonPracticeStrings : CommonPracticeStrings {
         "まとめに移動します。現在の進捗はすでに保存されています"
     override val earlyFinishDialogCancelButton: String = "キャンセル"
     override val earlyFinishDialogAcceptButton: String = "終了"
-
 }
 
 object JapaneseLetterPracticeStrings : LetterPracticeStrings {
@@ -601,7 +593,6 @@ object JapaneseInfoScreenStrings : InfoScreenStrings {
     override val frequencyMessage: (frequency: Int) -> String = {
         "新聞頻出漢字の2500中${it}番目"
     }
-
 }
 
 object JapaneseReminderNotificationStrings : ReminderNotificationStrings {

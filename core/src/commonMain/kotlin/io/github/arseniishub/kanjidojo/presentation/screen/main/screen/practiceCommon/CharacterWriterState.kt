@@ -5,16 +5,15 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
+import io.github.arseniishub.kanjidojo.core.launchUnit
+import io.github.arseniishub.kanjidojo.core.strokeEvaluator.KanjiStrokeEvaluator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.withContext
-import io.github.arseniishub.kanjidojo.core.launchUnit
-import io.github.arseniishub.kanjidojo.core.strokeEvaluator.KanjiStrokeEvaluator
 import kotlin.math.max
-
 
 interface CharacterWriterState {
 
@@ -26,43 +25,27 @@ interface CharacterWriterState {
 
     fun submit(inputData: CharacterInputData)
     fun toggleAnimationState()
-
 }
 
 sealed interface CharacterWriterConfiguration {
 
-    data class StrokeInput(
-        val isStudyMode: Boolean
-    ) : CharacterWriterConfiguration
+    data class StrokeInput(val isStudyMode: Boolean) : CharacterWriterConfiguration
 
     object CharacterInput : CharacterWriterConfiguration
-
 }
 
 sealed interface CharacterInputData {
 
-    data class MultipleStrokes(
-        val characterStrokes: List<Path>,
-        val inputStrokes: List<Path>
-    ) : CharacterInputData
+    data class MultipleStrokes(val characterStrokes: List<Path>, val inputStrokes: List<Path>) : CharacterInputData
 
-    data class SingleStroke(
-        val userPath: Path,
-        val kanjiPath: Path
-    ) : CharacterInputData
+    data class SingleStroke(val userPath: Path, val kanjiPath: Path) : CharacterInputData
 }
 
 sealed interface StrokeProcessingResult {
 
-    data class Correct(
-        val userPath: Path,
-        val kanjiPath: Path
-    ) : StrokeProcessingResult
+    data class Correct(val userPath: Path, val kanjiPath: Path) : StrokeProcessingResult
 
-    data class Mistake(
-        val hintStroke: Path
-    ) : StrokeProcessingResult
-
+    data class Mistake(val hintStroke: Path) : StrokeProcessingResult
 }
 
 sealed interface CharacterWriterContent {
@@ -78,31 +61,22 @@ sealed interface CharacterWriterContent {
 
         suspend fun notifyHintClick()
         fun skipRemainingStrokes()
-
     }
 
     sealed interface MultipleStrokeInput : CharacterWriterContent {
 
-        data class Writing(
-            val strokes: MutableState<List<Path>>
-        ) : MultipleStrokeInput
+        data class Writing(val strokes: MutableState<List<Path>>) : MultipleStrokeInput
 
-        data class Processing(
-            val strokes: List<Path>
-        ) : MultipleStrokeInput
+        data class Processing(val strokes: List<Path>) : MultipleStrokeInput
 
         data class Processed(
             val strokeProcessingResults: List<StrokeProcessingResult>,
             val mistakes: Int,
-            val completedAnimation: MutableState<Boolean>
+            val completedAnimation: MutableState<Boolean>,
         ) : MultipleStrokeInput
-
     }
 
-    data class Animation(
-        val previousState: CharacterWriterContent
-    ) : CharacterWriterContent
-
+    data class Animation(val previousState: CharacterWriterContent) : CharacterWriterContent
 }
 
 private data class MutableSingleStrokeInputWriterContent(
@@ -112,7 +86,7 @@ private data class MutableSingleStrokeInputWriterContent(
     override val currentStrokeMistakes: MutableState<Int>,
     override val totalMistakes: MutableState<Int>,
     override val hintClicksSharedFlow: MutableSharedFlow<Unit>,
-    override val inputProcessingResults: MutableSharedFlow<StrokeProcessingResult>
+    override val inputProcessingResults: MutableSharedFlow<StrokeProcessingResult>,
 ) : CharacterWriterContent.SingleStrokeInput {
 
     override suspend fun notifyHintClick() {
@@ -125,7 +99,6 @@ private data class MutableSingleStrokeInputWriterContent(
         totalMistakes.value += (totalStrokesCount - drawnStrokesCount.value)
         drawnStrokesCount.value = totalStrokesCount
     }
-
 }
 
 sealed interface CharacterWritingProgress {
@@ -136,17 +109,10 @@ sealed interface CharacterWritingProgress {
         val isCorrect: Boolean
         val mistakes: Int
 
-        data class Idle(
-            override val isCorrect: Boolean,
-            override val mistakes: Int
-        ) : Completed
+        data class Idle(override val isCorrect: Boolean, override val mistakes: Int) : Completed
 
-        data class Animating(
-            override val isCorrect: Boolean,
-            override val mistakes: Int
-        ) : Completed
+        data class Animating(override val isCorrect: Boolean, override val mistakes: Int) : Completed
     }
-
 }
 
 class DefaultCharacterWriterState(
@@ -154,7 +120,7 @@ class DefaultCharacterWriterState(
     private val strokeEvaluator: KanjiStrokeEvaluator,
     override val character: String,
     override val strokes: List<Path>,
-    override val configuration: CharacterWriterConfiguration
+    override val configuration: CharacterWriterConfiguration,
 ) : CharacterWriterState {
 
     private val _content = mutableStateOf(createInputState())
@@ -184,31 +150,27 @@ class DefaultCharacterWriterState(
         }
     }
 
-    private fun createInputState(): CharacterWriterContent {
-        return when (configuration) {
-            is CharacterWriterConfiguration.StrokeInput -> {
-                MutableSingleStrokeInputWriterContent(
-                    isStudyMode = configuration.isStudyMode,
-                    totalStrokesCount = strokes.size,
-                    drawnStrokesCount = mutableStateOf(0),
-                    currentStrokeMistakes = mutableStateOf(0),
-                    totalMistakes = mutableStateOf(0),
-                    hintClicksSharedFlow = MutableSharedFlow(),
-                    inputProcessingResults = MutableSharedFlow()
-                )
-            }
+    private fun createInputState(): CharacterWriterContent = when (configuration) {
+        is CharacterWriterConfiguration.StrokeInput -> {
+            MutableSingleStrokeInputWriterContent(
+                isStudyMode = configuration.isStudyMode,
+                totalStrokesCount = strokes.size,
+                drawnStrokesCount = mutableStateOf(0),
+                currentStrokeMistakes = mutableStateOf(0),
+                totalMistakes = mutableStateOf(0),
+                hintClicksSharedFlow = MutableSharedFlow(),
+                inputProcessingResults = MutableSharedFlow(),
+            )
+        }
 
-            CharacterWriterConfiguration.CharacterInput -> {
-                CharacterWriterContent.MultipleStrokeInput.Writing(
-                    strokes = mutableStateOf(emptyList())
-                )
-            }
+        CharacterWriterConfiguration.CharacterInput -> {
+            CharacterWriterContent.MultipleStrokeInput.Writing(
+                strokes = mutableStateOf(emptyList()),
+            )
         }
     }
 
-    private suspend fun handleSingleStrokeInput(
-        inputData: CharacterInputData.SingleStroke,
-    ) {
+    private suspend fun handleSingleStrokeInput(inputData: CharacterInputData.SingleStroke) {
         val mutableState = content.value as MutableSingleStrokeInputWriterContent
 
         val isDrawnCorrectly = withContext(Dispatchers.IO) {
@@ -218,7 +180,7 @@ class DefaultCharacterWriterState(
             mutableState.drawnStrokesCount.value += 1
             StrokeProcessingResult.Correct(
                 userPath = inputData.userPath,
-                kanjiPath = inputData.kanjiPath
+                kanjiPath = inputData.kanjiPath,
             )
         } else {
             val currentStrokeMistakes = mutableState.run {
@@ -235,11 +197,9 @@ class DefaultCharacterWriterState(
         mutableState.inputProcessingResults.emit(result)
     }
 
-    private suspend fun handleMultipleStrokeInput(
-        inputData: CharacterInputData.MultipleStrokes
-    ) {
+    private suspend fun handleMultipleStrokeInput(inputData: CharacterInputData.MultipleStrokes) {
         _content.value = CharacterWriterContent.MultipleStrokeInput.Processing(
-            strokes = inputData.inputStrokes
+            strokes = inputData.inputStrokes,
         )
 
         val processedState = withContext(Dispatchers.IO) {
@@ -250,7 +210,7 @@ class DefaultCharacterWriterState(
 
                 if (input == null || stroke == null) {
                     StrokeProcessingResult.Mistake(
-                        hintStroke = input ?: stroke!!
+                        hintStroke = input ?: stroke!!,
                     )
                 } else {
                     val similar = strokeEvaluator.areStrokesSimilar(stroke, input)
@@ -265,57 +225,54 @@ class DefaultCharacterWriterState(
             CharacterWriterContent.MultipleStrokeInput.Processed(
                 strokeProcessingResults = results.take(inputData.characterStrokes.size),
                 mistakes = results.count { it is StrokeProcessingResult.Mistake },
-                completedAnimation = mutableStateOf(false)
+                completedAnimation = mutableStateOf(false),
             )
         }
 
         _content.value = processedState
     }
 
-    private fun CharacterWriterContent.toWritingProgress(): CharacterWritingProgress {
-        return when (this) {
-            is CharacterWriterContent.SingleStrokeInput -> {
-                when (drawnStrokesCount.value == strokes.size) {
-                    false -> CharacterWritingProgress.Writing
-                    true -> {
-                        val mistakes = totalMistakes.value
-                        CharacterWritingProgress.Completed.Idle(
-                            isCorrect = isResultCorrect(mistakes),
-                            mistakes = mistakes
-                        )
-                    }
+    private fun CharacterWriterContent.toWritingProgress(): CharacterWritingProgress = when (this) {
+        is CharacterWriterContent.SingleStrokeInput -> {
+            when (drawnStrokesCount.value == strokes.size) {
+                false -> CharacterWritingProgress.Writing
+
+                true -> {
+                    val mistakes = totalMistakes.value
+                    CharacterWritingProgress.Completed.Idle(
+                        isCorrect = isResultCorrect(mistakes),
+                        mistakes = mistakes,
+                    )
                 }
             }
+        }
 
-            is CharacterWriterContent.MultipleStrokeInput.Writing,
-            is CharacterWriterContent.MultipleStrokeInput.Processing -> {
-                CharacterWritingProgress.Writing
-            }
+        is CharacterWriterContent.MultipleStrokeInput.Writing,
+        is CharacterWriterContent.MultipleStrokeInput.Processing,
+        -> {
+            CharacterWritingProgress.Writing
+        }
 
-            is CharacterWriterContent.MultipleStrokeInput.Processed -> {
-                CharacterWritingProgress.Completed.Idle(
-                    isCorrect = isResultCorrect(mistakes),
-                    mistakes = mistakes
-                )
-            }
+        is CharacterWriterContent.MultipleStrokeInput.Processed -> {
+            CharacterWritingProgress.Completed.Idle(
+                isCorrect = isResultCorrect(mistakes),
+                mistakes = mistakes,
+            )
+        }
 
-            is CharacterWriterContent.Animation -> {
-                val completedProgress = previousState.toWritingProgress()
-                completedProgress as CharacterWritingProgress.Completed
-                CharacterWritingProgress.Completed.Animating(
-                    isCorrect = completedProgress.isCorrect,
-                    mistakes = completedProgress.mistakes
-                )
-            }
+        is CharacterWriterContent.Animation -> {
+            val completedProgress = previousState.toWritingProgress()
+            completedProgress as CharacterWritingProgress.Completed
+            CharacterWritingProgress.Completed.Animating(
+                isCorrect = completedProgress.isCorrect,
+                mistakes = completedProgress.mistakes,
+            )
         }
     }
 
-    private fun isResultCorrect(characterMistakes: Int): Boolean {
-        return when (strokes.size) {
-            1 -> characterMistakes == 0
-            2, 3 -> characterMistakes < 2
-            else -> characterMistakes <= 2
-        }
+    private fun isResultCorrect(characterMistakes: Int): Boolean = when (strokes.size) {
+        1 -> characterMistakes == 0
+        2, 3 -> characterMistakes < 2
+        else -> characterMistakes <= 2
     }
-
 }

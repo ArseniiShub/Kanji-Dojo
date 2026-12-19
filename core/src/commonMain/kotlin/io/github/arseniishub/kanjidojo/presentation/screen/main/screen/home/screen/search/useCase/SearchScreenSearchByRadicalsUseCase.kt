@@ -5,9 +5,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.data.RadicalSearchListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.data.SearchByRadicalsResult
 
-class SearchScreenSearchByRadicalsUseCase(
-    private val appDataRepository: AppDataRepository,
-) : SearchScreenContract.SearchByRadicalsUseCase {
+class SearchScreenSearchByRadicalsUseCase(private val appDataRepository: AppDataRepository) :
+    SearchScreenContract.SearchByRadicalsUseCase {
 
     override suspend fun search(radicals: Set<String>): SearchByRadicalsResult {
         if (radicals.isEmpty()) return SearchByRadicalsResult(emptyList(), emptyList())
@@ -30,5 +29,4 @@ class SearchScreenSearchByRadicalsUseCase(
 
         return SearchByRadicalsResult(foundCharacters, dataList)
     }
-
 }

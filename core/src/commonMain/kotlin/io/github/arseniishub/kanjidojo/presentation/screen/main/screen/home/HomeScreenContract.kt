@@ -10,5 +10,4 @@ interface HomeScreenContract {
         val syncIconState: StateFlow<SyncIconState>
         fun trySync(): Boolean
     }
-
 }

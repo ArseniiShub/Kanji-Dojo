@@ -16,104 +16,104 @@ val AppTypography = Typography(
         fontWeight = FontWeight.W400,
         fontSize = 57.sp,
         letterSpacing = -0.25.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     displayMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 45.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     displaySmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 36.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     headlineLarge = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     headlineMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 28.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     headlineSmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 24.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     titleLarge = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 22.sp,
         letterSpacing = 0.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     titleMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         letterSpacing = 0.1.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     titleSmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.1.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     labelLarge = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.1.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     bodyLarge = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 16.sp,
         letterSpacing = 0.5.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     bodyMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 14.sp,
         letterSpacing = 0.25.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     bodySmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 12.sp,
         letterSpacing = 0.4.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     labelMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         letterSpacing = 0.5.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
     labelSmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.Light,
         fontSize = 11.sp,
         letterSpacing = 0.5.sp,
-        localeList = defaultLocaleList
+        localeList = defaultLocaleList,
     ),
 )

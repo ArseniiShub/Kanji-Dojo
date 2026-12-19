@@ -18,10 +18,6 @@ interface ReminderNotificationContract {
     interface HandleScheduledActionUseCase {
         suspend fun handle()
     }
-
 }
 
-data class ReminderNotificationConfiguration(
-    val enabled: Boolean,
-    val time: LocalTime
-)
+data class ReminderNotificationConfiguration(val enabled: Boolean, val time: LocalTime)

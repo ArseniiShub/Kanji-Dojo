@@ -23,23 +23,19 @@ import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 
 @Composable
-fun FancyLoading(
-    modifier: Modifier = Modifier
-) {
-
+fun FancyLoading(modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
+        modifier = modifier,
     ) {
-
         val loadingTransition = rememberInfiniteTransition(label = "Transition")
         val periodsToRemove by loadingTransition.animateValue(
             initialValue = 3,
             targetValue = 0,
             typeConverter = Int.VectorConverter,
             animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing)),
-            label = "Periods Animation"
+            label = "Periods Animation",
         )
 
         Text(
@@ -49,17 +45,15 @@ fun FancyLoading(
                 addStyle(
                     style = SpanStyle(Color.Transparent),
                     start = text.length - periodsToRemove,
-                    end = text.length
+                    end = text.length,
                 )
             },
-            maxLines = 1
+            maxLines = 1,
         )
 
         LinearProgressIndicator(
             modifier = Modifier.width(200.dp),
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
-
     }
-
 }

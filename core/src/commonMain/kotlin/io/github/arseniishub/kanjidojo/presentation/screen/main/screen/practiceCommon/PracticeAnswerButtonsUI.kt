@@ -56,31 +56,23 @@ data class PracticeAnswers(
     val again: PracticeAnswer,
     val hard: PracticeAnswer,
     val good: PracticeAnswer,
-    val easy: PracticeAnswer
+    val easy: PracticeAnswer,
 )
 
-data class PracticeAnswer(
-    val srsAnswer: SrsAnswer,
-    val mistakes: Int = 0
-)
+data class PracticeAnswer(val srsAnswer: SrsAnswer, val mistakes: Int = 0)
 
 @Composable
-fun PracticeAnswerButtonsContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-
+fun PracticeAnswerButtonsContainer(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
             .padding(bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         HorizontalDivider()
         content()
     }
-
 }
 
 @Composable
@@ -88,9 +80,8 @@ fun PracticeAnswerButtonsRow(
     answers: PracticeAnswers,
     enableKeyboardControls: Boolean = true,
     onClick: (PracticeAnswer) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-
     val keyboardControlsModifier = if (enableKeyboardControls) {
         val focusRequester = remember { FocusRequester() }
         LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -108,14 +99,17 @@ fun PracticeAnswerButtonsRow(
                     else -> null
                 }
 
-                srsCard?.let { onClick(it); true } ?: false
+                srsCard?.let {
+                    onClick(it)
+                    true
+                } ?: false
             }
     } else {
         Modifier
     }
 
     PracticeAnswerButtonsContainer(
-        modifier = modifier.then(keyboardControlsModifier)
+        modifier = modifier.then(keyboardControlsModifier),
     ) {
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState())
@@ -123,41 +117,37 @@ fun PracticeAnswerButtonsRow(
                 .padding(horizontal = 20.dp)
                 .width(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.Top,
         ) {
             SrsAnswerButton(
                 label = resolveString { commonPractice.againButton },
                 interval = answers.again.srsAnswer.card.interval,
                 onClick = { onClick(answers.again) },
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.hardButton },
                 interval = answers.hard.srsAnswer.card.interval,
                 onClick = { onClick(answers.hard) },
-                color = MaterialTheme.extraColorScheme.due
+                color = MaterialTheme.extraColorScheme.due,
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.goodButton },
                 interval = answers.good.srsAnswer.card.interval,
                 onClick = { onClick(answers.good) },
-                color = MaterialTheme.extraColorScheme.success
+                color = MaterialTheme.extraColorScheme.success,
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.easyButton },
                 interval = answers.easy.srsAnswer.card.interval,
                 onClick = { onClick(answers.easy) },
-                color = MaterialTheme.extraColorScheme.new
+                color = MaterialTheme.extraColorScheme.new,
             )
         }
     }
-
 }
 
-data class ExpandableVocabPracticeAnswersRowState(
-    val answers: PracticeAnswers,
-    val showButton: Boolean
-)
+data class ExpandableVocabPracticeAnswersRowState(val answers: PracticeAnswers, val showButton: Boolean)
 
 @Composable
 fun ExpandablePracticeAnswerButtonsRow(
@@ -165,12 +155,11 @@ fun ExpandablePracticeAnswerButtonsRow(
     onClick: (PracticeAnswer) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-
     AnimatedContent(
         targetState = state.value,
         contentKey = {},
         transitionSpec = { fadeIn(snap()) togetherWith fadeOut(snap()) },
-        modifier = modifier
+        modifier = modifier,
     ) { data ->
 
         val offset = animateFloatAsState(if (data.showButton) 0f else 1f)
@@ -181,9 +170,7 @@ fun ExpandablePracticeAnswerButtonsRow(
             enableKeyboardControls = data.showButton,
             modifier = Modifier.graphicsLayer { translationY = size.height * offset.value },
         )
-
     }
-
 }
 
 @Composable
@@ -191,13 +178,11 @@ fun FlashcardPracticeAnswerButtonsRow(
     answers: PracticeAnswers,
     showAnswer: State<Boolean>,
     onRevealAnswerClick: () -> Unit,
-    onAnswerClick: (PracticeAnswer) -> Unit
+    onAnswerClick: (PracticeAnswer) -> Unit,
 ) {
-
     Box(
-        modifier = Modifier.height(IntrinsicSize.Max)
+        modifier = Modifier.height(IntrinsicSize.Max),
     ) {
-
         val hiddenButton = @Composable { isVisible: Boolean ->
             val focusRequester = remember { FocusRequester() }
             LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -213,10 +198,11 @@ fun FlashcardPracticeAnswerButtonsRow(
                         if (it.type == KeyEventType.KeyUp && it.key == Key.Spacebar) {
                             onRevealAnswerClick()
                             true
-                        } else false
-                    }
+                        } else {
+                            false
+                        }
+                    },
             )
-
         }
 
         val revealedButton = @Composable { isVisible: Boolean ->
@@ -224,7 +210,7 @@ fun FlashcardPracticeAnswerButtonsRow(
                 answers = answers,
                 enableKeyboardControls = isVisible,
                 onClick = { if (isVisible) onAnswerClick(it) },
-                modifier = Modifier.graphicsLayer { if (!isVisible) alpha = 0f }
+                modifier = Modifier.graphicsLayer { if (!isVisible) alpha = 0f },
             )
         }
 
@@ -240,19 +226,13 @@ fun FlashcardPracticeAnswerButtonsRow(
                 revealedButton(true)
             }
         }
-
     }
 }
 
 expect val SrsAnswerButtonTextBlurRadius: Float
 
 @Composable
-fun RowScope.SrsAnswerButton(
-    label: String,
-    interval: Duration,
-    color: Color,
-    onClick: () -> Unit
-) {
+fun RowScope.SrsAnswerButton(label: String, interval: Duration, color: Color, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(0.dp),
@@ -260,7 +240,7 @@ fun RowScope.SrsAnswerButton(
             .weight(1f)
             .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             text = resolveString { commonPractice.formattedSrsInterval(interval) },
@@ -271,23 +251,16 @@ fun RowScope.SrsAnswerButton(
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium.copy(
-                shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
+                shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius),
             ),
-            color = color
+            color = color,
         )
     }
-
 }
 
 @Composable
-private fun SrsWholeRowButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-
+private fun SrsWholeRowButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     PracticeAnswerButtonsContainer(modifier = modifier) {
-
         Text(
             text = text,
             style = MaterialTheme.typography.titleMedium,
@@ -299,9 +272,7 @@ private fun SrsWholeRowButton(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp)
-                .wrapContentSize()
+                .wrapContentSize(),
         )
-
     }
-
 }

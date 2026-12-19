@@ -23,9 +23,7 @@ class DefaultKanjiStrokeEvaluator : KanjiStrokeEvaluator {
         private const val MIN_SCALE_DIMENSION = 1f
     }
 
-    override fun areStrokesSimilar(
-        first: Path, second: Path
-    ): Boolean {
+    override fun areStrokesSimilar(first: Path, second: Path): Boolean {
         val error = getError(first, second)
         return error <= SIMILARITY_ERROR_THRESHOLD
     }
@@ -63,7 +61,7 @@ class DefaultKanjiStrokeEvaluator : KanjiStrokeEvaluator {
 
         val firstScaledToSecond = centeredFirstPoints.scaled(
             scaleX = secondScale.width / firstScale.width,
-            scaleY = secondScale.height / firstScale.height
+            scaleY = secondScale.height / firstScale.height,
         )
 
         val pointsDistanceSum = firstScaledToSecond.zip(centeredSecondPoints)
@@ -72,7 +70,9 @@ class DefaultKanjiStrokeEvaluator : KanjiStrokeEvaluator {
 
         val cumulativeError =
             lengthDifferenceError + centerDifferenceError + relativeScaleError + pointsDistanceError
-        Logger.d("error[$cumulativeError] lengthErr[$lengthDifferenceError] centerDiffErr[$centerDifferenceError] scaleErr[$relativeScaleError] distanceErr[$pointsDistanceError]")
+        Logger.d(
+            "error[$cumulativeError] lengthErr[$lengthDifferenceError] centerDiffErr[$centerDifferenceError] scaleErr[$relativeScaleError] distanceErr[$pointsDistanceError]",
+        )
         return cumulativeError
     }
 
@@ -89,11 +89,8 @@ class DefaultKanjiStrokeEvaluator : KanjiStrokeEvaluator {
 
     private fun Size.withMinSide(minSideValue: Float) = Size(
         max(minSideValue, width),
-        max(minSideValue, height)
+        max(minSideValue, height),
     )
 
-    private fun bigSideToShortSideRatio(side1: Float, side2: Float): Float {
-        return max(side1, side2) / min(side1, side2)
-    }
-
+    private fun bigSideToShortSideRatio(side1: Float, side2: Float): Float = max(side1, side2) / min(side1, side2)
 }

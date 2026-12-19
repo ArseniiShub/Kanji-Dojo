@@ -22,11 +22,7 @@ interface HomeNavigationState {
 expect fun rememberHomeNavigationState(defaultTab: HomeScreenTab): HomeNavigationState
 
 @Composable
-expect fun HomeNavigationContent(
-    homeNavigationState: HomeNavigationState,
-    mainNavigationState: MainNavigationState
-)
-
+expect fun HomeNavigationContent(homeNavigationState: HomeNavigationState, mainNavigationState: MainNavigationState)
 
 @Composable
 fun rememberMultiplatformHomeNavigationState(defaultTab: HomeScreenTab): HomeNavigationState {
@@ -34,9 +30,7 @@ fun rememberMultiplatformHomeNavigationState(defaultTab: HomeScreenTab): HomeNav
     return rememberSaveable { MultiplatformHomeNavigationState(tabState) }
 }
 
-class MultiplatformHomeNavigationState(
-    override val selectedTab: MutableState<HomeScreenTab>
-) : HomeNavigationState {
+class MultiplatformHomeNavigationState(override val selectedTab: MutableState<HomeScreenTab>) : HomeNavigationState {
     override fun navigate(tab: HomeScreenTab) {
         selectedTab.value = tab
     }
@@ -45,7 +39,7 @@ class MultiplatformHomeNavigationState(
 @Composable
 fun MultiplatformHomeNavigationContent(
     homeNavigationState: HomeNavigationState,
-    mainNavigationState: MainNavigationState
+    mainNavigationState: MainNavigationState,
 ) {
     homeNavigationState as MultiplatformHomeNavigationState
 
@@ -53,11 +47,10 @@ fun MultiplatformHomeNavigationContent(
 
     Crossfade(
         targetState = homeNavigationState.selectedTab.value,
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) { tab ->
         stateHolder.SaveableStateProvider(tab.name) {
             tab.content(mainNavigationState)
         }
     }
-
 }

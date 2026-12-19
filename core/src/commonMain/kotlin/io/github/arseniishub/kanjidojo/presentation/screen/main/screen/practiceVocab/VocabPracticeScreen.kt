@@ -16,9 +16,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard
 fun VocabPracticeScreen(
     configuration: VocabPracticeScreenConfiguration,
     mainNavigationState: MainNavigationState,
-    viewModel: VocabPracticeScreenContract.ViewModel = getMultiplatformViewModel()
+    viewModel: VocabPracticeScreenContract.ViewModel = getMultiplatformViewModel(),
 ) {
-
     LaunchedEffect(Unit) {
         viewModel.initialize(configuration)
 
@@ -42,20 +41,19 @@ fun VocabPracticeScreen(
                 MainDestination.VocabCard(
                     screenMode = VocabCardScreenMode.EditCard(
                         deckId = it.deckId,
-                        cardId = it.savedCard.cardId
+                        cardId = it.savedCard.cardId,
                     ),
                     cardData = SuggestedVocabCardData(
                         cardId = it.savedCard.cardId,
                         cardData = it.savedCard.data,
-                        useDictionaryMeaningByDefault = true
-                    )
-                )
+                        useDictionaryMeaningByDefault = true,
+                    ),
+                ),
             )
         },
         onInfoClick = { mainNavigationState.navigate(MainDestination.Info(it.vocabReference)) },
-        onSummaryItemClick = {mainNavigationState.navigate(MainDestination.Info(it.vocabReference))},
+        onSummaryItemClick = { mainNavigationState.navigate(MainDestination.Info(it.vocabReference)) },
         navigateBack = { mainNavigationState.navigateBack() },
-        finishPractice = { viewModel.finishPractice() }
+        finishPractice = { viewModel.finishPractice() },
     )
-
 }

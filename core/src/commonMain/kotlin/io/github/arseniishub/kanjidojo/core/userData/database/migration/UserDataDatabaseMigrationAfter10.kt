@@ -5,8 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import kotlinx.coroutines.flow.first
-import org.jetbrains.compose.resources.getString
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.appData.data.DetailedJapaneseWord
@@ -19,33 +17,28 @@ import io.github.arseniishub.kanjidojo.core.userData.database.updateState
 import io.github.arseniishub.kanjidojo.migration_dialog_loading_data
 import io.github.arseniishub.kanjidojo.migration_dialog_migrating_vocab_cards
 import io.github.arseniishub.kanjidojo.migration_dialog_saving_changes
+import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.getString
 import kotlin.time.measureTime
 
 class UserDataDatabaseMigrationAfter10(
     private val preferences: DataStore<Preferences>,
     private val appDataRepository: AppDataRepository,
-    private val migrationObservable: UserDataDatabaseContract.MigrationObservable
+    private val migrationObservable: UserDataDatabaseContract.MigrationObservable,
 ) : UserDataDatabaseContract.Migration {
 
     override val version: Long = 10
 
-    private data class LegacyVocabDeckEntry(
-        val wordId: Long,
-        val deckId: Long
-    )
+    private data class LegacyVocabDeckEntry(val wordId: Long, val deckId: Long)
 
     private data class NewDeckEntryData(
         val wordId: Long,
         val deckId: Long,
         val kanjiReading: String?,
-        val kanaReading: String
+        val kanaReading: String,
     )
 
-    private data class MigratedEntryData(
-        val wordId: Long,
-        val deckId: Long,
-        val cardId: Long
-    )
+    private data class MigratedEntryData(val wordId: Long, val deckId: Long, val cardId: Long)
 
     private enum class PreferencesVocabReadingPriority { Default, Kanji, Kana }
 
@@ -63,7 +56,7 @@ class UserDataDatabaseMigrationAfter10(
             identifier = null,
             sql = "PRAGMA busy_timeout = 300000;",
             mapper = { QueryResult.Unit },
-            parameters = 0
+            parameters = 0,
         )
 
         val legacyEntries = driver.executeQuery(
@@ -75,13 +68,13 @@ class UserDataDatabaseMigrationAfter10(
                     list.add(
                         LegacyVocabDeckEntry(
                             wordId = it.getLong(0)!!,
-                            deckId = it.getLong(1)!!
-                        )
+                            deckId = it.getLong(1)!!,
+                        ),
                     )
                 }
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         val legacyWordIdList = legacyEntries.map { it.wordId }.distinct().toSet()
@@ -94,14 +87,14 @@ class UserDataDatabaseMigrationAfter10(
                 while (it.next().value) list.add(it.getLong(0)!!)
                 QueryResult.Value(list)
             },
-            parameters = 0
+            parameters = 0,
         ).value
 
         val wordsToReading = legacyWordIdList
             .mapIndexedNotNull { index, wordId ->
                 migrationObservable.updateState(
                     message = getString(Res.string.migration_dialog_migrating_vocab_cards),
-                    progress = Progress(index, legacyWordIdList.size)
+                    progress = Progress(index, legacyWordIdList.size),
                 )
 
                 Logger.d("Migrating vocab card #$index, word[$wordId]")
@@ -133,7 +126,6 @@ class UserDataDatabaseMigrationAfter10(
             }
             .toMap()
 
-
         val vocabCardsToDeckId = legacyEntries.mapNotNull { (wordId, deckId) ->
             val targetReading = wordsToReading[wordId] ?: return@mapNotNull null
 
@@ -141,7 +133,7 @@ class UserDataDatabaseMigrationAfter10(
                 kanjiReading = targetReading.kanji,
                 kanaReading = targetReading.kana,
                 wordId = wordId,
-                deckId = deckId
+                deckId = deckId,
             )
         }
 
@@ -154,7 +146,7 @@ class UserDataDatabaseMigrationAfter10(
                 INSERT OR IGNORE INTO vocab_deck_entry(deck_id, kanji_reading, kana_reading, word_id)
                 VALUES (?, ?, ?, ?);
                 """.trimIndent(),
-                parameters = 4
+                parameters = 4,
             ) {
                 bindLong(0, data.deckId)
                 bindString(1, data.kanjiReading)
@@ -169,7 +161,7 @@ class UserDataDatabaseMigrationAfter10(
                     it.next()
                     QueryResult.Value(it.getLong(0))
                 },
-                parameters = 0
+                parameters = 0,
             ).value!!
             MigratedEntryData(data.wordId, data.deckId, cardId)
         }
@@ -183,7 +175,7 @@ class UserDataDatabaseMigrationAfter10(
                 driver.execute(
                     identifier = null,
                     sql = "UPDATE OR REPLACE fsrs_card SET key = ? WHERE key = ?;",
-                    parameters = 2
+                    parameters = 2,
                 ) {
                     bindString(0, fsrsPriorityEntryData.cardId.toString())
                     bindString(1, fsrsPriorityEntryData.wordId.toString())
@@ -192,7 +184,7 @@ class UserDataDatabaseMigrationAfter10(
                 driver.execute(
                     identifier = null,
                     sql = "UPDATE OR REPLACE review_history SET key = ? WHERE key = ?;",
-                    parameters = 2
+                    parameters = 2,
                 ) {
                     bindString(0, fsrsPriorityEntryData.cardId.toString())
                     bindString(1, fsrsPriorityEntryData.wordId.toString())
@@ -202,10 +194,9 @@ class UserDataDatabaseMigrationAfter10(
         driver.execute(
             identifier = null,
             sql = "DROP TABLE vocab_deck_entry_old;",
-            parameters = 0
+            parameters = 0,
         )
 
         migrationObservable.updateState(DatabaseMigrationState.Idle)
     }
-
 }

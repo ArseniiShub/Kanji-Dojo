@@ -10,17 +10,17 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.getS
 
 class ReminderNotificationManager(
     private val context: Context,
-    private val notificationManager: NotificationManagerCompat
+    private val notificationManager: NotificationManagerCompat,
 ) : ReminderNotificationContract.Manager {
 
     companion object {
-        private const val ReminderNotificationChannelId = "reminder_notification_channel"
-        private const val ReminderNotificationId = 1
+        private const val REMINDER_NOTIFICATION_CHANNEL_ID = "reminder_notification_channel"
+        private const val REMINDER_NOTIFICATION_ID = 1
     }
 
     override fun showNotification() {
         showNotificationInternal(
-            message = getStrings().reminderNotification.noDetailsMessage
+            message = getStrings().reminderNotification.noDetailsMessage,
         )
     }
 
@@ -31,12 +31,12 @@ class ReminderNotificationManager(
                 new == 0 -> strings.dueOnlyMessage(due)
                 due == 0 -> strings.newOnlyMessage(new)
                 else -> strings.message(new, due)
-            }
+            },
         )
     }
 
     override fun dismissNotification() {
-        notificationManager.cancel(ReminderNotificationId)
+        notificationManager.cancel(REMINDER_NOTIFICATION_ID)
     }
 
     @SuppressLint("MissingPermission")
@@ -44,13 +44,13 @@ class ReminderNotificationManager(
         val strings = getStrings().reminderNotification
 
         val channel = NotificationChannelCompat
-            .Builder(ReminderNotificationChannelId, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+            .Builder(REMINDER_NOTIFICATION_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
             .setName(strings.channelName)
             .build()
 
         notificationManager.createNotificationChannel(channel)
 
-        val notification = NotificationCompat.Builder(context, ReminderNotificationChannelId)
+        val notification = NotificationCompat.Builder(context, REMINDER_NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle(strings.title)
             .setContentText(message)
@@ -59,13 +59,12 @@ class ReminderNotificationManager(
                     context,
                     0,
                     context.packageManager.getLaunchIntentForPackage(context.packageName),
-                    PendingIntent.FLAG_IMMUTABLE
-                )
+                    PendingIntent.FLAG_IMMUTABLE,
+                ),
             )
             .setAutoCancel(true)
             .build()
 
-        notificationManager.notify(ReminderNotificationId, notification)
+        notificationManager.notify(REMINDER_NOTIFICATION_ID, notification)
     }
-
 }

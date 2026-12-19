@@ -1,9 +1,9 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit
 
 import androidx.compose.runtime.MutableState
-import kotlinx.coroutines.flow.StateFlow
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeType
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenVocabPracticeType
+import kotlinx.coroutines.flow.StateFlow
 
 interface DailyLimitScreenContract {
 
@@ -29,7 +29,5 @@ interface DailyLimitScreenContract {
         object Saving : ScreenState
 
         object Done : ScreenState
-
     }
-
 }

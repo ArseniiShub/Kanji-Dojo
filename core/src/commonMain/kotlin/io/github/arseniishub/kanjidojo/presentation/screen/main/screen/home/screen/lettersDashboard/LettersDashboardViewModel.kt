@@ -2,16 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
@@ -24,8 +14,17 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.DecksSortRequestData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.LetterDeckDashboardPracticeTypeItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.lettersDashboard.LettersDashboardScreenContract.ScreenState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
-
 
 @OptIn(FlowPreview::class)
 class LettersDashboardViewModel(
@@ -33,8 +32,9 @@ class LettersDashboardViewModel(
     loadDataUseCase: LettersDashboardScreenContract.LoadDataUseCase,
     private val updateSortUseCase: LettersDashboardScreenContract.UpdateSortUseCase,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val mergeDecksUseCase: LettersDashboardScreenContract.MergeDecksUseCase
-) : LettersDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
+    private val mergeDecksUseCase: LettersDashboardScreenContract.MergeDecksUseCase,
+) : LettersDashboardScreenContract.ViewModel,
+    LifecycleAwareViewModel {
 
     override val lifecycleState: MutableStateFlow<LifecycleState> =
         MutableStateFlow(LifecycleState.Hidden)
@@ -55,7 +55,7 @@ class LettersDashboardViewModel(
                             items = screenData.items,
                             sortByReviewTime = sortByTimeEnabled,
                             showDailyNewIndicator = screenData.dailyLimitEnabled,
-                            mode = mutableStateOf(DeckDashboardListMode.Browsing)
+                            mode = mutableStateOf(DeckDashboardListMode.Browsing),
                         )
 
                         val practiceTypeItems = ScreenLetterPracticeType.values()
@@ -67,16 +67,16 @@ class LettersDashboardViewModel(
                                 }
                                 LetterDeckDashboardPracticeTypeItem(
                                     practiceType = practiceType,
-                                    hasPendingReviews = hasPendingReviews
+                                    hasPendingReviews = hasPendingReviews,
                                 )
                             }
 
                         val practiceType = ScreenLetterPracticeType.from(
-                            appPreferences.letterDashboardPracticeType.get()
+                            appPreferences.letterDashboardPracticeType.get(),
                         )
 
                         val selectedItemState = mutableStateOf(
-                            practiceTypeItems.first { it.practiceType == practiceType }
+                            practiceTypeItems.first { it.practiceType == practiceType },
                         )
 
                         snapshotFlow { selectedItemState.value }
@@ -114,5 +114,4 @@ class LettersDashboardViewModel(
         state.value = ScreenState.Loading
         viewModelScope.launch { sortRequestsChannel.send(data) }
     }
-
 }

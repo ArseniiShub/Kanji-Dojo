@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -18,7 +19,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
@@ -44,15 +44,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreenContract
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
+import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.ui.RadicalSearch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreenContract
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
-import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.ui.RadicalSearch
 
 /**
  * Search field shared by all screens. The style follows the input field on the
@@ -73,7 +73,6 @@ fun AppSearchField(
     keyboardActions: KeyboardActionHandler? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-
     val interactionSource = remember { MutableInteractionSource() }
     val isInputFocused = remember { mutableStateOf(false) }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -83,8 +82,8 @@ fun AppSearchField(
             RadicalSearchState(
                 radicalsListItems = emptyList(),
                 characterListItems = emptyList(),
-                isLoading = true
-            )
+                isLoading = true,
+            ),
         )
     }
     val selectedRadicals = rememberSaveable { mutableStateOf(emptySet<String>()) }
@@ -112,7 +111,7 @@ fun AppSearchField(
         radicalsState.value = RadicalSearchState(
             radicalsListItems = updatedRadicals,
             characterListItems = searchResult.listData,
-            isLoading = false
+            isLoading = false,
         )
     }
 
@@ -122,14 +121,14 @@ fun AppSearchField(
     if (sheetVisible) {
         Dialog(
             onDismissRequest = { sheetVisible = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                        .clickable { sheetVisible = false }
+                        .clickable { sheetVisible = false },
                 )
                 Surface(
                     modifier = Modifier
@@ -137,15 +136,15 @@ fun AppSearchField(
                         .fillMaxWidth(),
                     shape = RoundedCornerShape(
                         topStart = 16.dp,
-                        topEnd = 16.dp
-                    )
+                        topEnd = 16.dp,
+                    ),
                 ) {
                     RadicalSearch(
                         state = radicalsState,
                         selectedRadicals = selectedRadicals,
                         onCharacterClick = { character ->
                             state.setTextAndPlaceCursorAtEnd(state.text.toString() + character)
-                        }
+                        },
                     )
                 }
             }
@@ -158,9 +157,8 @@ fun AppSearchField(
             .padding(vertical = 16.dp)
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         IconButton(
             onClick = {
                 coroutineScope.launch {
@@ -176,19 +174,18 @@ fun AppSearchField(
                         radicalsState.value = RadicalSearchState(
                             radicalsListItems = radicals,
                             characterListItems = emptyList(),
-                            isLoading = false
+                            isLoading = false,
                         )
                         radicalsLoaded = true
                     }
                     sheetVisible = true
                 }
-            }
+            },
         ) {
             Text(text = "部")
         }
 
         Box(modifier = Modifier.weight(1f)) {
-
             BasicTextField(
                 state = state,
                 modifier = Modifier
@@ -199,33 +196,30 @@ fun AppSearchField(
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color),
                 keyboardOptions = keyboardOptions,
-                onKeyboardAction = keyboardActions
+                onKeyboardAction = keyboardActions,
             )
 
             androidx.compose.animation.AnimatedVisibility(
                 visible = !isInputFocused.value && state.text.isEmpty(),
                 enter = fadeIn(),
-                exit = fadeOut()
+                exit = fadeOut(),
             ) {
                 Text(
                     text = hint,
                     style = MaterialTheme.typography.titleMedium,
-                    color = color.copy(alpha = 0.7f)
+                    color = color.copy(alpha = 0.7f),
                 )
             }
-
         }
 
         trailingContent?.invoke()
 
         IconButton(
-            onClick = onClear
+            onClick = onClear,
         ) {
             Icon(Icons.Default.Close, null)
         }
-
     }
-
 }
 
 /**
@@ -242,7 +236,6 @@ fun AppSearchField(
     keyboardActions: KeyboardActionHandler? = null,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-
     val state = rememberTextFieldState(initialText = query)
     val currentQuery by rememberUpdatedState(query)
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
@@ -265,5 +258,4 @@ fun AppSearchField(
         keyboardActions = keyboardActions,
         trailingContent = trailingContent,
     )
-
 }

@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.core.sync.useCase
 
-import io.ktor.utils.io.ByteReadChannel
 import io.github.arseniishub.kanjidojo.core.ApiRequestIssue
 import io.github.arseniishub.kanjidojo.core.HttpResponseException
 import io.github.arseniishub.kanjidojo.core.backup.BackupManager
@@ -11,6 +10,7 @@ import io.github.arseniishub.kanjidojo.core.sync.drive.DriveSyncApi
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesSyncDataInfo
 import io.ktor.http.HttpStatusCode
+import io.ktor.utils.io.ByteReadChannel
 
 interface ApplyRemoteSyncDataUseCase {
     suspend operator fun invoke(): ApplySyncResult
@@ -26,7 +26,7 @@ class DefaultApplyRemoteSyncDataUseCase(
     private val driveSyncApi: DriveSyncApi,
     private val syncBackupFileProvider: SyncBackupFileProvider,
     private val platformFileHandler: PlatformFileHandler,
-    private val backupManager: BackupManager
+    private val backupManager: BackupManager,
 ) : ApplyRemoteSyncDataUseCase {
 
     override suspend fun invoke(): ApplySyncResult {
@@ -42,13 +42,15 @@ class DefaultApplyRemoteSyncDataUseCase(
 
             backupManager.restoreFrom(syncBackupFile)
 
-            appPreferences.lastSyncedDataInfo.set(downloaded.info?.let {
-                PreferencesSyncDataInfo(
-                    dataId = it.dataId,
-                    dataVersion = it.dataVersion,
-                    dataTimestamp = it.dataTimestamp
-                )
-            })
+            appPreferences.lastSyncedDataInfo.set(
+                downloaded.info?.let {
+                    PreferencesSyncDataInfo(
+                        dataId = it.dataId,
+                        dataVersion = it.dataVersion,
+                        dataTimestamp = it.dataTimestamp,
+                    )
+                },
+            )
 
             ApplySyncResult.Success
         }.getOrElse {
@@ -59,5 +61,4 @@ class DefaultApplyRemoteSyncDataUseCase(
 
         return result
     }
-
 }

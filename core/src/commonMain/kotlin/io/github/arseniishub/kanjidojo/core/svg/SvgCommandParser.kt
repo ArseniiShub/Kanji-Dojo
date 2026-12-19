@@ -17,26 +17,27 @@ object SvgCommandParser {
 
         return when (commandCode) {
             'M', 'm' -> {
-                numbers.chunked(SvgCommand.MoveTo.pointsRequired * 2).map {
+                numbers.chunked(SvgCommand.MoveTo.POINTS_REQUIRED * 2).map {
                     SvgCommand.MoveTo(
                         isAbsoluteCoordinates = commandCode.isUpperCase(),
-                        point = Point(it[0], it[1])
+                        point = Point(it[0], it[1]),
                     )
                 }
-
             }
+
             'C', 'c' -> {
-                numbers.chunked(SvgCommand.CubicBezierCurve.pointsRequired * 2).map {
+                numbers.chunked(SvgCommand.CubicBezierCurve.POINTS_REQUIRED * 2).map {
                     SvgCommand.CubicBezierCurve(
                         isAbsoluteCoordinates = commandCode.isUpperCase(),
                         point1 = Point(it[0], it[1]),
                         point2 = Point(it[2], it[3]),
-                        point3 = Point(it[4], it[5])
+                        point3 = Point(it[4], it[5]),
                     )
                 }
             }
+
             'S', 's' -> {
-                numbers.chunked(SvgCommand.CubicBezierCurve.pointsRequired * 2).map {
+                numbers.chunked(SvgCommand.CubicBezierCurve.POINTS_REQUIRED * 2).map {
                     SvgCommand.QuadraticBezierCurve(
                         isAbsoluteCoordinates = commandCode.isUpperCase(),
                         point1 = Point(it[0], it[1]),
@@ -44,9 +45,8 @@ object SvgCommandParser {
                     )
                 }
             }
+
             else -> throw UnsupportedOperationException("Unknown command[$commandCode]")
         }
     }
-
-
 }

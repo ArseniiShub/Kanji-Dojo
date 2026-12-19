@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.DefaultMergeVocabDecksUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.DefaultSearchDeckWordsUseCase
@@ -10,6 +9,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.SearchDeckWordsUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.SubscribeOnDashboardVocabDecksUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.UpdateVocabDecksOrderUseCase
+import org.koin.dsl.module
 
 val vocabDashboardScreenModule = module {
 
@@ -21,27 +21,27 @@ val vocabDashboardScreenModule = module {
             updateDecksOrderUseCase = get(),
             searchDeckWordsUseCase = get(),
             vocabPracticeRepository = get(),
-            preferencesRepository = get()
+            preferencesRepository = get(),
         )
     }
 
     factory<SubscribeOnDashboardVocabDecksUseCase> {
         DefaultSubscribeOnDashboardVocabDecksUseCase(
             vocabSrsManager = get(),
-            timeUtils = get()
+            timeUtils = get(),
         )
     }
 
     factory<MergeVocabDecksUseCase> {
         DefaultMergeVocabDecksUseCase(
-            repository = get()
+            repository = get(),
         )
     }
 
     factory<UpdateVocabDecksOrderUseCase> {
         DefaultUpdateVocabDecksOrderUseCase(
             appPreferences = get(),
-            practiceRepository = get()
+            practiceRepository = get(),
         )
     }
 
@@ -49,8 +49,7 @@ val vocabDashboardScreenModule = module {
         DefaultSearchDeckWordsUseCase(
             vocabSrsManager = get(),
             vocabPracticeRepository = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
-
 }

@@ -10,24 +10,19 @@ import org.koin.core.module.Module
 interface NetworkClients {
 
     val unauthenticatedClient: HttpClient
-
 }
 
 fun Module.addNetworkClientsDefinitions() {
-
     factory<HttpClientEngineFactory<*>> { CIO }
 
     single<NetworkClients> {
         DefaultNetworkClients(
-            engineFactory = get()
+            engineFactory = get(),
         )
     }
-
 }
 
-class DefaultNetworkClients(
-    engineFactory: HttpClientEngineFactory<*>
-) : NetworkClients {
+class DefaultNetworkClients(engineFactory: HttpClientEngineFactory<*>) : NetworkClients {
 
     override val unauthenticatedClient: HttpClient = HttpClient(engineFactory) {
         applyCommonTimeouts()
@@ -40,5 +35,4 @@ class DefaultNetworkClients(
             socketTimeoutMillis = 30_000
         }
     }
-
 }

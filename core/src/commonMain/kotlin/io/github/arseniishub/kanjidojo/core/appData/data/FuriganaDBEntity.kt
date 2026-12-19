@@ -8,7 +8,7 @@ import kotlinx.serialization.json.Json
 @kotlinx.serialization.Serializable
 data class FuriganaDBEntity(
     @SerialName("t") val text: String,
-    @SerialName("a") val annotation: String? = null
+    @SerialName("a") val annotation: String? = null,
 )
 
 object FuriganaDBEntityCreator {

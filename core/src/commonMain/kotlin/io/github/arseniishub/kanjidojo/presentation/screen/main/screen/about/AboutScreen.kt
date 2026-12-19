@@ -5,12 +5,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainDestination
 import io.github.arseniishub.kanjidojo.presentation.screen.main.MainNavigationState
 
-
 @Composable
-fun AboutScreen(
-    mainNavigationState: MainNavigationState
-) {
-
+fun AboutScreen(mainNavigationState: MainNavigationState) {
     val uriHandler = LocalUriHandler.current
 
     AboutScreenUI(
@@ -18,7 +14,6 @@ fun AboutScreen(
         openLink = { url ->
             uriHandler.openUri(url)
         },
-        navigateToCredits = { mainNavigationState.navigate(MainDestination.Credits) }
+        navigateToCredits = { mainNavigationState.navigate(MainDestination.Credits) },
     )
-
 }

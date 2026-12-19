@@ -26,7 +26,7 @@ interface MakeSrsCardDueUseCase {
 class DefaultMakeSrsCardDueUseCase(
     private val srsCardRepository: SrsCardRepository,
     private val fsrsScheduler: FsrsScheduler,
-    private val timeUtils: TimeUtils
+    private val timeUtils: TimeUtils,
 ) : MakeSrsCardDueUseCase {
 
     override suspend fun invoke(key: SrsCardKey) {
@@ -37,12 +37,11 @@ class DefaultMakeSrsCardDueUseCase(
             val params = fsrsCard.params as FsrsCardParams.Existing
             fsrsCard.copy(
                 params = params.copy(reviewTime = reviewTime),
-                interval = Duration.ZERO
+                interval = Duration.ZERO,
             )
         } ?: fsrsScheduler.schedule(fsrsScheduler.newCard(), reviewTime).good
             .copy(interval = Duration.ZERO)
 
         srsCardRepository.update(key, SrsCard(card))
     }
-
 }

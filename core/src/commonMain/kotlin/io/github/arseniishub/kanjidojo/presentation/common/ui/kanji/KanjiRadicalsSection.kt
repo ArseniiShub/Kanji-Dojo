@@ -9,30 +9,19 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.presentation.common.AppListItem
 
-data class KanjiRadicalsSectionData(
-    val strokes: List<Path>,
-    val radicals: List<KanjiRadicalDetails>
-)
+data class KanjiRadicalsSectionData(val strokes: List<Path>, val radicals: List<KanjiRadicalDetails>)
 
-data class KanjiRadicalDetails(
-    val value: String,
-    val strokeIndicies: IntRange,
-    val meanings: List<String>
-)
+data class KanjiRadicalDetails(val value: String, val strokeIndicies: IntRange, val meanings: List<String>)
 
 @Composable
-fun KanjiRadicalUI(
-    strokes: List<Path>,
-    radicalDetails: KanjiRadicalDetails,
-    onRadicalClick: (String) -> Unit,
-) {
+fun KanjiRadicalUI(strokes: List<Path>, radicalDetails: KanjiRadicalDetails, onRadicalClick: (String) -> Unit) {
     val coloredStrokes = strokes.mapIndexed { index, path ->
         ColoredStroke(
             path = path,
             color = when (index in radicalDetails.strokeIndicies) {
                 true -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.outlineVariant
-            }
+            },
         )
     }
 
@@ -40,7 +29,7 @@ fun KanjiRadicalUI(
         leadingContent = {
             HighlightedLetter(
                 letter = radicalDetails.value,
-                onClick = onRadicalClick
+                onClick = onRadicalClick,
             )
         },
         headlineContent = {
@@ -49,8 +38,8 @@ fun KanjiRadicalUI(
         trailingContent = {
             RadicalKanji(
                 strokes = coloredStrokes,
-                modifier = Modifier.size(40.dp)
+                modifier = Modifier.size(40.dp),
             )
-        }
+        },
     )
 }

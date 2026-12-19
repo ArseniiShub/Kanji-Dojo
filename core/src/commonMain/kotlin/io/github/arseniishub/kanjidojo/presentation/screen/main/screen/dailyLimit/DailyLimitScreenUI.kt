@@ -66,8 +66,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.delay
 import io.github.arseniishub.kanjidojo.presentation.common.getBottomLineShape
 import io.github.arseniishub.kanjidojo.presentation.common.rememberExtraListSpacerState
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
@@ -76,15 +74,12 @@ import io.github.arseniishub.kanjidojo.presentation.common.theme.snapSizeTransfo
 import io.github.arseniishub.kanjidojo.presentation.common.theme.snapToBiggerSizeTransform
 import io.github.arseniishub.kanjidojo.presentation.common.ui.FancyLoading
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit.DailyLimitScreenContract.ScreenState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DailyLimitScreenUI(
-    state: State<ScreenState>,
-    saveChanges: () -> Unit,
-    navigateBack: () -> Unit,
-) {
-
+fun DailyLimitScreenUI(state: State<ScreenState>, saveChanges: () -> Unit, navigateBack: () -> Unit) {
     val strings = resolveString { dailyLimit }
 
     ScreenLayout(
@@ -96,7 +91,7 @@ fun DailyLimitScreenUI(
                     IconButton(onClick = navigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                }
+                },
             )
         },
         loadingStateContent = { FancyLoading(Modifier.fillMaxSize().wrapContentSize()) },
@@ -115,52 +110,47 @@ fun DailyLimitScreenUI(
                 trailingContent = {
                     Switch(
                         checked = screenState.enabled.value,
-                        onCheckedChange = { screenState.enabled.value = it }
+                        onCheckedChange = { screenState.enabled.value = it },
                     )
                 },
-                colors = ListItemDefaults.colors(containerColor = containerColor)
+                colors = ListItemDefaults.colors(containerColor = containerColor),
             )
 
             CategoryContainer(
                 title = strings.lettersSectionTitle,
                 combinedLimit = screenState.isLetterLimitCombined,
-                containerColor = containerColor
+                containerColor = containerColor,
             ) { selectedCombinedLimit ->
 
                 when {
                     selectedCombinedLimit -> {
-
                         InputColumn(
-                            limitItem = screenState.letterCombined
+                            limitItem = screenState.letterCombined,
                         )
-
                     }
 
                     else -> {
-
                         screenState.letterSeparate.forEach { (practiceType, limitItem) ->
 
                             InputColumn(
                                 title = resolveString(practiceType.titleResolver),
-                                limitItem = limitItem
+                                limitItem = limitItem,
                             )
-
                         }
                     }
                 }
-
             }
 
             CategoryContainer(
                 title = strings.vocabSectionTitle,
                 combinedLimit = screenState.isVocabLimitCombined,
-                containerColor = containerColor
+                containerColor = containerColor,
             ) { selectedCombinedLimit ->
 
                 when {
                     selectedCombinedLimit -> {
                         InputColumn(
-                            limitItem = screenState.vocabCombined
+                            limitItem = screenState.vocabCombined,
                         )
                     }
 
@@ -168,7 +158,7 @@ fun DailyLimitScreenUI(
                         screenState.vocabSeparate.forEach { (practiceType, limitItem) ->
                             InputColumn(
                                 title = resolveString(practiceType.titleResolver),
-                                limitItem = limitItem
+                                limitItem = limitItem,
                             )
                         }
                     }
@@ -179,7 +169,7 @@ fun DailyLimitScreenUI(
             ExtendedFloatingActionButton(
                 onClick = saveChanges,
                 text = { Text(text = strings.button) },
-                icon = { Icon(Icons.Default.Save, null) }
+                icon = { Icon(Icons.Default.Save, null) },
             )
         },
         savingStateContent = { FancyLoading(Modifier.fillMaxSize().wrapContentSize()) },
@@ -187,10 +177,10 @@ fun DailyLimitScreenUI(
             Row(
                 modifier = Modifier.fillMaxSize().wrapContentSize(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = strings.changesSavedMessage
+                    text = strings.changesSavedMessage,
                 )
                 Icon(
                     imageVector = Icons.Default.Check,
@@ -199,18 +189,16 @@ fun DailyLimitScreenUI(
                     modifier = Modifier
                         .background(MaterialTheme.extraColorScheme.success, CircleShape)
                         .size(24.dp)
-                        .padding(2.dp)
+                        .padding(2.dp),
                 )
             }
             LaunchedEffect(Unit) {
                 delay(1000)
                 navigateBack()
             }
-        }
+        },
     )
-
 }
-
 
 @Composable
 private fun ScreenLayout(
@@ -222,7 +210,6 @@ private fun ScreenLayout(
     savingStateContent: @Composable () -> Unit,
     doneStateContent: @Composable () -> Unit,
 ) {
-
     val extraListSpacerState = rememberExtraListSpacerState()
 
     Scaffold(
@@ -232,34 +219,32 @@ private fun ScreenLayout(
                 state = state,
                 modifier = Modifier.onGloballyPositioned {
                     extraListSpacerState.updateOverlay(
-                        it
+                        it,
                     )
                 },
-                content = loadedStateFabContent
+                content = loadedStateFabContent,
             )
-        }
+        },
     ) { paddingValues ->
 
         AnimatedContent(
             targetState = state.value,
             transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier.padding(paddingValues),
         ) { screenState ->
 
             when (screenState) {
                 ScreenState.Loading -> loadingStateContent()
+
                 is ScreenState.Loaded -> {
-
                     BoxWithConstraints {
-
                         val isWide = maxWidth > 500.dp
 
                         Column(
                             modifier = Modifier.fillMaxSize()
                                 .onGloballyPositioned { extraListSpacerState.updateList(it) }
-                                .verticalScroll(rememberScrollState())
+                                .verticalScroll(rememberScrollState()),
                         ) {
-
                             val containerColor: Color
                             val columnModifier: Modifier
 
@@ -280,38 +265,31 @@ private fun ScreenLayout(
 
                             Column(
                                 modifier = columnModifier,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 loadedStateContent(screenState, containerColor)
                             }
 
                             extraListSpacerState.ExtraSpacer()
-
                         }
-
                     }
-
                 }
 
                 ScreenState.Saving -> savingStateContent()
+
                 ScreenState.Done -> doneStateContent()
             }
-
         }
     }
-
 }
 
 @Composable
 private fun FabContainer(
     state: State<ScreenState>,
     modifier: Modifier,
-    content: @Composable (ScreenState.Loaded) -> Unit
+    content: @Composable (ScreenState.Loaded) -> Unit,
 ) {
-
-    fun LimitItem.isValid(): Boolean {
-        return new.validated.value != null && due.validated.value != null
-    }
+    fun LimitItem.isValid(): Boolean = new.validated.value != null && due.validated.value != null
 
     val fabState = remember {
         derivedStateOf {
@@ -337,12 +315,11 @@ private fun FabContainer(
     AnimatedContent(
         targetState = fabState.value,
         transitionSpec = { scaleIn() togetherWith scaleOut() using snapToBiggerSizeTransform() },
-        modifier = modifier
+        modifier = modifier,
     ) {
         if (it == null || !it.second) return@AnimatedContent
         content(it.first)
     }
-
 }
 
 @Composable
@@ -350,19 +327,17 @@ private fun CategoryContainer(
     title: String,
     combinedLimit: MutableState<Boolean>,
     containerColor: Color,
-    content: @Composable (ColumnScope.(isCombinedLimit: Boolean) -> Unit)
+    content: @Composable (ColumnScope.(isCombinedLimit: Boolean) -> Unit),
 ) {
-
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         Text(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 16.dp)
+            modifier = Modifier.padding(horizontal = 16.dp),
         )
 
         ListItem(
@@ -378,44 +353,36 @@ private fun CategoryContainer(
             trailingContent = {
                 Switch(
                     checked = combinedLimit.value,
-                    onCheckedChange = { combinedLimit.value = it }
+                    onCheckedChange = { combinedLimit.value = it },
                 )
             },
-            colors = ListItemDefaults.colors(containerColor = containerColor)
+            colors = ListItemDefaults.colors(containerColor = containerColor),
         )
 
         AnimatedContent(
             targetState = combinedLimit.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() }
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
         ) {
-
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 20.dp)
+                modifier = Modifier.padding(horizontal = 20.dp),
             ) {
                 content(it)
             }
-
         }
-
     }
 }
 
 @Composable
-private fun InputColumn(
-    title: String? = null,
-    limitItem: LimitItem
-) {
-
+private fun InputColumn(title: String? = null, limitItem: LimitItem) {
     Column(
         modifier = Modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-
         title?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
 
@@ -423,18 +390,16 @@ private fun InputColumn(
             indicatorColor = MaterialTheme.extraColorScheme.new,
             label = resolveString { dailyLimit.newLabel },
             input = limitItem.new.input,
-            validatedValue = limitItem.new.validated
+            validatedValue = limitItem.new.validated,
         )
 
         LimitInputRow(
             indicatorColor = MaterialTheme.extraColorScheme.due,
             label = resolveString { dailyLimit.dueLabel },
             input = limitItem.due.input,
-            validatedValue = limitItem.due.validated
+            validatedValue = limitItem.due.validated,
         )
-
     }
-
 }
 
 @Composable
@@ -442,17 +407,16 @@ private fun LimitInputRow(
     indicatorColor: Color,
     label: String,
     input: MutableState<String>,
-    validatedValue: State<Int?>
+    validatedValue: State<Int?>,
 ) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Max),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-
         Box(
             modifier = Modifier.fillMaxHeight(0.8f).width(4.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .background(indicatorColor)
+                .background(indicatorColor),
         )
 
         Text(
@@ -460,7 +424,7 @@ private fun LimitInputRow(
             modifier = Modifier
                 .weight(1f)
                 .alignByBaseline()
-                .padding(start = 12.dp, end = 20.dp)
+                .padding(start = 12.dp, end = 20.dp),
         )
 
         val borderColor = when (validatedValue.value) {
@@ -492,8 +456,7 @@ private fun LimitInputRow(
             modifier = Modifier.weight(1f)
                 .border(2.dp, borderColor, getBottomLineShape(2.dp))
                 .alignByBaseline()
-                .padding(8.dp)
+                .padding(8.dp),
         )
-
     }
 }

@@ -1,10 +1,9 @@
 package io.github.arseniishub.kanjidojo.core.userData.preferences
 
-import kotlin.time.Instant
+import io.github.arseniishub.kanjidojo.core.suspendedProperty.SuspendedProperty
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
-import io.github.arseniishub.kanjidojo.core.suspendedProperty.SuspendedProperty
-
+import kotlin.time.Instant
 
 interface PreferencesContract {
 
@@ -78,9 +77,7 @@ interface PreferencesContract {
         val vocabFlashcardMeaningInFront: SuspendedProperty<Boolean>
         val vocabReadingPickerShowMeaning: SuspendedProperty<Boolean>
         val vocabWritingShowKanaReading: SuspendedProperty<Boolean>
-
     }
-
 }
 
 enum class PreferencesNewCardsOrder { First, Last, Mixed }
@@ -93,8 +90,4 @@ enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }
 enum class PreferencesDefaultHomeTab { GeneralDashboard, Letters, Vocab }
 
 @Serializable
-data class PreferencesSyncDataInfo(
-    val dataId: String,
-    val dataVersion: Long,
-    val dataTimestamp: Long?
-)
+data class PreferencesSyncDataInfo(val dataId: String, val dataVersion: Long, val dataTimestamp: Long?)

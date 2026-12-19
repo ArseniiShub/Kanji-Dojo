@@ -25,7 +25,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.rememberCollapsibleContainerState
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.DeckDetailsCharacterBox
@@ -33,7 +33,6 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetai
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsListItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckDetails.data.DeckDetailsVisibleData
-
 
 @Composable
 fun DeckDetailsItemsUI(
@@ -45,13 +44,12 @@ fun DeckDetailsItemsUI(
     onCharacterClick: (String) -> Unit,
     onSelectionToggled: (DeckDetailsListItem) -> Unit,
 ) {
-
     if (visibleData.items.isEmpty()) {
         Column {
             DeckDetailsConfigurationRow(
                 configuration = configuration,
                 kanaGroupsMode = false,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
 
             Text(
@@ -59,21 +57,20 @@ fun DeckDetailsItemsUI(
                 modifier = Modifier.padding(horizontal = 20.dp)
                     .weight(1f)
                     .fillMaxWidth()
-                    .wrapContentSize()
+                    .wrapContentSize(),
             )
         }
         return
     }
 
     Column {
-
         val collapsibleConfigurationContainerState = rememberCollapsibleContainerState()
 
         CollapsibleContainer(collapsibleConfigurationContainerState) {
             DeckDetailsConfigurationRow(
                 configuration = configuration,
                 kanaGroupsMode = false,
-                onConfigurationUpdate = onConfigurationUpdate
+                onConfigurationUpdate = onConfigurationUpdate,
             )
         }
 
@@ -82,9 +79,8 @@ fun DeckDetailsItemsUI(
             horizontalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxSize()
                 .padding(horizontal = 20.dp)
-                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection)
+                .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection),
         ) {
-
             items(
                 items = visibleData.items,
                 key = { it.key.value },
@@ -94,16 +90,13 @@ fun DeckDetailsItemsUI(
                     isSelectionModeEnabled = selectionModeEnabled,
                     configuration = configuration,
                     onCharacterClick = onCharacterClick,
-                    onSelectionToggled = onSelectionToggled
+                    onSelectionToggled = onSelectionToggled,
                 )
             }
 
-            extraListSpacerState.ExtraSpacer(this)
-
+            extraListSpacerState.extraSpacer(this)
         }
-
     }
-
 }
 
 @Composable
@@ -112,9 +105,8 @@ private fun LetterListItem(
     isSelectionModeEnabled: State<Boolean>,
     configuration: DeckDetailsConfiguration.LetterDeckConfiguration,
     onCharacterClick: (String) -> Unit,
-    onSelectionToggled: (DeckDetailsListItem.Letter) -> Unit
+    onSelectionToggled: (DeckDetailsListItem.Letter) -> Unit,
 ) {
-
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
@@ -123,39 +115,37 @@ private fun LetterListItem(
             }
             .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
     ) {
-
         val summary = item.data.summaryMap.getValue(configuration.practiceType)
 
         DeckDetailsCharacterBox(
             character = item.data.character,
             srsStatus = summary.srsItemStatus,
-            onClick = { onCharacterClick(item.data.character) }
+            onClick = { onCharacterClick(item.data.character) },
         )
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-
             val strings = resolveString { deckDetails }
 
             Text(
                 text = strings.expectedReviewDate(summary.expectedReviewDate),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Text(
                 text = strings.lastReviewDate(summary.lastReviewDate),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Text(
                 text = strings.repetitions(summary.repeats),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Text(
                 text = strings.lapses(summary.lapses),
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
         }
 
@@ -164,11 +154,9 @@ private fun LetterListItem(
                 selected = item.selected.value,
                 onClick = { onSelectionToggled(item) },
                 colors = RadioButtonDefaults.colors(
-                    selectedColor = MaterialTheme.colorScheme.onSurface
-                )
+                    selectedColor = MaterialTheme.colorScheme.onSurface,
+                ),
             )
         }
-
     }
-
 }

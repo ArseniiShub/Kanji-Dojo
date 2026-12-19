@@ -15,5 +15,4 @@ interface SuspendedProperty<T> {
 
     suspend fun backup(): JsonPrimitive?
     suspend fun restore(value: JsonPrimitive)
-
 }

@@ -25,19 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.ExtraIcons
 import io.github.arseniishub.kanjidojo.presentation.common.resources.icon.Help
 import io.github.arseniishub.kanjidojo.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.KanjiBackground
+import kotlinx.coroutines.launch
 
 @Composable
 fun CharacterWriterDecorations(
     modifier: Modifier,
     state: State<CharacterWriterState?>,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxScope.() -> Unit,
 ) {
-
     val inputShape = MaterialTheme.shapes.extraLarge
 
     Box(
@@ -46,17 +45,14 @@ fun CharacterWriterDecorations(
             .clip(inputShape)
             .background(MaterialTheme.colorScheme.surface, inputShape)
             .border(1.dp, MaterialTheme.colorScheme.outline, inputShape)
-            .padding(2.dp)
+            .padding(2.dp),
     ) {
-
         KanjiBackground(Modifier.fillMaxSize())
         content()
         SingleStrokeInputButtons(state)
         MultiStrokeInputButtons(state)
         SummaryButtons(state)
-
     }
-
 }
 
 @Composable
@@ -69,7 +65,6 @@ private fun BoxScope.SingleStrokeInputButtons(state: State<CharacterWriterState?
             val progress = writerState?.progress?.value
 
             contentState?.takeIf { progress == CharacterWritingProgress.Writing }
-
         }
     }
 
@@ -78,12 +73,12 @@ private fun BoxScope.SingleStrokeInputButtons(state: State<CharacterWriterState?
 
     transition.AnimatedContent(
         transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-        modifier = Modifier.align(Alignment.TopEnd)
+        modifier = Modifier.align(Alignment.TopEnd),
     ) {
         if (it == null) return@AnimatedContent
 
         IconButton(
-            onClick = { coroutineScope.launch { it.notifyHintClick() } }
+            onClick = { coroutineScope.launch { it.notifyHintClick() } },
         ) {
             Icon(ExtraIcons.Help, null)
         }
@@ -91,18 +86,17 @@ private fun BoxScope.SingleStrokeInputButtons(state: State<CharacterWriterState?
 
     transition.AnimatedContent(
         transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-        modifier = Modifier.align(Alignment.BottomEnd)
+        modifier = Modifier.align(Alignment.BottomEnd),
     ) {
         if (it == null) return@AnimatedContent
 
         IconButton(
-            onClick = { it.skipRemainingStrokes() }
+            onClick = { it.skipRemainingStrokes() },
         ) {
             Icon(Icons.Default.Check, null)
         }
     }
 }
-
 
 @Composable
 private fun BoxScope.MultiStrokeInputButtons(state: State<CharacterWriterState?>) {
@@ -119,20 +113,21 @@ private fun BoxScope.MultiStrokeInputButtons(state: State<CharacterWriterState?>
     multipleStrokeButtonsTransition.AnimatedContent(
         contentKey = { (_, contentState) -> contentState },
         transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-        modifier = Modifier.align(Alignment.BottomEnd)
+        modifier = Modifier.align(Alignment.BottomEnd),
     ) { (writerState, contentState) ->
-        if (contentState !is CharacterWriterContent.MultipleStrokeInput.Writing)
+        if (contentState !is CharacterWriterContent.MultipleStrokeInput.Writing) {
             return@AnimatedContent
+        }
 
         IconButton(
             onClick = {
                 writerState!!.submit(
                     CharacterInputData.MultipleStrokes(
                         characterStrokes = writerState.strokes,
-                        inputStrokes = contentState.strokes.value
-                    )
+                        inputStrokes = contentState.strokes.value,
+                    ),
                 )
-            }
+            },
         ) {
             Icon(Icons.Default.Check, null)
         }
@@ -141,15 +136,16 @@ private fun BoxScope.MultiStrokeInputButtons(state: State<CharacterWriterState?>
     multipleStrokeButtonsTransition.AnimatedContent(
         contentKey = { (_, contentState) -> contentState },
         transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-        modifier = Modifier.align(Alignment.BottomStart)
+        modifier = Modifier.align(Alignment.BottomStart),
     ) { (_, contentState) ->
-        if (contentState !is CharacterWriterContent.MultipleStrokeInput.Writing)
+        if (contentState !is CharacterWriterContent.MultipleStrokeInput.Writing) {
             return@AnimatedContent
+        }
 
         IconButton(
             onClick = {
                 contentState.strokes.value = contentState.strokes.value.dropLast(1)
-            }
+            },
         ) {
             Icon(Icons.AutoMirrored.Filled.Undo, null)
         }
@@ -169,18 +165,19 @@ private fun BoxScope.SummaryButtons(state: State<CharacterWriterState?>) {
     val hintButtonTransition = updateTransition(targetState = buttonState.value)
     hintButtonTransition.AnimatedContent(
         transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-        modifier = Modifier.align(Alignment.TopEnd)
+        modifier = Modifier.align(Alignment.TopEnd),
     ) { (writerState, progress) ->
-        if (writerState == null || progress == null || progress == CharacterWritingProgress.Writing)
+        if (writerState == null || progress == null || progress == CharacterWritingProgress.Writing) {
             return@AnimatedContent
+        }
 
         IconButton(
-            onClick = { writerState.toggleAnimationState() }
+            onClick = { writerState.toggleAnimationState() },
         ) {
             val icon = when (progress) {
                 is CharacterWritingProgress.Completed.Idle -> Icons.Default.PlayArrow
                 is CharacterWritingProgress.Completed.Animating -> Icons.Default.Stop
-                CharacterWritingProgress.Writing -> throw IllegalStateException()
+                CharacterWritingProgress.Writing -> throw IllegalStateException("Unexpected Writing progress")
             }
             Icon(icon, null)
         }

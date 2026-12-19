@@ -46,11 +46,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainerState
@@ -64,6 +59,11 @@ import io.github.arseniishub.kanjidojo.presentation.common.ui.kanji.HighlightedL
 import io.github.arseniishub.kanjidojo.presentation.dialog.SaveWordDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreenContract
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.search.SearchScreenContract.ScreenState
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 @Composable
 fun SearchScreenUI(
@@ -71,9 +71,8 @@ fun SearchScreenUI(
     onSubmitInput: (String) -> Unit,
     onCharacterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onScrolledToEnd: () -> Unit
+    onScrolledToEnd: () -> Unit,
 ) {
-
     val inputState = rememberTextFieldState()
 
     LaunchedEffect(Unit) {
@@ -83,33 +82,32 @@ fun SearchScreenUI(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         val searchContainerState = rememberCollapsibleContainerState()
 
         CollapsibleContainer(searchContainerState) {
             InputSection(
                 inputState = inputState,
                 modifier = Modifier.fillMaxWidth()
-                    .align(Alignment.CenterHorizontally)
+                    .align(Alignment.CenterHorizontally),
             )
         }
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(2.dp)
+                .height(2.dp),
         ) {
             val isProgressVisible = remember { derivedStateOf { state.value.isLoading } }
             androidx.compose.animation.AnimatedVisibility(
                 visible = isProgressVisible.value,
                 enter = fadeIn(),
-                exit = fadeOut()
+                exit = fadeOut(),
             ) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxSize(),
-                    trackColor = MaterialTheme.colorScheme.background
+                    trackColor = MaterialTheme.colorScheme.background,
                 )
             }
         }
@@ -119,25 +117,18 @@ fun SearchScreenUI(
             searchContainerState = searchContainerState,
             onCharacterClick = onCharacterClick,
             onWordClick = onWordClick,
-            onScrolledToEnd = onScrolledToEnd
+            onScrolledToEnd = onScrolledToEnd,
         )
-
     }
-
 }
 
 @Composable
-private fun InputSection(
-    inputState: TextFieldState,
-    modifier: Modifier
-) {
-
+private fun InputSection(inputState: TextFieldState, modifier: Modifier) {
     AppSearchField(
         state = inputState,
         hint = resolveString { search.inputHint },
-        modifier = modifier.padding(horizontal = 20.dp)
+        modifier = modifier.padding(horizontal = 20.dp),
     )
-
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -147,9 +138,8 @@ private fun ListContent(
     searchContainerState: CollapsibleContainerState,
     onCharacterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
-    onScrolledToEnd: () -> Unit
+    onScrolledToEnd: () -> Unit,
 ) {
-
     val listState = rememberLazyListState()
 
     val canLoadMoreWords = remember(screenState) {
@@ -159,7 +149,7 @@ private fun ListContent(
     if (canLoadMoreWords.value) {
         LaunchedEffect(Unit) {
             snapshotFlow { listState.layoutInfo }
-                .map { it.isNearListEnd(SearchScreenContract.LoadMoreWordsFromEndThreshold) }
+                .map { it.isNearListEnd(SearchScreenContract.LOAD_MORE_WORDS_FROM_END_THRESHOLD) }
                 .filter { it }
                 .collect { onScrolledToEnd() }
         }
@@ -173,53 +163,51 @@ private fun ListContent(
     wordToAddToVocabDeck?.let {
         SaveWordDialog(
             word = it,
-            onDismissRequest = { wordToAddToVocabDeck = null }
+            onDismissRequest = { wordToAddToVocabDeck = null },
         )
     }
 
     Box {
-
         val contentBottomPadding = remember { mutableStateOf(0.dp) }
 
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .nestedScroll(searchContainerState.nestedScrollConnection)
+                .nestedScroll(searchContainerState.nestedScrollConnection),
         ) {
-
             item {
                 SearchHeader(
-                    text = resolveString { search.charactersTitle(screenState.characters.size) }
+                    text = resolveString { search.charactersTitle(screenState.characters.size) },
                 )
             }
 
-            if (screenState.characters.isNotEmpty()) item {
-
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item { Spacer(modifier = Modifier.width(20.dp)) }
-                    items(screenState.characters) {
-                        HighlightedLetter(
-                            letter = it,
-                            onClick = onCharacterClick,
-                            aspectRatioConstraintOrientation = Orientation.Vertical
-                        )
+            if (screenState.characters.isNotEmpty()) {
+                item {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        item { Spacer(modifier = Modifier.width(20.dp)) }
+                        items(screenState.characters) {
+                            HighlightedLetter(
+                                letter = it,
+                                onClick = onCharacterClick,
+                                aspectRatioConstraintOrientation = Orientation.Vertical,
+                            )
+                        }
+                        item { Spacer(modifier = Modifier.width(20.dp)) }
                     }
-                    item { Spacer(modifier = Modifier.width(20.dp)) }
                 }
-
             }
 
             val currentWordsState = screenState.words.value
 
             stickyHeader {
                 SearchHeader(
-                    text = resolveString { search.wordsTitle(currentWordsState.totalCount) }
+                    text = resolveString { search.wordsTitle(currentWordsState.totalCount) },
                 )
             }
 
@@ -231,12 +219,11 @@ private fun ListContent(
                     word = word,
                     onClick = { onWordClick(word) },
                     onFuriganaClick = onCharacterClick,
-                    addWordToVocabDeckClick = { wordToAddToVocabDeck = word }
+                    addWordToVocabDeckClick = { wordToAddToVocabDeck = word },
                 )
             }
 
             item { Spacer(modifier = Modifier.height(contentBottomPadding.value + 16.dp)) }
-
         }
 
         AnimatedVisibility(
@@ -245,21 +232,19 @@ private fun ListContent(
             exit = scaleOut(),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(bottom = 16.dp, end = 16.dp)
-                .trackItemPosition { contentBottomPadding.value = it.heightFromScreenBottom }
+                .trackItemPosition { contentBottomPadding.value = it.heightFromScreenBottom },
         ) {
             val coroutineScope = rememberCoroutineScope()
             FloatingActionButton(
                 onClick = {
                     coroutineScope.launch { listState.scrollToItem(0) }
                     coroutineScope.launch { searchContainerState.expand() }
-                }
+                },
             ) {
                 Icon(Icons.Default.KeyboardArrowUp, null)
             }
         }
-
     }
-
 }
 
 @Composable
@@ -271,6 +256,6 @@ private fun SearchHeader(text: String) {
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 20.dp, vertical = 10.dp)
-            .wrapContentSize(Alignment.CenterStart)
+            .wrapContentSize(Alignment.CenterStart),
     )
 }

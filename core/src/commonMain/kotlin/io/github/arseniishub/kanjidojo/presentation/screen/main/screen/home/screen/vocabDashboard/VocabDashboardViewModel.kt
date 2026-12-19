@@ -2,17 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.consumeAsFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.RefreshableData
 import io.github.arseniishub.kanjidojo.core.userData.database.VocabPracticeRepository
 import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
@@ -32,6 +21,17 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.UpdateVocabDecksOrderUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.VocabDeckSearchWordData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.VocabCardEditResult
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,8 +43,9 @@ class VocabDashboardViewModel(
     private val updateDecksOrderUseCase: UpdateVocabDecksOrderUseCase,
     private val searchDeckWordsUseCase: SearchDeckWordsUseCase,
     private val vocabPracticeRepository: VocabPracticeRepository,
-    private val preferencesRepository: PreferencesContract.AppPreferences
-) : VocabDashboardScreenContract.ViewModel, LifecycleAwareViewModel {
+    private val preferencesRepository: PreferencesContract.AppPreferences,
+) : VocabDashboardScreenContract.ViewModel,
+    LifecycleAwareViewModel {
 
     private val sortRequestsChannel = Channel<DecksSortRequestData>()
     private val searchQueryFlow = MutableStateFlow("")
@@ -56,8 +57,8 @@ class VocabDashboardViewModel(
         VocabDashboardSearchState(
             query = "",
             groups = emptyList(),
-            isLoading = false
-        )
+            isLoading = false,
+        ),
     )
     override val searchState: StateFlow<VocabDashboardSearchState> = _searchState
 
@@ -79,7 +80,7 @@ class VocabDashboardViewModel(
                             items = screenData.decks,
                             sortByReviewTime = sortByTimeEnabled,
                             showDailyNewIndicator = screenData.dailyLimitEnabled,
-                            mode = mutableStateOf(DeckDashboardListMode.Browsing)
+                            mode = mutableStateOf(DeckDashboardListMode.Browsing),
                         )
 
                         val practiceTypeItems = ScreenVocabPracticeType.values()
@@ -91,7 +92,7 @@ class VocabDashboardViewModel(
                                 }
                                 VocabDeckDashboardPracticeTypeItem(
                                     practiceType = practiceType,
-                                    hasPendingReviews = hasPendingReviews
+                                    hasPendingReviews = hasPendingReviews,
                                 )
                             }
 
@@ -99,7 +100,7 @@ class VocabDashboardViewModel(
                             .from(preferencesRepository.vocabDashboardPracticeType.get())
 
                         val selectedItemState = mutableStateOf(
-                            practiceTypeItems.first { it.practiceType == practiceType }
+                            practiceTypeItems.first { it.practiceType == practiceType },
                         )
 
                         snapshotFlow { selectedItemState.value }
@@ -110,11 +111,10 @@ class VocabDashboardViewModel(
                         ScreenState.Loaded(
                             listState = listState,
                             practiceTypeItems = practiceTypeItems,
-                            selectedPracticeTypeItem = selectedItemState
+                            selectedPracticeTypeItem = selectedItemState,
                         )
                     }
                 }
-
             }
             .launchIn(viewModelScope)
 
@@ -131,7 +131,7 @@ class VocabDashboardViewModel(
                     _searchState.value = VocabDashboardSearchState(
                         query = query,
                         groups = emptyList(),
-                        isLoading = false
+                        isLoading = false,
                     )
                 } else {
                     val groups = searchDeckWordsUseCase(query)
@@ -140,7 +140,7 @@ class VocabDashboardViewModel(
                         _searchState.value = VocabDashboardSearchState(
                             query = query,
                             groups = groups,
-                            isLoading = false
+                            isLoading = false,
                         )
                     }
                 }
@@ -164,7 +164,7 @@ class VocabDashboardViewModel(
         // Only the group lookup is debounced (see the searchQueryFlow pipeline above).
         _searchState.value = _searchState.value.copy(
             query = query,
-            isLoading = query.trim().isNotEmpty()
+            isLoading = query.trim().isNotEmpty(),
         )
     }
 
@@ -174,7 +174,7 @@ class VocabDashboardViewModel(
                 deckId = deckId,
                 kanji = word.kanjiReading,
                 kana = word.kanaReading,
-                wordId = word.dictionaryId
+                wordId = word.dictionaryId,
             )
             refreshCurrentSearchResults()
         }
@@ -201,10 +201,9 @@ class VocabDashboardViewModel(
                 _searchState.value = VocabDashboardSearchState(
                     query = query,
                     groups = groups,
-                    isLoading = false
+                    isLoading = false,
                 )
             }
         }
     }
-
 }

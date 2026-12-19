@@ -13,15 +13,14 @@ interface GetDeckDetailsVisibleDataUseCase {
     operator fun invoke(
         items: List<DeckDetailsItemData.LetterData>,
         configuration: DeckDetailsConfiguration.LetterDeckConfiguration,
-        currentVisibleData: DeckDetailsVisibleData?
+        currentVisibleData: DeckDetailsVisibleData?,
     ): DeckDetailsVisibleData
 
     operator fun invoke(
         items: List<DeckDetailsItemData.VocabData>,
         configuration: DeckDetailsConfiguration.VocabDeckConfiguration,
-        currentVisibleData: DeckDetailsVisibleData?
+        currentVisibleData: DeckDetailsVisibleData?,
     ): DeckDetailsVisibleData.Vocab
-
 }
 
 class DefaultGetDeckDetailsVisibleDataUseCase(
@@ -33,36 +32,34 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
     override operator fun invoke(
         items: List<DeckDetailsItemData.LetterData>,
         configuration: DeckDetailsConfiguration.LetterDeckConfiguration,
-        currentVisibleData: DeckDetailsVisibleData?
+        currentVisibleData: DeckDetailsVisibleData?,
     ): DeckDetailsVisibleData {
-
         val selectionStates = currentVisibleData?.items
             ?.associate { it.key to it.selected.value }
 
         val visibleItems = applyFilterUseCase(
             items = items,
             practiceType = configuration.practiceType,
-            filterConfiguration = configuration.filterConfiguration
+            filterConfiguration = configuration.filterConfiguration,
         )
             .let {
                 applySortUseCase(
                     items = it,
                     practiceType = configuration.practiceType,
                     sortOption = configuration.sortOption,
-                    isDescending = configuration.isDescending
+                    isDescending = configuration.isDescending,
                 )
             }
 
         return when (configuration.layout) {
             DeckDetailsLayout.SingleCharacter -> {
-
                 DeckDetailsVisibleData.Items(
                     items = visibleItems.map { letterData ->
                         val key = DeckDetailsListItemKey(letterData.character)
                         DeckDetailsListItem.Letter(
                             key = key,
                             data = letterData,
-                            initialSelectionState = selectionStates?.get(key) ?: false
+                            initialSelectionState = selectionStates?.get(key) ?: false,
                         )
                     },
                 )
@@ -74,7 +71,7 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
                     visibleItems = visibleItems,
                     type = configuration.practiceType,
                     probeKanaGroups = configuration.kanaGroups,
-                    previousSelectionStates = selectionStates
+                    previousSelectionStates = selectionStates,
                 )
 
                 val currentSelectedGroup = currentVisibleData
@@ -89,7 +86,7 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
                 DeckDetailsVisibleData.Groups(
                     kanaGroupsMode = groupsCreationResult.kanaGroups,
                     items = groupsCreationResult.groups,
-                    selectedItem = mutableStateOf(updatedSelectedGroup)
+                    selectedItem = mutableStateOf(updatedSelectedGroup),
                 )
             }
         }
@@ -98,9 +95,8 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
     override fun invoke(
         items: List<DeckDetailsItemData.VocabData>,
         configuration: DeckDetailsConfiguration.VocabDeckConfiguration,
-        currentVisibleData: DeckDetailsVisibleData?
+        currentVisibleData: DeckDetailsVisibleData?,
     ): DeckDetailsVisibleData.Vocab {
-
         val selectionStates = currentVisibleData
             ?.let { it as? DeckDetailsVisibleData.Vocab }
             ?.items
@@ -109,7 +105,7 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
         val filteredItems = applyFilterUseCase(
             items = items,
             practiceType = configuration.practiceType,
-            filterConfiguration = configuration.filterConfiguration
+            filterConfiguration = configuration.filterConfiguration,
         )
 
         return DeckDetailsVisibleData.Vocab(
@@ -118,10 +114,9 @@ class DefaultGetDeckDetailsVisibleDataUseCase(
                 DeckDetailsListItem.Vocab(
                     key = key,
                     data = vocabData,
-                    initialSelectionState = selectionStates?.get(key) ?: false
+                    initialSelectionState = selectionStates?.get(key) ?: false,
                 )
-            }
+            },
         )
     }
-
 }

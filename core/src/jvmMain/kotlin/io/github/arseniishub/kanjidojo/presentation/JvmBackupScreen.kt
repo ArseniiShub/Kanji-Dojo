@@ -3,12 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import kotlin.time.Instant
-import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.backup.BackupManager
 import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.github.arseniishub.kanjidojo.core.toLocalDateTime
@@ -19,29 +13,32 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.Ba
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.BackupScreenUI
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.FilePickResult
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.backup.getDefaultBackupFileName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import org.koin.core.module.Module
 import java.io.File
 import javax.swing.JFileChooser
 import javax.swing.JFrame
 import javax.swing.filechooser.FileFilter
+import kotlin.time.Instant
 
 fun Module.backupScreenComponents() {
-
     single<BackupScreenContract.Content> { JvmBackupScreenContent }
 
     multiplatformViewModel {
         JvmBackupScreenViewModel(
             viewModelScope = it.component1(),
-            backupManager = get()
+            backupManager = get(),
         )
     }
-
 }
 
 object JvmBackupScreenContent : BackupScreenContract.Content {
 
     @Composable
     override fun invoke(navigationState: MainNavigationState) {
-
         val viewModel = getMultiplatformViewModel<JvmBackupScreenViewModel>()
 
         val filePicker = rememberBackupFilePicker(
@@ -50,7 +47,7 @@ object JvmBackupScreenContent : BackupScreenContract.Content {
             },
             onFileSelectCallback = {
                 if (it is FilePickResult.Picked) viewModel.readBackupInfo(it.file)
-            }
+            },
         )
 
         BackupScreenUI(
@@ -58,25 +55,18 @@ object JvmBackupScreenContent : BackupScreenContract.Content {
             onUpButtonClick = { navigationState.navigateBack() },
             createBackup = { filePicker.startCreateFileFlow() },
             readBackup = { filePicker.startSelectFileFlow() },
-            restoreFromBackup = { viewModel.restoreFromBackup() }
+            restoreFromBackup = { viewModel.restoreFromBackup() },
         )
-
     }
 
     @Composable
     private fun rememberBackupFilePicker(
         onFileCreateCallback: ((FilePickResult) -> Unit)?,
-        onFileSelectCallback: ((FilePickResult) -> Unit)?
-    ): SwingBackupFilePicker {
-        return remember { SwingBackupFilePicker(onFileCreateCallback, onFileSelectCallback) }
-    }
-
+        onFileSelectCallback: ((FilePickResult) -> Unit)?,
+    ): SwingBackupFilePicker = remember { SwingBackupFilePicker(onFileCreateCallback, onFileSelectCallback) }
 }
 
-class JvmBackupScreenViewModel(
-    private val viewModelScope: CoroutineScope,
-    private val backupManager: BackupManager
-) {
+class JvmBackupScreenViewModel(private val viewModelScope: CoroutineScope, private val backupManager: BackupManager) {
 
     private val screenStateFlow = MutableStateFlow<ScreenState>(ScreenState.Idle)
     val state: StateFlow<ScreenState> = screenStateFlow
@@ -85,7 +75,6 @@ class JvmBackupScreenViewModel(
         screenStateFlow.value = ScreenState.UninterruptibleLoading
 
         viewModelScope.launch {
-
             screenStateFlow.value = runCatching {
                 backupManager.backupTo(file)
                 ScreenState.ActionCompleted
@@ -103,8 +92,11 @@ class JvmBackupScreenViewModel(
                 val backupInfo = backupManager.readInfoFrom(file)
 
                 val currentDbVersion = UserDataDatabase.Schema.version
-                if (backupInfo.databaseVersion > currentDbVersion)
-                    throw IllegalStateException("Can't import database with newer schema (${backupInfo.databaseVersion}) than current ($currentDbVersion)")
+                if (backupInfo.databaseVersion > currentDbVersion) {
+                    throw IllegalStateException(
+                        "Can't import database with newer schema (${backupInfo.databaseVersion}) than current ($currentDbVersion)",
+                    )
+                }
 
                 ScreenState.RestoreConfirmation(
                     file = file,
@@ -112,7 +104,7 @@ class JvmBackupScreenViewModel(
                     backupDbVersion = backupInfo.databaseVersion,
                     backupCreateTimestamp = Instant
                         .fromEpochMilliseconds(backupInfo.backupCreateTimestamp)
-                        .toLocalDateTime()
+                        .toLocalDateTime(),
                 )
             }.getOrElse {
                 ScreenState.Error(it.message)
@@ -134,12 +126,11 @@ class JvmBackupScreenViewModel(
             }
         }
     }
-
 }
 
 private class SwingBackupFilePicker(
     private val onFileCreateCallback: ((FilePickResult) -> Unit)?,
-    private val onFileSelectCallback: ((FilePickResult) -> Unit)?
+    private val onFileSelectCallback: ((FilePickResult) -> Unit)?,
 ) {
 
     fun startCreateFileFlow() {
@@ -151,7 +142,9 @@ private class SwingBackupFilePicker(
 
         val result = if (resultValue == JFileChooser.APPROVE_OPTION) {
             FilePickResult.Picked(PlatformFile(fileChooser.selectedFile))
-        } else FilePickResult.Canceled
+        } else {
+            FilePickResult.Canceled
+        }
 
         onFileCreateCallback!!.invoke(result)
     }
@@ -164,19 +157,16 @@ private class SwingBackupFilePicker(
 
         val result = if (resultValue == JFileChooser.APPROVE_OPTION) {
             FilePickResult.Picked(PlatformFile(fileChooser.selectedFile))
-        } else FilePickResult.Canceled
+        } else {
+            FilePickResult.Canceled
+        }
 
         onFileSelectCallback!!.invoke(result)
     }
-
 }
 
 private object SwingBackupFileFilter : FileFilter() {
-    override fun accept(file: File): Boolean {
-        return file.isDirectory || file.path.endsWith(".zip")
-    }
+    override fun accept(file: File): Boolean = file.isDirectory || file.path.endsWith(".zip")
 
-    override fun getDescription(): String {
-        return "Zip archive"
-    }
+    override fun getDescription(): String = "Zip archive"
 }

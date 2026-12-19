@@ -12,13 +12,20 @@ import androidx.compose.ui.unit.dp
 
 val ExtraIcons.Translate: ImageVector by lazy {
     Builder(
-        name = "Translate", defaultWidth = 24.0.dp,
-        defaultHeight = 24.0.dp, viewportWidth = 24.0f, viewportHeight = 24.0f
+        name = "Translate",
+        defaultWidth = 24.0.dp,
+        defaultHeight = 24.0.dp,
+        viewportWidth = 24.0f,
+        viewportHeight = 24.0f,
     ).apply {
         path(
-            fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-            strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-            pathFillType = NonZero
+            fill = SolidColor(Color(0xFF000000)),
+            stroke = null,
+            strokeLineWidth = 0.0f,
+            strokeLineCap = Butt,
+            strokeLineJoin = Miter,
+            strokeLineMiter = 4.0f,
+            pathFillType = NonZero,
         ) {
             moveTo(12.87f, 15.07f)
             lineToRelative(-2.54f, -2.51f)

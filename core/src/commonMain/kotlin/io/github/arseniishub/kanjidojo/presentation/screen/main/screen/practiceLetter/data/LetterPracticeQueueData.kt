@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data
 
-import kotlinx.coroutines.Deferred
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
 import io.github.arseniishub.kanjidojo.core.srs.SrsCard
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardKey
@@ -10,8 +9,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeQueueItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeQueueProgress
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeSummaryItem
+import kotlinx.coroutines.Deferred
 import kotlin.time.Duration
-
 
 sealed interface LetterPracticeQueueState {
 
@@ -22,14 +21,10 @@ sealed interface LetterPracticeQueueState {
         val data: LetterPracticeItemData,
         val currentItemRepeat: Int,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
     ) : LetterPracticeQueueState
 
-    data class Summary(
-        val duration: Duration,
-        val items: List<LetterPracticeSummaryItem>
-    ) : LetterPracticeQueueState
-
+    data class Summary(val duration: Duration, val items: List<LetterPracticeSummaryItem>) : LetterPracticeQueueState
 }
 
 sealed interface LetterPracticeQueueItemDescriptor {
@@ -47,7 +42,7 @@ sealed interface LetterPracticeQueueItemDescriptor {
         override val layoutConfiguration: LetterPracticeLayoutConfiguration.WritingLayoutConfiguration,
         val inputMode: WritingPracticeInputMode,
         val evaluator: KanjiStrokeEvaluator,
-        val shouldStudy: Boolean
+        val shouldStudy: Boolean,
     ) : LetterPracticeQueueItemDescriptor {
         override val practiceType = LetterPracticeType.Writing
     }
@@ -56,11 +51,10 @@ sealed interface LetterPracticeQueueItemDescriptor {
         override val character: String,
         override val deckId: Long,
         override val romajiReading: Boolean,
-        override val layoutConfiguration: LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration
+        override val layoutConfiguration: LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration,
     ) : LetterPracticeQueueItemDescriptor {
         override val practiceType: LetterPracticeType = LetterPracticeType.Reading
     }
-
 }
 
 data class LetterPracticeQueueItem(
@@ -70,17 +64,14 @@ data class LetterPracticeQueueItem(
     override val deckId: Long,
     override val repeats: Int,
     override val totalMistakes: Int,
-    override val data: Deferred<LetterPracticeItemData>
+    override val data: Deferred<LetterPracticeItemData>,
 ) : PracticeQueueItem<LetterPracticeQueueItem> {
 
-    override fun copyForRepeat(answer: PracticeAnswer): LetterPracticeQueueItem {
-        return copy(
-            srsCard = answer.srsAnswer.card,
-            repeats = repeats + 1,
-            totalMistakes = totalMistakes + answer.mistakes
-        )
-    }
-
+    override fun copyForRepeat(answer: PracticeAnswer): LetterPracticeQueueItem = copy(
+        srsCard = answer.srsAnswer.card,
+        repeats = repeats + 1,
+        totalMistakes = totalMistakes + answer.mistakes,
+    )
 }
 
 sealed interface LetterPracticeSummaryItem : PracticeSummaryItem {
@@ -93,13 +84,12 @@ sealed interface LetterPracticeSummaryItem : PracticeSummaryItem {
         override val nextInterval: Duration,
         override val totalReviews: Deferred<Int>,
         val strokeCount: Int,
-        val mistakes: Int
+        val mistakes: Int,
     ) : LetterPracticeSummaryItem
 
     data class Reading(
         override val letter: String,
         override val totalReviews: Deferred<Int>,
-        override val nextInterval: Duration
+        override val nextInterval: Duration,
     ) : LetterPracticeSummaryItem
-
 }

@@ -5,7 +5,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
-import kotlinx.serialization.Serializable
 import io.github.arseniishub.kanjidojo.core.appData.data.CharacterRadical
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.japanese.CharacterClassification
@@ -20,19 +19,13 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeConfigurationCard
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeConfigurationCardsSelectorState
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase.LetterPracticeCardConfigurationData
+import kotlinx.serialization.Serializable
 
 @Serializable
-data class LetterPracticeScreenConfiguration(
-    val practiceType: ScreenLetterPracticeType,
-    val cards: List<Card>,
-) {
+data class LetterPracticeScreenConfiguration(val practiceType: ScreenLetterPracticeType, val cards: List<Card>) {
 
     @Serializable
-    data class Card(
-        val letter: String,
-        val deckId: Long
-    ) : PracticeConfigurationCard
-
+    data class Card(val letter: String, val deckId: Long) : PracticeConfigurationCard
 }
 
 sealed interface LetterPracticeConfiguration {
@@ -57,11 +50,10 @@ sealed interface LetterPracticeConfiguration {
     data class Reading(
         override val selectorState: PracticeConfigurationCardsSelectorState,
         override val unfilteredResultCardsList: State<List<LetterPracticeCardConfigurationData>>,
-        val useRomajiForKanaWords: MutableState<Boolean>
+        val useRomajiForKanaWords: MutableState<Boolean>,
     ) : LetterPracticeConfiguration {
         override val practiceType: ScreenLetterPracticeType = ScreenLetterPracticeType.Reading
     }
-
 }
 
 sealed interface LetterPracticeLayoutConfiguration {
@@ -72,15 +64,12 @@ sealed interface LetterPracticeLayoutConfiguration {
         val noTranslationsLayout: Boolean,
         val radicalsHighlight: MutableState<Boolean>,
         override val kanaAutoPlay: MutableState<Boolean>,
-        val leftHandedMode: Boolean
+        val leftHandedMode: Boolean,
     ) : LetterPracticeLayoutConfiguration
 
-    data class ReadingLayoutConfiguration(
-        override val kanaAutoPlay: MutableState<Boolean>
-    ) : LetterPracticeLayoutConfiguration
-
+    data class ReadingLayoutConfiguration(override val kanaAutoPlay: MutableState<Boolean>) :
+        LetterPracticeLayoutConfiguration
 }
-
 
 sealed interface LetterPracticeReviewState {
 
@@ -92,7 +81,7 @@ sealed interface LetterPracticeReviewState {
         override val itemData: LetterPracticeItemData.WritingData,
         val answers: PracticeAnswers,
         val studyWriterState: CharacterWriterState?,
-        val reviewWriterState: CharacterWriterState
+        val reviewWriterState: CharacterWriterState,
     ) : LetterPracticeReviewState {
         val isStudyMode = mutableStateOf(value = studyWriterState != null)
         val writerState: State<CharacterWriterState> = derivedStateOf {
@@ -104,37 +93,34 @@ sealed interface LetterPracticeReviewState {
         override val layout: LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration,
         override val itemData: LetterPracticeItemData.ReadingData,
         val answers: PracticeAnswers,
-        val revealed: MutableState<Boolean> = mutableStateOf(false)
+        val revealed: MutableState<Boolean> = mutableStateOf(false),
     ) : LetterPracticeReviewState
-
 }
 
-enum class WritingPracticeHintMode(
-    override val titleResolver: StringResolveScope<String>,
-) : DisplayableEnum {
+enum class WritingPracticeHintMode(override val titleResolver: StringResolveScope<String>) : DisplayableEnum {
     OnlyNew(
-        titleResolver = { letterPractice.hintStrokeNewOnlyMode }
+        titleResolver = { letterPractice.hintStrokeNewOnlyMode },
     ),
     All(
-        titleResolver = { letterPractice.hintStrokeAllMode }
+        titleResolver = { letterPractice.hintStrokeAllMode },
     ),
     None(
-        titleResolver = { letterPractice.hintStrokeNoneMode }
-    )
+        titleResolver = { letterPractice.hintStrokeNoneMode },
+    ),
 }
 
 enum class WritingPracticeInputMode(
     override val titleResolver: StringResolveScope<String>,
-    val repoType: PreferencesLetterPracticeWritingInputMode
+    val repoType: PreferencesLetterPracticeWritingInputMode,
 ) : DisplayableEnum {
     Stroke(
         titleResolver = { letterPractice.inputModeStroke },
-        repoType = PreferencesLetterPracticeWritingInputMode.Stroke
+        repoType = PreferencesLetterPracticeWritingInputMode.Stroke,
     ),
     Character(
         titleResolver = { letterPractice.inputModeCharacter },
-        repoType = PreferencesLetterPracticeWritingInputMode.Character
-    )
+        repoType = PreferencesLetterPracticeWritingInputMode.Character,
+    ),
 }
 
 fun PreferencesLetterPracticeWritingInputMode.toScreenType(): WritingPracticeInputMode =
@@ -169,15 +155,17 @@ interface LetterPracticeItemData {
         override val strokes: List<Path>,
         override val examples: Paginateable<LetterPracticeExampleWord>,
         override val kanaSystem: CharacterClassification.Kana,
-        override val reading: KanaReading
-    ) : WritingData, KanaData
+        override val reading: KanaReading,
+    ) : WritingData,
+        KanaData
 
     data class KanaReadingData(
         override val character: String,
         override val examples: Paginateable<LetterPracticeExampleWord>,
         override val kanaSystem: CharacterClassification.Kana,
-        override val reading: KanaReading
-    ) : ReadingData, KanaData
+        override val reading: KanaReading,
+    ) : ReadingData,
+        KanaData
 
     data class KanjiWritingData(
         override val character: String,
@@ -187,8 +175,9 @@ interface LetterPracticeItemData {
         override val on: List<String>,
         override val kun: List<String>,
         override val meanings: List<String>,
-        override val variants: String?
-    ) : WritingData, KanjiData
+        override val variants: String?,
+    ) : WritingData,
+        KanjiData
 
     data class KanjiReadingData(
         override val character: String,
@@ -197,12 +186,9 @@ interface LetterPracticeItemData {
         override val on: List<String>,
         override val kun: List<String>,
         override val meanings: List<String>,
-        override val variants: String?
-    ) : ReadingData, KanjiData
-
+        override val variants: String?,
+    ) : ReadingData,
+        KanjiData
 }
 
-data class LetterPracticeExampleWord(
-    val word: JapaneseWord,
-    val romaji: String?
-)
+data class LetterPracticeExampleWord(val word: JapaneseWord, val romaji: String?)

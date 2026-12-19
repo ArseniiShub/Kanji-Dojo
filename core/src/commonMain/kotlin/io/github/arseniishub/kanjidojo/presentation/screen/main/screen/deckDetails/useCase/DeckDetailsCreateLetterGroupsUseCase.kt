@@ -17,19 +17,14 @@ interface DeckDetailsCreateLetterGroupsUseCase {
         probeKanaGroups: Boolean,
         previousSelectionStates: Map<DeckDetailsListItemKey, Boolean>?,
     ): LetterGroupsCreationResult
-
 }
 
-data class LetterGroupsCreationResult(
-    val kanaGroups: Boolean,
-    val groups: List<DeckDetailsListItem.Group>
-)
+data class LetterGroupsCreationResult(val kanaGroups: Boolean, val groups: List<DeckDetailsListItem.Group>)
 
-class DefaultDeckDetailsCreateLetterGroupsUseCase :
-    DeckDetailsCreateLetterGroupsUseCase {
+class DefaultDeckDetailsCreateLetterGroupsUseCase : DeckDetailsCreateLetterGroupsUseCase {
 
     companion object {
-        private const val CharactersInGroup = 6
+        private const val CHARACTERS_IN_GROUP = 6
 
         private val HiraganaBaseGroups = listOf(
             "あいうえお",
@@ -41,7 +36,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
             "まみむめも",
             "らりるれろ",
             "やゆよ",
-            "わをん"
+            "わをん",
         )
 
         private val HiraganaFullGroups = HiraganaBaseGroups + listOf(
@@ -49,7 +44,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
             "ざじずぜぞ",
             "だぢづでど",
             "ばびぶべぼ",
-            "ぱぴぷぺぽ"
+            "ぱぴぷぺぽ",
         )
 
         private val KatakanaBaseGroups = HiraganaBaseGroups.groupsToKatakana()
@@ -58,9 +53,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
         private fun List<String>.groupsToKatakana(): List<String> = map { groupString ->
             groupString.toCharArray().joinToString("") { hiraganaToKatakana(it).toString() }
         }
-
     }
-
 
     override fun invoke(
         items: List<DeckDetailsItemData.LetterData>,
@@ -69,12 +62,11 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
         probeKanaGroups: Boolean,
         previousSelectionStates: Map<DeckDetailsListItemKey, Boolean>?,
     ): LetterGroupsCreationResult {
-
         val itemsMap = items.associateBy { it.character }
         val characters = itemsMap.keys
 
         val (chunkedGroups: List<List<DeckDetailsItemData.LetterData>>, kanaGroupsFound: Boolean) = when {
-            !probeKanaGroups -> visibleItems.chunked(CharactersInGroup) to false
+            !probeKanaGroups -> visibleItems.chunked(CHARACTERS_IN_GROUP) to false
 
             HiraganaBaseGroups.areMatchingSets(characters) -> {
                 HiraganaBaseGroups.associateGroupsWithItems(itemsMap) to true
@@ -92,7 +84,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
                 KatakanaFullGroups.associateGroupsWithItems(itemsMap) to true
             }
 
-            else -> visibleItems.chunked(CharactersInGroup) to false
+            else -> visibleItems.chunked(CHARACTERS_IN_GROUP) to false
         }
 
         val groups = chunkedGroups.mapIndexed { index, groupItems ->
@@ -106,7 +98,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
 
         return LetterGroupsCreationResult(
             kanaGroups = kanaGroupsFound,
-            groups = groups
+            groups = groups,
         )
     }
 
@@ -127,7 +119,6 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
         practiceType: ScreenLetterPracticeType,
         previousSelectionStates: Map<DeckDetailsListItemKey, Boolean>?,
     ): DeckDetailsListItem.Group {
-
         val itemReviewStates = groupItems.map { it.summaryMap.getValue(practiceType).srsItemStatus }
 
         val groupReviewState = when {
@@ -148,7 +139,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
                         it.summaryMap.getValue(ScreenLetterPracticeType.Writing).lastReviewDate
                     }
                     .maxOrNull(),
-                state = groupReviewState
+                state = groupReviewState,
             )
 
             ScreenLetterPracticeType.Reading -> PracticeGroupSummary(
@@ -162,12 +153,12 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
                         it.summaryMap.getValue(ScreenLetterPracticeType.Reading).lastReviewDate
                     }
                     .maxOrNull(),
-                state = groupReviewState
+                state = groupReviewState,
             )
         }
 
         val key = DeckDetailsListItemKey(
-            value = groupItems.joinToString("") { it.character }
+            value = groupItems.joinToString("") { it.character },
         )
 
         return DeckDetailsListItem.Group(
@@ -176,8 +167,7 @@ class DefaultDeckDetailsCreateLetterGroupsUseCase :
             items = groupItems,
             summary = summary,
             reviewState = groupReviewState,
-            initialSelectionState = previousSelectionStates?.get(key) ?: false
+            initialSelectionState = previousSelectionStates?.get(key) ?: false,
         )
     }
-
 }

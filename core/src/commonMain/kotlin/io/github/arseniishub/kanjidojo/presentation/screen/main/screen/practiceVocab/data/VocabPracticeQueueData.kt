@@ -3,8 +3,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import io.github.arseniishub.kanjidojo.core.appData.data.FuriganaString
 import io.github.arseniishub.kanjidojo.core.srs.SrsCard
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardKey
@@ -18,6 +16,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeAnswers
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeQueueItem
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceCommon.PracticeQueueProgress
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlin.time.Duration
 
 sealed interface VocabPracticeQueueState {
@@ -27,14 +27,10 @@ sealed interface VocabPracticeQueueState {
     data class Review(
         val state: MutableVocabReviewState,
         val progress: PracticeQueueProgress,
-        val answers: PracticeAnswers
+        val answers: PracticeAnswers,
     ) : VocabPracticeQueueState
 
-    data class Summary(
-        val duration: Duration,
-        val items: List<VocabSummaryItem>
-    ) : VocabPracticeQueueState
-
+    data class Summary(val duration: Duration, val items: List<VocabSummaryItem>) : VocabPracticeQueueState
 }
 
 data class VocabPracticeQueueItem(
@@ -47,14 +43,11 @@ data class VocabPracticeQueueItem(
     override val data: Deferred<VocabPracticeItemData>,
 ) : PracticeQueueItem<VocabPracticeQueueItem> {
 
-    override fun copyForRepeat(answer: PracticeAnswer): VocabPracticeQueueItem {
-        return copy(
-            srsCard = answer.srsAnswer.card,
-            repeats = repeats + 1,
-            totalMistakes = totalMistakes + answer.mistakes
-        )
-    }
-
+    override fun copyForRepeat(answer: PracticeAnswer): VocabPracticeQueueItem = copy(
+        srsCard = answer.srsAnswer.card,
+        repeats = repeats + 1,
+        totalMistakes = totalMistakes + answer.mistakes,
+    )
 }
 
 sealed interface VocabPracticeQueueItemDescriptor {
@@ -63,44 +56,34 @@ sealed interface VocabPracticeQueueItemDescriptor {
     val practiceType: ScreenVocabPracticeType
     val deckId: Long
 
-    data class Flashcard(
-        override val cardId: Long,
-        override val deckId: Long,
-        val translationInFont: Boolean
-    ) : VocabPracticeQueueItemDescriptor {
+    data class Flashcard(override val cardId: Long, override val deckId: Long, val translationInFont: Boolean) :
+        VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Flashcard
     }
 
-    data class ReadingPicker(
-        override val cardId: Long,
-        override val deckId: Long,
-        val showMeaning: Boolean
-    ) : VocabPracticeQueueItemDescriptor {
+    data class ReadingPicker(override val cardId: Long, override val deckId: Long, val showMeaning: Boolean) :
+        VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.ReadingPicker
     }
 
-    data class Writing(
-        override val cardId: Long,
-        override val deckId: Long,
-        val showKanaReading: Boolean
-    ) : VocabPracticeQueueItemDescriptor {
+    data class Writing(override val cardId: Long, override val deckId: Long, val showKanaReading: Boolean) :
+        VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Writing
     }
-
 }
 
 data class CharacterWriterData(
     val strokeEvaluator: KanjiStrokeEvaluator,
     val character: String,
     val strokes: List<Path>,
-    val configuration: CharacterWriterConfiguration
+    val configuration: CharacterWriterConfiguration,
 )
 
 sealed interface VocabPracticeItemData {
 
     fun toReviewState(
         coroutineScope: CoroutineScope,
-        descriptor: VocabPracticeQueueItemDescriptor
+        descriptor: VocabPracticeQueueItemDescriptor,
     ): MutableVocabReviewState
 
     data class Flashcard(
@@ -110,23 +93,20 @@ sealed interface VocabPracticeItemData {
         val exampleSentence: VocabExampleSentence?,
         val showMeaningInFront: Boolean,
         val vocabReference: InfoScreenData.Vocab,
-        val savedCard: SavedVocabCard
+        val savedCard: SavedVocabCard,
     ) : VocabPracticeItemData {
 
-        override fun toReviewState(
-            coroutineScope: CoroutineScope,
-            descriptor: VocabPracticeQueueItemDescriptor
-        ) = MutableVocabReviewState.Flashcard(
-            reading,
-            hiddenReading,
-            meaning,
-            exampleSentence,
-            showMeaningInFront,
-            vocabReference,
-            descriptor.deckId,
-            savedCard
-        )
-
+        override fun toReviewState(coroutineScope: CoroutineScope, descriptor: VocabPracticeQueueItemDescriptor) =
+            MutableVocabReviewState.Flashcard(
+                reading,
+                hiddenReading,
+                meaning,
+                exampleSentence,
+                showMeaningInFront,
+                vocabReference,
+                descriptor.deckId,
+                savedCard,
+            )
     }
 
     data class Reading(
@@ -138,23 +118,21 @@ sealed interface VocabPracticeItemData {
         val correctAnswer: String,
         val showMeaning: Boolean,
         val vocabReference: InfoScreenData.Vocab,
-        val savedCard: SavedVocabCard
+        val savedCard: SavedVocabCard,
     ) : VocabPracticeItemData {
-        override fun toReviewState(
-            coroutineScope: CoroutineScope,
-            descriptor: VocabPracticeQueueItemDescriptor
-        ) = MutableVocabReviewState.Reading(
-            questionCharacter = question,
-            revealedReading = revealedReading,
-            hiddenReading = hiddenReading,
-            meaning = meaning,
-            answers = answers.shuffled(),
-            correctAnswer = correctAnswer,
-            showMeaning = showMeaning,
-            vocabReference = vocabReference,
-            deckId = descriptor.deckId,
-            savedCard = savedCard
-        )
+        override fun toReviewState(coroutineScope: CoroutineScope, descriptor: VocabPracticeQueueItemDescriptor) =
+            MutableVocabReviewState.Reading(
+                questionCharacter = question,
+                revealedReading = revealedReading,
+                hiddenReading = hiddenReading,
+                meaning = meaning,
+                answers = answers.shuffled(),
+                correctAnswer = correctAnswer,
+                showMeaning = showMeaning,
+                vocabReference = vocabReference,
+                deckId = descriptor.deckId,
+                savedCard = savedCard,
+            )
     }
 
     data class Writing(
@@ -164,43 +142,39 @@ sealed interface VocabPracticeItemData {
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
         val showKanaReading: Boolean,
-        val savedCard: SavedVocabCard
+        val savedCard: SavedVocabCard,
     ) : VocabPracticeItemData {
 
-        override fun toReviewState(
-            coroutineScope: CoroutineScope,
-            descriptor: VocabPracticeQueueItemDescriptor
-        ) = MutableVocabReviewState.Writing(
-            meaning = meaning,
-            summaryReading = summaryReading,
-            charactersData = writerData.map { (character, writerData) ->
-                if (writerData == null)
-                    return@map VocabCharacterWritingData.NoStrokes(character)
-
-                VocabCharacterWritingData.WithStrokes(
-                    character = character,
-                    writerState = writerData.run {
-                        DefaultCharacterWriterState(
-                            coroutineScope = coroutineScope,
-                            strokeEvaluator = strokeEvaluator,
-                            character = character,
-                            strokes = strokes,
-                            configuration = configuration
-                        )
+        override fun toReviewState(coroutineScope: CoroutineScope, descriptor: VocabPracticeQueueItemDescriptor) =
+            MutableVocabReviewState.Writing(
+                meaning = meaning,
+                summaryReading = summaryReading,
+                charactersData = writerData.map { (character, writerData) ->
+                    if (writerData == null) {
+                        return@map VocabCharacterWritingData.NoStrokes(character)
                     }
-                )
-            },
-            vocabReference = vocabReference,
-            kanaReading = kanaReading,
-            showKanaReading = showKanaReading,
-            deckId = descriptor.deckId,
-            savedCard = savedCard
-        )
 
+                    VocabCharacterWritingData.WithStrokes(
+                        character = character,
+                        writerState = writerData.run {
+                            DefaultCharacterWriterState(
+                                coroutineScope = coroutineScope,
+                                strokeEvaluator = strokeEvaluator,
+                                character = character,
+                                strokes = strokes,
+                                configuration = configuration,
+                            )
+                        },
+                    )
+                },
+                vocabReference = vocabReference,
+                kanaReading = kanaReading,
+                showKanaReading = showKanaReading,
+                deckId = descriptor.deckId,
+                savedCard = savedCard,
+            )
     }
-
 }
-
 
 sealed interface MutableVocabReviewState {
 
@@ -215,14 +189,14 @@ sealed interface MutableVocabReviewState {
         override val showMeaningInFront: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
         override val deckId: Long,
-        override val savedCard: SavedVocabCard
-    ) : MutableVocabReviewState, VocabReviewState.Flashcard {
+        override val savedCard: SavedVocabCard,
+    ) : MutableVocabReviewState,
+        VocabReviewState.Flashcard {
 
         override val showAnswer: MutableState<Boolean> = mutableStateOf(false)
 
         override val summaryReading: FuriganaString = reading
         override val asImmutable: VocabReviewState.Flashcard = this
-
     }
 
     class Reading(
@@ -235,15 +209,15 @@ sealed interface MutableVocabReviewState {
         override val showMeaning: Boolean,
         override val vocabReference: InfoScreenData.Vocab,
         override val deckId: Long,
-        override val savedCard: SavedVocabCard
-    ) : MutableVocabReviewState, VocabReviewState.Reading {
+        override val savedCard: SavedVocabCard,
+    ) : MutableVocabReviewState,
+        VocabReviewState.Reading {
 
         override val asImmutable: VocabReviewState.Reading = this
 
         override val summaryReading: FuriganaString = revealedReading
         override val displayReading = mutableStateOf<FuriganaString>(hiddenReading)
         override val selectedAnswer = mutableStateOf<SelectedReadingAnswer?>(null)
-
     }
 
     class Writing(
@@ -254,13 +228,13 @@ sealed interface MutableVocabReviewState {
         override val kanaReading: String,
         override val showKanaReading: Boolean,
         override val deckId: Long,
-        override val savedCard: SavedVocabCard
-    ) : MutableVocabReviewState, VocabReviewState.Writing {
+        override val savedCard: SavedVocabCard,
+    ) : MutableVocabReviewState,
+        VocabReviewState.Writing {
         override val asImmutable: VocabReviewState.Writing = this
         override val selected: MutableState<VocabCharacterWritingData> = mutableStateOf(
             value = charactersData.firstOrNull { it is VocabCharacterWritingData.WithStrokes }
-                ?: charactersData.first()
+                ?: charactersData.first(),
         )
     }
-
 }

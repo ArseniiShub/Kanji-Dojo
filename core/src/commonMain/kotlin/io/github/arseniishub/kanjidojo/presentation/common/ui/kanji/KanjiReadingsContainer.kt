@@ -18,14 +18,8 @@ import androidx.compose.ui.unit.dp
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import kotlin.math.max
 
-
 @Composable
-fun KanjiReadingsContainer(
-    on: List<String>,
-    kun: List<String>,
-    modifier: Modifier = Modifier
-) {
-
+fun KanjiReadingsContainer(on: List<String>, kun: List<String>, modifier: Modifier = Modifier) {
     Layout(
         content = {
             on.takeIf { it.isNotEmpty() }?.also {
@@ -38,7 +32,7 @@ fun KanjiReadingsContainer(
                 ReadingsRow(it)
             }
         },
-        modifier = modifier
+        modifier = modifier,
     ) { measurables, constraints ->
         if (measurables.isEmpty()) {
             return@Layout layout(0, 0) {}
@@ -49,7 +43,7 @@ fun KanjiReadingsContainer(
 
         val labelPlaceables = listOfNotNull(
             measurables.getOrNull(0),
-            measurables.getOrNull(2)
+            measurables.getOrNull(2),
         ).map {
             it.measure(constraints.copy(minWidth = 0, minHeight = 0))
         }
@@ -60,7 +54,7 @@ fun KanjiReadingsContainer(
 
         val readingRowsPlaceables = listOfNotNull(
             measurables.getOrNull(1),
-            measurables.getOrNull(3)
+            measurables.getOrNull(3),
         ).map {
             it.measure(constraints.copy(maxWidth = readingsWidth, minWidth = 0, minHeight = 0))
         }
@@ -69,10 +63,9 @@ fun KanjiReadingsContainer(
             width = constraints.maxWidth,
             height = max(
                 labelPlaceables.sumOf { it.height } + verticalSpacingPx,
-                readingRowsPlaceables.sumOf { it.height } + verticalSpacingPx
-            )
+                readingRowsPlaceables.sumOf { it.height } + verticalSpacingPx,
+            ),
         ) {
-
             var y = 0
             labelPlaceables.zip(readingRowsPlaceables).forEachIndexed { index, (label, row) ->
                 val labelBaseLine = label[FirstBaseline]
@@ -83,17 +76,15 @@ fun KanjiReadingsContainer(
                 row.place(maxLabelWidth + horizontalSpacingPx, y)
                 y += max(label.height, row.height) + verticalSpacingPx
             }
-
         }
     }
-
 }
 
 @Composable
 private fun ReadingsLabel(title: String) {
     Text(
         text = title,
-        modifier = Modifier.width(IntrinsicSize.Max)
+        modifier = Modifier.width(IntrinsicSize.Max),
     )
 }
 
@@ -102,21 +93,17 @@ private fun ReadingsLabel(title: String) {
 private fun ReadingsRow(readings: List<String>) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-
         readings.forEach {
-
             Text(
                 text = it,
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
-                maxLines = 1
+                maxLines = 1,
             )
-
         }
-
     }
 }

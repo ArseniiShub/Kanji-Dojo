@@ -17,25 +17,19 @@ import io.github.arseniishub.kanjidojo.presentation.common.resources.string.reso
  * (both require more than one deck).
  */
 @Composable
-fun DeckActionsMenu(
-    onDismiss: () -> Unit,
-    onSortClick: () -> Unit,
-    onMergeClick: () -> Unit,
-) {
-
+fun DeckActionsMenu(onDismiss: () -> Unit, onSortClick: () -> Unit, onMergeClick: () -> Unit) {
     val strings = resolveString { commonDashboard }
 
     AppDropdownMenu(
         expanded = true,
-        onDismissRequest = onDismiss
+        onDismissRequest = onDismiss,
     ) {
-
         AppDropdownMenuItem(
             onClick = onSortClick,
             content = {
                 Icon(Icons.Outlined.DragIndicator, null)
                 Text(strings.sortButton)
-            }
+            },
         )
 
         AppDropdownMenuItem(
@@ -43,9 +37,7 @@ fun DeckActionsMenu(
             content = {
                 Icon(ExtraIcons.CallMerge, null)
                 Text(strings.mergeButton)
-            }
+            },
         )
-
     }
-
 }

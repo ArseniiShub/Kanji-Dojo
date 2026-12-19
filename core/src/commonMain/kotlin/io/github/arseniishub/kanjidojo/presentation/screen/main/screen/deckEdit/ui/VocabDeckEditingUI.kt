@@ -52,7 +52,7 @@ import io.github.arseniishub.kanjidojo.core.appData.data.kanaToHiragana
 import io.github.arseniishub.kanjidojo.core.userData.database.matchesVocabQuery
 import io.github.arseniishub.kanjidojo.presentation.common.CollapsibleContainer
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
-import io.github.arseniishub.kanjidojo.presentation.common.ExtraSpacer
+import io.github.arseniishub.kanjidojo.presentation.common.extraSpacer
 import io.github.arseniishub.kanjidojo.presentation.common.rememberCollapsibleContainerState
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.textDp
@@ -68,17 +68,15 @@ fun VocabDeckEditingUI(
     extraListSpacerState: ExtraListSpacerState,
     onItemClick: (VocabDeckEditListItem) -> Unit,
     toggleRemoval: (VocabDeckEditListItem) -> Unit,
-    editItem: (VocabDeckEditListItem) -> Unit
+    editItem: (VocabDeckEditListItem) -> Unit,
 ) {
-
     val searchQuery = rememberSaveable { mutableStateOf("") }
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = 20.dp),
     ) {
-
         val list = screenState.list.value
 
         if (list.isEmpty()) {
@@ -86,7 +84,7 @@ fun VocabDeckEditingUI(
                 modifier = Modifier
                     .fillMaxSize()
                     .wrapContentSize()
-                    .width(200.dp)
+                    .width(200.dp),
             )
             return@Column
         }
@@ -104,7 +102,7 @@ fun VocabDeckEditingUI(
 
         CollapsibleContainer(
             state = collapsibleContainerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             val softwareKeyboardController = LocalSoftwareKeyboardController.current
             AppSearchField(
@@ -112,7 +110,7 @@ fun VocabDeckEditingUI(
                 onQueryChange = { searchQuery.value = it },
                 hint = resolveString { deckEdit.vocabSearchHint },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActionHandler { softwareKeyboardController?.hide() }
+                keyboardActions = KeyboardActionHandler { softwareKeyboardController?.hide() },
             )
         }
 
@@ -121,11 +119,11 @@ fun VocabDeckEditingUI(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = resolveString { deckEdit.vocabSearchEmptyMessage },
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         } else {
@@ -135,18 +133,17 @@ fun VocabDeckEditingUI(
                     .fillMaxWidth()
                     .weight(1f)
                     .onGloballyPositioned { extraListSpacerState.updateList(it) }
-                    .nestedScroll(collapsibleContainerState.nestedScrollConnection)
+                    .nestedScroll(collapsibleContainerState.nestedScrollConnection),
             ) {
-
                 itemsIndexed(
                     items = visibleList.value,
-                    key = { _, it -> it.index }
+                    key = { _, item -> item.index },
                 ) { _, listItem ->
                     val displayCardData = listItem.resultCardData.value
 
                     val title: String = formattedVocabStringReading(
                         displayCardData.kanaReading,
-                        displayCardData.kanjiReading
+                        displayCardData.kanjiReading,
                     )
                     val subtitle = listItem.meaning.collectAsState()
                     val buttonIcon: ImageVector = when (listItem.action.value) {
@@ -178,12 +175,12 @@ fun VocabDeckEditingUI(
                         trailingContent = {
                             Row {
                                 IconButton(
-                                    onClick = { editItem(listItem) }
+                                    onClick = { editItem(listItem) },
                                 ) {
                                     Icon(Icons.Default.Edit, null)
                                 }
                                 IconButton(
-                                    onClick = { toggleRemoval(listItem) }
+                                    onClick = { toggleRemoval(listItem) },
                                 ) {
                                     Icon(buttonIcon, null)
                                 }
@@ -191,18 +188,14 @@ fun VocabDeckEditingUI(
                         },
                         modifier = Modifier.fillMaxSize()
                             .clip(MaterialTheme.shapes.medium)
-                            .clickable { onItemClick(listItem) }
+                            .clickable { onItemClick(listItem) },
                     )
-
                 }
 
-                extraListSpacerState.ExtraSpacer(this)
-
+                extraListSpacerState.extraSpacer(this)
             }
         }
-
     }
-
 }
 
 private fun VocabDeckEditListItem.matchesQuery(query: String): Boolean {
@@ -223,19 +216,19 @@ private fun ScreenMessage(modifier: Modifier) {
                 Placeholder(
                     INLINE_ICON_SIZE_VALUE.textDp,
                     INLINE_ICON_SIZE_VALUE.textDp,
-                    PlaceholderVerticalAlign.TextCenter
+                    PlaceholderVerticalAlign.TextCenter,
                 ),
                 children = {
                     Icon(
                         imageVector = Icons.Default.AddCircleOutline,
                         contentDescription = null,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     )
-                }
-            )
+                },
+            ),
         ),
         modifier = modifier,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
 }
 

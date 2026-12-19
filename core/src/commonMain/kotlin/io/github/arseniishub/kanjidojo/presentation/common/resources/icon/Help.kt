@@ -12,14 +12,25 @@ import androidx.compose.ui.unit.dp
 
 public val ExtraIcons.Help: ImageVector
     get() {
-        if (_icBaselineHelpOutline24 != null) {
-            return _icBaselineHelpOutline24!!
+        if (icBaselineHelpOutline24 != null) {
+            return icBaselineHelpOutline24!!
         }
-        _icBaselineHelpOutline24 = Builder(name = "IcBaselineHelpOutline24", defaultWidth = 24.0.dp,
-                defaultHeight = 24.0.dp, viewportWidth = 24.0f, viewportHeight = 24.0f).apply {
-            path(fill = SolidColor(Color(0xFF000000)), stroke = null, strokeLineWidth = 0.0f,
-                    strokeLineCap = Butt, strokeLineJoin = Miter, strokeLineMiter = 4.0f,
-                    pathFillType = NonZero) {
+        icBaselineHelpOutline24 = Builder(
+            name = "IcBaselineHelpOutline24",
+            defaultWidth = 24.0.dp,
+            defaultHeight = 24.0.dp,
+            viewportWidth = 24.0f,
+            viewportHeight = 24.0f,
+        ).apply {
+            path(
+                fill = SolidColor(Color(0xFF000000)),
+                stroke = null,
+                strokeLineWidth = 0.0f,
+                strokeLineCap = Butt,
+                strokeLineJoin = Miter,
+                strokeLineMiter = 4.0f,
+                pathFillType = NonZero,
+            ) {
                 moveTo(11.0f, 18.0f)
                 horizontalLineToRelative(2.0f)
                 verticalLineToRelative(-2.0f)
@@ -50,8 +61,8 @@ public val ExtraIcons.Help: ImageVector
                 close()
             }
         }
-        .build()
-        return _icBaselineHelpOutline24!!
+            .build()
+        return icBaselineHelpOutline24!!
     }
 
-private var _icBaselineHelpOutline24: ImageVector? = null
+private var icBaselineHelpOutline24: ImageVector? = null

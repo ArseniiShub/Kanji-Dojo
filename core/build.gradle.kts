@@ -11,6 +11,16 @@ plugins {
     id("org.jetbrains.compose")
     alias(libs.plugins.build.config)
     id("app.cash.sqldelight")
+    id("dev.detekt")
+}
+
+detekt {
+    config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+}
+
+dependencies {
+    detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
 // Android-only iteration builds (-PkanjiDojoAndroidOnly) skip the desktop

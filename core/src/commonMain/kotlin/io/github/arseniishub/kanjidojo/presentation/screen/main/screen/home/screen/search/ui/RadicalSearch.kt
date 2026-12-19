@@ -78,28 +78,24 @@ private val ItemHeight: Dp
 fun RadicalSearch(
     state: State<RadicalSearchState>,
     selectedRadicals: MutableState<Set<String>>,
-    onCharacterClick: (String) -> Unit
+    onCharacterClick: (String) -> Unit,
 ) {
-
     val charactersSectionDataState = remember { derivedStateOf { state.value.characterListItems } }
     val radicalsSectionDataState = remember { derivedStateOf { state.value.radicalsListItems } }
 
     Column(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
-
         BottomSheetDefaults.DragHandle(Modifier.align(Alignment.CenterHorizontally))
         Header(selectedRadicals)
         LoadingIndicator(loadingState = remember { derivedStateOf { state.value.isLoading } })
 
         if (LocalOrientation.current == Orientation.Portrait) {
-
             Column {
-
                 Text(
                     text = resolveString { search.radicalsFoundCharacters },
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
 
                 CharactersLine(
@@ -107,13 +103,13 @@ fun RadicalSearch(
                     onClick = onCharacterClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp)
+                        .padding(start = 20.dp),
                 )
 
                 Text(
                     text = resolveString { search.radicalSheetRadicalsSectionTitle },
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                 )
 
                 CharactersGrid(
@@ -125,21 +121,16 @@ fun RadicalSearch(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .weight(1f),
                 )
-
             }
-
         } else {
-
             Row(Modifier.fillMaxSize()) {
-
                 Column(modifier = Modifier.weight(1f)) {
-
                     Text(
                         text = resolveString { search.radicalsFoundCharacters },
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
 
                     if (charactersSectionDataState.value.isEmpty()) {
@@ -149,7 +140,7 @@ fun RadicalSearch(
                             modifier = Modifier
                                 .height(ItemHeight)
                                 .wrapContentSize()
-                                .padding(start = 40.dp)
+                                .padding(start = 40.dp),
                         )
                     } else {
                         CharactersGrid(
@@ -157,26 +148,23 @@ fun RadicalSearch(
                             onClick = onCharacterClick,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .wrapContentSize()
+                                .wrapContentSize(),
                         )
                     }
-
                 }
 
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(1.dp)
-                        .background(MaterialTheme.colorScheme.outline)
+                        .background(MaterialTheme.colorScheme.outline),
                 )
 
-
                 Column(modifier = Modifier.weight(1f)) {
-
                     Text(
                         text = resolveString { search.radicalSheetRadicalsSectionTitle },
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     )
 
                     CharactersGrid(
@@ -186,13 +174,10 @@ fun RadicalSearch(
                                 if (contains(it)) minus(it) else plus(it)
                             }
                         },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
-
                 }
-
             }
-
         }
     }
 }
@@ -200,38 +185,37 @@ fun RadicalSearch(
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 private fun Header(selectedRadicalsState: MutableState<Set<String>>) {
-
     val transition = updateTransition(
         targetState = selectedRadicalsState.value,
-        label = "Selected Radicals Visibility Transition"
+        label = "Selected Radicals Visibility Transition",
     )
     transition.AnimatedContent(
         contentKey = { it.isEmpty() },
-        transitionSpec = { fadeIn() togetherWith fadeOut() }
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
     ) { radicals ->
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(ItemHeight)
-                .wrapContentSize(Alignment.CenterStart)
+                .wrapContentSize(Alignment.CenterStart),
         ) {
             if (radicals.isEmpty()) {
                 Text(
                     text = resolveString { search.radicalsSheetTitle },
                     style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(horizontal = 20.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp),
                 )
             } else {
                 LazyRow(
                     modifier = Modifier
                         .height(ItemHeight)
                         .weight(1f)
-                        .padding(start = 20.dp)
+                        .padding(start = 20.dp),
                 ) {
                     items(
                         items = radicals.toList(),
-                        key = { it }
+                        key = { it },
                     ) {
                         Text(
                             text = it,
@@ -243,22 +227,18 @@ private fun Header(selectedRadicalsState: MutableState<Set<String>>) {
                                 .then(MultipleWidthModifier(ItemHeight))
                                 .clickable { selectedRadicalsState.value = radicals.minus(it) }
                                 .wrapContentSize()
-                                .padding(horizontal = ItemHeight / 5)
+                                .padding(horizontal = ItemHeight / 5),
                         )
                     }
                 }
                 IconButton(
-                    onClick = { selectedRadicalsState.value = emptySet() }
+                    onClick = { selectedRadicalsState.value = emptySet() },
                 ) {
                     Icon(Icons.Default.Close, null)
                 }
-
             }
-
         }
-
     }
-
 }
 
 @Composable
@@ -266,26 +246,23 @@ private fun LoadingIndicator(loadingState: State<Boolean>) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(2.dp)
+            .height(2.dp),
     ) {
         AnimatedVisibility(
             visible = loadingState.value,
             enter = fadeIn(),
-            exit = fadeOut()
+            exit = fadeOut(),
         ) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxSize(),
-                trackColor = MaterialTheme.colorScheme.background
+                trackColor = MaterialTheme.colorScheme.background,
             )
         }
     }
 }
 
 class MultipleWidthModifier(val height: Dp) : LayoutModifier {
-    override fun MeasureScope.measure(
-        measurable: Measurable,
-        constraints: Constraints
-    ): MeasureResult {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val placeable = measurable.measure(constraints)
         val heightPx = height.roundToPx()
         val widthPx = (ceil(placeable.width.toFloat() / heightPx) * heightPx).roundToInt()
@@ -299,9 +276,8 @@ class MultipleWidthModifier(val height: Dp) : LayoutModifier {
 private fun CharactersLine(
     itemsState: State<List<RadicalSearchListItem>>,
     onClick: (String) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
-
     val items by itemsState
 
     if (items.isEmpty()) {
@@ -311,7 +287,7 @@ private fun CharactersLine(
             modifier = Modifier
                 .height(ItemHeight)
                 .wrapContentSize()
-                .padding(start = 40.dp)
+                .padding(start = 40.dp),
         )
     } else {
         LazyRow(
@@ -327,7 +303,7 @@ private fun CharactersLine(
                                 .aspectRatio(1f)
                                 .clip(MaterialTheme.shapes.small)
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .wrapContentSize()
+                                .wrapContentSize(),
                         )
                     }
 
@@ -341,31 +317,25 @@ private fun CharactersLine(
                                 .then(MultipleWidthModifier(ItemHeight))
                                 .clickable { onClick(it.character) }
                                 .wrapContentSize()
-                                .padding(horizontal = ItemHeight / 5)
+                                .padding(horizontal = ItemHeight / 5),
                         )
                     }
                 }
             }
         }
     }
-
 }
 
 @Composable
-private fun CharactersGrid(
-    items: State<List<RadicalSearchListItem>>,
-    onClick: (String) -> Unit,
-    modifier: Modifier
-) {
-
+private fun CharactersGrid(items: State<List<RadicalSearchListItem>>, onClick: (String) -> Unit, modifier: Modifier) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(ItemHeight),
         modifier = modifier.padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         items(
             items = items.value,
-            contentType = { it::class }
+            contentType = { it::class },
         ) {
             when (it) {
                 is RadicalSearchListItem.StrokeGroup -> {
@@ -376,7 +346,7 @@ private fun CharactersGrid(
                             .aspectRatio(1f)
                             .clip(MaterialTheme.shapes.small)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .wrapContentSize()
+                            .wrapContentSize(),
                     )
                 }
 
@@ -395,7 +365,7 @@ private fun CharactersGrid(
                             .clip(MaterialTheme.shapes.small)
                             .clickable(enabled = it.isEnabled) { onClick(it.character) }
                             .wrapContentSize()
-                            .padding(horizontal = ItemHeight / 5)
+                            .padding(horizontal = ItemHeight / 5),
                     )
                 }
             }
@@ -405,12 +375,11 @@ private fun CharactersGrid(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
-
 }
 //
-//@Preview(showBackground = true)
-//@Composable
-//private fun Preview() {
+// @Preview(showBackground = true)
+// @Composable
+// private fun Preview() {
 //    AppTheme(useDarkTheme = false) {
 //        val screenHeight = LocalConfiguration.current.screenHeightDp
 //        RadicalSearch(
@@ -420,11 +389,11 @@ private fun CharactersGrid(
 //            onCharacterClick = {}
 //        )
 //    }
-//}
+// }
 //
-//@Preview(showBackground = true)
-//@Composable
-//private fun SelectedRadicalsPreview() {
+// @Preview(showBackground = true)
+// @Composable
+// private fun SelectedRadicalsPreview() {
 //    AppTheme(useDarkTheme = false) {
 //        val screenHeight = LocalConfiguration.current.screenHeightDp
 //        val state = RadicalSearchState.random()
@@ -442,11 +411,11 @@ private fun CharactersGrid(
 //            onCharacterClick = {}
 //        )
 //    }
-//}
+// }
 //
-//@Preview(device = Devices.PIXEL_C)
-//@Composable
-//private fun TabletPreview() {
+// @Preview(device = Devices.PIXEL_C)
+// @Composable
+// private fun TabletPreview() {
 //    AppTheme(useDarkTheme = true) {
 //        val screenHeight = LocalConfiguration.current.screenHeightDp
 //        Surface {
@@ -459,4 +428,4 @@ private fun CharactersGrid(
 //        }
 //
 //    }
-//}
+// }

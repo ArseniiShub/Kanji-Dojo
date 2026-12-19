@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.DefaultDeleteDeckUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.DefaultLoadDeckEditLetterDataUseCase
@@ -12,13 +11,14 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.LoadDeckEditVocabDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SaveDeckUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.useCase.SearchValidCharactersUseCase
+import org.koin.dsl.module
 
 val deckEditScreenModule = module {
 
     factory<LoadDeckEditLetterDataUseCase> {
         DefaultLoadDeckEditLetterDataUseCase(
             letterPracticeRepository = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
@@ -26,27 +26,27 @@ val deckEditScreenModule = module {
         DefaultLoadDeckEditVocabDataUseCase(
             practiceRepository = get(),
             appDataRepository = get(),
-            vocabCardResolver = get()
+            vocabCardResolver = get(),
         )
     }
 
     factory<SearchValidCharactersUseCase> {
         DefaultSearchValidCharactersUseCase(
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
     factory<SaveDeckUseCase> {
         DefaultSaveDeckUseCase(
             letterPracticeRepository = get(),
-            vocabPracticeRepository = get()
+            vocabPracticeRepository = get(),
         )
     }
 
     factory<DeleteDeckUseCase> {
         DefaultDeleteDeckUseCase(
             letterPracticeRepository = get(),
-            vocabPracticeRepository = get()
+            vocabPracticeRepository = get(),
         )
     }
 
@@ -57,8 +57,7 @@ val deckEditScreenModule = module {
             loadDeckEditVocabDataUseCase = get(),
             searchValidCharactersUseCase = get(),
             saveDeckUseCase = get(),
-            deleteDeckUseCase = get()
+            deleteDeckUseCase = get(),
         )
     }
-
 }

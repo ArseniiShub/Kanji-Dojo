@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.di
 
-import org.koin.core.module.Module
 import io.github.arseniishub.kanjidojo.core.coreModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.mainScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.dailyLimit.dailyLimitScreenModule
@@ -19,8 +18,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.info
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.letterPracticeScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.vocabPracticeScreenModule
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.sync.syncScreenModule
-
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.vocabCard.vocabCardScreenModule
+import org.koin.core.module.Module
 
 private val screenModules = listOf(
     mainScreenModule,
@@ -41,10 +40,10 @@ private val screenModules = listOf(
     syncScreenModule,
     dailyLimitScreenModule,
 
-    vocabCardScreenModule
+    vocabCardScreenModule,
 )
 
 val appModules: List<Module> = screenModules + listOf(
     coreModule,
-    platformComponentsModule
+    platformComponentsModule,
 )

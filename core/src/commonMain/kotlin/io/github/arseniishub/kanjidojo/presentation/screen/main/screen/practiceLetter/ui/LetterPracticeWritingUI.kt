@@ -41,8 +41,6 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.formattedVocabDefinition
 import io.github.arseniishub.kanjidojo.core.appData.data.withEncodedText
@@ -67,6 +65,8 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceC
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeExampleWord
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeLayoutConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeReviewState
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 
 @Composable
 fun LetterPracticeWritingUI(
@@ -74,9 +74,8 @@ fun LetterPracticeWritingUI(
     reviewState: LetterPracticeReviewState.Writing,
     onNextClick: (PracticeAnswer) -> Unit,
     speakKana: (KanaReading) -> Unit,
-    onWordClick: (JapaneseWord) -> Unit
+    onWordClick: (JapaneseWord) -> Unit,
 ) {
-
     val reviewState = rememberUpdatedState(reviewState)
 
     val infoSectionState = reviewState.asInfoSectionState(layoutConfiguration)
@@ -103,7 +102,7 @@ fun LetterPracticeWritingUI(
 
     val bottomSheetHeight = letterPracticeWritingWordsBottomSheetHeight(
         scaffoldCoordinates = bottomSheetScaffoldCoordinates,
-        expressionSectionCoordinates = expressionSectionCoordinates
+        expressionSectionCoordinates = expressionSectionCoordinates,
     )
 
     val openBottomSheet: () -> Unit = {
@@ -119,12 +118,11 @@ fun LetterPracticeWritingUI(
             letterWritingButtonsState = reviewState.toAnswerButtonsState(),
             studyCompleted = { reviewState.value.isStudyMode.value = false },
             answerSelected = onNextClick,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier.align(Alignment.BottomCenter),
         )
     }
 
     if (LocalOrientation.current == Orientation.Portrait) {
-
         Material3BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetContent = {
@@ -132,14 +130,13 @@ fun LetterPracticeWritingUI(
                     state = wordsBottomSheetState,
                     sheetContentHeight = bottomSheetHeight,
                     hideSheet = hideBottomSheet,
-                    onWordClick = onWordClick
+                    onWordClick = onWordClick,
                 )
             },
             modifier = Modifier
                 .fillMaxSize()
-                .onGloballyPositioned(onBottomSheetScaffoldCoordinatesUpdate)
+                .onGloballyPositioned(onBottomSheetScaffoldCoordinatesUpdate),
         ) {
-
             val infoSectionBottomPadding = remember { mutableStateOf(0.dp) }
 
             LetterPracticeWritingInfoSection(
@@ -161,15 +158,12 @@ fun LetterPracticeWritingUI(
                     .sizeIn(maxWidth = 400.dp)
                     .padding(horizontal = 20.dp)
                     .padding(bottom = 20.dp)
-                    .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                    .aspectRatio(1f, matchHeightConstraintsFirst = true),
             )
 
             answersSection()
-
         }
-
     } else {
-
         val infoSection: @Composable RowScope.() -> Unit = {
             Material3BottomSheetScaffold(
                 scaffoldState = scaffoldState,
@@ -178,20 +172,20 @@ fun LetterPracticeWritingUI(
                         state = wordsBottomSheetState,
                         sheetContentHeight = bottomSheetHeight,
                         hideSheet = hideBottomSheet,
-                        onWordClick = onWordClick
+                        onWordClick = onWordClick,
                     )
                 },
                 modifier = Modifier
                     .fillMaxHeight()
                     .weight(1f)
-                    .onGloballyPositioned(onBottomSheetScaffoldCoordinatesUpdate)
+                    .onGloballyPositioned(onBottomSheetScaffoldCoordinatesUpdate),
             ) {
                 LetterPracticeWritingInfoSection(
                     state = infoSectionState,
                     onExpressionsClick = openBottomSheet,
                     onExpressionSectionCoordinatesUpdate = onExpressionSectionCoordinatesUpdate,
                     speakKana = speakKana,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
@@ -205,7 +199,7 @@ fun LetterPracticeWritingUI(
                     .wrapContentSize()
                     .sizeIn(maxWidth = 400.dp)
                     .aspectRatio(1f)
-                    .padding(20.dp)
+                    .padding(20.dp),
             )
         }
 
@@ -215,33 +209,23 @@ fun LetterPracticeWritingUI(
         }
 
         Box {
-
             Row(
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             ) {
-
                 firstSection()
 
                 secondSection()
-
             }
 
             answersSection()
-
         }
-
     }
-
 }
-
 
 private sealed interface LetterWritingButtonsState {
     object Hidden : LetterWritingButtonsState
     object StudyButtons : LetterWritingButtonsState
-    data class DefaultButtons(
-        val answers: PracticeAnswers,
-        val mistakes: Int
-    ) : LetterWritingButtonsState
+    data class DefaultButtons(val answers: PracticeAnswers, val mistakes: Int) : LetterWritingButtonsState
 }
 
 @Composable
@@ -254,11 +238,14 @@ private fun State<LetterPracticeReviewState.Writing>.toAnswerButtonsState(): Sta
 
             when {
                 progress is CharacterWritingProgress.Completed.Idle -> {
-                    if (currentState.isStudyMode.value) LetterWritingButtonsState.StudyButtons
-                    else LetterWritingButtonsState.DefaultButtons(
-                        answers = currentState.answers,
-                        mistakes = progress.mistakes
-                    )
+                    if (currentState.isStudyMode.value) {
+                        LetterWritingButtonsState.StudyButtons
+                    } else {
+                        LetterWritingButtonsState.DefaultButtons(
+                            answers = currentState.answers,
+                            mistakes = progress.mistakes,
+                        )
+                    }
                 }
 
                 else -> LetterWritingButtonsState.Hidden
@@ -266,34 +253,30 @@ private fun State<LetterPracticeReviewState.Writing>.toAnswerButtonsState(): Sta
         }
     }
 
-
 @Composable
 private fun AnswerButtons(
     letterWritingButtonsState: State<LetterWritingButtonsState>,
     studyCompleted: () -> Unit,
     answerSelected: (PracticeAnswer) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
-
     val buttonsTransition = updateTransition(letterWritingButtonsState.value)
     buttonsTransition.AnimatedContent(
         transitionSpec = {
             slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Up) + fadeIn() togetherWith
-                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Down) + fadeOut()
+                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Down) + fadeOut()
         },
         contentKey = { it !is LetterWritingButtonsState.Hidden },
-        modifier = modifier
+        modifier = modifier,
     ) { writingButtonsState ->
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.End
+            horizontalArrangement = Arrangement.End,
         ) {
-
             when (writingButtonsState) {
                 LetterWritingButtonsState.Hidden -> {
-
                 }
 
                 LetterWritingButtonsState.StudyButtons -> {
@@ -306,14 +289,14 @@ private fun AnswerButtons(
                                 .width(400.dp)
                                 .padding(Dimens.SpacingBig),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
                         ) {
                             Spacer(Modifier.weight(1f))
                             Text(
                                 text = resolveString { letterPractice.studyFinishedButton },
                                 modifier = Modifier,
                                 style = MaterialTheme.typography.bodyLarge.copyCentered(),
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
                             )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Default.NavigateNext,
@@ -321,7 +304,7 @@ private fun AnswerButtons(
                                 modifier = Modifier
                                     .weight(1f)
                                     .defaultMinSize(24.dp, 24.dp)
-                                    .wrapContentSize(Alignment.CenterStart)
+                                    .wrapContentSize(Alignment.CenterStart),
                             )
                         }
                     }
@@ -333,7 +316,7 @@ private fun AnswerButtons(
                         onClick = {
                             val updatedAnswer = it.copy(mistakes = writingButtonsState.mistakes)
                             answerSelected(updatedAnswer)
-                        }
+                        },
                     )
                 }
             }
@@ -342,11 +325,7 @@ private fun AnswerButtons(
 }
 
 @Composable
-fun WritingPracticeVocabHeadline(
-    word: LetterPracticeExampleWord,
-    reveal: Boolean,
-    letter: String
-) {
+fun WritingPracticeVocabHeadline(word: LetterPracticeExampleWord, reveal: Boolean, letter: String) {
     when {
         word.romaji != null -> {
             Text(formattedVocabDefinition(word.romaji, word.word.combinedGlossary()))
@@ -355,7 +334,7 @@ fun WritingPracticeVocabHeadline(
         reveal -> {
             FuriganaWordHeadline(
                 reading = word.word.reading,
-                glossary = word.word.combinedGlossary()
+                glossary = word.word.combinedGlossary(),
             )
         }
 

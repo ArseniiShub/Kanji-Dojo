@@ -9,36 +9,32 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.userData.database.DatabaseMigrationState
 import io.github.arseniishub.kanjidojo.migration_dialog_title
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformDialog
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun MigrationDialog(
-    currentState: DatabaseMigrationState.Running
-) {
-
+fun MigrationDialog(currentState: DatabaseMigrationState.Running) {
     MultiplatformDialog(
         onDismissRequest = {},
         title = { Text(stringResource(Res.string.migration_dialog_title)) },
         content = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.animateContentSize()
+                modifier = Modifier.animateContentSize(),
             ) {
                 Text(currentState.message)
                 val progress = currentState.progress
                 if (progress != null && progress.total > 0) {
                     LinearProgressIndicator(
                         progress = { progress.run { current.toFloat() / total } },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
         },
-        buttons = {}
+        buttons = {},
     )
-
 }

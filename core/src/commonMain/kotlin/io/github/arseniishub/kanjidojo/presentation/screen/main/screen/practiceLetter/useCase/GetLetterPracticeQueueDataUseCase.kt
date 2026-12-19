@@ -2,9 +2,6 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practice
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import io.github.arseniishub.kanjidojo.core.srs.LetterPracticeType
 import io.github.arseniishub.kanjidojo.core.srs.SrsCardRepository
 import io.github.arseniishub.kanjidojo.core.strokeEvaluator.AltKanjiStrokeEvaluator
@@ -14,27 +11,24 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeLayoutConfiguration
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeQueueItemDescriptor
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.WritingPracticeHintMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 
 interface GetLetterPracticeQueueDataUseCase {
 
-    suspend operator fun invoke(
-        configuration: LetterPracticeConfiguration
-    ): List<LetterPracticeQueueItemDescriptor>
-
+    suspend operator fun invoke(configuration: LetterPracticeConfiguration): List<LetterPracticeQueueItemDescriptor>
 }
 
 class DefaultGetLetterPracticeQueueDataUseCase(
     private val practicePreferences: PreferencesContract.PracticePreferences,
     private val srsCardRepository: SrsCardRepository,
-    private val configurationUpdateScope: CoroutineScope
+    private val configurationUpdateScope: CoroutineScope,
 ) : GetLetterPracticeQueueDataUseCase {
 
-    override suspend fun invoke(
-        configuration: LetterPracticeConfiguration
-    ): List<LetterPracticeQueueItemDescriptor> {
-
+    override suspend fun invoke(configuration: LetterPracticeConfiguration): List<LetterPracticeQueueItemDescriptor> {
         val kanaAutoPlay = mutableStateOf(
-            value = practicePreferences.kanaAutoPlay.get()
+            value = practicePreferences.kanaAutoPlay.get(),
         )
 
         snapshotFlow { kanaAutoPlay.value }
@@ -43,9 +37,8 @@ class DefaultGetLetterPracticeQueueDataUseCase(
 
         return when (configuration) {
             is LetterPracticeConfiguration.Writing -> {
-
                 val radicalsHighlight = mutableStateOf(
-                    value = practicePreferences.highlightRadicals.get()
+                    value = practicePreferences.highlightRadicals.get(),
                 )
 
                 snapshotFlow { radicalsHighlight.value }
@@ -56,7 +49,7 @@ class DefaultGetLetterPracticeQueueDataUseCase(
                     noTranslationsLayout = configuration.noTranslationsLayout.value,
                     radicalsHighlight = radicalsHighlight,
                     kanaAutoPlay = kanaAutoPlay,
-                    leftHandedMode = configuration.leftHandedMode.value
+                    leftHandedMode = configuration.leftHandedMode.value,
                 )
 
                 val evaluator = when (configuration.altStrokeEvaluatorEnabled.value) {
@@ -75,6 +68,7 @@ class DefaultGetLetterPracticeQueueDataUseCase(
                             }
 
                             WritingPracticeHintMode.All -> true
+
                             WritingPracticeHintMode.None -> false
                         }
                         LetterPracticeQueueItemDescriptor.Writing(
@@ -84,15 +78,14 @@ class DefaultGetLetterPracticeQueueDataUseCase(
                             layoutConfiguration = layout,
                             inputMode = configuration.inputMode.value,
                             evaluator = evaluator,
-                            shouldStudy = shouldStudy
+                            shouldStudy = shouldStudy,
                         )
                     }
             }
 
             is LetterPracticeConfiguration.Reading -> {
-
                 val layout = LetterPracticeLayoutConfiguration.ReadingLayoutConfiguration(
-                    kanaAutoPlay = kanaAutoPlay
+                    kanaAutoPlay = kanaAutoPlay,
                 )
 
                 configuration.unfilteredResultCardsList.value
@@ -102,12 +95,10 @@ class DefaultGetLetterPracticeQueueDataUseCase(
                             character = character,
                             deckId = deckId,
                             romajiReading = configuration.useRomajiForKanaWords.value,
-                            layoutConfiguration = layout
+                            layoutConfiguration = layout,
                         )
                     }
-
             }
         }
     }
-
 }

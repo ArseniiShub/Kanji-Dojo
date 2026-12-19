@@ -18,9 +18,8 @@ private val StrokeColorPalette: List<Color> = (0 until COLORS_IN_PALETTE)
 
 fun getColoredKanjiStrokes(
     strokes: List<Path>,
-    radicalToStrokeRangeList: List<Pair<String, IntRange>>
+    radicalToStrokeRangeList: List<Pair<String, IntRange>>,
 ): List<ColoredStroke> {
-
     val strokeIndexToRadical: Map<Int, String?> = strokes.indices
         .associateWith { strokeIndex ->
             radicalToStrokeRangeList
@@ -42,32 +41,24 @@ fun getColoredKanjiStrokes(
     }
 }
 
-data class ColoredStroke(
-    val path: Path,
-    val color: Color
-)
+data class ColoredStroke(val path: Path, val color: Color)
 
 @Composable
-fun RadicalKanji(
-    strokes: List<ColoredStroke>,
-    modifier: Modifier = Modifier
-) {
-
+fun RadicalKanji(strokes: List<ColoredStroke>, modifier: Modifier = Modifier) {
     Box(modifier = modifier) {
         strokes.forEach { (path, color) ->
             Stroke(
                 path = path,
                 color = color,
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
             )
         }
     }
-
 }
 
-//@Preview
-//@Composable
-//private fun Preview(darkTheme: Boolean = false) {
+// @Preview
+// @Composable
+// private fun Preview(darkTheme: Boolean = false) {
 //    AppTheme(darkTheme) {
 //        Surface {
 //            RadicalKanji(
@@ -79,10 +70,10 @@ fun RadicalKanji(
 //            )
 //        }
 //    }
-//}
+// }
 //
-//@Preview
-//@Composable
-//private fun DarkPreview() {
+// @Preview
+// @Composable
+// private fun DarkPreview() {
 //    Preview(darkTheme = true)
-//}
+// }

@@ -1,5 +1,8 @@
 package io.github.arseniishub.kanjidojo.core.userData.database
 
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.mergeSharedFlows
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataQueries
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -15,29 +18,25 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.mergeSharedFlows
-import io.github.arseniishub.kanjidojo.core.userData.db.UserDataQueries
 import kotlin.time.measureTime
 
 open class ObservableUserDataRepository(
     private val databaseManager: UserDataDatabaseContract.Manager,
-    coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
-) : ObservableRepository, UserDataDatabaseContract.TransactionScope {
+    coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
+) : ObservableRepository,
+    UserDataDatabaseContract.TransactionScope {
 
     private val _changesFlow = MutableSharedFlow<Unit>()
     override val changesFlow: SharedFlow<Unit> = mergeSharedFlows(
         coroutineScope,
         _changesFlow,
-        databaseManager.databaseChangeEvents
+        databaseManager.databaseChangeEvents,
     )
 
-    override suspend fun <T> readTransaction(block: UserDataQueries.() -> T): T =
-        databaseManager.readTransaction(block)
+    override suspend fun <T> readTransaction(block: UserDataQueries.() -> T): T = databaseManager.readTransaction(block)
 
     override suspend fun <T> writeTransaction(block: UserDataQueries.() -> T): T =
         databaseManager.writeTransaction(block).also { _changesFlow.emit(Unit) }
-
 }
 
 class CachedUserDataState<T>(
@@ -45,7 +44,7 @@ class CachedUserDataState<T>(
     private val provider: suspend () -> T,
     private val debugTitle: String,
     private val isLazy: Boolean = true,
-    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO)
+    private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
 ) {
 
     private val _data = MutableStateFlow(coroutineScope.createDeferred())
@@ -74,16 +73,13 @@ class CachedUserDataState<T>(
         }
     }
 
-    private fun CoroutineScope.createDeferred(): Deferred<T> {
-        return async(
-            start = if (isLazy) CoroutineStart.LAZY else CoroutineStart.DEFAULT
-        ) {
-            Logger.d("Updating cache for $debugTitle")
-            val value: T
-            val time = measureTime { value = provider() }
-            Logger.d("Updated cache for $debugTitle, time[$time]")
-            value
-        }
+    private fun CoroutineScope.createDeferred(): Deferred<T> = async(
+        start = if (isLazy) CoroutineStart.LAZY else CoroutineStart.DEFAULT,
+    ) {
+        Logger.d("Updating cache for $debugTitle")
+        val value: T
+        val time = measureTime { value = provider() }
+        Logger.d("Updated cache for $debugTitle, time[$time]")
+        value
     }
-
 }

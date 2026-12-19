@@ -2,7 +2,6 @@ package io.github.arseniishub.kanjidojo.core.japanese
 
 import kotlinx.serialization.Serializable
 
-
 @Serializable
 sealed interface CharacterClassification {
 
@@ -26,7 +25,6 @@ sealed interface CharacterClassification {
         companion object {
             val all = listOf(Hiragana, Katakana)
         }
-
     }
 
     interface DBDefined {
@@ -45,28 +43,25 @@ sealed interface CharacterClassification {
                 }
             }
         }
-
     }
 
     @Serializable
-    data class JLPT(
-        val level: Int
-    ) : CharacterClassification, DBDefined {
+    data class JLPT(val level: Int) :
+        CharacterClassification,
+        DBDefined {
 
         override val dbValue: String = "n$level"
 
         companion object {
 
             val all: List<JLPT> = (5 downTo 1).map { JLPT(it) }
-
         }
-
     }
 
     @Serializable
-    data class Grade(
-        val number: Int
-    ) : CharacterClassification, DBDefined {
+    data class Grade(val number: Int) :
+        CharacterClassification,
+        DBDefined {
 
         override val dbValue: String = "g$number"
 
@@ -74,15 +69,13 @@ sealed interface CharacterClassification {
 
             val all: List<Grade>
                 get() = (1..6).plus(8..10).map { Grade(it) }
-
         }
-
     }
 
     @Serializable
-    data class Wanikani(
-        val level: Int
-    ) : CharacterClassification, DBDefined {
+    data class Wanikani(val level: Int) :
+        CharacterClassification,
+        DBDefined {
 
         override val dbValue: String = "w$level"
 
@@ -90,14 +83,10 @@ sealed interface CharacterClassification {
             require(level in 1..60)
         }
 
-
         companion object {
 
             val all: List<Wanikani>
                 get() = (1..60).map { Wanikani(it) }
-
         }
-
     }
-
 }

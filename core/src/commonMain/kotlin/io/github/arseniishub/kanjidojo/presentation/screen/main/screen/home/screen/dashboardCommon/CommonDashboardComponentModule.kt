@@ -3,6 +3,4 @@ package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scr
 import org.koin.dsl.module
 
 val commonDashboardComponentModule = module {
-
-
 }

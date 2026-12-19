@@ -21,7 +21,6 @@ fun ScrollableScreenContainer(
     contentPaddings: PaddingValues = PaddingValues(bottom = 12.dp),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -30,11 +29,8 @@ fun ScrollableScreenContainer(
             .width(400.dp)
             .then(contentModifier)
             .padding(contentPaddings),
-        verticalArrangement = verticalArrangement
+        verticalArrangement = verticalArrangement,
     ) {
-
         content()
-
     }
-
 }

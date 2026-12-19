@@ -8,36 +8,31 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.JsonPrimitive
 
-
 class DataStoreSuspendedProperty<ExposedType, BackingType>(
     private val dataStore: DataStore<Preferences>,
     private val type: SuspendedPropertyType<ExposedType, BackingType>,
     override val key: String,
     private val saveInitialValue: Boolean,
-    private val initialValueProvider: () -> ExposedType
+    private val initialValueProvider: () -> ExposedType,
 ) : SuspendedProperty<ExposedType> {
 
     private val dataStoreKey = type.createKey(key)
 
-    private val _onModifier = MutableSharedFlow<ExposedType>()
-    override val onModified: SharedFlow<ExposedType> = _onModifier
+    private val _onModified = MutableSharedFlow<ExposedType>()
+    override val onModified: SharedFlow<ExposedType> = _onModified
 
-    override suspend fun isModified(): Boolean {
-        return dataStore.data.first().contains(dataStoreKey)
-    }
+    override suspend fun isModified(): Boolean = dataStore.data.first().contains(dataStoreKey)
 
-    override suspend fun get(): ExposedType {
-        return dataStore.data
-            .first()[dataStoreKey]
-            ?.let { type.convertToExposed(it) }
-            ?: initialValueProvider().also { value ->
-                if (saveInitialValue) internalSet(type.convertToBacking(value))
-            }
-    }
+    override suspend fun get(): ExposedType = dataStore.data
+        .first()[dataStoreKey]
+        ?.let { type.convertToExposed(it) }
+        ?: initialValueProvider().also { value ->
+            if (saveInitialValue) internalSet(type.convertToBacking(value))
+        }
 
     override suspend fun set(value: ExposedType) {
         internalSet(value = type.convertToBacking(value))
-        _onModifier.emit(value)
+        _onModified.emit(value)
     }
 
     private suspend fun internalSet(value: BackingType) {
@@ -49,9 +44,8 @@ class DataStoreSuspendedProperty<ExposedType, BackingType>(
     override suspend fun restore(value: JsonPrimitive) {
         val exposedTypeValue = type.restore(value)
         internalSet(value = type.convertToBacking(exposedTypeValue))
-        _onModifier.emit(exposedTypeValue)
+        _onModified.emit(exposedTypeValue)
     }
-
 }
 
 class NullableDataStoreSuspendedProperty<ExposedType, BackingType>(
@@ -59,36 +53,35 @@ class NullableDataStoreSuspendedProperty<ExposedType, BackingType>(
     private val type: SuspendedPropertyType<ExposedType, BackingType>,
     override val key: String,
     private val saveInitialValue: Boolean,
-    private val initialValueProvider: () -> ExposedType?
+    private val initialValueProvider: () -> ExposedType?,
 ) : SuspendedProperty<ExposedType?> {
 
     private val dataStoreKey = type.createKey(key)
 
-    private val _onModifier = MutableSharedFlow<ExposedType?>()
-    override val onModified: SharedFlow<ExposedType?> = _onModifier
+    private val _onModified = MutableSharedFlow<ExposedType?>()
+    override val onModified: SharedFlow<ExposedType?> = _onModified
 
-    override suspend fun isModified(): Boolean {
-        return dataStore.data.first().contains(dataStoreKey)
-    }
+    override suspend fun isModified(): Boolean = dataStore.data.first().contains(dataStoreKey)
 
-    override suspend fun get(): ExposedType? {
-        return dataStore.data
-            .first()[dataStoreKey]
-            ?.let { type.convertToExposed(it) }
-            ?: initialValueProvider()?.also { value ->
-                if (saveInitialValue) internalSet(type.convertToBacking(value))
-            }
-    }
+    override suspend fun get(): ExposedType? = dataStore.data
+        .first()[dataStoreKey]
+        ?.let { type.convertToExposed(it) }
+        ?: initialValueProvider()?.also { value ->
+            if (saveInitialValue) internalSet(type.convertToBacking(value))
+        }
 
     override suspend fun set(value: ExposedType?) {
         internalSet(value = value?.let(type::convertToBacking))
-        _onModifier.emit(value)
+        _onModified.emit(value)
     }
 
     private suspend fun internalSet(value: BackingType?) {
         dataStore.edit {
-            if (value != null) it[dataStoreKey] = value
-            else it.remove(dataStoreKey)
+            if (value != null) {
+                it[dataStoreKey] = value
+            } else {
+                it.remove(dataStoreKey)
+            }
         }
     }
 
@@ -97,7 +90,6 @@ class NullableDataStoreSuspendedProperty<ExposedType, BackingType>(
     override suspend fun restore(value: JsonPrimitive) {
         val exposedTypeValue = type.restore(value)
         internalSet(value = type.convertToBacking(exposedTypeValue))
-        _onModifier.emit(exposedTypeValue)
+        _onModified.emit(exposedTypeValue)
     }
-
 }

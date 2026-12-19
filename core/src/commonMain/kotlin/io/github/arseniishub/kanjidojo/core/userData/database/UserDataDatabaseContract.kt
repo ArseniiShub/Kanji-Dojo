@@ -2,11 +2,11 @@ package io.github.arseniishub.kanjidojo.core.userData.database
 
 import app.cash.sqldelight.db.AfterVersion
 import app.cash.sqldelight.db.SqlDriver
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
+import io.github.arseniishub.kanjidojo.core.userData.db.UserDataQueries
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
-import io.github.arseniishub.kanjidojo.core.userData.db.UserDataQueries
 
 interface UserDataDatabaseContract {
 
@@ -40,5 +40,4 @@ interface UserDataDatabaseContract {
         val state: StateFlow<DatabaseMigrationState>
         fun updateState(updatedState: DatabaseMigrationState)
     }
-
 }

@@ -13,7 +13,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceV
 
 interface GetVocabPracticeReadingDataUseCase {
     suspend operator fun invoke(
-        descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker
+        descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker,
     ): VocabPracticeItemData.Reading
 }
 
@@ -23,7 +23,7 @@ class DefaultGetVocabPracticeReadingDataUseCase(
 ) : GetVocabPracticeReadingDataUseCase {
 
     override suspend fun invoke(
-        descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker
+        descriptor: VocabPracticeQueueItemDescriptor.ReadingPicker,
     ): VocabPracticeItemData.Reading {
         val card = vocabCardResolver.resolveUserCard(descriptor.cardId)
 
@@ -78,24 +78,24 @@ class DefaultGetVocabPracticeReadingDataUseCase(
             correctAnswer = correctAnswer,
             showMeaning = descriptor.showMeaning || forceShowMeaning,
             vocabReference = card.toInfoScreenData(),
-            savedCard = card.card
+            savedCard = card.card,
         )
     }
 
     private suspend fun getSimilarKanjiReadings(text: String): List<String> {
         val readings = mutableListOf<String>()
         readings.addAll(
-            appDataRepository.getCharacterReadingsOfLength(text.length, ANSWERS_COUNT)
+            appDataRepository.getCharacterReadingsOfLength(text.length, ANSWERS_COUNT),
         )
-        if (text.length > 1)
+        if (text.length > 1) {
             readings.addAll(
-                appDataRepository.getCharacterReadingsOfLength(text.length - 1, ANSWERS_COUNT)
+                appDataRepository.getCharacterReadingsOfLength(text.length - 1, ANSWERS_COUNT),
             )
+        }
         return readings.shuffled()
     }
 
     companion object {
         private const val ANSWERS_COUNT = 8
     }
-
 }

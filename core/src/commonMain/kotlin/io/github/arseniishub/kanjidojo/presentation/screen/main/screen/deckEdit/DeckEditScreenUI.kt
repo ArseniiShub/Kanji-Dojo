@@ -56,7 +56,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
 import io.github.arseniishub.kanjidojo.presentation.common.ExtraListSpacerState
 import io.github.arseniishub.kanjidojo.presentation.common.MultiplatformBackHandler
 import io.github.arseniishub.kanjidojo.presentation.common.rememberExtraListSpacerState
@@ -73,6 +72,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.ui.LetterDeckEditingUI
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.ui.SaveDeckDialog
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.deckEdit.ui.VocabDeckEditingUI
+import kotlinx.coroutines.delay
 
 @Composable
 fun DeckEditScreenUI(
@@ -87,9 +87,8 @@ fun DeckEditScreenUI(
     saveChanges: () -> Unit,
     deleteDeck: () -> Unit,
     addNewVocabCardClick: () -> Unit,
-    onCompleted: (ScreenState.Completed) -> Unit
+    onCompleted: (ScreenState.Completed) -> Unit,
 ) {
-
     val snackbarHostState = remember { SnackbarHostState() }
     val extraListSpacerState = rememberExtraListSpacerState()
 
@@ -97,7 +96,7 @@ fun DeckEditScreenUI(
     if (showLeaveConfirmationDialog) {
         DeckEditLeaveConfirmationDialog(
             onDismissRequest = { showLeaveConfirmationDialog = false },
-            onConfirmation = navigateBack
+            onConfirmation = navigateBack,
         )
     }
 
@@ -109,7 +108,7 @@ fun DeckEditScreenUI(
             onDeleteConfirmed = {
                 deleteDeck()
                 showDeleteConfirmationDialog = false
-            }
+            },
         )
     }
 
@@ -136,28 +135,29 @@ fun DeckEditScreenUI(
                     }
                 },
                 onDeleteClick = { showDeleteConfirmationDialog = true },
-                addNewVocabCardClick = addNewVocabCardClick
+                addNewVocabCardClick = addNewVocabCardClick,
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
 
         val transition = updateTransition(
             targetState = state.value,
-            label = "State Update Transition"
+            label = "State Update Transition",
         )
         transition.AnimatedContent(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
             transitionSpec = { fadeIn() togetherWith fadeOut() },
-            contentKey = { it::class }
+            contentKey = { it::class },
         ) { screenState ->
 
             when (screenState) {
                 ScreenState.Loading,
                 ScreenState.Deleting,
-                ScreenState.SavingChanges -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
+                ScreenState.SavingChanges,
+                -> FancyLoading(Modifier.fillMaxSize().wrapContentSize())
 
                 is ScreenState.Loaded -> {
                     LoadedState(
@@ -168,7 +168,7 @@ fun DeckEditScreenUI(
                         onItemClick = onItemClick,
                         toggleRemoval = toggleRemoval,
                         editItem = editItem,
-                        onSaveConfirmed = saveChanges
+                        onSaveConfirmed = saveChanges,
                     )
                 }
 
@@ -176,7 +176,7 @@ fun DeckEditScreenUI(
                     Row(
                         modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(resolveString { deckEdit.completeMessage })
                         Icon(
@@ -186,7 +186,7 @@ fun DeckEditScreenUI(
                             modifier = Modifier
                                 .background(MaterialTheme.extraColorScheme.success, CircleShape)
                                 .size(24.dp)
-                                .padding(2.dp)
+                                .padding(2.dp),
                         )
                     }
                     LaunchedEffect(Unit) {
@@ -194,19 +194,15 @@ fun DeckEditScreenUI(
                         onCompleted(screenState)
                     }
                 }
-
             }
-
         }
-
     }
-
 }
 
 private data class ToolbarButtonsState(
     val showVocabReadingSwapButton: Boolean,
     val showDeckDeleteButton: Boolean,
-    val showNewVocabCardButton: Boolean
+    val showNewVocabCardButton: Boolean,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -216,28 +212,29 @@ private fun Toolbar(
     configuration: DeckEditScreenConfiguration,
     navigateUp: () -> Unit,
     onDeleteClick: () -> Unit,
-    addNewVocabCardClick: () -> Unit
+    addNewVocabCardClick: () -> Unit,
 ) {
-
     TopAppBar(
         title = {
             Text(
                 text = resolveString {
                     when (configuration) {
                         is DeckEditScreenConfiguration.LetterDeck.Edit,
-                        is DeckEditScreenConfiguration.VocabDeck.Edit -> deckEdit.ediTitle
+                        is DeckEditScreenConfiguration.VocabDeck.Edit,
+                        -> deckEdit.ediTitle
 
                         is DeckEditScreenConfiguration.LetterDeck,
-                        is DeckEditScreenConfiguration.VocabDeck -> deckEdit.createTitle
+                        is DeckEditScreenConfiguration.VocabDeck,
+                        -> deckEdit.createTitle
                     }
-                }
+                },
             )
         },
         navigationIcon = {
             IconButton(onClick = navigateUp) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null
+                    contentDescription = null,
                 )
             }
         },
@@ -247,11 +244,11 @@ private fun Toolbar(
                     val isLoaded = state.value is ScreenState.Loaded
                     ToolbarButtonsState(
                         showVocabReadingSwapButton = isLoaded &&
-                                configuration is DeckEditScreenConfiguration.VocabDeck,
+                            configuration is DeckEditScreenConfiguration.VocabDeck,
                         showDeckDeleteButton = isLoaded &&
-                                configuration is DeckEditScreenConfiguration.EditExisting,
+                            configuration is DeckEditScreenConfiguration.EditExisting,
                         showNewVocabCardButton = isLoaded &&
-                                configuration is DeckEditScreenConfiguration.VocabDeck
+                            configuration is DeckEditScreenConfiguration.VocabDeck,
                     )
                 }
             }
@@ -265,7 +262,7 @@ private fun Toolbar(
                     Icon(Icons.Default.Delete, null)
                 }
             }
-        }
+        },
     )
 }
 
@@ -278,22 +275,20 @@ private fun LoadedState(
     onItemClick: (DeckEditListItem) -> Unit,
     toggleRemoval: (DeckEditListItem) -> Unit,
     editItem: (VocabDeckEditListItem) -> Unit,
-    onSaveConfirmed: () -> Unit
+    onSaveConfirmed: () -> Unit,
 ) {
-
     var showTitleInputDialog by remember { mutableStateOf(false) }
     if (showTitleInputDialog) {
         SaveDeckDialog(
             title = screenState.title,
             onConfirm = onSaveConfirmed,
-            onDismissRequest = { showTitleInputDialog = false }
+            onDismissRequest = { showTitleInputDialog = false },
         )
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
-
         when (screenState) {
             is ScreenState.LetterDeckEditing -> {
                 LetterDeckEditingUI(
@@ -301,7 +296,7 @@ private fun LoadedState(
                     extraListSpacerState = extraListSpacerState,
                     submitSearch = onInputSubmit,
                     onItemClick = onItemClick,
-                    toggleRemoval = toggleRemoval
+                    toggleRemoval = toggleRemoval,
                 )
 
                 screenState.lastSearchResult.value
@@ -309,7 +304,7 @@ private fun LoadedState(
                     ?.let {
                         DeckEditUnknownCharactersDialog(
                             characters = it.unknownCharacters,
-                            onDismissRequest = dismissSearchResult
+                            onDismissRequest = dismissSearchResult,
                         )
                     }
             }
@@ -320,7 +315,7 @@ private fun LoadedState(
                     extraListSpacerState = extraListSpacerState,
                     onItemClick = onItemClick,
                     toggleRemoval = toggleRemoval,
-                    editItem = editItem
+                    editItem = editItem,
                 )
             }
         }
@@ -336,18 +331,16 @@ private fun LoadedState(
             visible = shouldShow.value,
             enter = scaleIn(),
             exit = scaleOut(),
-            modifier = Modifier.align(Alignment.BottomEnd)
+            modifier = Modifier.align(Alignment.BottomEnd),
         ) {
             FloatingActionButton(
                 modifier = Modifier.padding(20.dp)
                     .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
                 onClick = { showTitleInputDialog = true },
-                content = { Icon(ExtraIcons.Save, null) }
+                content = { Icon(ExtraIcons.Save, null) },
             )
         }
-
     }
-
 }
 
 interface DeckEditingMode {
@@ -356,11 +349,7 @@ interface DeckEditingMode {
 }
 
 @Composable
-fun <T : DeckEditingMode> DeckEditingModeSelector(
-    selectedMode: MutableState<T>,
-    availableOptions: List<T>
-) {
-
+fun <T : DeckEditingMode> DeckEditingModeSelector(selectedMode: MutableState<T>, availableOptions: List<T>) {
     Row(
         modifier = Modifier.fillMaxWidth()
             .wrapContentWidth(align = Alignment.Start)
@@ -369,7 +358,7 @@ fun <T : DeckEditingMode> DeckEditingModeSelector(
             .clip(MaterialTheme.shapes.large)
             .padding(2.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         availableOptions.forEach {
             Row(
@@ -380,41 +369,38 @@ fun <T : DeckEditingMode> DeckEditingModeSelector(
                         color = when {
                             selectedMode.value != it -> MaterialTheme.colorScheme.surface
                             else -> MaterialTheme.colorScheme.surfaceVariant
-                        }
+                        },
                     )
                     .clickable { selectedMode.value = it }
                     .padding(12.dp)
                     .wrapContentSize(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(it.icon, null)
                 Text(text = resolveString(it.titleResolver))
             }
         }
     }
-
 }
 
 @Composable
-fun DeckEditItemActionIndicator(
-    action: State<DeckEditItemAction>,
-    modifier: Modifier = Modifier
-) {
+fun DeckEditItemActionIndicator(action: State<DeckEditItemAction>, modifier: Modifier = Modifier) {
     when (action.value) {
         DeckEditItemAction.Nothing -> {}
+
         DeckEditItemAction.Add -> Icon(
             imageVector = Icons.Default.AddCircle,
             contentDescription = null,
             modifier = modifier.background(MaterialTheme.colorScheme.onError, CircleShape),
-            tint = MaterialTheme.extraColorScheme.success
+            tint = MaterialTheme.extraColorScheme.success,
         )
 
         DeckEditItemAction.Remove -> Icon(
             imageVector = Icons.Default.Cancel,
             contentDescription = null,
             modifier = modifier.background(MaterialTheme.colorScheme.onError, CircleShape),
-            tint = MaterialTheme.colorScheme.error
+            tint = MaterialTheme.colorScheme.error,
         )
     }
 }

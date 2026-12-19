@@ -5,7 +5,6 @@ import io.github.arseniishub.kanjidojo.presentation.common.ScreenLetterPracticeT
 import io.github.arseniishub.kanjidojo.presentation.common.ScreenPracticeType
 import kotlin.time.Duration
 
-
 data class DeckStudyProgress<T>(
     val all: List<T>,
     val completed: List<T>,
@@ -19,7 +18,6 @@ data class DeckStudyProgress<T>(
         all.isEmpty() -> 100f
         else -> (completed.size + due.size).toFloat() / all.size * 100
     }
-
 }
 
 typealias LetterDeckStudyProgress = DeckStudyProgress<String>
@@ -39,14 +37,13 @@ data class LetterDeckDashboardItem(
     override val position: Int,
     override val elapsedSinceLastReview: Duration?,
     val writingProgress: LetterDeckStudyProgress,
-    val readingProgress: LetterDeckStudyProgress
+    val readingProgress: LetterDeckStudyProgress,
 ) : DeckDashboardItem {
 
     override val studyProgress: Map<ScreenPracticeType, LetterDeckStudyProgress> = mapOf(
         ScreenLetterPracticeType.Writing to writingProgress,
-        ScreenLetterPracticeType.Reading to readingProgress
+        ScreenLetterPracticeType.Reading to readingProgress,
     )
-
 }
 
 data class VocabDeckDashboardItem(
@@ -61,30 +58,18 @@ data class DeckDashboardListState(
     val items: List<DeckDashboardItem>,
     val sortByReviewTime: Boolean,
     val showDailyNewIndicator: Boolean,
-    val mode: MutableState<DeckDashboardListMode>
+    val mode: MutableState<DeckDashboardListMode>,
 )
 
 sealed interface DeckDashboardListMode {
 
     object Browsing : DeckDashboardListMode
 
-    data class MergeMode(
-        val selected: MutableState<Set<Long>>,
-        val title: MutableState<String>
-    ) : DeckDashboardListMode
+    data class MergeMode(val selected: MutableState<Set<Long>>, val title: MutableState<String>) : DeckDashboardListMode
 
-    data class SortMode(
-        val reorderedList: MutableState<List<DeckDashboardItem>>
-    ) : DeckDashboardListMode
-
+    data class SortMode(val reorderedList: MutableState<List<DeckDashboardItem>>) : DeckDashboardListMode
 }
 
-data class DecksMergeRequestData(
-    val title: String,
-    val deckIds: List<Long>
-)
+data class DecksMergeRequestData(val title: String, val deckIds: List<Long>)
 
-data class DecksSortRequestData(
-    val reorderedList: List<DeckDashboardItem>,
-    val sortByTime: Boolean
-)
+data class DecksSortRequestData(val reorderedList: List<DeckDashboardItem>, val sortByTime: Boolean)

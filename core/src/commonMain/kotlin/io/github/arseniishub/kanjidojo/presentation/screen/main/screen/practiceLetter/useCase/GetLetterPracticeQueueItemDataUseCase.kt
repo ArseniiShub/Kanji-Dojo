@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.useCase
 
-import kotlinx.coroutines.CoroutineScope
 import io.github.arseniishub.kanjidojo.core.appData.AppDataRepository
 import io.github.arseniishub.kanjidojo.core.appData.data.JapaneseWord
 import io.github.arseniishub.kanjidojo.core.appData.data.ReadingType
@@ -14,23 +13,22 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceL
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeExampleWord
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeItemData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceLetter.data.LetterPracticeQueueItemDescriptor
+import kotlinx.coroutines.CoroutineScope
 
 interface GetLetterPracticeQueueItemDataUseCase {
     suspend operator fun invoke(
         descriptor: LetterPracticeQueueItemDescriptor,
-        coroutineScope: CoroutineScope
+        coroutineScope: CoroutineScope,
     ): LetterPracticeItemData
 }
 
-class DefaultGetLetterPracticeQueueItemDataUseCase(
-    private val appDataRepository: AppDataRepository
-) : GetLetterPracticeQueueItemDataUseCase {
+class DefaultGetLetterPracticeQueueItemDataUseCase(private val appDataRepository: AppDataRepository) :
+    GetLetterPracticeQueueItemDataUseCase {
 
     override suspend fun invoke(
         descriptor: LetterPracticeQueueItemDescriptor,
-        coroutineScope: CoroutineScope
+        coroutineScope: CoroutineScope,
     ): LetterPracticeItemData {
-
         val isKana = descriptor.character.first().isKana()
 
         val examples: Paginateable<LetterPracticeExampleWord> = when {
@@ -42,10 +40,10 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     appDataRepository.getKanaWords(
                         char = descriptor.character,
                         offset = offset,
-                        limit = LetterPracticeScreenContract.EXAMPLES_LOAD_PAGE_SIZE
+                        limit = LetterPracticeScreenContract.EXAMPLES_LOAD_PAGE_SIZE,
                     )
                 },
-                mapper = { it.toExample(romajiReading = descriptor.romajiReading) }
+                mapper = { it.toExample(romajiReading = descriptor.romajiReading) },
             )
 
             else -> getExamples(
@@ -56,10 +54,10 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     appDataRepository.getWordsWithText(
                         text = descriptor.character,
                         offset = offset,
-                        limit = LetterPracticeScreenContract.EXAMPLES_LOAD_PAGE_SIZE
+                        limit = LetterPracticeScreenContract.EXAMPLES_LOAD_PAGE_SIZE,
                     )
                 },
-                mapper = { it.toExample(romajiReading = false) }
+                mapper = { it.toExample(romajiReading = false) },
             )
         }
 
@@ -68,7 +66,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                 getWritingItemData(
                     character = descriptor.character,
                     isKana = isKana,
-                    examples = examples
+                    examples = examples,
                 )
             }
 
@@ -76,7 +74,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                 getReadingItemData(
                     character = descriptor.character,
                     isKana = isKana,
-                    examples = examples
+                    examples = examples,
                 )
             }
         }
@@ -87,7 +85,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
         descriptor: LetterPracticeQueueItemDescriptor,
         countProvider: suspend () -> Int,
         wordsProvider: suspend (offset: Int) -> List<JapaneseWord>,
-        mapper: (JapaneseWord) -> LetterPracticeExampleWord
+        mapper: (JapaneseWord) -> LetterPracticeExampleWord,
     ): Paginateable<LetterPracticeExampleWord> {
         val primaryExamples = appDataRepository
             .getWordExamples(descriptor.character)
@@ -103,7 +101,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
             coroutineScope = coroutineScope,
             limit = countProvider(),
             initial = primaryExamples,
-            loadMoreImmediately = true
+            loadMoreImmediately = true,
         ) { offset ->
             val newWords = wordsProvider(offset + extraOffset)
             val filteredNewWords = newWords.filter { !primaryExamplesIds.contains(it.id) }
@@ -115,20 +113,18 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
         return paginateable
     }
 
-    private fun JapaneseWord.toExample(romajiReading: Boolean): LetterPracticeExampleWord {
-        return LetterPracticeExampleWord(
-            word = this,
-            romaji = when {
-                romajiReading -> reading.kanaReading.kanaToRomaji()
-                else -> null
-            }
-        )
-    }
+    private fun JapaneseWord.toExample(romajiReading: Boolean): LetterPracticeExampleWord = LetterPracticeExampleWord(
+        word = this,
+        romaji = when {
+            romajiReading -> reading.kanaReading.kanaToRomaji()
+            else -> null
+        },
+    )
 
     private suspend fun getWritingItemData(
         character: String,
         isKana: Boolean,
-        examples: Paginateable<LetterPracticeExampleWord>
+        examples: Paginateable<LetterPracticeExampleWord>,
     ): LetterPracticeItemData {
         val strokes = parseKanjiStrokes(appDataRepository.getStrokes(character))
         return when {
@@ -140,7 +136,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     strokes = strokes,
                     examples = examples,
                     kanaSystem = kanaInfo.classification,
-                    reading = kanaInfo.reading
+                    reading = kanaInfo.reading,
                 )
             }
 
@@ -160,7 +156,7 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
                     meanings = appDataRepository.getMeanings(character),
                     variants = appDataRepository.getData(character)
                         ?.variantFamily
-                        ?.replace(character, "")
+                        ?.replace(character, ""),
                 )
             }
         }
@@ -169,38 +165,35 @@ class DefaultGetLetterPracticeQueueItemDataUseCase(
     private suspend fun getReadingItemData(
         character: String,
         isKana: Boolean,
-        examples: Paginateable<LetterPracticeExampleWord>
-    ): LetterPracticeItemData.ReadingData {
-        return when {
-            isKana -> {
-                val kanaInfo = getKanaInfo(character.first())
-                LetterPracticeItemData.KanaReadingData(
-                    character = character,
-                    examples = examples,
-                    kanaSystem = kanaInfo.classification,
-                    reading = kanaInfo.reading
-                )
-            }
+        examples: Paginateable<LetterPracticeExampleWord>,
+    ): LetterPracticeItemData.ReadingData = when {
+        isKana -> {
+            val kanaInfo = getKanaInfo(character.first())
+            LetterPracticeItemData.KanaReadingData(
+                character = character,
+                examples = examples,
+                kanaSystem = kanaInfo.classification,
+                reading = kanaInfo.reading,
+            )
+        }
 
-            else -> {
-                val readings = appDataRepository.getReadings(character)
-                LetterPracticeItemData.KanjiReadingData(
-                    character = character,
-                    examples = examples,
-                    radicals = appDataRepository.getRadicalsInCharacter(character),
-                    on = readings.filter { it.value == ReadingType.ON }
-                        .keys
-                        .toList(),
-                    kun = readings.filter { it.value == ReadingType.KUN }
-                        .keys
-                        .toList(),
-                    meanings = appDataRepository.getMeanings(character),
-                    variants = appDataRepository.getData(character)
-                        ?.variantFamily
-                        ?.replace(character, "")
-                )
-            }
+        else -> {
+            val readings = appDataRepository.getReadings(character)
+            LetterPracticeItemData.KanjiReadingData(
+                character = character,
+                examples = examples,
+                radicals = appDataRepository.getRadicalsInCharacter(character),
+                on = readings.filter { it.value == ReadingType.ON }
+                    .keys
+                    .toList(),
+                kun = readings.filter { it.value == ReadingType.KUN }
+                    .keys
+                    .toList(),
+                meanings = appDataRepository.getMeanings(character),
+                variants = appDataRepository.getData(character)
+                    ?.variantFamily
+                    ?.replace(character, ""),
+            )
         }
     }
-
 }

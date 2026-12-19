@@ -25,9 +25,8 @@ interface LetterPracticeScreenContract {
         operator fun invoke(
             configuration: LetterPracticeScreenConfiguration,
             mainNavigationState: MainNavigationState,
-            viewModel: ViewModel
+            viewModel: ViewModel,
         )
-
     }
 
     interface ViewModel {
@@ -40,28 +39,18 @@ interface LetterPracticeScreenContract {
         fun submitAnswer(answer: PracticeAnswer)
         fun speakKana(reading: KanaReading)
         fun finishPractice()
-
     }
 
     sealed interface ScreenState {
 
         object Loading : ScreenState
 
-        data class Configuring(
-            val configuration: LetterPracticeConfiguration
-        ) : ScreenState
+        data class Configuring(val configuration: LetterPracticeConfiguration) : ScreenState
 
-        data class Review(
-            val practiceProgress: PracticeQueueProgress,
-            val reviewState: LetterPracticeReviewState
-        ) : ScreenState
+        data class Review(val practiceProgress: PracticeQueueProgress, val reviewState: LetterPracticeReviewState) :
+            ScreenState
 
-        data class Summary(
-            val duration: Duration,
-            val accuracy: Float?,
-            val items: List<LetterPracticeSummaryItem>,
-        ) : ScreenState
-
+        data class Summary(val duration: Duration, val accuracy: Float?, val items: List<LetterPracticeSummaryItem>) :
+            ScreenState
     }
-
 }

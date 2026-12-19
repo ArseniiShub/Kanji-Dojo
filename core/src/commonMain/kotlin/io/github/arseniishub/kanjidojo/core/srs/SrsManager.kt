@@ -1,5 +1,8 @@
 package io.github.arseniishub.kanjidojo.core.srs
 
+import io.github.arseniishub.kanjidojo.core.logger.Logger
+import io.github.arseniishub.kanjidojo.core.time.TimeUtils
+import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -7,15 +10,12 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.DateTimeUnit
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
-import io.github.arseniishub.kanjidojo.core.logger.Logger
-import io.github.arseniishub.kanjidojo.core.time.TimeUtils
-import io.github.arseniishub.kanjidojo.core.userData.preferences.PreferencesContract
+import kotlin.time.Instant
 import kotlin.time.measureTime
 
 abstract class SrsManager<ItemType, PracticeType, Deck>(
@@ -24,9 +24,10 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     private val dailyLimitManager: DailyLimitManager,
     private val timeUtils: TimeUtils,
     private val appPreferences: PreferencesContract.AppPreferences,
-    coroutineScope: CoroutineScope
-) where PracticeType : io.github.arseniishub.kanjidojo.core.srs.PracticeType,
-        Deck : SrsDeckData<PracticeType, ItemType> {
+    coroutineScope: CoroutineScope,
+)
+    where PracticeType : io.github.arseniishub.kanjidojo.core.srs.PracticeType,
+          Deck : SrsDeckData<PracticeType, ItemType> {
 
     @Volatile
     private var cache: SrsDecksData<Deck, PracticeType>? = null
@@ -51,7 +52,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             deckChangesFlow,
             srsChangesFlow,
             dailyLimitManager.changesFlow,
-            appPreferences.dailyResetTime.onModified
+            appPreferences.dailyResetTime.onModified,
         )
             .onEach {
                 cacheGeneration++
@@ -68,13 +69,13 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     protected abstract suspend fun getDeckLimit(
         configuration: DailyLimitConfiguration,
         newDoneToday: Int,
-        dueDoneToday: Int
+        dueDoneToday: Int,
     ): DeckLimit.EnabledDeckLimit
 
     abstract suspend fun createDeck(
         deckDescriptor: SrsDeckDescriptor<ItemType, PracticeType>,
         deckLimit: DeckLimit,
-        currentSrsDate: LocalDate
+        currentSrsDate: LocalDate,
     ): Deck
 
     private suspend fun getDecksComparator(): Comparator<SrsDeckDescriptor<ItemType, PracticeType>> {
@@ -125,10 +126,11 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
 
         val deckLimit = when {
             !isDailyLimitEnabled -> DeckLimit.Disabled
+
             else -> getDeckLimit(
                 configuration = dailyLimitConfiguration,
                 newDoneToday = newCardsReviewedToday.size,
-                dueDoneToday = dueCardsReviewedToday.size
+                dueDoneToday = dueCardsReviewedToday.size,
             )
         }
 
@@ -138,7 +140,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             newCardsReviewedToday = newCardsReviewedToday,
             dueCardsReviewedToday = dueCardsReviewedToday,
             decks = decks,
-            deckLimit = deckLimit
+            deckLimit = deckLimit,
         )
 
         return SrsDecksData(
@@ -146,7 +148,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             dailyLimitEnabled = isDailyLimitEnabled,
             dailyLimitConfiguration = dailyLimitConfiguration,
             dailyProgress = dailyProgress,
-            uniqueCardsCount = decks.flatMap { it.items }.distinct().size
+            uniqueCardsCount = decks.flatMap { it.items }.distinct().size,
         ).also {
             // Only publish if the data was not invalidated while it was being computed.
             if (generationAtStart == cacheGeneration) {
@@ -189,9 +191,8 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
     protected fun PracticeTypeDeckData<ItemType>.toProgress(
         deckLimit: DeckLimit,
         practiceType: PracticeType,
-        today: LocalDate
+        today: LocalDate,
     ): SrsDeckProgress<ItemType> {
-
         val done = mutableListOf<ItemType>()
         val due = mutableListOf<ItemType>()
         val new = mutableListOf<ItemType>()
@@ -240,7 +241,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             due = due,
             new = new,
             dailyNew = new.take(newLeft),
-            dailyDue = due.take(dueLeft)
+            dailyDue = due.take(dueLeft),
         )
     }
 
@@ -268,7 +269,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
                     .flatMap { deck -> deck.progressMap.getValue(practiceType).dailyDue }
                     .distinct()
                     .size
-                    .coerceAtMost(dueLeft)
+                    .coerceAtMost(dueLeft),
             )
         }
 
@@ -277,11 +278,12 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
         val totalLeftover = when (deckLimit) {
             is DeckLimit.Combined -> DailyLeftover(
                 new = leftoversList.sumOf { it.second.new }.coerceAtMost(deckLimit.limit.new),
-                due = leftoversList.sumOf { it.second.due }.coerceAtMost(deckLimit.limit.due)
+                due = leftoversList.sumOf { it.second.due }.coerceAtMost(deckLimit.limit.due),
             )
 
             DeckLimit.Disabled,
-            is DeckLimit.Separate -> DailyLeftover(
+            is DeckLimit.Separate,
+            -> DailyLeftover(
                 new = leftoversList.sumOf { (practiceType, leftover) ->
                     val limit = deckLimit.getLimit(practiceType).new
                     leftover.new.coerceAtMost(limit)
@@ -289,7 +291,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
                 due = leftoversList.sumOf { (practiceType, leftover) ->
                     val limit = deckLimit.getLimit(practiceType).due
                     leftover.due.coerceAtMost(limit)
-                }
+                },
             )
         }
 
@@ -297,8 +299,7 @@ abstract class SrsManager<ItemType, PracticeType, Deck>(
             newReviewed = newCardsReviewedToday.size,
             dueReviewed = dueCardsReviewedToday.size,
             leftoversByPracticeTypeMap = leftoversByPracticeTypeMap,
-            totalLeftover = totalLeftover
+            totalLeftover = totalLeftover,
         )
     }
-
 }

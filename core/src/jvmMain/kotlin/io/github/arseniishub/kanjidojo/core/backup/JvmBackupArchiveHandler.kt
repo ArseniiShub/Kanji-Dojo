@@ -1,5 +1,6 @@
 package io.github.arseniishub.kanjidojo.core.backup
 
+import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import io.ktor.utils.io.copyTo
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import io.ktor.utils.io.streams.asByteWriteChannel
@@ -8,7 +9,6 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromStream
 import kotlinx.serialization.json.encodeToStream
-import io.github.arseniishub.kanjidojo.core.file.PlatformFile
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipEntry
@@ -26,7 +26,7 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
         backupInfo: BackupInfo,
         preferences: JsonObject,
         database: PlatformFile,
-        output: PlatformFile
+        output: PlatformFile,
     ) {
         output.javaFile.outputStream().use {
             ZipOutputStream(it).use {
@@ -38,17 +38,13 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun readZipBackupInfo(file: PlatformFile): BackupInfo {
-        return file.withZipEntry(BackupArchiveSchema.BACKUP_INFO_FILENAME) {
+    override suspend fun readZipBackupInfo(file: PlatformFile): BackupInfo =
+        file.withZipEntry(BackupArchiveSchema.BACKUP_INFO_FILENAME) {
             json.decodeFromStream<BackupInfo>(this)
         }
-    }
 
     @OptIn(ExperimentalSerializationApi::class)
-    override suspend fun readBackupZip(
-        file: PlatformFile,
-        action: suspend (BackupArchiveData) -> Unit
-    ) {
+    override suspend fun readBackupZip(file: PlatformFile, action: suspend (BackupArchiveData) -> Unit) {
         val backupInfo = readZipBackupInfo(file)
 
         val preferences: JsonObject = file.withZipEntry(BackupArchiveSchema.PREFERENCES_FILENAME) {
@@ -59,7 +55,7 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
             val backupArchiveData = BackupArchiveData(
                 backupInfo,
                 preferences,
-                toByteReadChannel()
+                toByteReadChannel(),
             )
             action(backupArchiveData)
         }
@@ -82,11 +78,8 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
         closeEntry()
     }
 
-    private inline fun <T> PlatformFile.withZipEntry(
-        name: String,
-        action: InputStream.(ZipEntry) -> T
-    ): T {
-        return javaFile.inputStream().use {
+    private inline fun <T> PlatformFile.withZipEntry(name: String, action: InputStream.(ZipEntry) -> T): T =
+        javaFile.inputStream().use {
             ZipInputStream(it).use {
                 var currentEntry = it.nextEntry
 
@@ -98,6 +91,4 @@ class JvmBackupArchiveHandler : BackupArchiveHandler {
                 action(it, currentEntry)
             }
         }
-    }
-
 }

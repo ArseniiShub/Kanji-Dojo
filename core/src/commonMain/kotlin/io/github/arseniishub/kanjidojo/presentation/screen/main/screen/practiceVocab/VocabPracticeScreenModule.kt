@@ -1,6 +1,5 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab
 
-import org.koin.dsl.module
 import io.github.arseniishub.kanjidojo.presentation.multiplatformViewModel
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.DefaultGetVocabPracticeFlashcardDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.DefaultGetVocabPracticeQueueDataUseCase
@@ -12,19 +11,20 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceV
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeReadingDataUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeSummaryItemUseCase
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.practiceVocab.useCase.GetVocabPracticeWritingDataUseCase
+import org.koin.dsl.module
 
 val vocabPracticeScreenModule = module {
 
     factory<GetVocabPracticeFlashcardDataUseCase> {
         DefaultGetVocabPracticeFlashcardDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
     factory<GetVocabPracticeQueueDataUseCase> {
         DefaultGetVocabPracticeQueueDataUseCase(
-            srsCardRepository = get()
+            srsCardRepository = get(),
         )
     }
 
@@ -33,17 +33,16 @@ val vocabPracticeScreenModule = module {
     factory<GetVocabPracticeReadingDataUseCase> {
         DefaultGetVocabPracticeReadingDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
 
     factory<GetVocabPracticeWritingDataUseCase> {
         DefaultGetVocabPracticeWritingDataUseCase(
             vocabCardResolver = get(),
-            appDataRepository = get()
+            appDataRepository = get(),
         )
     }
-
 
     factory<VocabPracticeQueue> {
         DefaultVocabPracticeQueue(
@@ -55,7 +54,7 @@ val vocabPracticeScreenModule = module {
             getReadingReviewStateUseCase = get(),
             getWritingReviewStateUseCase = get(),
             getSummaryItemUseCase = get(),
-            reviewHistoryRepository = get()
+            reviewHistoryRepository = get(),
         )
     }
 
@@ -66,7 +65,7 @@ val vocabPracticeScreenModule = module {
             getQueueDataUseCase = get(),
             practiceQueue = get { it },
             vocabPracticeRepository = get(),
-            vocabCardResolver = get()
+            vocabCardResolver = get(),
         )
     }
 }

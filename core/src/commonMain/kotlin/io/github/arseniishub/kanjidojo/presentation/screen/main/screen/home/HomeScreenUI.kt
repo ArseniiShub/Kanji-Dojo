@@ -58,13 +58,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import io.github.arseniishub.kanjidojo.presentation.common.resources.string.resolveString
 import io.github.arseniishub.kanjidojo.presentation.common.theme.extraColorScheme
 import io.github.arseniishub.kanjidojo.presentation.common.ui.LocalOrientation
 import io.github.arseniishub.kanjidojo.presentation.common.ui.Orientation
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.dashboardCommon.IndicatorCircle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,31 +74,28 @@ fun HomeScreenUI(
     syncIconState: State<SyncIconState>,
     onTabSelected: (HomeScreenTab) -> Unit,
     onSyncButtonClick: () -> Unit,
-    screenTabContent: @Composable () -> Unit
+    screenTabContent: @Composable () -> Unit,
 ) {
-
     if (LocalOrientation.current == Orientation.Landscape) {
         Row(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
-
             Column(
                 modifier = Modifier.fillMaxHeight()
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp)
-                    .width(IntrinsicSize.Max)
+                    .width(IntrinsicSize.Max),
             ) {
-
                 Row {
                     Text(
                         text = resolveString { appName },
                         style = MaterialTheme.typography.headlineLarge,
-                        modifier = Modifier.align(Alignment.Bottom)
+                        modifier = Modifier.align(Alignment.Bottom),
                     )
 
                     SyncButton(
                         state = syncIconState,
-                        onClick = onSyncButtonClick
+                        onClick = onSyncButtonClick,
                     )
                 }
 
@@ -108,16 +105,13 @@ fun HomeScreenUI(
                     HorizontalTabButton(
                         tab = tab,
                         selected = tab == selectedTabState.value,
-                        onClick = { onTabSelected(tab) }
+                        onClick = { onTabSelected(tab) },
                     )
                 }
-
             }
 
             Surface(Modifier.weight(1f)) { screenTabContent.invoke() }
-
         }
-
     } else {
         Scaffold(
             topBar = {
@@ -125,94 +119,82 @@ fun HomeScreenUI(
                     title = {
                         Crossfade(
                             targetState = selectedTabState.value,
-                            modifier = Modifier.width(IntrinsicSize.Max)
+                            modifier = Modifier.width(IntrinsicSize.Max),
                         ) {
                             Text(
                                 text = resolveString(it.titleResolver),
-                                modifier = Modifier.fillMaxWidth().wrapContentWidth()
+                                modifier = Modifier.fillMaxWidth().wrapContentWidth(),
                             )
                         }
                     },
                     actions = {
                         SyncButton(
                             state = syncIconState,
-                            onClick = onSyncButtonClick
+                            onClick = onSyncButtonClick,
                         )
-                    }
+                    },
                 )
             },
             bottomBar = {
-
                 Column(Modifier.shadow(10.dp)) {
-
                     Row(
                         modifier = Modifier.fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surface)
                             .windowInsetsPadding(NavigationBarDefaults.windowInsets)
                             .wrapContentWidth(align = Alignment.CenterHorizontally)
                             .padding(horizontal = 20.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         availableTabs.forEach { tab ->
                             VerticalTabButton(
                                 tab = tab,
                                 selected = selectedTabState.value == tab,
-                                onClick = { onTabSelected(tab) }
+                                onClick = { onTabSelected(tab) },
                             )
                         }
                     }
                 }
-
-            }
+            },
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(it)
-                    .consumeWindowInsets(it)
+                    .consumeWindowInsets(it),
             ) {
                 screenTabContent.invoke()
             }
-
         }
-
     }
-
 }
 
 @Composable
-private fun SyncButton(
-    state: State<SyncIconState>,
-    onClick: () -> Unit
-) {
-
+private fun SyncButton(state: State<SyncIconState>, onClick: () -> Unit) {
     Box(
-        modifier = Modifier
+        modifier = Modifier,
     ) {
-
         IconButton(
-            onClick = onClick
+            onClick = onClick,
         ) {
-
             val loadingState = remember { derivedStateOf { state.value.loading } }
             val rotation = rememberSyncIconRotation(loadingState)
 
             Icon(
                 imageVector = Icons.Default.Sync,
                 contentDescription = null,
-                modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
+                modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
             )
-
         }
 
         AnimatedContent(
             targetState = state.value.indicator,
             transitionSpec = { scaleIn() togetherWith scaleOut() },
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
         ) {
             when (it) {
                 SyncIconIndicator.Disabled,
-                SyncIconIndicator.Conflict -> {
+                SyncIconIndicator.Conflict,
+                -> {
                     Box(Modifier.size(10.dp))
                 }
 
@@ -228,9 +210,9 @@ private fun SyncButton(
                             .size(10.dp)
                             .background(
                                 color = MaterialTheme.extraColorScheme.success,
-                                shape = MaterialTheme.shapes.extraSmall
+                                shape = MaterialTheme.shapes.extraSmall,
                             ),
-                        tint = MaterialTheme.colorScheme.surface
+                        tint = MaterialTheme.colorScheme.surface,
                     )
                 }
 
@@ -240,8 +222,8 @@ private fun SyncButton(
                             .size(7.dp)
                             .background(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                shape = RoundedCornerShape(2.dp)
-                            )
+                                shape = RoundedCornerShape(2.dp),
+                            ),
                     )
                 }
 
@@ -249,11 +231,8 @@ private fun SyncButton(
                     IndicatorCircle(MaterialTheme.colorScheme.primary)
                 }
             }
-
         }
-
     }
-
 }
 
 @Composable
@@ -276,8 +255,9 @@ private fun rememberSyncIconRotation(animate: State<Boolean>): Animatable<Float,
             shouldLoop = shouldAnimate
             if (shouldAnimate) {
                 val currentJob = animateLoopJob
-                if (currentJob == null || currentJob.isCompleted)
+                if (currentJob == null || currentJob.isCompleted) {
                     animateLoopJob = launch { animateLoop() }
+                }
             }
         }
     }
@@ -286,15 +266,10 @@ private fun rememberSyncIconRotation(animate: State<Boolean>): Animatable<Float,
 }
 
 @Composable
-private fun RowScope.VerticalTabButton(
-    tab: HomeScreenTab,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-
+private fun RowScope.VerticalTabButton(tab: HomeScreenTab, selected: Boolean, onClick: () -> Unit) {
     val interactionSource = remember { MutableInteractionSource() }
     val backgroundColor = animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+        if (selected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
     )
 
     Box(
@@ -304,7 +279,7 @@ private fun RowScope.VerticalTabButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = onClick
+                onClick = onClick,
             )
             .wrapContentWidth()
             .size(48.dp)
@@ -313,43 +288,41 @@ private fun RowScope.VerticalTabButton(
             .clickable(
                 interactionSource = interactionSource,
                 indication = LocalIndication.current,
-                onClick = onClick
+                onClick = onClick,
             )
-            .testTag(tab.buttonTestTag)
+            .testTag(tab.buttonTestTag),
     ) {
         tab.iconContent()
     }
-
 }
 
 @Composable
-private fun HorizontalTabButton(
-    tab: HomeScreenTab,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
+private fun HorizontalTabButton(tab: HomeScreenTab, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .let {
-                if (selected) it.background(MaterialTheme.colorScheme.surfaceVariant)
-                else it
+                if (selected) {
+                    it.background(MaterialTheme.colorScheme.surfaceVariant)
+                } else {
+                    it
+                }
             }
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 12.dp)
             .testTag(tab.buttonTestTag),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier.size(24.dp),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             tab.iconContent()
         }
         Text(
             text = resolveString(tab.titleResolver),
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }
