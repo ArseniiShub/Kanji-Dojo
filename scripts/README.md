@@ -19,7 +19,7 @@ The SQLite asset under `core/src/commonMain/composeResources/files/`
    By hand: `python3 scripts/build_asset.py
    core/src/commonMain/composeResources/files/kanji-dojo-data-base.sql`
    (fails closed on any integrity/FK violation).
-3. `scripts/release.sh` — release APK, in-APK hash check, copy to `publish/`.
+3. `scripts/release.sh` — release APK, in-APK hash check, copy to `publish/android/`.
 
 No version bump, no intermediate purge: the asset filename is fixed and the
 app re-extracts on hash mismatch.

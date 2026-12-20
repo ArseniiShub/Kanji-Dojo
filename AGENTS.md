@@ -7,7 +7,7 @@ Kanji Dojo — personal fork of an F-Droid kanji/vocab learning app. Kotlin Mult
 ### Build & iteration — three commands
 1. Quick iteration: `scripts/gate.sh` — compile gate; `--android`/`--desktop`/`--all` select platforms (default Android). Extra args pass through to Gradle.
 2. Feature complete: `scripts/smoke.sh` — verify + debug package in one invocation, then install, launch, FATAL check + screenshot to `/tmp/opencode/kanjidojo_smoke.png`; exits non-zero on any crash. Same platform flags; `--desktop` verifies only (no emulator part).
-3. Release: `scripts/release.sh` — release APK (lintVital gate), verify the packaged asset hash against its sidecar, copy to `publish/KanjiDojo-v<ver>-fdroid.apk`; refuses to overwrite an existing published file.
+3. Release: `scripts/release.sh` — same platform flags as gate/smoke (default Android). Android: release APK (lintVital gate) + in-APK asset hash check → `publish/android/`. Desktop: packages the host-OS installer (deb on Linux; msi/dmg need Windows/macOS hosts) → `publish/<os>/`. Refuses to overwrite published files, checked before building.
 - Auto-fix: `./gradlew <one-detekt-task> --auto-correct`. Gradle applies the flag only to the task immediately preceding it — one task per invocation, never batched.
 - adb lives in `/opt/android-sdk/platform-tools/`. AVD `test`, GUI on `:0`, screen 1080×2340. App log tag: `KanjiDojo`.
 - Known tap coordinates (drift when content changes): Settings tab ≈ (948, 2180); Sync row ≈ (153, 1297).
