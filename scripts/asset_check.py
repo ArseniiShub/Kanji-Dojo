@@ -22,25 +22,12 @@ Commands:
 import argparse
 import json
 import os
-import re
 import sqlite3
 
 DEFAULT_DATA_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', 'data'
 )
 
-
-def app_data_version():
-    path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '..',
-        'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
-    )
-    match = re.search(
-        r'APP_DATA_DATABASE_VERSION\s*=\s*(\d+)',
-        open(path, encoding='utf-8').read(),
-    )
-    assert match, 'APP_DATA_DATABASE_VERSION not found in AppAssets.kt'
-    return int(match.group(1))
 
 # ----------------------------------------------------------------------
 def frozen_count(con, wid):
@@ -100,8 +87,6 @@ def cmd_verify(args):
     ic = c.execute('PRAGMA integrity_check').fetchone()[0]
     assert ic == 'ok', f'integrity_check: {ic}'
     uv = c.execute('PRAGMA user_version').fetchone()[0]
-    expected = app_data_version()
-    assert uv == expected, f'asset user_version {uv} != AppAssets constant {expected}'
     print(f'integrity: ok, user_version: {uv}')
     n_s = c.execute('SELECT COUNT(*) FROM sentence').fetchone()[0]
     print(f'sentences: {n_s:,}')

@@ -11,7 +11,6 @@ and moved into place only after validation passes.
 import argparse
 import hashlib
 import os
-import re
 import shutil
 import sqlite3
 import tempfile
@@ -39,20 +38,6 @@ def write_hash_sidecar(asset_path):
     return hex_digest
 
 
-def app_data_version():
-    path = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '..',
-        'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
-    )
-    match = re.search(
-        r'APP_DATA_DATABASE_VERSION\s*=\s*(\d+)',
-        open(path, encoding='utf-8').read(),
-    )
-    if not match:
-        raise SystemExit('APP_DATA_DATABASE_VERSION not found in AppAssets.kt')
-    return int(match.group(1))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
     ap.add_argument('out', help='asset file to write')
@@ -74,7 +59,6 @@ def main():
         con.execute('PRAGMA journal_mode = OFF')
         con.execute('PRAGMA synchronous = OFF')
         con.executescript(schema)
-        con.execute(f'PRAGMA user_version = {app_data_version()}')
         total = 0
         for name in table_files:
             sql = open(os.path.join(args.dict_dir, name), encoding='utf-8').read()

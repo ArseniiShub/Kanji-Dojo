@@ -2,9 +2,10 @@ package io.github.arseniishub.kanjidojo.core.appData
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.cash.sqldelight.db.QueryResult
+import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import io.github.arseniishub.kanjidojo.Res
-import io.github.arseniishub.kanjidojo.core.CustomVersionSqlSchema
 import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
 import io.github.arseniishub.kanjidojo.core.readUserVersion
 import kotlinx.coroutines.CompletableDeferred
@@ -73,7 +74,9 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
     }
 
     private suspend fun createDriver(dbFile: File): AndroidSqliteDriver {
-        val schema = CustomVersionSqlSchema(APP_DATA_DATABASE_VERSION, AppDataDatabase.Schema)
+        val schema = object : SqlSchema<QueryResult.Value<Unit>> by AppDataDatabase.Schema {
+            override val version: Long = 0
+        }
         val onDatabaseOpen = CompletableDeferred<Unit>()
         val driver = AndroidSqliteDriver(
             schema = schema,

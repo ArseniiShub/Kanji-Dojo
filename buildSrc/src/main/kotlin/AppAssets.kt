@@ -9,7 +9,6 @@ data class AssetLocation(
 
 object AppAssets {
 
-    const val APP_DATA_DATABASE_VERSION = 72
     const val AppDataAssetFileName = "kanji-dojo-data-base.sql"
     const val AppDataAssetHashFileName = "kanji-dojo-data-base.sha256"
 

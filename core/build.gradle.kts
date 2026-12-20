@@ -156,7 +156,6 @@ buildConfig {
     buildConfigField("versionName", AppVersion.versionName)
     buildConfigField("appDataAssetName", AppAssets.AppDataAssetFileName)
     buildConfigField("appDataAssetHashName", AppAssets.AppDataAssetHashFileName)
-    buildConfigField("appDataDatabaseVersion", AppAssets.APP_DATA_DATABASE_VERSION)
 
     val kanaVoiceFieldName = "kanaVoiceAssetName"
 
