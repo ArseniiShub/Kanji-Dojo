@@ -26,8 +26,32 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
     private val coroutineScope = CoroutineScope(context = Dispatchers.IO)
 
     override fun provideAsync(): Deferred<AppDataDatabase> = coroutineScope.async {
-        getExistingDatabaseIfUpdated() ?: createNewDatabaseFromResources()
+        if (needsReextract()) {
+            createNewDatabaseFromResources()
+        } else {
+            getExistingDatabaseIfUpdated() ?: createNewDatabaseFromResources()
+        }
     }
+
+    // Freshness = SHA-256 of the bundled asset vs. the hash recorded when it was
+    // last extracted. An unreadable bundled hash means "reuse" so a missing
+    // sidecar can never trigger an extract loop.
+    private fun needsReextract(): Boolean {
+        val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
+        if (!dbFile.exists()) return true
+        val bundledHash = readBundledAssetHash() ?: return false
+        val localHash = assetHashFile(dbFile).takeIf { it.exists() }?.readText()?.trim()
+        return localHash != bundledHash
+    }
+
+    private fun assetHashFile(dbFile: File): File = File(dbFile.parentFile, "${dbFile.name}.sha256")
+
+    @OptIn(ExperimentalResourceApi::class)
+    private fun readBundledAssetHash(): String? = runCatching {
+        val path = Res.getUri("files/$APP_DATA_DATABASE_HASH_RESOURCE_NAME")
+            .removePrefix("file:///android_asset/")
+        context.assets.open(path).use { it.readBytes().decodeToString().trim() }
+    }.getOrNull()
 
     private suspend fun getExistingDatabaseIfUpdated(): AppDataDatabase? {
         val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
@@ -57,6 +81,9 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
         val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
         val path = dbFile.toPath()
         withContext(Dispatchers.IO) { Files.copy(input, path, StandardCopyOption.REPLACE_EXISTING) }
+
+        val bundledHash = readBundledAssetHash()
+        withContext(Dispatchers.IO) { bundledHash?.let { assetHashFile(dbFile).writeText(it) } }
 
         val result = createDriver(dbFile)
         return AppDataDatabase(result.driver)

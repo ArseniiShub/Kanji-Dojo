@@ -70,12 +70,12 @@ presentation/screen/main/screen/<name>/
 - `presentation/common/resources/string/` (`EnglishStrings`/`JapaneseStrings` implementing `Strings`) builds AnnotatedStrings programmatically (dates, links) — separate role from composeResources; do not conflate.
 
 ### Databases — two, different mechanisms
-1. **Dictionary DB `kanji_data`**: the dictionary is text SQL in `data/dict/` (git-tracked — schema + one INSERT file per table); `scripts/build_asset.py` regenerates the asset `kanji-dojo-data-base-v<N>.sql` from it (git-ignored build artifact). Version constant: `AppAssets.AppDataDatabaseVersion` in `buildSrc`. On version mismatch the app deletes and recreates from the asset. Never hand-edit the asset; edit `data/dict/` and rebuild.
+1. **Dictionary DB `kanji_data`**: the dictionary is text SQL in `data/dict/` (git-tracked — schema + one INSERT file per table); the `generateDictAsset` Gradle task regenerates the asset `kanji-dojo-data-base.sql` + `.sha256` sidecar from it (git-ignored build artifact). The app re-extracts when the bundled hash differs from the hash recorded beside the local DB. `AppAssets.APP_DATA_DATABASE_VERSION` is the SQLDelight schema version — bump only on schema changes, never for data edits. Never hand-edit the asset; edit `data/dict/` and rebuild.
 2. **User DB**: SQLDelight migrations in `core/src/commonMain/sqldelight_user_data/migrations/`. File `N.sqm` migrates N → N+1 and MUST end with `PRAGMA user_version = N+1`. Generated `*.sql` assets are git-ignored.
 
 ### Versions
 - App version (`buildSrc/AppVersion.kt`): bump ONLY on feature completion or explicit request.
-- Data version (`AppAssets.AppDataDatabaseVersion`): bump separately, only when dictionary data changes.
+- Data version (`AppAssets.APP_DATA_DATABASE_VERSION`): SQLDelight schema version — bump only on schema changes; data edits need no bump (hash-based freshness).
 
 ### Build
 - Single `fdroid` flavor. Debug: `applicationIdSuffix = ".dev"`, `versionNameSuffix = "-debug"`.

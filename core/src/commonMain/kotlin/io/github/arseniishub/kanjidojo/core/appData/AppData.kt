@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 
 const val APP_DATA_DATABASE_VERSION: Long = BuildConfig.appDataDatabaseVersion.toLong()
 const val APP_DATA_DATABASE_RESOURCE_NAME: String = BuildConfig.appDataAssetName
+const val APP_DATA_DATABASE_HASH_RESOURCE_NAME: String = BuildConfig.appDataAssetHashName
 
 interface AppDataDatabaseProvider {
     fun provideAsync(): Deferred<AppDataDatabase>
