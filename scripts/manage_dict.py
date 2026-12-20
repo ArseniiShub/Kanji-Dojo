@@ -24,7 +24,6 @@ Workflow for a manual deck word that is not in JMdict:
      gloss; entry ids in the reserved range 9000000-9999999, which real
      dictionary ids never reach).
   2. scripts/build_asset.py, then backfill-word-ids USER_DB ASSET --apply.
-  3. asset_check.py verify ASSET, then ship (bump AppDataDatabaseVersion).
 
 Word IS in JMdict but missing from the dictionary: parse it out of a JMdict
 dump into data/dict/ rows by hand (the bulk JMdict parser was removed as

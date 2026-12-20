@@ -9,7 +9,6 @@ The SQLite asset under `core/src/commonMain/composeResources/files/`
 | script | what it does |
 | --- | --- |
 | `build_asset.py` | builds the asset from `data/dict/`: schema + every table file, then integrity + FK checks — fails closed, writes nothing on violation; writes the `.sha256` sidecar. |
-| `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
 | `manage_dict.py` | `backfill-word-ids` (resolve manual deck entries to dictionary entries) / `remap-word-ids` (re-resolve stale deck word_ids); both dry-run by default |
 
 ## Workflow (dictionary data change)
@@ -20,10 +19,7 @@ The SQLite asset under `core/src/commonMain/composeResources/files/`
    By hand: `python3 scripts/build_asset.py
    core/src/commonMain/composeResources/files/kanji-dojo-data-base.sql`
    (fails closed on any integrity/FK violation).
-3. `python3 scripts/asset_check.py verify
-   core/src/commonMain/composeResources/files/kanji-dojo-data-base.sql`
-   — must pass.
-4. `./gradlew assembleFdroidRelease`; copy the APK to `publish/`; commit.
+3. `scripts/release.sh` — release APK, in-APK hash check, copy to `publish/`.
 
 No version bump, no intermediate purge: the asset filename is fixed and the
 app re-extracts on hash mismatch.

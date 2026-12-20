@@ -74,7 +74,7 @@ presentation/screen/main/screen/<name>/
 - Repo-wide bulk edits: some paths contain spaces (`Kanji Dojo.desktop`) — use `git ls-files -z | xargs -0`.
 
 ### Dictionary content curation
-- Curation = editing rows in `data/dict/` (text SQL), then `scripts/build_asset.py` + `asset_check.py verify` (see `scripts/README.md`).
+- Curation = editing rows in `data/dict/` (text SQL), then `scripts/build_asset.py` (see `scripts/README.md`).
 - Sense attribution: user's judgment is authority; JMdict is only a hint.
 - Descriptions: factual, nuance-only, no apostrophes, no cross-references, single-line.
 - Custom sentences may contain inflected forms.

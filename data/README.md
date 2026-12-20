@@ -13,6 +13,5 @@ rows here, rebuild, verify, ship — see `scripts/README.md`.
 - `JmdictFurigana.json` (31 MB) — kanji→reading dictionary (furigana
   source); re-downloadable from upstream.
 - `user_data_prefill.db` (7.2 MB) — deck snapshot (`vocab_deck_entry` →
-  `deck_map`: surface→word_id); the default `--deck-db` for
-  `scripts/asset_check.py`. **Personal data** — derived from the user's
+  `deck_map`: surface→word_id). **Personal data** — derived from the user's
   device; rebuild via `scripts/manage_dict.py backfill-word-ids`.
