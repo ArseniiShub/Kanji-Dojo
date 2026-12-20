@@ -23,13 +23,9 @@ dependencies {
     detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
-// Android is the default platform; -Pdesktop adds the desktop stack: jvm
-// target, jvm source sets, desktop module (see settings.gradle.kts).
-val desktop = gradle.startParameter.projectProperties.containsKey("desktop")
-
 kotlin {
 
-    if (desktop) jvm()
+    jvm()
 
     android {
         namespace = "io.github.arseniishub.kanjidojo.core"
@@ -112,14 +108,12 @@ kotlin {
                 implementation(libs.media3.exoplayer)
             }
         }
-        if (desktop) {
-            jvmMain {
-                dependencies {
-                    implementation(libs.compose.ui)
-                    implementation(libs.compose.foundation)
-                    implementation(libs.compose.material)
-                    implementation(libs.sqldelight.jvm.sqlite.driver)
-                }
+        jvmMain {
+            dependencies {
+                implementation(libs.compose.ui)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.material)
+                implementation(libs.sqldelight.jvm.sqlite.driver)
             }
         }
     }
@@ -131,7 +125,7 @@ compose.resources {
     publicResClass = true
 }
 
-registerPrepareAppAssetTasks(skipJvm = !desktop)
+registerPrepareAppAssetTasks()
 
 sqldelight {
     linkSqlite = true
@@ -165,13 +159,11 @@ buildConfig {
         )
     }
 
-    if (desktop) {
-        sourceSets.getByName("jvmMain") {
-            buildConfigField(
-                name = kanaVoiceFieldName,
-                value = AppAssets.kanaVoiceWav.fileName
-            )
-        }
+    sourceSets.getByName("jvmMain") {
+        buildConfigField(
+            name = kanaVoiceFieldName,
+            value = AppAssets.kanaVoiceWav.fileName
+        )
     }
 
 }

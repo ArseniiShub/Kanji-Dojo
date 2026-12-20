@@ -9,13 +9,9 @@ import java.io.File
 private fun String.capitalized(): String = replaceFirstChar { it.uppercase() }
 
 
-fun Project.registerPrepareAppAssetTasks(skipJvm: Boolean = false) {
-    // Android-default builds skip the jvm asset prep along with the jvm
-    // target itself (core/build.gradle.kts + settings.gradle.kts).
-    val sourceSets = PrepareAssetsTask.SourceSet.values()
-        .filter { !skipJvm || it != PrepareAssetsTask.SourceSet.Jvm }
+fun Project.registerPrepareAppAssetTasks() {
     registerDictAssetGeneration()
-    sourceSets.forEach { registerAppAssetTask(it) }
+    PrepareAssetsTask.SourceSet.values().forEach { registerAppAssetTask(it) }
 }
 
 private fun Project.registerDictAssetGeneration() {

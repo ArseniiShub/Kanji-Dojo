@@ -23,9 +23,4 @@ pluginManagement {
 }
 
 rootProject.name = "kanji-dojo"
-include(":app", ":core")
-// Android is the default platform; -Pdesktop adds the desktop module and
-// core's jvm target.
-if (gradle.startParameter.projectProperties.containsKey("desktop")) {
-    include(":desktopApp")
-}
+include(":app", ":core", ":desktopApp")

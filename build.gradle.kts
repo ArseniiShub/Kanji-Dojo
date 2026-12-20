@@ -28,17 +28,21 @@ subprojects {
     }
 }
 
-val desktop = gradle.startParameter.projectProperties.containsKey("desktop")
-tasks.register("verifyAll") {
-    val kmpModules = if (desktop) listOf(":core", ":desktopApp") else listOf(":core")
+fun Project.detektSourceSetTasks() = tasks.matching {
+    it.name.startsWith("detekt") && it.name.endsWith("SourceSet") && !it.name.contains("Baseline")
+}
+
+tasks.register("verifyAndroid") {
     dependsOn(
-        kmpModules.flatMap { m ->
-            project(m).tasks.matching {
-                it.name.startsWith("detekt") && it.name.endsWith("SourceSet") && !it.name.contains("Baseline")
-            }
-        } +
+        project(":core").detektSourceSetTasks() +
             project(":app").tasks.matching { it.name == "detektFdroidDebug" } +
-            listOf(":app:compileFdroidDebugKotlin") +
-            (if (desktop) listOf(":core:compileKotlinJvm", ":desktopApp:compileKotlinJvm") else emptyList())
+            listOf(":app:compileFdroidDebugKotlin")
+    )
+}
+tasks.register("verifyAll") {
+    dependsOn(
+        "verifyAndroid",
+        project(":desktopApp").detektSourceSetTasks(),
+        listOf(":core:compileKotlinJvm", ":desktopApp:compileKotlinJvm")
     )
 }
