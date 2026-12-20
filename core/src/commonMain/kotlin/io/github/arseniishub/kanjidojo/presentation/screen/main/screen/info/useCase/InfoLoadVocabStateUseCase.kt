@@ -71,6 +71,7 @@ class InfoLoadVocabStateUseCase(
                 wordId = targetWord.id,
             ),
             similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
+            manuallyAdded = data.id == null,
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(
                     reading = reading.kanaReading,
