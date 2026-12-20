@@ -4,15 +4,12 @@ Kanji Dojo — personal fork of an F-Droid kanji/vocab learning app. Kotlin Mult
 
 ## Commands
 
-### Gates (run when a feature's code changes are complete)
-- Compile gate, all three targets: `scripts/gate.sh`
-- Full gate (compile + detekt on every module source set): `./gradlew verifyAll`
+### Build & iteration — three commands
+1. Quick iteration: `scripts/gate.sh` — compile gate, three targets. Extra args pass through to Gradle (e.g. `-PkanjiDojoAndroidOnly`).
+2. Feature complete: `scripts/smoke.sh [--screenshot]` — verifyAll + debug package in one invocation, then install, launch, FATAL check; exits non-zero on any crash.
+3. Release: `scripts/release.sh` — release APK (lintVital gate), verify the packaged asset hash against its sidecar, copy to `publish/KanjiDojo-v<ver>-fdroid.apk`; refuses to overwrite an existing published file.
 - Auto-fix: `./gradlew <one-detekt-task> --auto-correct`. Gradle applies the flag only to the task immediately preceding it — one task per invocation, never batched.
-
-### Android APK + emulator loop
-`scripts/smoke.sh [--screenshot]` — one Gradle invocation (verifyAll + debug package), then install, launch, FATAL check; exits non-zero on any crash.
-- adb lives in `/opt/android-sdk/platform-tools/`. AVD `test`, GUI on `:0`, screen 1080×2340.
-- Crash check: `adb logcat -d -s AndroidRuntime:E | grep -c FATAL` — must be 0. App log tag: `KanjiDojo`.
+- adb lives in `/opt/android-sdk/platform-tools/`. AVD `test`, GUI on `:0`, screen 1080×2340. App log tag: `KanjiDojo`.
 - Known tap coordinates (drift when content changes): Settings tab ≈ (948, 2180); Sync row ≈ (153, 1297).
 
 ### Git
