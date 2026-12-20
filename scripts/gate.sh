@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# -PkanjiDojoAndroidOnly drops the JVM targets from the build — requesting
-# them anyway fails task resolution
-if [[ " $* " == *" -PkanjiDojoAndroidOnly"* ]]; then
-    ./gradlew :app:compileFdroidDebugKotlin "$@"
+
+# --all adds the desktop/JVM targets, translated to -Pdesktop and stripped
+# from passthrough: without the property those tasks don't exist at all
+PLATFORM=()
+ARGS=()
+for arg in "$@"; do
+    if [[ "$arg" == "--all" ]]; then PLATFORM+=(-Pdesktop); else ARGS+=("$arg"); fi
+done
+
+if [[ ${#PLATFORM[@]} -gt 0 ]]; then
+    ./gradlew "${PLATFORM[@]}" :app:compileFdroidDebugKotlin :core:compileKotlinJvm :desktopApp:compileKotlinJvm "${ARGS[@]}"
 else
-    ./gradlew :app:compileFdroidDebugKotlin :core:compileKotlinJvm :desktopApp:compileKotlinJvm "$@"
+    ./gradlew :app:compileFdroidDebugKotlin "${ARGS[@]}"
 fi

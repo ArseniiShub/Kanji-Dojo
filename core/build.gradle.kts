@@ -23,14 +23,13 @@ dependencies {
     detektPlugins("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.8")
 }
 
-// Android-only iteration builds (-PkanjiDojoAndroidOnly) skip the desktop
-// stack entirely: no jvm target, no jvm source sets, no desktop module
-// (see settings.gradle.kts). Ship builds keep everything.
-val androidOnly = gradle.startParameter.projectProperties.containsKey("kanjiDojoAndroidOnly")
+// Android is the default platform; -Pdesktop adds the desktop stack: jvm
+// target, jvm source sets, desktop module (see settings.gradle.kts).
+val desktop = gradle.startParameter.projectProperties.containsKey("desktop")
 
 kotlin {
 
-    if (!androidOnly) jvm()
+    if (desktop) jvm()
 
     android {
         namespace = "io.github.arseniishub.kanjidojo.core"
@@ -113,7 +112,7 @@ kotlin {
                 implementation(libs.media3.exoplayer)
             }
         }
-        if (!androidOnly) {
+        if (desktop) {
             jvmMain {
                 dependencies {
                     implementation(libs.compose.ui)
@@ -132,7 +131,7 @@ compose.resources {
     publicResClass = true
 }
 
-registerPrepareAppAssetTasks(androidOnly)
+registerPrepareAppAssetTasks(skipJvm = !desktop)
 
 sqldelight {
     linkSqlite = true
@@ -166,7 +165,7 @@ buildConfig {
         )
     }
 
-    if (!androidOnly) {
+    if (desktop) {
         sourceSets.getByName("jvmMain") {
             buildConfigField(
                 name = kanaVoiceFieldName,

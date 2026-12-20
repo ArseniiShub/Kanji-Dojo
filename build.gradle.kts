@@ -28,9 +28,9 @@ subprojects {
     }
 }
 
-val androidOnly = gradle.startParameter.projectProperties.containsKey("kanjiDojoAndroidOnly")
+val desktop = gradle.startParameter.projectProperties.containsKey("desktop")
 tasks.register("verifyAll") {
-    val kmpModules = if (androidOnly) listOf(":core") else listOf(":core", ":desktopApp")
+    val kmpModules = if (desktop) listOf(":core", ":desktopApp") else listOf(":core")
     dependsOn(
         kmpModules.flatMap { m ->
             project(m).tasks.matching {
@@ -39,6 +39,6 @@ tasks.register("verifyAll") {
         } +
             project(":app").tasks.matching { it.name == "detektFdroidDebug" } +
             listOf(":app:compileFdroidDebugKotlin") +
-            (if (androidOnly) emptyList() else listOf(":core:compileKotlinJvm", ":desktopApp:compileKotlinJvm"))
+            (if (desktop) listOf(":core:compileKotlinJvm", ":desktopApp:compileKotlinJvm") else emptyList())
     )
 }

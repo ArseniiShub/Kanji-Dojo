@@ -5,7 +5,14 @@ ADB="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}/platform-tools/adb"
 PKG=io.github.arseniishub.kanjidojo.dev
 ACT="$PKG/io.github.arseniishub.kanjidojo.presentation.screen.main.FdroidMainActivity"
 
-./gradlew verifyAll :app:assembleFdroidDebug "$@"
+# --all adds desktop/JVM verification, translated to -Pdesktop and stripped
+PLATFORM=()
+ARGS=()
+for arg in "$@"; do
+    if [[ "$arg" == "--all" ]]; then PLATFORM+=(-Pdesktop); else ARGS+=("$arg"); fi
+done
+
+./gradlew verifyAll :app:assembleFdroidDebug "${PLATFORM[@]}" "${ARGS[@]}"
 "$ADB" logcat -c
 "$ADB" install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
 "$ADB" shell am force-stop "$PKG"

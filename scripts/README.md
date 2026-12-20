@@ -31,5 +31,5 @@ app re-extracts on hash mismatch.
 
 - lintVital runs as the release gate; skip it with `-x lintVitalFdroidRelease` if ever needed.
 
-- `-PkanjiDojoAndroidOnly` — drops the `:desktopApp` module and core's jvm
-  target from the build entirely; use when iterating Android-only.
+- Android is the default; `--all` on gate.sh/smoke.sh (or `-Pdesktop` to raw
+  Gradle) adds the `:desktopApp` module and core's jvm target.

@@ -24,8 +24,8 @@ pluginManagement {
 
 rootProject.name = "kanji-dojo"
 include(":app", ":core")
-// Android-only iteration builds (-PkanjiDojoAndroidOnly) skip the desktop
-// module and core's jvm target entirely; ship builds keep everything.
-if (!gradle.startParameter.projectProperties.containsKey("kanjiDojoAndroidOnly")) {
+// Android is the default platform; -Pdesktop adds the desktop module and
+// core's jvm target.
+if (gradle.startParameter.projectProperties.containsKey("desktop")) {
     include(":desktopApp")
 }
