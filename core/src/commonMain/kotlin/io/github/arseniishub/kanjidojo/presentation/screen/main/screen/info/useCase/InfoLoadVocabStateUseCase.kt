@@ -27,17 +27,24 @@ class InfoLoadVocabStateUseCase(
 ) : InfoScreenContract.LoadVocabStateUseCase {
 
     override suspend fun invoke(data: InfoScreenData.Vocab, coroutineScope: CoroutineScope): ScreenState {
-        val targetWord: JapaneseWord = when {
+        // A manual word is one the user typed in: it carries the meaning entered
+        // with the card and no dictionary id. Show only that entered content —
+        // never the dictionary's senses, homophones or sentences for a form the
+        // dictionary happens to know.
+        val manualMeaning = data.meaning?.takeIf { it.isNotBlank() }
+        if (data.id == null && manualMeaning != null) {
+            return buildManualWordInfoData(data, manualMeaning, coroutineScope)
+        }
+
+        // Dictionary-backed word. A bare reading with no dictionary id and no
+        // entered meaning (e.g. a word's furigana clicked as a "letter") is looked
+        // up by text.
+        val targetWord = when {
             data.id == null || data.kanaReading == null ->
-                appDataRepository
-                    .findWords(null, data.kanjiReading, data.kanaReading)
-                    .firstOrNull()
+                appDataRepository.findWords(null, data.kanjiReading, data.kanaReading).firstOrNull()
 
             else -> appDataRepository.getWord(data.id, data.kanjiReading, data.kanaReading)
-        } ?: return data.meaning
-            ?.takeIf { it.isNotBlank() }
-            ?.let { buildManualWordInfoData(data, it, coroutineScope) }
-            ?: ScreenState.NoData(data)
+        } ?: return ScreenState.NoData(data)
 
         val detailedWord = appDataRepository.getDetailedWord(targetWord.id)
             ?: return ScreenState.NoData(data)
@@ -71,7 +78,6 @@ class InfoLoadVocabStateUseCase(
                 dictionaryWordId = targetWord.id,
             ),
             similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
-            manuallyAdded = data.id == null,
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(
                     reading = reading.kanaReading,
@@ -84,9 +90,9 @@ class InfoLoadVocabStateUseCase(
     }
 
     /**
-     * Fallback for words the user added manually that are not in the bundled
-     * dictionary: show the word and the user-provided meaning without any
-     * dictionary data.
+     * The details of a word the user added manually: the entered form and
+     * meaning only, with no dictionary data — even when the dictionary happens
+     * to know the same form.
      */
     private suspend fun buildManualWordInfoData(
         data: InfoScreenData.Vocab,
@@ -104,9 +110,6 @@ class InfoLoadVocabStateUseCase(
             glossary = listOf(meaning),
             partOfSpeechList = emptyList(),
         )
-        // Manually added words go through the same loader, but they carry no
-        // dictionary entry, so they get no example sentences by design —
-        // backfill-word-ids makes them first-class when sentences matter.
         val vocabInfoData = VocabInfoData(
             word = word,
             senseList = listOf(
@@ -133,12 +136,6 @@ class InfoLoadVocabStateUseCase(
                 // form — the repository resolves it through the manual word registry
                 dictionaryWordId = null,
             ),
-            loadHomophones = {
-                appDataRepository.getVocabWordsWithReading(
-                    reading = reading.kanaReading,
-                    entryId = word.id,
-                )
-            },
         )
         return ScreenState.Loaded.Vocab(vocabInfoData)
     }
