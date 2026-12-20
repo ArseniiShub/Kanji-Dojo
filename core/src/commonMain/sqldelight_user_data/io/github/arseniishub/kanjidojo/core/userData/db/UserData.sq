@@ -1,4 +1,4 @@
-PRAGMA user_version = 17;
+PRAGMA user_version = 18;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -68,10 +68,11 @@ CREATE TABLE IF NOT EXISTS vocab_deck (
 
 -- Entries are displayed newest-first (ORDER BY id DESC); autoincrement ids put newly added
 -- words at the top of the deck, so no stored order is needed
--- word_id is the entry's word identity: the dictionary word id for dictionary
--- words, the vocab_manual_word id for manually added words (see MANUAL_WORD_ID_BASE).
--- Matching (membership, removal) is a single equality on word_id; dictionary_word_id
--- keeps the dictionary link only (null for manual words) for display/SRS wiring.
+-- Word identity lives in two columns, exactly one of which is set per entry:
+-- dictionary_word_id (the dictionary word the card was added from) or manual_word_id
+-- (the vocab_manual_word row for a manually added word, see MANUAL_WORD_ID_BASE).
+-- Matching (membership, removal) is an equality on whichever column the word's
+-- source names.
 CREATE TABLE IF NOT EXISTS vocab_deck_entry (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     deck_id INTEGER NOT NULL,
@@ -79,16 +80,16 @@ CREATE TABLE IF NOT EXISTS vocab_deck_entry (
     kana_reading TEXT NOT NULL,
     meaning TEXT,
     dictionary_word_id INTEGER,
-    word_id INTEGER,
+    manual_word_id INTEGER,
     FOREIGN KEY(deck_id) REFERENCES vocab_deck(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
 -- Registry of manually added words: one row per distinct displayed form (kanji +
 -- reading), shared by every deck entry added under it, so membership matches across
--- decks. Ids come from the reserved range in MANUAL_WORD_ID_BASE, never colliding
--- with dictionary word ids carried by vocab_deck_entry.word_id. kanji_reading is
--- stored as '' for kana-only words so the (kanji_reading, kana_reading) unique key
--- covers them (SQL unique keys treat NULLs as distinct).
+-- decks. Ids come from the reserved range in MANUAL_WORD_ID_BASE and are stored on
+-- deck entries in manual_word_id. kanji_reading is stored as '' for kana-only words
+-- so the (kanji_reading, kana_reading) unique key covers them (SQL unique keys
+-- treat NULLs as distinct).
 CREATE TABLE IF NOT EXISTS vocab_manual_word (
     id INTEGER PRIMARY KEY NOT NULL,
     kanji_reading TEXT NOT NULL DEFAULT '',
@@ -117,12 +118,12 @@ updateVocabDeckPosition:
 UPDATE vocab_deck SET position=? WHERE id=?;
 
 insertVocabDeckEntry:
-INSERT OR IGNORE INTO vocab_deck_entry(deck_id, kanji_reading, kana_reading, meaning, dictionary_word_id, word_id)
+INSERT OR IGNORE INTO vocab_deck_entry(deck_id, kanji_reading, kana_reading, meaning, dictionary_word_id, manual_word_id)
 VALUES (?, ?, ?, ?, ?, ?);
 
 -- Registers a manually added word if its displayed form is not registered yet; the
 -- caller then reads the id with getManualWordId. Ids come from the reserved range
--- (IFNULL(MAX(id) + 1, :firstId)) so they never collide with dictionary entry ids.
+-- (IFNULL(MAX(id) + 1, :firstId)).
 -- The dummy FROM (SELECT 1) row is what the NOT EXISTS guard filters: an aggregate
 -- SELECT always outputs exactly one row (MAX(id) NULL on no input), so without the
 -- dummy row the guard could never suppress the insert. The insert is skipped when
@@ -144,34 +145,39 @@ updateVocabDeckEntry:
 UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=? WHERE id=?;
 
 -- A manually added card whose displayed form changed: its identity follows the text,
--- so the entry is re-keyed to the manual word of its new form (word_id), while
--- dictionary cards keep their word_id (the dictionary word id) across edits.
-updateVocabDeckEntryWithWordId:
-UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, word_id=? WHERE id=?;
+-- so the entry is re-keyed to the manual word of its new form (manual_word_id), while
+-- dictionary cards keep their dictionary_word_id across edits.
+updateVocabDeckEntryWithManualWordId:
+UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, manual_word_id=? WHERE id=?;
 
 deleteVocabDeckEntry:
 DELETE FROM vocab_deck_entry WHERE id = ?;
 
--- Deck identity: every entry carries a word_id (dictionary word id, or manual
--- word id), so matching is a single equality — homographs like ダイヤ-diamond vs
+-- Deck identity: a card matches a word through the column the word's source names —
+-- dictionary_word_id for dictionary words, manual_word_id for manual words (resolved
+-- from the displayed form via vocab_manual_word). Homographs like ダイヤ-diamond vs
 -- ダイヤ-railway stay apart because they are different dictionary words, and a
--- manual word matches across all decks that registered it. The repository resolves
--- :wordId from the word's dictionary id (or, for manual words, its displayed form
--- via vocab_manual_word) and never passes null; the IS NOT NULL guard below is
--- belt-and-braces because SQLDelight rewrites equality against a nullable parameter
--- into a runtime IS/= switch (word_id = NULL would otherwise match nothing, but
--- the guard documents that null is not a valid key).
+-- manual word matches across all decks that registered it. Exactly one of the two
+-- parameters is non-null; the IS NOT NULL guards keep a null parameter from ever
+-- matching, because SQLDelight rewrites equality against a nullable parameter
+-- into a runtime IS/= switch.
 deleteVocabDeckEntryByWord:
 DELETE FROM vocab_deck_entry
 WHERE deck_id = :deckId
-  AND :wordId IS NOT NULL AND word_id = :wordId;
+  AND (
+      (:dictionaryWordId IS NOT NULL AND dictionary_word_id = :dictionaryWordId)
+   OR (:manualWordId IS NOT NULL AND manual_word_id = :manualWordId)
+  );
 
 -- Same matching as deleteVocabDeckEntryByWord (see that query's comment): returns the
 -- entry ids about to be deleted so their SRS state can be cleaned up with them
 getVocabDeckEntryIdsByWord:
 SELECT id FROM vocab_deck_entry
 WHERE deck_id = :deckId
-  AND :wordId IS NOT NULL AND word_id = :wordId;
+  AND (
+      (:dictionaryWordId IS NOT NULL AND dictionary_word_id = :dictionaryWordId)
+   OR (:manualWordId IS NOT NULL AND manual_word_id = :manualWordId)
+  );
 
 migrateVocabDeckEntries:
 UPDATE OR REPLACE vocab_deck_entry
@@ -187,12 +193,16 @@ SELECT id FROM vocab_deck_entry WHERE deck_id = :deckId ORDER BY id DESC;
 getVocabDeckEntries:
 SELECT * FROM vocab_deck_entry;
 
--- Same matching as deleteVocabDeckEntryByWord: a single equality on word_id
--- (see that query's comment)
+-- Same matching as deleteVocabDeckEntryByWord: equality on the column the word's
+-- source names (see that query's comment)
 getDeckIdsContainingWord:
 SELECT DISTINCT deck_id
 FROM vocab_deck_entry
-WHERE :wordId IS NOT NULL AND word_id = :wordId;
+WHERE (
+    :dictionaryWordId IS NOT NULL AND dictionary_word_id = :dictionaryWordId
+) OR (
+    :manualWordId IS NOT NULL AND manual_word_id = :manualWordId
+);
 
 -- Same matching as getDeckIdsContainingWord, but returns the deck title and the
 -- matching entry itself (a deck can hold the same word twice, e.g. added under two
@@ -203,7 +213,11 @@ SELECT vde.id AS entry_id, vde.deck_id, vd.title AS deck_title,
        vde.kanji_reading AS entry_kanji, vde.kana_reading AS entry_kana
 FROM vocab_deck_entry vde
 INNER JOIN vocab_deck vd ON vd.id = vde.deck_id
-WHERE :wordId IS NOT NULL AND vde.word_id = :wordId
+WHERE (
+    :dictionaryWordId IS NOT NULL AND vde.dictionary_word_id = :dictionaryWordId
+) OR (
+    :manualWordId IS NOT NULL AND vde.manual_word_id = :manualWordId
+)
 ORDER BY vd.position DESC, vde.id DESC;
 
 

@@ -351,8 +351,8 @@ private class SaveWordDialogState(
     init {
         coroutineScope.launch {
             // a deck "contains" the word when a card carries the same word id —
-            // the dictionary word id, or the manual word id for manually-added
-            // words (see getDeckIdsContainingWord)
+            // dictionary_word_id for dictionary words, manual_word_id for manually
+            // added words (see getDeckIdsContainingWord)
             val decksContainingWord = decksContainingWord()
             // Same deck order as the Vocab dashboard (position, or last review date
             // depending on the sort preference) — getDecks() returns the decks sorted

@@ -1,0 +1,23 @@
+PRAGMA user_version = 18;
+
+-- Split the polymorphic word_id column into two unambiguous ones: dictionary_word_id
+-- (already carries the dictionary word ids) and the new manual_word_id, which takes
+-- the manual word ids (reserved range, 500000000+, see MANUAL_WORD_ID_BASE). word_id
+-- is dropped. Table rebuild instead of ALTER TABLE DROP COLUMN, which requires
+-- SQLite >= 3.35 that older Android devices do not have.
+ALTER TABLE vocab_deck_entry RENAME TO vocab_deck_entry_old;
+CREATE TABLE vocab_deck_entry (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    deck_id INTEGER NOT NULL,
+    kanji_reading TEXT,
+    kana_reading TEXT NOT NULL,
+    meaning TEXT,
+    dictionary_word_id INTEGER,
+    manual_word_id INTEGER,
+    FOREIGN KEY(deck_id) REFERENCES vocab_deck(id) ON UPDATE NO ACTION ON DELETE CASCADE
+);
+INSERT INTO vocab_deck_entry(id, deck_id, kanji_reading, kana_reading, meaning, dictionary_word_id, manual_word_id)
+SELECT id, deck_id, kanji_reading, kana_reading, meaning, dictionary_word_id,
+       CASE WHEN word_id >= 500000000 THEN word_id END
+FROM vocab_deck_entry_old;
+DROP TABLE vocab_deck_entry_old;

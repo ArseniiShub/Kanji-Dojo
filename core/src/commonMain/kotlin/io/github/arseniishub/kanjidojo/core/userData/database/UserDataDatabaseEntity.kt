@@ -55,10 +55,10 @@ data class VocabCardData(
 )
 
 /**
- * First id assigned to a manually added word (vocab_manual_word). Ids grow from here
- * so they can never collide with dictionary word ids — vocab_deck_entry.word_id
- * carries either kind, and membership matching relies on the two ranges staying
- * disjoint. Dictionary word ids currently top out around 9 million.
+ * First id assigned to a manually added word (vocab_manual_word); deck entries carry
+ * manual ids in manual_word_id. Ids grow from here, so new ids continue the existing
+ * ones and the v18 migration can still tell legacy word_id values apart (manual ids
+ * are the ones at or above this base).
  */
 const val MANUAL_WORD_ID_BASE = 500_000_000L
 
