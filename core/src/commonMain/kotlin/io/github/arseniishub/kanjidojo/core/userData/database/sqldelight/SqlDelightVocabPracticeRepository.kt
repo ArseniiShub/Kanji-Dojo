@@ -57,25 +57,13 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         getVocabDecks().executeAsList().map { VocabDeck(it.id, it.title, it.position.toInt()) }
     }
 
-    override suspend fun getDecksContainingWord(kanji: String?, kana: String, dictionaryWordId: Long?): List<Long> {
-        return readTransaction {
-            // same word id resolution as deleteCardFromDeck: the dialog relies on
-            // both matching identically, or Remove would not delete what the hint said is contained
-            val (wordDictionaryId, wordManualId) = resolveWordIds(kanji, kana, dictionaryWordId)
-            if (wordDictionaryId == null && wordManualId == null) return@readTransaction emptyList()
-            getDeckIdsContainingWord(wordDictionaryId, wordManualId).executeAsList()
-        }
-    }
-
     override suspend fun getDecksContainingEntry(
-        kanji: String?,
-        kana: String,
         dictionaryWordId: Long?,
+        manualWordId: Long?,
     ): List<VocabDeckEntryInfo> {
         return readTransaction {
-            val (wordDictionaryId, wordManualId) = resolveWordIds(kanji, kana, dictionaryWordId)
-            if (wordDictionaryId == null && wordManualId == null) return@readTransaction emptyList()
-            getVocabDecksContainingEntry(wordDictionaryId, wordManualId)
+            if (dictionaryWordId == null && manualWordId == null) return@readTransaction emptyList()
+            getVocabDecksContainingEntry(dictionaryWordId, manualWordId)
                 .executeAsList()
                 .map {
                     VocabDeckEntryInfo(
@@ -120,15 +108,14 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         deleteSrsStateForEntries(listOf(id))
     }
 
-    override suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, dictionaryWordId: Long?) =
+    override suspend fun deleteCardFromDeck(deckId: Long, dictionaryWordId: Long?, manualWordId: Long?) =
         writeTransaction {
-            val (wordDictionaryId, wordManualId) = resolveWordIds(kanji, kana, dictionaryWordId)
-            // same word id resolution as getDecksContainingWord: the dialog relies on
+            // same id matching as getDecksContainingEntry: the dialog relies on
             // both matching identically, or Remove would not delete what the hint said is contained
-            if (wordDictionaryId != null || wordManualId != null) {
+            if (dictionaryWordId != null || manualWordId != null) {
                 // fetch the ids first so the SRS state (keyed by entry id) can be removed with them
-                val entryIds = getVocabDeckEntryIdsByWord(deckId, wordDictionaryId, wordManualId).executeAsList()
-                deleteVocabDeckEntryByWord(deckId, wordDictionaryId, wordManualId)
+                val entryIds = getVocabDeckEntryIdsByWord(deckId, dictionaryWordId, manualWordId).executeAsList()
+                deleteVocabDeckEntryByWord(deckId, dictionaryWordId, manualWordId)
                 deleteSrsStateForEntries(entryIds)
             }
         }
@@ -147,6 +134,7 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
                     it.kana_reading,
                     it.meaning,
                     it.dictionary_word_id,
+                    it.manual_word_id,
                 ),
             )
         }
@@ -185,17 +173,6 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
             )
         }
     }
-
-    // Word identity for matching: a word can live in both sources at once —
-    // dictionary cards carry their dictionary word id, manual cards the manual
-    // word id of their displayed form (resolved through the registry). Both
-    // sides are resolved so a word is found in whichever source it lives in;
-    // null on both means there is nothing to match.
-    private fun UserDataQueries.resolveWordIds(
-        kanji: String?,
-        kana: String,
-        dictionaryWordId: Long?,
-    ): Pair<Long?, Long?> = dictionaryWordId to getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
 
     // Registers the manual word if its displayed form is not registered yet and
     // returns its id (reserved range, see MANUAL_WORD_ID_BASE). Used on the add and

@@ -20,8 +20,13 @@ sealed interface InfoScreenData {
     data class Letter(val letter: String) : InfoScreenData
 
     @Serializable
-    data class Vocab(val id: Long?, val kanjiReading: String?, val kanaReading: String?, val meaning: String? = null) :
-        InfoScreenData
+    data class Vocab(
+        val id: Long?,
+        val kanjiReading: String?,
+        val kanaReading: String?,
+        val meaning: String? = null,
+        val manualWordId: Long? = null,
+    ) : InfoScreenData
 }
 
 fun JapaneseWord.toInfoScreenData() = InfoScreenData.Vocab(

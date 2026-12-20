@@ -128,6 +128,7 @@ class VocabCardViewModel(
                     kanaReading = currentKanaValue,
                     meaning = currentMeaningValue,
                     dictionaryWordId = suggestedVocabCardData.jmDictId,
+                    manualWordId = suggestedVocabCardData.manualWordId,
                 )
                 VocabCardEditState.Valid(
                     cardData = cardData,

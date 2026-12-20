@@ -22,6 +22,7 @@ data class VocabDeckSearchWordData(
     val kanaReading: String,
     val meaning: String?,
     val dictionaryWordId: Long?,
+    val manualWordId: Long?,
 )
 
 class DefaultSearchDeckWordsUseCase(
@@ -66,6 +67,7 @@ class DefaultSearchDeckWordsUseCase(
                             kanaReading = card.data.kanaReading,
                             meaning = card.data.meaning,
                             dictionaryWordId = card.data.dictionaryWordId,
+                            manualWordId = card.data.manualWordId,
                         )
                     }
 

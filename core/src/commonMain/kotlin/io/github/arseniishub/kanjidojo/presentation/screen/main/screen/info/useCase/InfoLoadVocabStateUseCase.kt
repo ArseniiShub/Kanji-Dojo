@@ -69,9 +69,8 @@ class InfoLoadVocabStateUseCase(
             detailedJapaneseWord = detailedWord,
             sentences = sentencePaginateable,
             decks = loadDeckStates(
-                kanji = reading.kanjiReading,
-                kana = reading.kanaReading,
                 dictionaryWordId = targetWord.id,
+                manualWordId = data.manualWordId,
             ),
             similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
             loadHomophones = {
@@ -126,11 +125,8 @@ class InfoLoadVocabStateUseCase(
             ),
             manuallyAdded = true,
             decks = loadDeckStates(
-                kanji = data.kanjiReading,
-                kana = data.kanaReading.orEmpty(),
-                // null dictionaryWordId: a manual word is identified by its displayed
-                // form — the repository resolves it through the manual word registry
                 dictionaryWordId = null,
+                manualWordId = data.manualWordId,
             ),
         )
         return ScreenState.Loaded.Vocab(vocabInfoData)
@@ -140,11 +136,7 @@ class InfoLoadVocabStateUseCase(
      * The decks that contain the word, with its SRS state per deck entry for the
      * practice type selected on the Vocab tab — the same state the dashboard shows.
      */
-    private suspend fun loadDeckStates(
-        kanji: String?,
-        kana: String,
-        dictionaryWordId: Long?,
-    ): List<VocabInfoData.DeckState> {
+    private suspend fun loadDeckStates(dictionaryWordId: Long?, manualWordId: Long?): List<VocabInfoData.DeckState> {
         val practiceType = ScreenVocabPracticeType
             .from(appPreferences.vocabDashboardPracticeType.get())
             .dataType
@@ -154,7 +146,7 @@ class InfoLoadVocabStateUseCase(
         val orderIndex = vocabSrsManager.getDecks().decks
             .withIndex().associate { (index, deck) -> deck.id to index }
         return vocabPracticeRepository
-            .getDecksContainingEntry(kanji = kanji, kana = kana, dictionaryWordId = dictionaryWordId)
+            .getDecksContainingEntry(dictionaryWordId = dictionaryWordId, manualWordId = manualWordId)
             .sortedBy { orderIndex[it.deckId] ?: Int.MAX_VALUE }
             .map { entry ->
                 val card = srsCardRepository.get(practiceType.toSrsKey(entry.entryId))

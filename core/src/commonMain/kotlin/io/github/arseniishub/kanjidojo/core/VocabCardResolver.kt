@@ -12,6 +12,7 @@ import org.jetbrains.compose.resources.getString
 
 data class ResolvedVocabCard(
     val dictionaryWordId: Long?,
+    val manualWordId: Long?,
     val kanjiReading: String?,
     val kanaReading: String,
     val furigana: FuriganaString?,
@@ -22,7 +23,8 @@ data class ResolvedVocabCard(
 
 data class ResolvedVocabDictionaryData(val furigana: FuriganaString?, val meaning: String?, val pos: List<String>?)
 
-fun ResolvedVocabCard.toInfoScreenData() = InfoScreenData.Vocab(dictionaryWordId, kanjiReading, kanaReading, meaning)
+fun ResolvedVocabCard.toInfoScreenData() =
+    InfoScreenData.Vocab(dictionaryWordId, kanjiReading, kanaReading, meaning, manualWordId)
 
 class VocabCardResolver(
     private val vocabPracticeRepository: VocabPracticeRepository,
@@ -63,6 +65,7 @@ class VocabCardResolver(
 
         return ResolvedVocabCard(
             dictionaryWordId = vocabCard.data.dictionaryWordId,
+            manualWordId = vocabCard.data.manualWordId,
             kanjiReading = kanjiReading,
             kanaReading = kanaReading,
             furigana = kanjiReading?.let { dicData?.furigana },

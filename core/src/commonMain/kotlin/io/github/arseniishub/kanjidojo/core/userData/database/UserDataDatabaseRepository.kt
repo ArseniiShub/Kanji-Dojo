@@ -31,18 +31,12 @@ interface VocabDeckRepository : ObservableRepository {
     suspend fun getDecks(): List<VocabDeck>
 
     /**
-     * Decks that contain the word in any source: cards keyed by [dictionaryWordId]
-     * (the dictionary word id, null when the word has no dictionary entry) and
-     * cards keyed by the manual word registered under the displayed form
-     * ([kanji] + [kana]).
+     * Deck entries keyed by the word's own id — dictionary cards match
+     * [dictionaryWordId], manual cards match [manualWordId] — one row per entry
+     * with its deck title. No text matching: the word is identified by the id it
+     * carries, never by its displayed form.
      */
-    suspend fun getDecksContainingWord(kanji: String?, kana: String, dictionaryWordId: Long?): List<Long>
-
-    /**
-     * Same matching as [getDecksContainingWord], but returns the matching entries with
-     * their deck titles (one row per entry).
-     */
-    suspend fun getDecksContainingEntry(kanji: String?, kana: String, dictionaryWordId: Long?): List<VocabDeckEntryInfo>
+    suspend fun getDecksContainingEntry(dictionaryWordId: Long?, manualWordId: Long?): List<VocabDeckEntryInfo>
 
     suspend fun updateDeck(
         id: Long,
@@ -57,7 +51,7 @@ interface VocabCardRepository : ObservableRepository {
     suspend fun addCard(deckId: Long, data: VocabCardData)
     suspend fun updateCard(cardId: Long, data: VocabCardData)
     suspend fun deleteCard(id: Long)
-    suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, dictionaryWordId: Long?)
+    suspend fun deleteCardFromDeck(deckId: Long, dictionaryWordId: Long?, manualWordId: Long?)
     suspend fun getCardIdList(deckId: Long): List<Long>
     suspend fun getAllCards(): List<SavedVocabCard>
 }

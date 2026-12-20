@@ -51,6 +51,7 @@ fun DeckEditScreen(
                         kanjiReading = cardData.kanjiReading,
                         kanaReading = cardData.kanaReading,
                         meaning = cardData.meaning,
+                        manualWordId = cardData.manualWordId,
                     )
                 }
             }

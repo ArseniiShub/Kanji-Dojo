@@ -45,6 +45,7 @@ fun VocabDashboardScreen(
                 kanjiReading = word.kanjiReading,
                 kanaReading = word.kanaReading,
                 meaning = word.meaning,
+                manualWordId = word.manualWordId,
             )
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },
@@ -65,6 +66,7 @@ fun VocabDashboardScreen(
                         kanaReading = word.kanaReading,
                         meaning = word.meaning,
                         dictionaryWordId = word.dictionaryWordId,
+                        manualWordId = word.manualWordId,
                     ),
                     useDictionaryMeaningByDefault = true,
                 ),

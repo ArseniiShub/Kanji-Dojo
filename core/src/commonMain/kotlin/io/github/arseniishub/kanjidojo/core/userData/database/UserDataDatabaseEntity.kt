@@ -52,6 +52,12 @@ data class VocabCardData(
     val kanaReading: String,
     val meaning: String?,
     val dictionaryWordId: Long?,
+    /**
+     * Id of the manual word registered under the card's displayed form; set for
+     * manual cards, null for dictionary cards. Deck matching uses it instead of
+     * the displayed text.
+     */
+    val manualWordId: Long? = null,
 )
 
 /**

@@ -57,6 +57,7 @@ data class SuggestedVocabCardData(
     val meaning: String? = null,
     val alternativeMeanings: List<String> = emptyList(),
     val jmDictId: Long? = null,
+    val manualWordId: Long? = null,
     val useDictionaryMeaningByDefault: Boolean = false,
     val cardId: Long? = null,
 ) {
@@ -71,6 +72,7 @@ data class SuggestedVocabCardData(
         meaning = cardData.meaning,
         alternativeMeanings = listOfNotNull(cardData.meaning),
         jmDictId = cardData.dictionaryWordId,
+        manualWordId = cardData.manualWordId,
         useDictionaryMeaningByDefault = useDictionaryMeaningByDefault,
         cardId = cardId,
     )

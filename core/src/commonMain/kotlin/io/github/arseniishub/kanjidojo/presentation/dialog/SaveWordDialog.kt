@@ -350,9 +350,8 @@ private class SaveWordDialogState(
 
     init {
         coroutineScope.launch {
-            // a deck "contains" the word when any card in it carries the word in
-            // either source — dictionary_word_id or manual_word_id
-            // (see getDeckIdsContainingWord)
+            // a deck "contains" the word when any card in it is keyed by the word's
+            // dictionary or manual id (see getDecksContainingEntry)
             val decksContainingWord = decksContainingWord()
             // Same deck order as the Vocab dashboard (position, or last review date
             // depending on the sort preference) — getDecks() returns the decks sorted
@@ -383,9 +382,8 @@ private class SaveWordDialogState(
             .dataType
         return repository
             .getDecksContainingEntry(
-                kanji = effectiveCardData.kanjiReading,
-                kana = effectiveCardData.kanaReading,
                 dictionaryWordId = effectiveCardData.dictionaryWordId,
+                manualWordId = effectiveCardData.manualWordId,
             )
             .associate { entry ->
                 entry.deckId to vocabSrsManager.getSrsStatus(
@@ -396,21 +394,9 @@ private class SaveWordDialogState(
 
     fun toggleKanji() {
         if (!canToggleKanji) return
+        // The toggle only changes the displayed form; the word's ids are unchanged,
+        // so the "already contains" states do not change with it.
         saveWithKanji.value = !saveWithKanji.value
-        // The displayed form changed, so the "already contains" states are re-evaluated
-        // for it: the manual side of the match follows the displayed form, while the
-        // dictionary side stays the same word.
-        coroutineScope.launch {
-            val decksContainingWord = decksContainingWord()
-            val current = _state.value
-            if (current is AddingState.SelectingDeck) {
-                _state.value = current.copy(
-                    decks = current.decks.map {
-                        it.copy(srsStatus = decksContainingWord[it.id])
-                    },
-                )
-            }
-        }
     }
 
     fun createNewDeck() {
@@ -441,9 +427,8 @@ private class SaveWordDialogState(
                     if (removed) {
                         repository.deleteCardFromDeck(
                             deckId = deckId,
-                            kanji = effectiveCardData.kanjiReading,
-                            kana = effectiveCardData.kanaReading,
                             dictionaryWordId = effectiveCardData.dictionaryWordId,
+                            manualWordId = effectiveCardData.manualWordId,
                         )
                     } else {
                         repository.addCard(deckId, effectiveCardData)

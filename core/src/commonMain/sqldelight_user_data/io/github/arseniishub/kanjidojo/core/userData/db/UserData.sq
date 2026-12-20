@@ -153,14 +153,12 @@ UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, manual_w
 deleteVocabDeckEntry:
 DELETE FROM vocab_deck_entry WHERE id = ?;
 
--- Deck identity: a word can live in both sources at once, so matching checks both
--- columns — dictionary_word_id for dictionary cards, manual_word_id for manual cards
--- (resolved from the displayed form via vocab_manual_word). Homographs like
--- ダイヤ-diamond vs ダイヤ-railway stay apart because they are different dictionary
--- words, and a manual word matches across all decks that registered it. The
--- IS NOT NULL guards keep a null parameter from matching its column, because
--- SQLDelight rewrites equality against a nullable parameter into a runtime IS/=
--- switch.
+-- Deck identity: a word is identified by the id it carries — dictionary_word_id for
+-- dictionary cards, manual_word_id for manual cards (assigned on add/edit through
+-- vocab_manual_word). Homographs like ダイヤ-diamond vs ダイヤ-railway stay apart because
+-- they are different dictionary words. The IS NOT NULL guards keep a null parameter
+-- from matching its column, because SQLDelight rewrites equality against a nullable
+-- parameter into a runtime IS/= switch.
 deleteVocabDeckEntryByWord:
 DELETE FROM vocab_deck_entry
 WHERE deck_id = :deckId
@@ -193,21 +191,9 @@ SELECT id FROM vocab_deck_entry WHERE deck_id = :deckId ORDER BY id DESC;
 getVocabDeckEntries:
 SELECT * FROM vocab_deck_entry;
 
--- Same matching as deleteVocabDeckEntryByWord: equality on the column the word's
--- source names (see that query's comment)
-getDeckIdsContainingWord:
-SELECT DISTINCT deck_id
-FROM vocab_deck_entry
-WHERE (
-    :dictionaryWordId IS NOT NULL AND dictionary_word_id = :dictionaryWordId
-) OR (
-    :manualWordId IS NOT NULL AND manual_word_id = :manualWordId
-);
-
--- Same matching as getDeckIdsContainingWord, but returns the deck title and the
--- matching entry itself (a deck can hold the same word twice, e.g. added under two
--- displayed forms, so one row per entry). Used by the word info screen to show
--- the word's per-deck SRS state.
+-- Same matching as deleteVocabDeckEntryByWord, but returns the deck title and the
+-- matching entry itself (a deck can hold the same word twice, so one row per
+-- entry). Used by the word info screen to show the word's per-deck SRS state.
 getVocabDecksContainingEntry:
 SELECT vde.id AS entry_id, vde.deck_id, vd.title AS deck_title,
        vde.kanji_reading AS entry_kanji, vde.kana_reading AS entry_kana
