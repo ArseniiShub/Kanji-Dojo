@@ -22,8 +22,6 @@ DICT_DIR = os.path.join(
 
 
 def sidecar_path(asset_path):
-    # Same stem as the asset, .sha256 instead of the data extension; the app
-    # reads it at launch to decide whether the extracted DB is stale.
     return os.path.splitext(asset_path)[0] + '.sha256'
 
 
@@ -42,8 +40,6 @@ def write_hash_sidecar(asset_path):
 
 
 def app_data_version():
-    # The constant is the SQLDelight schema version; SQLDelight validates it
-    # when the extracted DB opens, so the asset must carry exactly this value.
     path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '..',
         'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
@@ -75,6 +71,8 @@ def main():
     os.close(fd)
     try:
         con = sqlite3.connect(tmp)
+        con.execute('PRAGMA journal_mode = OFF')
+        con.execute('PRAGMA synchronous = OFF')
         con.executescript(schema)
         con.execute(f'PRAGMA user_version = {app_data_version()}')
         total = 0
