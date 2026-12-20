@@ -132,13 +132,11 @@ private fun ConflictContent(
         )
     }
 
-    if (diffType != SyncDataDiffType.Incompatible) {
-        DialogButton(
-            onClick = { resolveConflict(SyncConflictResolveStrategy.DownloadRemote) },
-            imageVector = Icons.Outlined.CloudDownload,
-            label = strings.buttonDownload,
-        )
-    }
+    DialogButton(
+        onClick = { resolveConflict(SyncConflictResolveStrategy.DownloadRemote) },
+        imageVector = Icons.Outlined.CloudDownload,
+        label = strings.buttonDownload,
+    )
 
     CancelDialogButton(strings, cancelSync)
 }
