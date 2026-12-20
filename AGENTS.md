@@ -4,25 +4,14 @@ Kanji Dojo — personal fork of an F-Droid kanji/vocab learning app. Kotlin Mult
 
 ## Commands
 
-### Compile gate (run when a feature's code changes are complete, all three targets)
-```
-./gradlew :app:compileFdroidDebugKotlin :core:compileKotlinJvm :desktopApp:compileKotlinJvm
-```
-
-### Full gate (compile + detekt on every module source set)
-```
-./gradlew verifyAll
-```
+### Gates (run when a feature's code changes are complete)
+- Compile gate, all three targets: `scripts/gate.sh`
+- Full gate (compile + detekt on every module source set): `./gradlew verifyAll`
 - Auto-fix: `./gradlew <one-detekt-task> --auto-correct`. Gradle applies the flag only to the task immediately preceding it — one task per invocation, never batched.
 
 ### Android APK + emulator loop
-```
-./gradlew :app:assembleFdroidDebug
-adb install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
-adb shell am start -n io.github.arseniishub.kanjidojo.dev/io.github.arseniishub.kanjidojo.presentation.screen.main.FdroidMainActivity
-```
+`scripts/smoke.sh [--screenshot]` — build debug, install, launch, FATAL check; exits non-zero on any crash.
 - adb lives in `/opt/android-sdk/platform-tools/`. AVD `test`, GUI on `:0`, screen 1080×2340.
-- Screenshot: `adb shell screencap -p /sdcard/x.png && adb pull /sdcard/x.png <dest>`.
 - Crash check: `adb logcat -d -s AndroidRuntime:E | grep -c FATAL` — must be 0. App log tag: `KanjiDojo`.
 - Known tap coordinates (drift when content changes): Settings tab ≈ (948, 2180); Sync row ≈ (153, 1297).
 
@@ -46,7 +35,7 @@ core/                                    the shared module (93% of code)
   src/commonMain/composeResources/       values/ + values-ja/ strings, drawable/, files/
 app/                                     Android entry: src/main/kotlin/ (application, DI, previews, Android UI helpers) + src/fdroid/kotlin/ (FdroidMainActivity)
 desktopApp/                              Compose desktop entry (src/jvmMain/) + linux/ packaging (flatpak, snap, AppImage)
-buildSrc/                                AppVersion.kt, AppAssets.kt (asset names + data version)
+buildSrc/                                AppVersion.kt, AppAssets.kt (asset names)
 data/dict/ scripts/                      dictionary data (text in git, asset built from it)
 ```
 
@@ -70,12 +59,12 @@ presentation/screen/main/screen/<name>/
 - `presentation/common/resources/string/` (`EnglishStrings`/`JapaneseStrings` implementing `Strings`) builds AnnotatedStrings programmatically (dates, links) — separate role from composeResources; do not conflate.
 
 ### Databases — two, different mechanisms
-1. **Dictionary DB `kanji_data`**: the dictionary is text SQL in `data/dict/` (git-tracked — schema + one INSERT file per table); the `generateDictAsset` Gradle task regenerates the asset `kanji-dojo-data-base.sql` + `.sha256` sidecar from it (git-ignored build artifact). The app re-extracts when the bundled hash differs from the hash recorded beside the local DB. `AppAssets.APP_DATA_DATABASE_VERSION` is the SQLDelight schema version — bump only on schema changes, never for data edits. Never hand-edit the asset; edit `data/dict/` and rebuild.
+1. **Dictionary DB `kanji_data`**: the dictionary is text SQL in `data/dict/` (git-tracked — schema + one INSERT file per table); the `generateDictAsset` Gradle task regenerates the asset `kanji-dojo-data-base.sql` + `.sha256` sidecar from it (git-ignored build artifact). The app re-extracts when the bundled hash differs from the hash recorded beside the local DB — there is no data version constant. Never hand-edit the asset; edit `data/dict/` and rebuild.
 2. **User DB**: SQLDelight migrations in `core/src/commonMain/sqldelight_user_data/migrations/`. File `N.sqm` migrates N → N+1 and MUST end with `PRAGMA user_version = N+1`. Generated `*.sql` assets are git-ignored.
 
 ### Versions
 - App version (`buildSrc/AppVersion.kt`): bump ONLY on feature completion or explicit request.
-- Data version (`AppAssets.APP_DATA_DATABASE_VERSION`): SQLDelight schema version — bump only on schema changes; data edits need no bump (hash-based freshness).
+- Data: no version constant — dictionary freshness is the asset hash; schema edits live in `data/dict/schema.sql`.
 
 ### Build
 - Single `fdroid` flavor. Debug: `applicationIdSuffix = ".dev"`, `versionNameSuffix = "-debug"`.
