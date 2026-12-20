@@ -5,14 +5,32 @@ ADB="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}/platform-tools/adb"
 PKG=io.github.arseniishub.kanjidojo.dev
 ACT="$PKG/io.github.arseniishub.kanjidojo.presentation.screen.main.FdroidMainActivity"
 
-# --all switches verification to the full-platform graph
-VERIFY=verifyAndroid
+# --android/--desktop/--all select platforms (default: Android); stripped so
+# Gradle never sees them, other args pass through
+ANDROID=false
+DESKTOP=false
 ARGS=()
 for arg in "$@"; do
-    if [[ "$arg" == "--all" ]]; then VERIFY=verifyAll; else ARGS+=("$arg"); fi
+    case "$arg" in
+        --android) ANDROID=true ;;
+        --desktop) DESKTOP=true ;;
+        --all) ANDROID=true; DESKTOP=true ;;
+        *) ARGS+=("$arg") ;;
+    esac
 done
+if [[ "$ANDROID" == "false" && "$DESKTOP" == "false" ]]; then ANDROID=true; fi
 
-./gradlew "$VERIFY" :app:assembleFdroidDebug "${ARGS[@]}"
+TASKS=()
+if [[ "$ANDROID" == "true" ]]; then TASKS+=(verifyAndroid :app:assembleFdroidDebug); fi
+if [[ "$DESKTOP" == "true" ]]; then TASKS+=(verifyDesktop); fi
+./gradlew "${TASKS[@]}" "${ARGS[@]}"
+
+# the emulator part is Android-only — the desktop app can't run on it
+if [[ "$ANDROID" != "true" ]]; then
+    echo "desktop: verification only, no emulator checks"
+    exit 0
+fi
+
 "$ADB" logcat -c
 "$ADB" install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
 "$ADB" shell am force-stop "$PKG"

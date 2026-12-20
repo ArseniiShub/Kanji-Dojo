@@ -39,10 +39,12 @@ tasks.register("verifyAndroid") {
             listOf(":app:compileFdroidDebugKotlin")
     )
 }
-tasks.register("verifyAll") {
+tasks.register("verifyDesktop") {
     dependsOn(
-        "verifyAndroid",
         project(":desktopApp").detektSourceSetTasks(),
-        listOf(":core:compileKotlinJvm", ":desktopApp:compileKotlinJvm")
+        ":desktopApp:compileKotlinJvm"
     )
+}
+tasks.register("verifyAll") {
+    dependsOn("verifyAndroid", "verifyDesktop")
 }

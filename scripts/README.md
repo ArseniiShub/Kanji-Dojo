@@ -31,5 +31,5 @@ app re-extracts on hash mismatch.
 
 - lintVital runs as the release gate; skip it with `-x lintVitalFdroidRelease` if ever needed.
 
-- Android is the default; `--all` on gate.sh/smoke.sh adds the desktop/JVM
-  targets and verification tasks.
+- gate.sh/smoke.sh take `--android`/`--desktop`/`--all` (default Android);
+  `--desktop` on smoke.sh verifies only — no emulator part.
