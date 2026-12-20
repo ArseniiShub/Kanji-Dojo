@@ -12,12 +12,12 @@ Commands:
 
   remap-word-ids USER_DB DICT_DB [--spec SPEC] [--apply]
       Re-resolves deck entries whose stored word_id no longer exists in the
-      dictionary — e.g. after split_entries.py removes a merged entry, so the
-      cards keep pointing at the right word. With --spec (a split spec), a card
-      whose old word_id was a split entry lands on its own new word; without it
-      (or for other stale cards) the reading-pair resolution picks the smallest
-      entry. Fail-closed: any unresolvable entry aborts the whole run. Dry-run
-      by default; --apply writes.
+      dictionary — e.g. after a dictionary entry is split, so the cards keep
+      pointing at the right word. With --spec (a split spec), a card whose old
+      word_id was a split entry lands on its own new word; without it (or for
+      other stale cards) the reading-pair resolution picks the smallest entry.
+      Fail-closed: any unresolvable entry aborts the whole run. Dry-run by
+      default; --apply writes.
 
 Workflow for a manual deck word that is not in JMdict:
   1. Add the entry as rows in data/dict/ (vocab_entry, elements, sense,
@@ -26,8 +26,7 @@ Workflow for a manual deck word that is not in JMdict:
   2. scripts/build_asset.py, then backfill-word-ids USER_DB ASSET --apply.
 
 Word IS in JMdict but missing from the dictionary: parse it out of a JMdict
-dump into data/dict/ rows by hand (the bulk JMdict parser was removed as
-obsolete tooling).
+dump into data/dict/ rows by hand.
 """
 import argparse
 import json
