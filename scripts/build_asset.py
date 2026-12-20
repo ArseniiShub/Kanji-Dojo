@@ -9,6 +9,7 @@ back clean, otherwise nothing is written. The output is built in a temp file
 and moved into place only after validation passes.
 """
 import argparse
+import hashlib
 import os
 import re
 import shutil
@@ -20,11 +21,29 @@ DICT_DIR = os.path.join(
 )
 
 
+def sidecar_path(asset_path):
+    # Same stem as the asset, .sha256 instead of the data extension; the app
+    # reads it at launch to decide whether the extracted DB is stale.
+    return os.path.splitext(asset_path)[0] + '.sha256'
+
+
+def write_hash_sidecar(asset_path):
+    digest = hashlib.sha256()
+    with open(asset_path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            digest.update(chunk)
+    hex_digest = digest.hexdigest()
+    sidecar = sidecar_path(asset_path)
+    tmp = sidecar + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(hex_digest)
+    os.replace(tmp, sidecar)
+    return hex_digest
+
+
 def app_data_version():
-    # The Kotlin constant is the single source of truth for the data version.
-    # The app compares the asset file's user_version against it on every
-    # launch and re-copies the whole asset on mismatch — so the built asset
-    # must carry exactly this version, or every launch re-copies it.
+    # The constant is the SQLDelight schema version; SQLDelight validates it
+    # when the extracted DB opens, so the asset must carry exactly this value.
     path = os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '..',
         'buildSrc', 'src', 'main', 'kotlin', 'AppAssets.kt',
@@ -71,9 +90,11 @@ def main():
             raise SystemExit(f'integrity_check failed: {integrity}')
         if fk:
             raise SystemExit(f'foreign_key_check violations: {fk[:5]}')
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         shutil.move(tmp, args.out)
+        digest = write_hash_sidecar(args.out)
         print(f'built {args.out}: {total} rows in {len(table_files)} tables, '
-              'integrity=ok, fk=0')
+              f'integrity=ok, fk=0, sha256={digest}')
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)

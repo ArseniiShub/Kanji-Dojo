@@ -91,6 +91,7 @@ lint/tmp/
 
 *.snap
 *.sql
+*.sha256
 
 *.wav
 *.opus

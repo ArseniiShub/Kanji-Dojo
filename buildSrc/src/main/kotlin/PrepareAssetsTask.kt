@@ -1,5 +1,6 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.Project
+import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
@@ -13,7 +14,31 @@ fun Project.registerPrepareAppAssetTasks(androidOnly: Boolean = false) {
     // jvm target itself (core/build.gradle.kts + settings.gradle.kts).
     val sourceSets = PrepareAssetsTask.SourceSet.values()
         .filter { !androidOnly || it != PrepareAssetsTask.SourceSet.Jvm }
+    registerDictAssetGeneration()
     sourceSets.forEach { registerAppAssetTask(it) }
+}
+
+// Regenerates the dictionary asset (+ its SHA-256 sidecar) from data/dict/ so
+// the manual build_asset.py step disappears from the workflow. Up-to-date when
+// neither the dictionary text nor the version constant changed.
+private fun Project.registerDictAssetGeneration() {
+    val filesDir = file("src/commonMain/composeResources/files")
+    val assetFile = File(filesDir, AppAssets.AppDataAssetFileName)
+    val hashFile = File(filesDir, AppAssets.AppDataAssetHashFileName)
+    val dictDir = rootProject.file("data/dict")
+    val appAssetsKt = rootProject.file("buildSrc/src/main/kotlin/AppAssets.kt")
+    val buildScript = rootProject.file("scripts/build_asset.py").absolutePath
+    val assetPath = assetFile.absolutePath
+    tasks.register("generateDictAsset", Exec::class.java) {
+        description = "Regenerates the dictionary asset and its hash sidecar from data/dict/"
+        group = "kanji dojo"
+        inputs.dir(dictDir)
+        inputs.file(appAssetsKt)
+        inputs.file(buildScript)
+        outputs.file(assetFile)
+        outputs.file(hashFile)
+        commandLine("/usr/bin/python3", buildScript, assetPath)
+    }
 }
 
 private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet) {
@@ -33,6 +58,11 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
     )
 
     prepareTask.dependsOn(cleanupTask)
+    // The common asset dir holds the generated dictionary; produce it before
+    // the prune step runs so the fresh asset/sidecar survive.
+    if (sourceSet == PrepareAssetsTask.SourceSet.Common) {
+        prepareTask.dependsOn("generateDictAsset")
+    }
 
     val sourceSetTitle = "${sourceSet.title.capitalized()}"
     val dependentTasks = setOf(
