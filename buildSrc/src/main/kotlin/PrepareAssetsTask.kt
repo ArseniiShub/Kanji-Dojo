@@ -18,9 +18,6 @@ fun Project.registerPrepareAppAssetTasks(androidOnly: Boolean = false) {
     sourceSets.forEach { registerAppAssetTask(it) }
 }
 
-// Regenerates the dictionary asset (+ its SHA-256 sidecar) from data/dict/ so
-// the manual build_asset.py step disappears from the workflow. Up-to-date when
-// neither the dictionary text nor the version constant changed.
 private fun Project.registerDictAssetGeneration() {
     val filesDir = file("src/commonMain/composeResources/files")
     val assetFile = File(filesDir, AppAssets.AppDataAssetFileName)
@@ -58,8 +55,6 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
     )
 
     prepareTask.dependsOn(cleanupTask)
-    // The common asset dir holds the generated dictionary; produce it before
-    // the prune step runs so the fresh asset/sidecar survive.
     if (sourceSet == PrepareAssetsTask.SourceSet.Common) {
         prepareTask.dependsOn("generateDictAsset")
     }

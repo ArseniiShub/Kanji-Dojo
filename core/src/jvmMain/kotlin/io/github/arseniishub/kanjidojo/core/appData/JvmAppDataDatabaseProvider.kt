@@ -29,9 +29,6 @@ class JvmAppDataDatabaseProvider(dispatcher: CoroutineDispatcher = Dispatchers.I
         val databaseFile = File(databaseDirectory, "kanji_data.sqlite")
         val hashFile = File(databaseDirectory, "${databaseFile.name}.sha256")
 
-        // Freshness = SHA-256 of the bundled asset vs. the hash recorded when it
-        // was last extracted. An unreadable bundled hash means "reuse" so a
-        // missing sidecar can never trigger an extract loop.
         val bundledHash = readBundledAssetHash()
         val needsReextract = if (!databaseFile.exists()) {
             true

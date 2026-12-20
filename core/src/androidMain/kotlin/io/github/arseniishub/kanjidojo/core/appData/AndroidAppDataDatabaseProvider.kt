@@ -6,7 +6,6 @@ import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import io.github.arseniishub.kanjidojo.Res
 import io.github.arseniishub.kanjidojo.core.CustomVersionSqlSchema
 import io.github.arseniishub.kanjidojo.core.appData.db.AppDataDatabase
-import io.github.arseniishub.kanjidojo.core.logger.Logger
 import io.github.arseniishub.kanjidojo.core.readUserVersion
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -29,13 +28,10 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
         if (needsReextract()) {
             createNewDatabaseFromResources()
         } else {
-            getExistingDatabaseIfUpdated() ?: createNewDatabaseFromResources()
+            openExistingDatabase()
         }
     }
 
-    // Freshness = SHA-256 of the bundled asset vs. the hash recorded when it was
-    // last extracted. An unreadable bundled hash means "reuse" so a missing
-    // sidecar can never trigger an extract loop.
     private fun needsReextract(): Boolean {
         val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
         if (!dbFile.exists()) return true
@@ -53,29 +49,17 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
         context.assets.open(path).use { it.readBytes().decodeToString().trim() }
     }.getOrNull()
 
-    private suspend fun getExistingDatabaseIfUpdated(): AppDataDatabase? {
+    private suspend fun openExistingDatabase(): AppDataDatabase {
         val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
-        if (!dbFile.exists()) return null
-
-        val result = createDriver(dbFile)
-
-        if (result.wasUpgraded) {
-            Logger.d("Database is outdated")
-            result.driver.close()
-            return null
-        }
-
-        return AppDataDatabase(result.driver)
+        return AppDataDatabase(createDriver(dbFile))
     }
 
     @OptIn(ExperimentalResourceApi::class)
     private suspend fun createNewDatabaseFromResources(): AppDataDatabase {
-        val isDeleted = context.deleteDatabase(APP_DATA_DATABASE_NAME)
-        Logger.d("isDeleted[$isDeleted]")
+        context.deleteDatabase(APP_DATA_DATABASE_NAME)
 
         val databaseResourcePath = Res.getUri("files/$APP_DATA_DATABASE_RESOURCE_NAME")
             .removePrefix("file:///android_asset/")
-        Logger.d("databaseResourcePath[$databaseResourcePath]")
 
         val input = context.assets.open(databaseResourcePath)
         val dbFile = context.getDatabasePath(APP_DATA_DATABASE_NAME)
@@ -85,38 +69,25 @@ class AndroidAppDataDatabaseProvider(private val context: Context) : AppDataData
         val bundledHash = readBundledAssetHash()
         withContext(Dispatchers.IO) { bundledHash?.let { assetHashFile(dbFile).writeText(it) } }
 
-        val result = createDriver(dbFile)
-        return AppDataDatabase(result.driver)
+        return AppDataDatabase(createDriver(dbFile))
     }
 
-    private data class DriverCreationResult(val driver: AndroidSqliteDriver, val wasUpgraded: Boolean)
-
-    private suspend fun createDriver(dbFile: File): DriverCreationResult {
+    private suspend fun createDriver(dbFile: File): AndroidSqliteDriver {
         val schema = CustomVersionSqlSchema(APP_DATA_DATABASE_VERSION, AppDataDatabase.Schema)
-        var wasUpgraded = false
         val onDatabaseOpen = CompletableDeferred<Unit>()
         val driver = AndroidSqliteDriver(
             schema = schema,
             context = context,
             name = dbFile.name,
             callback = object : AndroidSqliteDriver.Callback(schema) {
-                override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {
-                    super.onUpgrade(db, oldVersion, newVersion)
-                    Logger.d("oldVersion[$oldVersion] newVersion[$newVersion]")
-                    wasUpgraded = true
-                }
-
                 override fun onOpen(db: SupportSQLiteDatabase) {
                     super.onOpen(db)
-                    Logger.logMethod()
                     onDatabaseOpen.complete(Unit)
                 }
             },
         )
-        Logger.d("driver created")
-        val version = driver.readUserVersion() // To trigger onOpen callback
+        driver.readUserVersion() // To trigger onOpen callback
         onDatabaseOpen.await()
-        Logger.d("driver ready version[$version] wasUpgraded[$wasUpgraded]")
-        return DriverCreationResult(driver, wasUpgraded)
+        return driver
     }
 }
