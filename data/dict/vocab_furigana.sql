@@ -52214,3 +52214,4 @@ INSERT INTO vocab_furigana VALUES ('生中', 'なまちゅう', '[["生","なま
 INSERT INTO vocab_furigana VALUES ('回送電車', 'かいそうでんしゃ', '[["回","かい"],["送","そう"],["電","でん"],["車","しゃ"]]');
 INSERT INTO vocab_furigana VALUES ('震度5弱', 'しんどごじゃく', '[["震","しん"],["度","ど"],["５","ご"],["弱","じゃく"]]');
 INSERT INTO vocab_furigana VALUES ('ヒリヒリ', 'ひりひり', '[["ヒ","ひ"],["リ","り"],["ヒ","ひ"],["リ","り"]]');
+INSERT INTO vocab_furigana VALUES ('要電話', 'ようでんわ', '[["要","よう"],["電","でん"],["話","わ"]]');

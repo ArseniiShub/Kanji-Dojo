@@ -85166,3 +85166,4 @@ INSERT INTO vocab_sense_part_of_speech VALUES (55979, 'adv');
 INSERT INTO vocab_sense_part_of_speech VALUES (55979, 'n');
 INSERT INTO vocab_sense_part_of_speech VALUES (56009, 'n');
 INSERT INTO vocab_sense_part_of_speech VALUES (56010, 'n');
+INSERT INTO vocab_sense_part_of_speech VALUES (101101, 'n');

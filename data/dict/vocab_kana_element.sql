@@ -46505,3 +46505,4 @@ INSERT INTO vocab_kana_element VALUES (130654, 2056660, 'きがちる', 0, NULL)
 INSERT INTO vocab_kana_element VALUES (130655, 2136150, 'いざというとき', 0, NULL);
 INSERT INTO vocab_kana_element VALUES (130656, 1469350, 'ねんのため', 0, 658);
 INSERT INTO vocab_kana_element VALUES (130657, 1652410, 'たねあかし', 0, NULL);
+INSERT INTO vocab_kana_element VALUES (130658, 9000004, 'ようでんわ', 0, NULL);

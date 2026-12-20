@@ -51050,3 +51050,4 @@ INSERT INTO vocab_kanji_element VALUES (125360, 1469350, '念の為', NULL);
 INSERT INTO vocab_kanji_element VALUES (125361, 1652410, '種明かし', NULL);
 INSERT INTO vocab_kanji_element VALUES (125362, 1652410, 'タネ明かし', NULL);
 INSERT INTO vocab_kanji_element VALUES (125363, 1652410, '種あかし', NULL);
+INSERT INTO vocab_kanji_element VALUES (125364, 9000004, '要電話', NULL);

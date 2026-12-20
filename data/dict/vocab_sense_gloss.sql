@@ -123686,3 +123686,5 @@ INSERT INTO vocab_sense_gloss VALUES (101099, 'to soar up into the air (e.g. of 
 INSERT INTO vocab_sense_gloss VALUES (101100, 'to be conspicuous');
 INSERT INTO vocab_sense_gloss VALUES (101100, 'to be striking');
 INSERT INTO vocab_sense_gloss VALUES (101100, 'to stand out');
+INSERT INTO vocab_sense_gloss VALUES (101101, 'call required');
+INSERT INTO vocab_sense_gloss VALUES (101101, 'telephone required');
