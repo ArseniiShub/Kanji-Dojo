@@ -68,7 +68,6 @@ private fun Project.registerAppAssetTask(sourceSet: PrepareAssetsTask.SourceSet)
     dependentTasks
         .map { tasks.findByName(it) ?: throw IllegalStateException("Task $it not found") }
         .forEach {
-            println("Setting up dependency for ${it.name}")
             it.dependsOn(prepareTask)
             it.mustRunAfter(prepareTask)
         }
