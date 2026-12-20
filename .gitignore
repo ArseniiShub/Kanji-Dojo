@@ -89,7 +89,6 @@ lint/tmp/
 .idea/
 .kotlin/
 
-*.snap
 *.sql
 *.sha256
 

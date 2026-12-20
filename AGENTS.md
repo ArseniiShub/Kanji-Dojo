@@ -31,7 +31,7 @@ core/                                    the shared module (93% of code)
   src/commonMain/sqldelight_user_data/   UserData.sq + migrations/
   src/commonMain/composeResources/       values/ + values-ja/ strings, drawable/, files/
 app/                                     Android entry: src/main/kotlin/ (application, DI, previews, Android UI helpers) + src/fdroid/kotlin/ (FdroidMainActivity)
-desktopApp/                              Compose desktop entry (src/jvmMain/) + linux/ packaging (flatpak, snap, AppImage)
+desktopApp/                              Compose desktop entry (src/jvmMain/)
 buildSrc/                                AppVersion.kt, AppAssets.kt (asset names)
 data/dict/ scripts/                      dictionary data (text in git, asset built from it)
 ```
