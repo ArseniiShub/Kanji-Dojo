@@ -81,37 +81,3 @@ private fun verticalOffset(alignment: Alignment.Vertical, itemHeight: Int, layou
     Alignment.Bottom -> layoutHeight - itemHeight
     else -> throw IllegalArgumentException("Unsupported vertical alignment[$alignment]")
 }
-
-// @Preview
-// @Composable
-// private fun Preview() {
-//
-//    val horizontalAlignment = listOf(Alignment.CenterHorizontally, Alignment.Start, Alignment.End)
-//    val verticalAlignment = listOf(Alignment.CenterVertically, Alignment.Top, Alignment.Bottom)
-//
-//    Column {
-//
-//        horizontalAlignment.zip(verticalAlignment).forEach { (h, v) ->
-//
-//            MostlySingleLineEliminateOverflowRow(
-//                modifier = Modifier
-//                    .size(width = 200.dp, height = 50.dp)
-//                    .background(color = Color(Random.nextInt())),
-//                horizontalAlignment = h,
-//                verticalAlignment = v
-//            ) {
-//
-//                (0..40).forEach {
-//                    Text(text = "$it")
-//                }
-//
-//                Text(text = "kek", modifier = Modifier.height(30.dp))
-//
-//
-//            }
-//
-//        }
-//
-//    }
-//
-// }

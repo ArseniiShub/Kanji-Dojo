@@ -9,7 +9,6 @@ build artifact regenerated from it (git-ignored; on a fresh clone run
 | script | what it does |
 | --- | --- |
 | `build_asset.py` | builds the asset from `data/dict/`: schema + every table file, then integrity + FK checks — fails closed, writes nothing on violation. |
-| `dump_asset.py` | re-dump: asset → text SQL in `data/dict/`. Only for data that originates in the binary; afterwards the text files are the source of truth. |
 | `asset_check.py` | `stats` / `verify` / `gap-report` — inspect an asset, check integrity + deck-word sentence coverage, list deck words with zero sentences |
 | `manage_dict.py` | `backfill-word-ids` (resolve manual deck entries to dictionary entries) / `remap-word-ids` (re-resolve stale deck word_ids); both dry-run by default |
 

@@ -55,25 +55,3 @@ fun RadicalKanji(strokes: List<ColoredStroke>, modifier: Modifier = Modifier) {
         }
     }
 }
-
-// @Preview
-// @Composable
-// private fun Preview(darkTheme: Boolean = false) {
-//    AppTheme(darkTheme) {
-//        Surface {
-//            RadicalKanji(
-//                strokes = PreviewKanji.strokes,
-//                radicals = PreviewKanji.radicals,
-//                modifier = Modifier
-//                    .padding(60.dp)
-//                    .size(80.dp)
-//            )
-//        }
-//    }
-// }
-//
-// @Preview
-// @Composable
-// private fun DarkPreview() {
-//    Preview(darkTheme = true)
-// }
