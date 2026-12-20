@@ -53,7 +53,12 @@ class DefaultSearchDeckWordsUseCase(
             .mapNotNull { deck ->
                 val words = deck.items
                     .mapNotNull { cardId -> cardsById[cardId] }
-                    .filter { it.data.matchesVocabQuery(normalizedQuery, glossesByWordId[it.data.dictionaryWordId ?: -1]) }
+                    .filter {
+                        it.data.matchesVocabQuery(
+                            normalizedQuery,
+                            glossesByWordId[it.data.dictionaryWordId ?: -1],
+                        )
+                    }
                     .map { card ->
                         VocabDeckSearchWordData(
                             cardId = card.cardId,

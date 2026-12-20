@@ -22,8 +22,7 @@ data class ResolvedVocabCard(
 
 data class ResolvedVocabDictionaryData(val furigana: FuriganaString?, val meaning: String?, val pos: List<String>?)
 
-fun ResolvedVocabCard.toInfoScreenData() =
-    InfoScreenData.Vocab(dictionaryWordId, kanjiReading, kanaReading, meaning)
+fun ResolvedVocabCard.toInfoScreenData() = InfoScreenData.Vocab(dictionaryWordId, kanjiReading, kanaReading, meaning)
 
 class VocabCardResolver(
     private val vocabPracticeRepository: VocabPracticeRepository,

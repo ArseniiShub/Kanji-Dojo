@@ -42,7 +42,6 @@ interface VocabRepository {
     suspend fun getWordsWithText(text: String, offset: Int = 0, limit: Int = Int.MAX_VALUE): List<JapaneseWord>
     suspend fun getWordExamples(letter: String): List<JapaneseWord>
     suspend fun getWord(id: Long, kanjiReading: String?, kanaReading: String): JapaneseWord?
-    suspend fun findWords(id: Long?, kanjiReading: String?, kanaReading: String?): List<JapaneseWord>
     suspend fun getKanaWordsWithTextCount(text: String): Int
     suspend fun getKanaWords(char: String, limit: Int, offset: Int): List<JapaneseWord>
     suspend fun getDetailedWord(id: Long): DetailedJapaneseWord?

@@ -36,14 +36,10 @@ class InfoLoadVocabStateUseCase(
             return buildManualWordInfoData(data, manualMeaning, coroutineScope)
         }
 
-        // Dictionary-backed word. A bare reading with no dictionary id and no
-        // entered meaning (e.g. a word's furigana clicked as a "letter") is looked
-        // up by text.
-        val targetWord = when {
-            data.id == null || data.kanaReading == null ->
-                appDataRepository.findWords(null, data.kanjiReading, data.kanaReading).firstOrNull()
-
-            else -> appDataRepository.getWord(data.id, data.kanjiReading, data.kanaReading)
+        // A dictionary-backed word carries its dictionary word id; resolve it and
+        // its detailed entry, or there is nothing to show.
+        val targetWord = data.id?.let { id ->
+            data.kanaReading?.let { kana -> appDataRepository.getWord(id, data.kanjiReading, kana) }
         } ?: return ScreenState.NoData(data)
 
         val detailedWord = appDataRepository.getDetailedWord(targetWord.id)

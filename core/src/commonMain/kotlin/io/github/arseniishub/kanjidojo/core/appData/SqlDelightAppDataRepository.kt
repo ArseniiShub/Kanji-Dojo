@@ -159,50 +159,6 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
         )
     }
 
-    override suspend fun findWords(id: Long?, kanjiReading: String?, kanaReading: String?): List<JapaneseWord> =
-        vocabQuery {
-            val elements = findVocabElementsByIdOrReading(
-                entryId = id ?: -1,
-                kanjiReading = kanjiReading ?: "",
-                kanaReading = kanaReading ?: "",
-            ).executeAsList()
-
-            elements.groupBy { it.entry_id }
-                .filter { id == null || id == it.key }
-                .mapNotNull { (wordId, elements) ->
-
-                    when {
-                        kanjiReading != null && kanaReading != null -> {
-                            getWord(
-                                id = wordId,
-                                kanaReading = kanaReading,
-                                kanjiReading = kanjiReading,
-                            )
-                        }
-
-                        kanjiReading == null && kanaReading == null -> {
-                            val element = elements.first()
-                            getWord(
-                                id = wordId,
-                                kanaReading = element.reading.takeIf { element.isKana == 1L },
-                                kanjiReading = element.reading.takeIf { element.isKana == 0L },
-                            )
-                        }
-
-                        else -> {
-                            val element = elements
-                                .firstOrNull { it.reading == kanjiReading || it.reading == kanaReading }
-                                ?: return@mapNotNull null
-                            getWord(
-                                id = wordId,
-                                kanaReading = element.reading.takeIf { element.isKana == 1L },
-                                kanjiReading = element.reading.takeIf { element.isKana == 0L },
-                            )
-                        }
-                    }
-                }
-        }
-
     override suspend fun getKanaWordsWithTextCount(text: String): Int = vocabQuery {
         getCountOfVocabReadingsWithText(text = text, includeKanjiReadings = false).executeAsOne()
             .toInt()
@@ -393,8 +349,7 @@ class SqlDelightAppDataRepository(private val deferredDatabase: Deferred<AppData
         val entryIds = vocabQuery { getVocabEntryIdsWithReading(reading, entryId).executeAsList() }
         return entryIds.mapNotNull { id ->
             // getWord matches the shared reading directly against the entry's
-            // readings — deterministic, unlike findWords' element picking,
-            // whose GROUP BY returns one arbitrary element row per entry.
+            // readings rather than picking one arbitrary element row per entry.
             vocabQuery { getWord(id = id, kanaReading = reading, kanjiReading = null) }
         }
     }

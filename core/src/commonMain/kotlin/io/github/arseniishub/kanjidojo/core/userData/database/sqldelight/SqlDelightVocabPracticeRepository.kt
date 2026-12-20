@@ -195,8 +195,7 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         kanji: String?,
         kana: String,
         dictionaryWordId: Long?,
-    ): Pair<Long?, Long?> =
-        dictionaryWordId to getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
+    ): Pair<Long?, Long?> = dictionaryWordId to getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
 
     // Registers the manual word if its displayed form is not registered yet and
     // returns its id (reserved range, see MANUAL_WORD_ID_BASE). Used on the add and

@@ -1,7 +1,6 @@
 package io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info
 
 import androidx.compose.runtime.mutableStateOf
-import io.github.arseniishub.kanjidojo.core.japanese.isKanji
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,39 +32,7 @@ class InfoScreenViewModel(
     }
 
     private suspend fun InfoScreenData.toState(): ScreenState = when (this) {
-        is InfoScreenData.Letter -> {
-            if (letter.length == 1) {
-                loadLetterStateUseCase(letter, viewModelScope)
-            } else {
-                loadVocabStateUseCase(asVocabData(), viewModelScope)
-            }
-        }
-
-        is InfoScreenData.Vocab -> {
-            loadVocabStateUseCase(this, viewModelScope)
-        }
-    }
-
-    private fun InfoScreenData.Letter.asVocabData(): InfoScreenData.Vocab {
-        val kanjiReading: String?
-        val kanaReading: String?
-
-        when {
-            letter.any { it.isKanji() } -> {
-                kanjiReading = letter
-                kanaReading = null
-            }
-
-            else -> {
-                kanjiReading = null
-                kanaReading = letter
-            }
-        }
-
-        return InfoScreenData.Vocab(
-            id = null,
-            kanjiReading = kanjiReading,
-            kanaReading = kanaReading,
-        )
+        is InfoScreenData.Letter -> loadLetterStateUseCase(letter, viewModelScope)
+        is InfoScreenData.Vocab -> loadVocabStateUseCase(this, viewModelScope)
     }
 }
