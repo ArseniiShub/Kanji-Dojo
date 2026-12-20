@@ -12,3 +12,4 @@ The dictionary data itself lives in `data/dict/` (text SQL in git) — see
   `data/dict/vocab_word_example.sql`.
 - `SIMILAR_WORDS_RULES.md` — rules for the Similar-meanings groups
   (`data/dict/similar_sense.sql` + `sense_note.sql`).
+- `TODO.md` — deferred dictionary fixes.
