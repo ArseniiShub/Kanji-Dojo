@@ -31,9 +31,10 @@ interface VocabDeckRepository : ObservableRepository {
     suspend fun getDecks(): List<VocabDeck>
 
     /**
-     * Decks that contain the word. [dictionaryWordId] is the word's dictionary word
-     * id, or null for a manually added word — which is identified by its displayed
-     * form ([kanji] + [kana]) through the manual word registry.
+     * Decks that contain the word in any source: cards keyed by [dictionaryWordId]
+     * (the dictionary word id, null when the word has no dictionary entry) and
+     * cards keyed by the manual word registered under the displayed form
+     * ([kanji] + [kana]).
      */
     suspend fun getDecksContainingWord(kanji: String?, kana: String, dictionaryWordId: Long?): List<Long>
 

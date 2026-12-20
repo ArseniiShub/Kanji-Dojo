@@ -71,8 +71,8 @@ fun VocabDashboardScreen(
             )
             mainNavigationState.navigate(destination)
         },
-        onSearchWordRemoveClick = { deckId, word ->
-            viewModel.removeSearchWord(deckId, word)
+        onSearchWordRemoveClick = { word ->
+            viewModel.removeSearchWord(word)
         },
         createDeck = {
             val destination = MainDestination.DeckPicker(DeckPickerScreenConfiguration.Vocab)

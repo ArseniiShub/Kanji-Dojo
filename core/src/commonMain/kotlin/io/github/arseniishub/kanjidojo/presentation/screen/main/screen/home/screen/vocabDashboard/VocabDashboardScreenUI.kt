@@ -73,7 +73,7 @@ import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.scre
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.VocabDeckSearchGroupData
 import io.github.arseniishub.kanjidojo.presentation.screen.main.screen.home.screen.vocabDashboard.useCase.VocabDeckSearchWordData
 
-private data class WordRemoveRequest(val deckId: Long, val word: VocabDeckSearchWordData)
+private data class WordRemoveRequest(val word: VocabDeckSearchWordData)
 
 @Composable
 fun VocabDashboardScreenUI(
@@ -85,7 +85,7 @@ fun VocabDashboardScreenUI(
     onSearchWordClick: (VocabDeckSearchWordData) -> Unit,
     onSearchDeckClick: (Long) -> Unit,
     onSearchWordEditClick: (Long, VocabDeckSearchWordData) -> Unit,
-    onSearchWordRemoveClick: (Long, VocabDeckSearchWordData) -> Unit,
+    onSearchWordRemoveClick: (VocabDeckSearchWordData) -> Unit,
     navigateToDeckDetails: (VocabDeckDashboardItem) -> Unit,
     navigateToDeckEdit: (VocabDeckDashboardItem) -> Unit,
     startQuickPractice: (VocabDeckDashboardItem, ScreenVocabPracticeType, List<Long>) -> Unit,
@@ -103,7 +103,7 @@ fun VocabDashboardScreenUI(
             onDismissRequest = { wordRemoveRequest = null },
             onConfirm = {
                 wordRemoveRequest = null
-                onSearchWordRemoveClick(request.deckId, request.word)
+                onSearchWordRemoveClick(request.word)
             },
         )
     }
@@ -178,8 +178,8 @@ fun VocabDashboardScreenUI(
                                             onWordClick = onSearchWordClick,
                                             onDeckClick = onSearchDeckClick,
                                             onWordEditClick = onSearchWordEditClick,
-                                            onWordRemoveClick = { deckId, word ->
-                                                wordRemoveRequest = WordRemoveRequest(deckId, word)
+                                            onWordRemoveClick = { word ->
+                                                wordRemoveRequest = WordRemoveRequest(word)
                                             },
                                         )
                                     }
@@ -301,7 +301,7 @@ private fun LazyListScope.addSearchItems(
     onWordClick: (VocabDeckSearchWordData) -> Unit,
     onDeckClick: (Long) -> Unit,
     onWordEditClick: (Long, VocabDeckSearchWordData) -> Unit,
-    onWordRemoveClick: (Long, VocabDeckSearchWordData) -> Unit,
+    onWordRemoveClick: (VocabDeckSearchWordData) -> Unit,
 ) {
     val groups = searchState.groups
 
@@ -339,7 +339,7 @@ private fun LazyListScope.addSearchItems(
                     word = word,
                     onClick = { onWordClick(word) },
                     onEditClick = { onWordEditClick(group.deckId, word) },
-                    onRemoveClick = { onWordRemoveClick(group.deckId, word) },
+                    onRemoveClick = { onWordRemoveClick(word) },
                 )
             }
         }

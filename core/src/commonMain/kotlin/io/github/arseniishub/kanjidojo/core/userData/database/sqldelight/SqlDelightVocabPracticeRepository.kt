@@ -186,20 +186,17 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         }
     }
 
-    // Word identity for matching: dictionary words are identified by their dictionary
-    // word id; manual words by their displayed form through the manual word registry
-    // (manual_word_id). Exactly one side of the result is non-null — null on both
-    // means the word has no identity yet (a manual word never registered), so it is
-    // in no deck and matches nothing.
+    // Word identity for matching: a word can live in both sources at once —
+    // dictionary cards carry their dictionary word id, manual cards the manual
+    // word id of their displayed form (resolved through the registry). Both
+    // sides are resolved so a word is found in whichever source it lives in;
+    // null on both means there is nothing to match.
     private fun UserDataQueries.resolveWordIds(
         kanji: String?,
         kana: String,
         dictionaryWordId: Long?,
-    ): Pair<Long?, Long?> = if (dictionaryWordId != null) {
-        dictionaryWordId to null
-    } else {
-        null to getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
-    }
+    ): Pair<Long?, Long?> =
+        dictionaryWordId to getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
 
     // Registers the manual word if its displayed form is not registered yet and
     // returns its id (reserved range, see MANUAL_WORD_ID_BASE). Used on the add and

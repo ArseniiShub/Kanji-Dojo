@@ -153,14 +153,14 @@ UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, manual_w
 deleteVocabDeckEntry:
 DELETE FROM vocab_deck_entry WHERE id = ?;
 
--- Deck identity: a card matches a word through the column the word's source names —
--- dictionary_word_id for dictionary words, manual_word_id for manual words (resolved
--- from the displayed form via vocab_manual_word). Homographs like ダイヤ-diamond vs
--- ダイヤ-railway stay apart because they are different dictionary words, and a
--- manual word matches across all decks that registered it. Exactly one of the two
--- parameters is non-null; the IS NOT NULL guards keep a null parameter from ever
--- matching, because SQLDelight rewrites equality against a nullable parameter
--- into a runtime IS/= switch.
+-- Deck identity: a word can live in both sources at once, so matching checks both
+-- columns — dictionary_word_id for dictionary cards, manual_word_id for manual cards
+-- (resolved from the displayed form via vocab_manual_word). Homographs like
+-- ダイヤ-diamond vs ダイヤ-railway stay apart because they are different dictionary
+-- words, and a manual word matches across all decks that registered it. The
+-- IS NOT NULL guards keep a null parameter from matching its column, because
+-- SQLDelight rewrites equality against a nullable parameter into a runtime IS/=
+-- switch.
 deleteVocabDeckEntryByWord:
 DELETE FROM vocab_deck_entry
 WHERE deck_id = :deckId

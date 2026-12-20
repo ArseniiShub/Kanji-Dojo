@@ -20,7 +20,7 @@ interface VocabDashboardScreenContract {
         fun mergeDecks(data: DecksMergeRequestData)
         fun sortDecks(data: DecksSortRequestData)
         fun onSearchQueryChange(query: String)
-        fun removeSearchWord(deckId: Long, word: VocabDeckSearchWordData)
+        fun removeSearchWord(word: VocabDeckSearchWordData)
         fun onVocabCardEditResult(result: VocabCardEditResult.CardEdit)
     }
 

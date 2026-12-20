@@ -168,14 +168,11 @@ class VocabDashboardViewModel(
         )
     }
 
-    override fun removeSearchWord(deckId: Long, word: VocabDeckSearchWordData) {
+    override fun removeSearchWord(word: VocabDeckSearchWordData) {
         viewModelScope.launch {
-            vocabPracticeRepository.deleteCardFromDeck(
-                deckId = deckId,
-                kanji = word.kanjiReading,
-                kana = word.kanaReading,
-                dictionaryWordId = word.dictionaryWordId,
-            )
+            // per-card delete: the row is one card, and matching by word would
+            // sweep every source's card for the same displayed form
+            vocabPracticeRepository.deleteCard(word.cardId)
             refreshCurrentSearchResults()
         }
     }
