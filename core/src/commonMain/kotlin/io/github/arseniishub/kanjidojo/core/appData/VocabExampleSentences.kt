@@ -13,17 +13,17 @@ import kotlinx.coroutines.CoroutineScope
  * by design; backfill-word-ids makes them first-class when sentences matter.
  */
 suspend fun AppDataRepository.paginateableVocabExampleSentences(
-    dictionaryId: Long?,
+    dictionaryWordId: Long?,
     coroutineScope: CoroutineScope,
     pageSize: Int,
 ): Paginateable<Sentence> = paginateable(
     coroutineScope = coroutineScope,
     pageSize = pageSize,
     load = { offset ->
-        if (dictionaryId == null) {
+        if (dictionaryWordId == null) {
             emptyList()
         } else {
-            getVocabWordExamples(dictionaryId, offset, pageSize)
+            getVocabWordExamples(dictionaryWordId, offset, pageSize)
         }
     },
 )
@@ -32,8 +32,9 @@ suspend fun AppDataRepository.paginateableVocabExampleSentences(
  * The single best frozen example sentence for the word, or null when it has
  * none (or is a manual word) — the practice flashcard's example.
  */
-suspend fun AppDataRepository.loadVocabExampleSentence(dictionaryId: Long?): Sentence? = if (dictionaryId == null) {
-    null
-} else {
-    getVocabWordExamples(dictionaryId, offset = 0, limit = 1).firstOrNull()
-}
+suspend fun AppDataRepository.loadVocabExampleSentence(dictionaryWordId: Long?): Sentence? =
+    if (dictionaryWordId == null) {
+        null
+    } else {
+        getVocabWordExamples(dictionaryWordId, offset = 0, limit = 1).firstOrNull()
+    }

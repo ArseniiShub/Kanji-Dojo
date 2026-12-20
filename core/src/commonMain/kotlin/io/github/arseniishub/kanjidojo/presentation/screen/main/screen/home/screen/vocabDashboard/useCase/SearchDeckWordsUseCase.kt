@@ -21,7 +21,7 @@ data class VocabDeckSearchWordData(
     val kanjiReading: String?,
     val kanaReading: String,
     val meaning: String?,
-    val dictionaryId: Long?,
+    val dictionaryWordId: Long?,
 )
 
 class DefaultSearchDeckWordsUseCase(
@@ -53,14 +53,14 @@ class DefaultSearchDeckWordsUseCase(
             .mapNotNull { deck ->
                 val words = deck.items
                     .mapNotNull { cardId -> cardsById[cardId] }
-                    .filter { it.data.matchesVocabQuery(normalizedQuery, glossesByWordId[it.data.dictionaryId ?: -1]) }
+                    .filter { it.data.matchesVocabQuery(normalizedQuery, glossesByWordId[it.data.dictionaryWordId ?: -1]) }
                     .map { card ->
                         VocabDeckSearchWordData(
                             cardId = card.cardId,
                             kanjiReading = card.data.kanjiReading,
                             kanaReading = card.data.kanaReading,
                             meaning = card.data.meaning,
-                            dictionaryId = card.data.dictionaryId,
+                            dictionaryWordId = card.data.dictionaryWordId,
                         )
                     }
 

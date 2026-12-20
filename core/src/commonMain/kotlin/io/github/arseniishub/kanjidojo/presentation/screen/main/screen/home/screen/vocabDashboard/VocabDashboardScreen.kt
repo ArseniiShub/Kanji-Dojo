@@ -41,7 +41,7 @@ fun VocabDashboardScreen(
         onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
         onSearchWordClick = { word ->
             val screenData = InfoScreenData.Vocab(
-                id = word.dictionaryId,
+                id = word.dictionaryWordId,
                 kanjiReading = word.kanjiReading,
                 kanaReading = word.kanaReading,
                 meaning = word.meaning,
@@ -64,7 +64,7 @@ fun VocabDashboardScreen(
                         kanjiReading = word.kanjiReading,
                         kanaReading = word.kanaReading,
                         meaning = word.meaning,
-                        dictionaryId = word.dictionaryId,
+                        dictionaryWordId = word.dictionaryWordId,
                     ),
                     useDictionaryMeaningByDefault = true,
                 ),

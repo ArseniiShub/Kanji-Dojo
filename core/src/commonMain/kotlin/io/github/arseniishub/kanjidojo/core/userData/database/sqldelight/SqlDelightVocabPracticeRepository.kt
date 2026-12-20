@@ -57,25 +57,25 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         getVocabDecks().executeAsList().map { VocabDeck(it.id, it.title, it.position.toInt()) }
     }
 
-    override suspend fun getDecksContainingWord(kanji: String?, kana: String, wordId: Long?): List<Long> {
+    override suspend fun getDecksContainingWord(kanji: String?, kana: String, dictionaryWordId: Long?): List<Long> {
         return readTransaction {
-            // same word-key resolution as deleteCardFromDeck: the dialog relies on
+            // same word id resolution as deleteCardFromDeck: the dialog relies on
             // both matching identically, or Remove would not delete what the hint said is contained
-            val wordKey = resolveWordKey(kanji, kana, wordId)
+            val wordId = resolveWordId(kanji, kana, dictionaryWordId)
                 ?: return@readTransaction emptyList()
-            getDeckIdsContainingWordKey(wordKey).executeAsList()
+            getDeckIdsContainingWord(wordId).executeAsList()
         }
     }
 
     override suspend fun getDecksContainingEntry(
         kanji: String?,
         kana: String,
-        wordId: Long?,
+        dictionaryWordId: Long?,
     ): List<VocabDeckEntryInfo> {
         return readTransaction {
-            val wordKey = resolveWordKey(kanji, kana, wordId)
+            val wordId = resolveWordId(kanji, kana, dictionaryWordId)
                 ?: return@readTransaction emptyList()
-            getVocabDecksContainingEntry(wordKey)
+            getVocabDecksContainingEntry(wordId)
                 .executeAsList()
                 .map {
                     VocabDeckEntryInfo(
@@ -120,15 +120,15 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
         deleteSrsStateForEntries(listOf(id))
     }
 
-    override suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, wordId: Long?) =
+    override suspend fun deleteCardFromDeck(deckId: Long, kanji: String?, kana: String, dictionaryWordId: Long?) =
         writeTransaction {
-            val wordKey = resolveWordKey(kanji, kana, wordId)
-            // same word-key resolution as getDecksContainingWord: the dialog relies on
+            val wordId = resolveWordId(kanji, kana, dictionaryWordId)
+            // same word id resolution as getDecksContainingWord: the dialog relies on
             // both matching identically, or Remove would not delete what the hint said is contained
-            if (wordKey != null) {
+            if (wordId != null) {
                 // fetch the ids first so the SRS state (keyed by entry id) can be removed with them
-                val entryIds = getVocabDeckEntryIdsByWord(deckId, wordKey).executeAsList()
-                deleteVocabDeckEntryByWord(deckId, wordKey)
+                val entryIds = getVocabDeckEntryIdsByWord(deckId, wordId).executeAsList()
+                deleteVocabDeckEntryByWord(deckId, wordId)
                 deleteSrsStateForEntries(entryIds)
             }
         }
@@ -146,15 +146,15 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
                     it.kanji_reading,
                     it.kana_reading,
                     it.meaning,
-                    it.word_id,
+                    it.dictionary_word_id,
                 ),
             )
         }
     }
 
     private fun UserDataQueries.insert(deckId: Long, wordData: VocabCardData) = wordData.run {
-        val wordKey = if (dictionaryId != null) {
-            dictionaryId
+        val wordId = if (dictionaryWordId != null) {
+            dictionaryWordId
         } else {
             ensureManualWordId(kanjiReading, kanaReading, meaning)
         }
@@ -163,36 +163,36 @@ class SqlDelightVocabPracticeRepository(observableRepository: ObservableUserData
             kanjiReading,
             kanaReading,
             meaning,
-            dictionaryId,
-            wordKey,
+            dictionaryWordId,
+            wordId,
         )
     }
 
     // A manual card's identity follows its displayed form: an edit that changes the
     // text re-keys the entry to the manual word of its new form. Dictionary cards
-    // keep their word_key (the dictionary entry id) across edits.
+    // keep their word_id (the dictionary word id) across edits.
     private fun UserDataQueries.updateEntry(cardId: Long, data: VocabCardData) {
-        if (data.dictionaryId != null) {
+        if (data.dictionaryWordId != null) {
             updateVocabDeckEntry(data.kanjiReading, data.kanaReading, data.meaning, cardId)
         } else {
-            val wordKey = ensureManualWordId(data.kanjiReading, data.kanaReading, data.meaning)
-            updateVocabDeckEntryWithWordKey(
+            val wordId = ensureManualWordId(data.kanjiReading, data.kanaReading, data.meaning)
+            updateVocabDeckEntryWithWordId(
                 data.kanjiReading,
                 data.kanaReading,
                 data.meaning,
-                wordKey,
+                wordId,
                 cardId,
             )
         }
     }
 
-    // Word identity for matching: dictionary words carry their entry id; manual words
-    // are identified by their displayed form through the manual word registry. Null
-    // means the word has no identity yet (a manual word never registered), so it is
-    // in no deck and matches nothing.
-    private fun UserDataQueries.resolveWordKey(kanji: String?, kana: String, dictionaryId: Long?): Long? =
-        if (dictionaryId != null) {
-            dictionaryId
+    // Word identity for matching: dictionary words carry their dictionary word id;
+    // manual words are identified by their displayed form through the manual word
+    // registry. Null means the word has no identity yet (a manual word never
+    // registered), so it is in no deck and matches nothing.
+    private fun UserDataQueries.resolveWordId(kanji: String?, kana: String, dictionaryWordId: Long?): Long? =
+        if (dictionaryWordId != null) {
+            dictionaryWordId
         } else {
             getManualWordId(kanji ?: "", kana).executeAsOneOrNull()
         }

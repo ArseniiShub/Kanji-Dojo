@@ -51,14 +51,14 @@ data class VocabCardData(
     val kanjiReading: String?,
     val kanaReading: String,
     val meaning: String?,
-    val dictionaryId: Long?,
+    val dictionaryWordId: Long?,
 )
 
 /**
  * First id assigned to a manually added word (vocab_manual_word). Ids grow from here
- * so they can never collide with dictionary entry ids — vocab_deck_entry.word_key
+ * so they can never collide with dictionary word ids — vocab_deck_entry.word_id
  * carries either kind, and membership matching relies on the two ranges staying
- * disjoint. Dictionary entry ids currently top out around 9 million.
+ * disjoint. Dictionary word ids currently top out around 9 million.
  */
 const val MANUAL_WORD_ID_BASE = 500_000_000L
 

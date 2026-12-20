@@ -65,7 +65,7 @@ class DefaultLoadDeckEditVocabDataUseCase(
                             kanjiReading = card.kanji,
                             kanaReading = card.kana,
                             meaning = card.meaning,
-                            dictionaryId = card.id,
+                            dictionaryWordId = card.id,
                         )
                         VocabDeckEditListItem(
                             index = index,
@@ -113,7 +113,7 @@ class DefaultLoadDeckEditVocabDataUseCase(
                 }
             }
             .map {
-                it.meaning ?: it.dictionaryId
+                it.meaning ?: it.dictionaryWordId
                     ?.let { appDataRepository.getDetailedWord(it) }
                     ?.let { it.senseList.firstOrNull()?.glossary?.firstOrNull() }
                     ?: getString(Res.string.vocab_card_missing_meaning)

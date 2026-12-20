@@ -174,7 +174,7 @@ class VocabDashboardViewModel(
                 deckId = deckId,
                 kanji = word.kanjiReading,
                 kana = word.kanaReading,
-                wordId = word.dictionaryId,
+                dictionaryWordId = word.dictionaryWordId,
             )
             refreshCurrentSearchResults()
         }

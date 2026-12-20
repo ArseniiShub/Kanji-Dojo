@@ -32,7 +32,7 @@ class DefaultGetVocabPracticeFlashcardDataUseCase(
             ?: card.kanaReading.toFurigana()
 
         val sentence = appDataRepository.loadVocabExampleSentence(
-            dictionaryId = card.dictionaryId,
+            dictionaryWordId = card.dictionaryWordId,
         )
 
         return VocabPracticeItemData.Flashcard(

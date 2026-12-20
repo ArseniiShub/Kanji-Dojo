@@ -55,7 +55,7 @@ class InfoLoadVocabStateUseCase(
             }
 
         val sentencePaginateable = appDataRepository.paginateableVocabExampleSentences(
-            dictionaryId = targetWord.id,
+            dictionaryWordId = targetWord.id,
             coroutineScope = coroutineScope,
             pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
         )
@@ -68,7 +68,7 @@ class InfoLoadVocabStateUseCase(
             decks = loadDeckStates(
                 kanji = reading.kanjiReading,
                 kana = reading.kanaReading,
-                wordId = targetWord.id,
+                dictionaryWordId = targetWord.id,
             ),
             similarWords = appDataRepository.getVocabSimilarWords(entryId = targetWord.id),
             manuallyAdded = data.id == null,
@@ -121,7 +121,7 @@ class InfoLoadVocabStateUseCase(
                 senseList = emptyList(),
             ),
             sentences = appDataRepository.paginateableVocabExampleSentences(
-                dictionaryId = null,
+                dictionaryWordId = null,
                 coroutineScope = coroutineScope,
                 pageSize = InfoScreenContract.LIST_PAGE_ITEMS_COUNT,
             ),
@@ -129,9 +129,9 @@ class InfoLoadVocabStateUseCase(
             decks = loadDeckStates(
                 kanji = data.kanjiReading,
                 kana = data.kanaReading.orEmpty(),
-                // null wordId: a manual word is identified by its displayed form —
-                // the repository resolves it through the manual word registry
-                wordId = null,
+                // null dictionaryWordId: a manual word is identified by its displayed
+                // form — the repository resolves it through the manual word registry
+                dictionaryWordId = null,
             ),
             loadHomophones = {
                 appDataRepository.getVocabWordsWithReading(
@@ -147,7 +147,11 @@ class InfoLoadVocabStateUseCase(
      * The decks that contain the word, with its SRS state per deck entry for the
      * practice type selected on the Vocab tab — the same state the dashboard shows.
      */
-    private suspend fun loadDeckStates(kanji: String?, kana: String, wordId: Long?): List<VocabInfoData.DeckState> {
+    private suspend fun loadDeckStates(
+        kanji: String?,
+        kana: String,
+        dictionaryWordId: Long?,
+    ): List<VocabInfoData.DeckState> {
         val practiceType = ScreenVocabPracticeType
             .from(appPreferences.vocabDashboardPracticeType.get())
             .dataType
@@ -157,7 +161,7 @@ class InfoLoadVocabStateUseCase(
         val orderIndex = vocabSrsManager.getDecks().decks
             .withIndex().associate { (index, deck) -> deck.id to index }
         return vocabPracticeRepository
-            .getDecksContainingEntry(kanji = kanji, kana = kana, wordId = wordId)
+            .getDecksContainingEntry(kanji = kanji, kana = kana, dictionaryWordId = dictionaryWordId)
             .sortedBy { orderIndex[it.deckId] ?: Int.MAX_VALUE }
             .map { entry ->
                 val card = srsCardRepository.get(practiceType.toSrsKey(entry.entryId))

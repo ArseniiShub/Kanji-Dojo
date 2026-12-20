@@ -1,4 +1,4 @@
-PRAGMA user_version = 16;
+PRAGMA user_version = 17;
 
 getLastInsertRowId:
 SELECT last_insert_rowid();
@@ -68,25 +68,25 @@ CREATE TABLE IF NOT EXISTS vocab_deck (
 
 -- Entries are displayed newest-first (ORDER BY id DESC); autoincrement ids put newly added
 -- words at the top of the deck, so no stored order is needed
--- word_key is the entry's word identity: the dictionary entry id for dictionary
+-- word_id is the entry's word identity: the dictionary word id for dictionary
 -- words, the vocab_manual_word id for manually added words (see MANUAL_WORD_ID_BASE).
--- Matching (membership, removal) is a single equality on word_key; word_id keeps its
--- original meaning (dictionary entry id, null for manual words) for display/SRS wiring.
+-- Matching (membership, removal) is a single equality on word_id; dictionary_word_id
+-- keeps the dictionary link only (null for manual words) for display/SRS wiring.
 CREATE TABLE IF NOT EXISTS vocab_deck_entry (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     deck_id INTEGER NOT NULL,
     kanji_reading TEXT,
     kana_reading TEXT NOT NULL,
     meaning TEXT,
+    dictionary_word_id INTEGER,
     word_id INTEGER,
-    word_key INTEGER,
     FOREIGN KEY(deck_id) REFERENCES vocab_deck(id) ON UPDATE NO ACTION ON DELETE CASCADE
 );
 
 -- Registry of manually added words: one row per distinct displayed form (kanji +
 -- reading), shared by every deck entry added under it, so membership matches across
 -- decks. Ids come from the reserved range in MANUAL_WORD_ID_BASE, never colliding
--- with dictionary entry ids carried by vocab_deck_entry.word_key. kanji_reading is
+-- with dictionary word ids carried by vocab_deck_entry.word_id. kanji_reading is
 -- stored as '' for kana-only words so the (kanji_reading, kana_reading) unique key
 -- covers them (SQL unique keys treat NULLs as distinct).
 CREATE TABLE IF NOT EXISTS vocab_manual_word (
@@ -117,7 +117,7 @@ updateVocabDeckPosition:
 UPDATE vocab_deck SET position=? WHERE id=?;
 
 insertVocabDeckEntry:
-INSERT OR IGNORE INTO vocab_deck_entry(deck_id, kanji_reading, kana_reading, meaning, word_id, word_key)
+INSERT OR IGNORE INTO vocab_deck_entry(deck_id, kanji_reading, kana_reading, meaning, dictionary_word_id, word_id)
 VALUES (?, ?, ?, ?, ?, ?);
 
 -- Registers a manually added word if its displayed form is not registered yet; the
@@ -144,34 +144,34 @@ updateVocabDeckEntry:
 UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=? WHERE id=?;
 
 -- A manually added card whose displayed form changed: its identity follows the text,
--- so the entry is re-keyed to the manual word of its new form (word_key), while
--- dictionary cards keep their word_key (the dictionary entry id) across edits.
-updateVocabDeckEntryWithWordKey:
-UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, word_key=? WHERE id=?;
+-- so the entry is re-keyed to the manual word of its new form (word_id), while
+-- dictionary cards keep their word_id (the dictionary word id) across edits.
+updateVocabDeckEntryWithWordId:
+UPDATE vocab_deck_entry SET kanji_reading=?, kana_reading=?, meaning=?, word_id=? WHERE id=?;
 
 deleteVocabDeckEntry:
 DELETE FROM vocab_deck_entry WHERE id = ?;
 
--- Deck identity: every entry carries a word_key (dictionary entry id, or manual
+-- Deck identity: every entry carries a word_id (dictionary word id, or manual
 -- word id), so matching is a single equality — homographs like ダイヤ-diamond vs
--- ダイヤ-railway stay apart because they are different dictionary entries, and a
+-- ダイヤ-railway stay apart because they are different dictionary words, and a
 -- manual word matches across all decks that registered it. The repository resolves
--- :wordKey from the word's dictionary id (or, for manual words, its displayed form
+-- :wordId from the word's dictionary id (or, for manual words, its displayed form
 -- via vocab_manual_word) and never passes null; the IS NOT NULL guard below is
 -- belt-and-braces because SQLDelight rewrites equality against a nullable parameter
--- into a runtime IS/= switch (word_key = NULL would otherwise match nothing, but
+-- into a runtime IS/= switch (word_id = NULL would otherwise match nothing, but
 -- the guard documents that null is not a valid key).
 deleteVocabDeckEntryByWord:
 DELETE FROM vocab_deck_entry
 WHERE deck_id = :deckId
-  AND :wordKey IS NOT NULL AND word_key = :wordKey;
+  AND :wordId IS NOT NULL AND word_id = :wordId;
 
 -- Same matching as deleteVocabDeckEntryByWord (see that query's comment): returns the
 -- entry ids about to be deleted so their SRS state can be cleaned up with them
 getVocabDeckEntryIdsByWord:
 SELECT id FROM vocab_deck_entry
 WHERE deck_id = :deckId
-  AND :wordKey IS NOT NULL AND word_key = :wordKey;
+  AND :wordId IS NOT NULL AND word_id = :wordId;
 
 migrateVocabDeckEntries:
 UPDATE OR REPLACE vocab_deck_entry
@@ -187,14 +187,14 @@ SELECT id FROM vocab_deck_entry WHERE deck_id = :deckId ORDER BY id DESC;
 getVocabDeckEntries:
 SELECT * FROM vocab_deck_entry;
 
--- Same matching as deleteVocabDeckEntryByWord: a single equality on word_key
+-- Same matching as deleteVocabDeckEntryByWord: a single equality on word_id
 -- (see that query's comment)
-getDeckIdsContainingWordKey:
+getDeckIdsContainingWord:
 SELECT DISTINCT deck_id
 FROM vocab_deck_entry
-WHERE :wordKey IS NOT NULL AND word_key = :wordKey;
+WHERE :wordId IS NOT NULL AND word_id = :wordId;
 
--- Same matching as getDeckIdsContainingWordKey, but returns the deck title and the
+-- Same matching as getDeckIdsContainingWord, but returns the deck title and the
 -- matching entry itself (a deck can hold the same word twice, e.g. added under two
 -- displayed forms, so one row per entry). Used by the word info screen to show
 -- the word's per-deck SRS state.
@@ -203,7 +203,7 @@ SELECT vde.id AS entry_id, vde.deck_id, vd.title AS deck_title,
        vde.kanji_reading AS entry_kanji, vde.kana_reading AS entry_kana
 FROM vocab_deck_entry vde
 INNER JOIN vocab_deck vd ON vd.id = vde.deck_id
-WHERE :wordKey IS NOT NULL AND vde.word_key = :wordKey
+WHERE :wordId IS NOT NULL AND vde.word_id = :wordId
 ORDER BY vd.position DESC, vde.id DESC;
 
 

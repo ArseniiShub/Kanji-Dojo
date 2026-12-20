@@ -127,7 +127,7 @@ class VocabCardViewModel(
                     kanjiReading = kanji,
                     kanaReading = currentKanaValue,
                     meaning = currentMeaningValue,
-                    dictionaryId = suggestedVocabCardData.jmDictId,
+                    dictionaryWordId = suggestedVocabCardData.jmDictId,
                 )
                 VocabCardEditState.Valid(
                     cardData = cardData,

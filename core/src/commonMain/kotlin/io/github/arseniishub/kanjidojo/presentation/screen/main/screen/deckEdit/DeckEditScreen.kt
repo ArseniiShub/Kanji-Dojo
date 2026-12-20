@@ -47,7 +47,7 @@ fun DeckEditScreen(
                 is VocabDeckEditListItem -> {
                     val cardData = it.resultCardData.value
                     InfoScreenData.Vocab(
-                        id = cardData.dictionaryId,
+                        id = cardData.dictionaryWordId,
                         kanjiReading = cardData.kanjiReading,
                         kanaReading = cardData.kanaReading,
                         meaning = cardData.meaning,

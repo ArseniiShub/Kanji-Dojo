@@ -62,7 +62,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
         // card could be missing from the fresh vocabCards read — skip it instead of crashing.
         val deckCards = deckInfo.items.mapNotNull { vocabCards[it] }
         val wordsWithNoMeanings = deckCards.filter { it.data.meaning == null }
-            .mapNotNull { it.data.dictionaryId }
+            .mapNotNull { it.data.dictionaryWordId }
             .toSet()
 
         val extraMeanings = appDataRepository.getWordSenses(wordsWithNoMeanings)
@@ -76,7 +76,7 @@ class DefaultSubscribeOnVocabDeckDetailsDataUseCase(
                 }
 
                 val meaning = card.data.meaning
-                    ?: card.data.dictionaryId?.let {
+                    ?: card.data.dictionaryWordId?.let {
                         runCatching {
                             extraMeanings.getValue(it).getMatchingMeaning(
                                 kanjiReading = card.data.kanjiReading,

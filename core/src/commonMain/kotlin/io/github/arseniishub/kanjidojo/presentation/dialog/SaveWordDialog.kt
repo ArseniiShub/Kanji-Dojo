@@ -72,7 +72,7 @@ private fun JapaneseWord.toCardData() = VocabCardData(
     // resolved from the dictionary at display time — the same mode the edit
     // screen's "use dictionary meaning" option produces
     meaning = null,
-    dictionaryId = id,
+    dictionaryWordId = id,
 )
 
 @Composable
@@ -350,9 +350,9 @@ private class SaveWordDialogState(
 
     init {
         coroutineScope.launch {
-            // a deck "contains" the word when a card carries the same word key —
-            // the dictionary entry id, or the manual word id for manually-added
-            // words (see getDeckIdsContainingWordKey)
+            // a deck "contains" the word when a card carries the same word id —
+            // the dictionary word id, or the manual word id for manually-added
+            // words (see getDeckIdsContainingWord)
             val decksContainingWord = decksContainingWord()
             // Same deck order as the Vocab dashboard (position, or last review date
             // depending on the sort preference) — getDecks() returns the decks sorted
@@ -385,7 +385,7 @@ private class SaveWordDialogState(
             .getDecksContainingEntry(
                 kanji = effectiveCardData.kanjiReading,
                 kana = effectiveCardData.kanaReading,
-                wordId = effectiveCardData.dictionaryId,
+                dictionaryWordId = effectiveCardData.dictionaryWordId,
             )
             .associate { entry ->
                 entry.deckId to vocabSrsManager.getSrsStatus(
@@ -398,8 +398,8 @@ private class SaveWordDialogState(
         if (!canToggleKanji) return
         saveWithKanji.value = !saveWithKanji.value
         // The displayed form changed, so the "already contains" states are re-evaluated
-        // for it. For dictionary words the result is the same either way (the word key
-        // is the dictionary entry id, independent of the displayed form); it matters
+        // for it. For dictionary words the result is the same either way (the word id
+        // is the dictionary word id, independent of the displayed form); it matters
         // for manually added words, whose identity is the displayed form.
         coroutineScope.launch {
             val decksContainingWord = decksContainingWord()
@@ -444,7 +444,7 @@ private class SaveWordDialogState(
                             deckId = deckId,
                             kanji = effectiveCardData.kanjiReading,
                             kana = effectiveCardData.kanaReading,
-                            wordId = effectiveCardData.dictionaryId,
+                            dictionaryWordId = effectiveCardData.dictionaryWordId,
                         )
                     } else {
                         repository.addCard(deckId, effectiveCardData)

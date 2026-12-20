@@ -70,7 +70,7 @@ data class SuggestedVocabCardData(
         kanaReading = cardData.kanaReading,
         meaning = cardData.meaning,
         alternativeMeanings = listOfNotNull(cardData.meaning),
-        jmDictId = cardData.dictionaryId,
+        jmDictId = cardData.dictionaryWordId,
         useDictionaryMeaningByDefault = useDictionaryMeaningByDefault,
         cardId = cardId,
     )

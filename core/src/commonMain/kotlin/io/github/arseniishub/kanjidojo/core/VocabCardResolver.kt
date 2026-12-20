@@ -11,7 +11,7 @@ import io.github.arseniishub.kanjidojo.vocab_card_missing_meaning
 import org.jetbrains.compose.resources.getString
 
 data class ResolvedVocabCard(
-    val dictionaryId: Long?,
+    val dictionaryWordId: Long?,
     val kanjiReading: String?,
     val kanaReading: String,
     val furigana: FuriganaString?,
@@ -22,7 +22,8 @@ data class ResolvedVocabCard(
 
 data class ResolvedVocabDictionaryData(val furigana: FuriganaString?, val meaning: String?, val pos: List<String>?)
 
-fun ResolvedVocabCard.toInfoScreenData() = InfoScreenData.Vocab(dictionaryId, kanjiReading, kanaReading, meaning)
+fun ResolvedVocabCard.toInfoScreenData() =
+    InfoScreenData.Vocab(dictionaryWordId, kanjiReading, kanaReading, meaning)
 
 class VocabCardResolver(
     private val vocabPracticeRepository: VocabPracticeRepository,
@@ -58,11 +59,11 @@ class VocabCardResolver(
         val kanjiReading = vocabCard.data.kanjiReading
         val kanaReading = vocabCard.data.kanaReading
 
-        val dicData = vocabCard.data.dictionaryId
+        val dicData = vocabCard.data.dictionaryWordId
             ?.let { resolveDictionaryData(it, kanjiReading, kanaReading) }
 
         return ResolvedVocabCard(
-            dictionaryId = vocabCard.data.dictionaryId,
+            dictionaryWordId = vocabCard.data.dictionaryWordId,
             kanjiReading = kanjiReading,
             kanaReading = kanaReading,
             furigana = kanjiReading?.let { dicData?.furigana },
