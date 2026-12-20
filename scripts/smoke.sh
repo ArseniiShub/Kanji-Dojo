@@ -5,7 +5,7 @@ ADB="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}/platform-tools/adb"
 PKG=io.github.arseniishub.kanjidojo.dev
 ACT="$PKG/io.github.arseniishub.kanjidojo.presentation.screen.main.FdroidMainActivity"
 
-./gradlew :app:assembleFdroidDebug
+./gradlew verifyAll :app:assembleFdroidDebug
 "$ADB" logcat -c
 "$ADB" install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
 "$ADB" shell am force-stop "$PKG"

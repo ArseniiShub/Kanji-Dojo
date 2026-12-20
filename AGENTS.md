@@ -10,7 +10,7 @@ Kanji Dojo — personal fork of an F-Droid kanji/vocab learning app. Kotlin Mult
 - Auto-fix: `./gradlew <one-detekt-task> --auto-correct`. Gradle applies the flag only to the task immediately preceding it — one task per invocation, never batched.
 
 ### Android APK + emulator loop
-`scripts/smoke.sh [--screenshot]` — build debug, install, launch, FATAL check; exits non-zero on any crash.
+`scripts/smoke.sh [--screenshot]` — one Gradle invocation (verifyAll + debug package), then install, launch, FATAL check; exits non-zero on any crash.
 - adb lives in `/opt/android-sdk/platform-tools/`. AVD `test`, GUI on `:0`, screen 1080×2340.
 - Crash check: `adb logcat -d -s AndroidRuntime:E | grep -c FATAL` — must be 0. App log tag: `KanjiDojo`.
 - Known tap coordinates (drift when content changes): Settings tab ≈ (948, 2180); Sync row ≈ (153, 1297).
